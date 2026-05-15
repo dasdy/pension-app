@@ -1,0 +1,338 @@
+import { calc } from '../../lib/calc'
+import { fmt } from '../../lib/format'
+import { INFO, INFO_PRODUCT } from '../../lib/info'
+import { PRODUCTS } from '../../lib/products'
+import { useAppStore } from '../../store/useAppStore'
+import { InfoBtn } from './InfoBtn'
+import { InputRow, NumInput, PctInput } from './NumInput'
+
+const INVEST_SLIDER_STEP_PCT = 0.5
+const NECESSARY_SLIDER_STEP_KC = 500
+
+function pctOfNetLabel(net: number, kcAlongTrack: number): string {
+  if (net <= 0) return '—'
+  return `${Math.min(999, Math.round((kcAlongTrack / net) * 100))}%`
+}
+
+export function InputsPanel() {
+  const state = useAppStore()
+  const net = calc.netSalary(state.salary)
+  const total = calc.totalMonthlyContrib(state)
+  const rate = net > 0 ? total / net : 0
+  const investPctRaw = net > 0 ? rate * 100 : 0
+  const investPctSlider = Math.min(
+    60,
+    Math.round(investPctRaw / INVEST_SLIDER_STEP_PCT) * INVEST_SLIDER_STEP_PCT,
+  )
+  const necessary = Math.max(0, Math.min(state.necessaryExpenses, Math.max(0, net - total)))
+  const discretionary = Math.max(0, net - total - necessary)
+  const maxExp = Math.max(60000, Math.ceil(net / 5000) * 5000)
+  const handleInvestSlider = (raw: string) => {
+    const v = parseFloat(raw)
+    if (!Number.isFinite(v)) return
+    state.setInvestmentRate(v / 100)
+  }
+
+  return (
+    <div className="inputs-panel">
+      <details className="sec" open>
+        <summary>
+          <span className="sec-title">1. About you</span>
+          <span className="sec-caret">›</span>
+        </summary>
+        <div className="sec-body">
+          <InputRow label="Current age" info={<InfoBtn info={INFO.lifeExp} />}>
+            <NumInput
+              value={state.currentAge}
+              onChange={(v) => state.setField('currentAge', v)}
+              step={1}
+              min={18}
+              max={80}
+              suffix="yrs"
+            />
+          </InputRow>
+          <InputRow label="Retirement age">
+            <NumInput
+              value={state.retireAge}
+              onChange={(v) => state.setField('retireAge', v)}
+              step={1}
+              min={50}
+              max={75}
+              suffix="yrs"
+            />
+          </InputRow>
+          <InputRow label="Life expectancy" info={<InfoBtn info={INFO.lifeExp} />}>
+            <NumInput
+              value={state.lifeExp}
+              onChange={(v) => state.setField('lifeExp', v)}
+              step={1}
+              min={60}
+              max={110}
+              suffix="yrs"
+            />
+          </InputRow>
+          <InputRow label="Monthly salary (gross)" info={<InfoBtn info={INFO.salary} />}>
+            <NumInput
+              value={state.salary}
+              onChange={(v) => state.setField('salary', v)}
+              step={1000}
+              min={0}
+              suffix="Kč"
+            />
+          </InputRow>
+          <div className="derived-net">
+            <div className="derived-arrow-row">
+              <span className="derived-arrow">↓</span>
+              <span className="derived-arrow-label">after tax & insurance</span>
+            </div>
+            <div className="derived-main">
+              <div>
+                <div className="derived-title">Net salary</div>
+                <div className="derived-sub">your take-home</div>
+              </div>
+              <div className="num derived-value">
+                {fmt.kc(net)}
+                <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>/mo</span>
+              </div>
+            </div>
+            <div className="derived-breakdown">
+              social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit
+            </div>
+          </div>
+          <InputRow label="Grow contributions with inflation" info={<InfoBtn info={INFO.scaleContributions} />}>
+            <input
+              type="checkbox"
+              checked={state.scaleContributionsWithInflation}
+              onChange={(e) => state.setField('scaleContributionsWithInflation', e.target.checked)}
+              aria-label="Scale monthly contributions with inflation each year"
+            />
+          </InputRow>
+          <InputRow
+            label="Show salary rising with inflation (nominal benchmarks)"
+            info={<InfoBtn info={INFO.scaleSalary} />}
+          >
+            <input
+              type="checkbox"
+              checked={state.scaleSalaryWithInflation}
+              onChange={(e) => state.setField('scaleSalaryWithInflation', e.target.checked)}
+              aria-label="Assume gross salary rises with inflation for charts and nominal replacement gauge"
+            />
+          </InputRow>
+        </div>
+      </details>
+
+      <details className="sec" open>
+        <summary>
+          <span className="sec-title">2. Investment rate</span>
+          <span className="sec-caret">›</span>
+        </summary>
+        <div className="sec-body">
+          <div className="sec-note">
+            <span style={{ fontFamily: 'cursive', color: 'var(--ink-2)' }}>
+              drag sliders — investment scales all pots together
+            </span>
+          </div>
+          <div className="rate-head-3">
+            <div className="rate-kpi rate-kpi-invest">
+              <div className="rate-kpi-label">INVEST</div>
+              <div className="rate-kpi-value num">
+                {fmt.kc(total)}
+                <span className="rate-kpi-sub">/mo</span>
+              </div>
+              <div className="rate-kpi-pct num">{(rate * 100).toFixed(1)}% of net</div>
+            </div>
+            <div className="rate-kpi rate-kpi-needs">
+              <div className="rate-kpi-label">NECESSARY</div>
+              <div className="rate-kpi-value num">{fmt.kc(necessary)}</div>
+              <div className="rate-kpi-pct num">{((necessary / net) * 100 || 0).toFixed(1)}% of net</div>
+            </div>
+            <div className="rate-kpi rate-kpi-spend">
+              <div className="rate-kpi-label">DISCRETIONARY</div>
+              <div className="rate-kpi-value num">{fmt.kc(discretionary)}</div>
+              <div className="rate-kpi-pct num">{((discretionary / net) * 100 || 0).toFixed(1)}% of net</div>
+            </div>
+          </div>
+
+          <div className="rate-slider-wrap">
+            <div className="rate-slider-title">
+              <span className="rate-slider-title-dot" style={{ background: 'var(--terracotta)' }} />
+              Investment rate
+              <InfoBtn info={INFO.investRate} />
+            </div>
+            <input
+              type="range"
+              className="rate-slider"
+              min={0}
+              max={60}
+              step={INVEST_SLIDER_STEP_PCT}
+              value={investPctSlider}
+              onInput={(e) => handleInvestSlider((e.target as HTMLInputElement).value)}
+              onChange={(e) => handleInvestSlider(e.target.value)}
+              aria-label="Investment rate percent of net salary"
+            />
+            <div className="rate-slider-axis" aria-hidden>
+              <span>0%</span>
+              <span>15%</span>
+              <span>30%</span>
+              <span>45%</span>
+              <span>60%</span>
+            </div>
+            <div className="rate-slider-axis-caption">% of net salary (all products combined)</div>
+          </div>
+
+          <div className="rate-slider-wrap">
+            <div className="rate-slider-title">
+              <span className="rate-slider-title-dot" style={{ background: 'var(--gray)' }} />
+              Necessary expenses
+              <span className="rate-slider-title-sub">rent, food, bills</span>
+              <InfoBtn info={INFO.necessary} />
+            </div>
+            <input
+              type="range"
+              className="rate-slider rate-slider-needs"
+              min={0}
+              max={maxExp}
+              step={NECESSARY_SLIDER_STEP_KC}
+              value={state.necessaryExpenses}
+              onInput={(e) =>
+                state.setField(
+                  'necessaryExpenses',
+                  parseFloat((e.target as HTMLInputElement).value) || 0,
+                )
+              }
+              onChange={(e) =>
+                state.setField('necessaryExpenses', parseFloat(e.target.value) || 0)
+              }
+              aria-label="Necessary monthly expenses"
+            />
+            <div className="rate-slider-axis" aria-hidden>
+              {[0, 0.25, 0.5, 0.75, 1].map((t, i) => (
+                <span key={i}>{pctOfNetLabel(net, t * maxExp)}</span>
+              ))}
+            </div>
+            <div className="rate-slider-axis-caption">
+              % of net at each tick (slider is Kč/mo; right end {fmt.kc(maxExp)})
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details className="sec" open>
+        <summary>
+          <span className="sec-title">3. Monthly contributions</span>
+          <span className="sec-caret">›</span>
+        </summary>
+        <div className="sec-body">
+          {PRODUCTS.map((p) => {
+            const pInfo = INFO_PRODUCT[p.key] || {}
+            const prod = state.products[p.key]
+            return (
+              <div
+                key={p.key}
+                className="product-row"
+                style={{ ['--accent' as string]: p.accent }}
+              >
+                <div className="product-head">
+                  <span className="dot" />
+                  <span className="pname">{p.name}</span>
+                  {INFO[p.key] && <InfoBtn info={INFO[p.key]} />}
+                </div>
+                <div className="product-grid">
+                  <InputRow label="Monthly">
+                    <NumInput
+                      value={prod.monthly}
+                      onChange={(v) => state.setProduct(p.key, 'monthly', v)}
+                      step={100}
+                      min={0}
+                      suffix="Kč"
+                    />
+                  </InputRow>
+                  <InputRow
+                    label="Return"
+                    info={
+                      <InfoBtn info={pInfo.returnRate || INFO.returnRate} />
+                    }
+                  >
+                    <PctInput
+                      value01={prod.returnRate}
+                      onChange={(v) => state.setProduct(p.key, 'returnRate', v)}
+                    />
+                  </InputRow>
+                  <InputRow
+                    label="Withdraw tax"
+                    info={
+                      <InfoBtn info={pInfo.withdrawTax || INFO.withdrawTax} />
+                    }
+                  >
+                    <PctInput
+                      value01={prod.taxRate}
+                      onChange={(v) => state.setProduct(p.key, 'taxRate', v)}
+                    />
+                  </InputRow>
+                </div>
+                <div className="product-note">{prod.note}</div>
+              </div>
+            )
+          })}
+        </div>
+      </details>
+
+      <details className="sec">
+        <summary>
+          <span className="sec-title">4. State pension</span>
+          <span className="sec-caret">›</span>
+        </summary>
+        <div className="sec-body">
+          <InputRow
+            label="Estimated monthly důchod"
+            hint="in today's Kč"
+            info={<InfoBtn info={INFO.statePension} />}
+          >
+            <NumInput
+              value={state.statePension}
+              onChange={(v) => state.setField('statePension', v)}
+              step={500}
+              min={0}
+              suffix="Kč"
+            />
+          </InputRow>
+        </div>
+      </details>
+
+      <details className="sec">
+        <summary>
+          <span className="sec-title">5. Assumptions</span>
+          <span className="sec-caret">›</span>
+        </summary>
+        <div className="sec-body">
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flexWrap: 'wrap',
+              marginBottom: 12,
+              fontSize: 12,
+              color: 'var(--muted)',
+            }}
+          >
+            <span>What varies vs fixed in projections?</span>
+            <InfoBtn info={INFO.simulations} />
+          </div>
+          <InputRow label="Inflation" info={<InfoBtn info={INFO.inflation} />}>
+            <PctInput
+              value01={state.inflation}
+              onChange={(v) => state.setField('inflation', v)}
+            />
+          </InputRow>
+          <InputRow label="Return during retirement" info={<InfoBtn info={INFO.retirementReturn} />}>
+            <PctInput
+              value01={state.retirementReturn}
+              onChange={(v) => state.setField('retirementReturn', v)}
+            />
+          </InputRow>
+        </div>
+      </details>
+    </div>
+  )
+}
