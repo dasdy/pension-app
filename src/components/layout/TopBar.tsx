@@ -15,7 +15,7 @@ export function TopBar() {
       <div className="topbar-row">
         <div className="brand">
           <div className="brand-mark" aria-hidden>
-            P
+            💰
           </div>
           <div>
             <div className="brand-title">Pension Calculator</div>
