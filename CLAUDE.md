@@ -1,0 +1,54 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+- `npm run dev` — Vite dev server.
+- `npm run build` — `tsc -b && vite build` (type-check is part of build; do not skip it).
+- `npm run lint` — ESLint flat config across `**/*.{ts,tsx}`, `dist/` ignored.
+- `npm run test` — Vitest one-shot. `npm run test:watch` for TDD. Single test: `npx vitest run src/lib/calc.test.ts -t "name"`.
+- `npm run test:e2e` — Playwright end-to-end suite under `e2e/`. Auto-starts Vite via `webServer` in `playwright.config.ts` (uses `localhost:5173`; reuses an already-running dev server outside CI). `test:e2e:ui` opens the Playwright UI runner; `test:e2e:headed` shows the browser. Single spec: `npx playwright test e2e/tabs.spec.ts`.
+- `npm run screenshots:chrome` — Playwright (`channel: 'chrome'`) captures `docs/screenshots/chrome-*.png`. Requires the dev server running on `http://127.0.0.1:5173/` (override via `BASE_URL=...`).
+
+Vitest is configured in `vite.config.ts` with `environment: 'node'` and only picks up `src/**/*.test.ts` — component/JSX tests are not wired up despite `@testing-library/react` and `jsdom` being installed. UI behavior is covered by Playwright in `e2e/` instead (real Chrome via `channel: 'chrome'`, so no chromium download is needed).
+
+## Architecture
+
+Single-page React 19 + TypeScript app (Vite). Three tabs (`dashboard`, `visuals`, `assumptions`) selected by a single Zustand store; `App.tsx` is just a switch on `activeTab`.
+
+### State flow
+
+`src/store/useAppStore.ts` is the only store. It holds the user-editable `AppState` (demographics, salary, inflation, six product rows, Monte Carlo crisis config, real/nominal toggle) plus UI state (`activeTab`). Persisted to `localStorage` under key `pension-app-state` via `zustand/middleware`'s `persist`; the `partialize` allowlist (`persistedKeys`) is what determines what survives a reload — add new persisted fields there. `merge` re-overlays defaults for `mcCrisis` and `products` so newly-added product keys / crisis fields appear after an upgrade.
+
+`pickAppState()` extracts a structured-clonable slice (no functions) — required for any code that wants to `structuredClone` the state for what-if simulations (e.g. tornado/Monte Carlo runs that mutate a copy without touching the live store).
+
+### Calculation core (`src/lib/calc.ts`)
+
+All projections funnel through the `calc` object. Key invariants:
+
+- `simulate(state)` produces a year-by-year `series` from `currentAge` → `lifeExp`, switching from accumulation to drawdown at `retireAge`. Drawdown compounds **monthly** (12 inner steps per year) because `monthlyDraw` returns a monthly annuity — annual one-step compounding would systematically undervalue withdrawals. Don't "simplify" this loop.
+- `annualInvestedForYear(state, yearOffset)` applies `contribScaleFactor` (inflation-scaled contributions if `scaleContributionsWithInflation`) and adds DPS / stavební spoření state bonuses via `effectiveMonthly`.
+- `summary(state)` returns both nominal and real-terms figures. The Real toggle never re-runs the simulation; it picks fields via `calc.pick(state, summary)`, which deflates the nominal series in place. UI components should consume `pick()` rather than computing real values themselves.
+- `netSalary` uses a *simplified* Czech payroll model from `ASSUMPTION_DEFAULTS.payroll` (not statutory-complete) — see comment in `assumptionDefaults.ts`.
+- `calc.netSalary(state, gross)` routes through an individual-contractor regime when `state.contractorMode` is set AND the active country defines `CountryProfile.contractor`. The IC formula interprets the salary input as monthly revenue. To add an IC regime for a new country, set `country.contractor = { checkboxLabel, modes: [...] }` — the InputsPanel checkbox + selector appear automatically. `state.contractorMode` is stored per-country (it's in `COUNTRY_SLICE_KEYS`), so a UA `fop-3` selection doesn't leak into CZ.
+
+`src/lib/assumptionDefaults.ts` is the single source of truth for baseline numbers (defaults shown on first load and after `reset()`). Edit assumptions there, not in components.
+
+`src/lib/products.ts` defines the canonical six-product list (`PRODUCTS` array, ordered for display, with accent colors). Every loop over products in calc / charts should iterate `PRODUCTS` to keep ordering consistent.
+
+`src/lib/monteCarlo.ts` is independent of `simulate`. It uses a deterministic LCG seeded from inputs (so identical inputs produce identical bands across renders), 200 paths, σ scaled by stocks share, with optional crisis-window overrides from `CRISIS_PRESETS`. Real-mode deflation is applied to the bands at the end.
+
+### Views and components
+
+- `views/DashboardView.tsx` — KPI summary, breakdown, product comparison.
+- `views/VisualsView.tsx` (~750 lines) — all charts (trajectory, gauges, waterfall, life roadmap, Monte Carlo, tornado sensitivities).
+- `views/AssumptionsView.tsx` — narrative + the `ASSUMPTION_DEFAULTS` table.
+- `components/inputs/InputsPanel.tsx` is the sidebar shared by Dashboard/Visuals; mutations go through store actions (`setField`, `setProduct`, `setInvestmentRate`).
+- `components/charts/EChart.tsx` is a thin `echarts-for-react` wrapper. Use it for new charts; raw ECharts imports elsewhere are unusual.
+
+### Conventions worth knowing
+
+- All money is Czech Kč. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
+- Don't introduce new currency, locale, or i18n machinery without checking with the user — this is intentionally a single-locale app.
+- Educational-only disclaimer in README — keep tax/return numbers as user-editable assumptions, not hard-coded "advice".

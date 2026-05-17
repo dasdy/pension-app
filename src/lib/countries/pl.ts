@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import type { CountryProfile, CurrencyDef } from './types'
 
 // Simplified Polish payroll → net. 2024 stylised:
@@ -129,12 +130,12 @@ export const pl: CountryProfile = {
       info: {
         title: 'IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego',
         body:
-          'Individual pension-protection account. Contributions are <strong>deductible from PIT taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% PIT</strong> — much lower than the marginal rate at retirement.',
+          `Individual pension-protection account. Contributions are <strong>deductible from ${gl('pit')} taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% ${gl('pit')}</strong> — much lower than the marginal rate at retirement.`,
       },
       infoWithdrawTax: {
         title: 'IKZE — withdrawal tax',
         body:
-          '<strong>10% flat PIT</strong> on the gross withdrawal at age 65+. No Belka tax on gains.',
+          `<strong>10% flat ${gl('pit')}</strong> on the gross withdrawal at age 65+. No Belka tax on gains.`,
       },
     },
     {
@@ -150,7 +151,7 @@ export const pl: CountryProfile = {
       info: {
         title: 'Brokerage (akcje / ETF)',
         body:
-          'Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% (Belka tax)</strong>, reported annually on PIT-38. No contribution cap, no withdrawal age.',
+          `Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% (Belka tax)</strong>, reported annually on ${gl('pit')}-38. No contribution ${gl('cap')}, no withdrawal age.`,
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',

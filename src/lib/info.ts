@@ -1,3 +1,5 @@
+import { gl, GLOSSARY } from './glossary'
+
 export interface InfoContent {
   title: string
   body: string
@@ -16,8 +18,8 @@ export const INFO: Record<string, InfoContent> = {
     title: 'How simulations work here',
     body:
       '<p><strong>Deterministic charts</strong> use your slider inputs only: assumed returns compound monthly until retirement; drawdown maths is fixed.</p>' +
-      '<p><strong>Monte Carlo</strong> runs 200 futures on a <strong>simplified single balance</strong>: each year picks a normally-distributed portfolio return around your weighted-average product return with volatility tied to your stocks share (see chart footnote when crisis is off). Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>' +
-      '<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“ceteris paribus”).</p>',
+      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on a <strong>simplified single balance</strong>: each year picks a normally-distributed portfolio return around your weighted-average product return with volatility tied to your stocks share (see chart footnote when crisis is off). Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
+      `<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“${gl('ceterisParibus')}”).</p>`,
   },
   lifeExp: {
     title: 'Life expectancy',
@@ -59,14 +61,16 @@ export const INFO: Record<string, InfoContent> = {
   inflation: {
     title: 'Long-run inflation',
     body:
-      'Annual consumer-price inflation you assume over your investment horizon (the AR(1) mean when volatility is on). Used to (a) discount future amounts into today\'s money in "real" mode, and (b) escalate the state pension to retirement.',
+      `Annual consumer-price inflation you assume over your investment horizon (the ${gl('ar1')} mean when volatility is on). Used to (a) discount future amounts into today\'s money in "real" mode, and (b) escalate the state pension to retirement.`,
   },
   modelInflationVolatility: {
     title: 'Inflation volatility (AR(1))',
     body:
-      '<p><strong>On:</strong> Monte Carlo draws yearly inflation around your slider mean with country-specific σ and persistence ρ. Deterministic charts and Dashboard KPIs use a <strong>conservative</strong> fixed rate of mean + 0.5σ (same horizon compounding as before).</p>' +
-      '<p><strong>Off:</strong> inflation stays at your slider rate everywhere — Monte Carlo included (σ = 0).</p>' +
-      '<p>σ and ρ are set per country in the model; they are not editable here. Use the Visuals tornado “Inflation σ” row (real mode) to see how band width changes when σ is zero vs doubled.</p>',
+      `<p><strong>On:</strong> ${gl('monteCarlo', 'Monte Carlo')} draws yearly inflation around your slider mean with country-specific ${gl('sigma')} and persistence ${gl('rho')}. Deterministic charts and Dashboard KPIs use a <strong>conservative</strong> fixed rate of mean + 0.5σ (same horizon compounding as before).</p>` +
+      `<p><strong>Off:</strong> inflation stays at your slider rate everywhere — ${gl('monteCarlo', 'Monte Carlo')} included (${gl('sigma')} = 0).</p>` +
+      `<p>${gl('sigma')} and ${gl('rho')} are set per country in the model; they are not editable here. Use the Visuals tornado “Inflation σ” row (real mode) to see how band width changes when σ is zero vs doubled.</p>`,
+    link: GLOSSARY.ar1.href,
+    linkText: 'AR(1) process (Wikipedia)',
   },
   scaleContributions: {
     title: 'Inflation-linked contributions',
@@ -81,6 +85,6 @@ export const INFO: Record<string, InfoContent> = {
   retirementReturn: {
     title: 'Return during retirement',
     body:
-      'Expected annualised return on what\'s left of the portfolio while you\'re drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — typical glidepath assumes 2–4%.',
+      `Expected annualised return on what\'s left of the portfolio while you\'re drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
   },
 }

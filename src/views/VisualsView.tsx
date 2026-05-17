@@ -11,6 +11,7 @@ import {
   retirementFvPieOption,
   stackedPortfolioOption,
 } from '../components/charts/chartOptions'
+import { GlossaryLink } from '../components/GlossaryLink'
 import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
@@ -504,9 +505,11 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
             <li>
               {state.modelInflationVolatility && mc.inflationSigma > 0 ? (
                 <>
-                  Inflation follows an AR(1) process around your{' '}
-                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (σ ={' '}
-                  <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence ρ ={' '}
+                  Inflation follows an <GlossaryLink term="ar1">AR(1)</GlossaryLink> process around your{' '}
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (
+                  <GlossaryLink term="sigma">σ</GlossaryLink> ={' '}
+                  <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence{' '}
+                  <GlossaryLink term="rho">ρ</GlossaryLink> ={' '}
                   <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
                   its own price level. In “Real” mode bands are deflated by each path's own cumulative
                   inflation, not a single deterministic deflator. Deterministic charts use a conservative
@@ -628,7 +631,10 @@ export function VisualsView() {
             <strong style={{ color: 'var(--ink-2)' }}>What varies in simulations</strong>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Monte Carlo</strong> rolls a new random annual{' '}
+                <strong style={{ color: 'var(--ink)' }}>
+                  <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
+                </strong>{' '}
+                rolls a new random annual{' '}
                 return each year around your weighted-average product return until retirement; optional
                 crisis years use fixed shocks instead.
               </li>

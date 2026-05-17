@@ -991,6 +991,21 @@ body {
   font-weight: 500;
 }
 
+.info-pop-body .glossary-link,
+.assumptions-list .glossary-link,
+.mc-meta .glossary-link {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--terracotta) 45%, transparent);
+  text-underline-offset: 2px;
+}
+
+.info-pop-body .glossary-link:hover,
+.assumptions-list .glossary-link:hover,
+.mc-meta .glossary-link:hover {
+  text-decoration-color: var(--terracotta);
+}
+
 /* Crisis panel */
 .mc-meta {
   display: grid;

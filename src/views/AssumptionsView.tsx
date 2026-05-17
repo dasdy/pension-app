@@ -1,3 +1,4 @@
+import { GlossaryLink } from '../components/GlossaryLink'
 import { getCountry } from '../lib/countries'
 import { useAppStore } from '../store/useAppStore'
 
@@ -53,7 +54,8 @@ export function AssumptionsView() {
             panel for the exact rule.
           </li>
           <li>
-            Product-level deduction caps and tax rules are explained in the UI notes. They are{' '}
+            Product-level deduction <GlossaryLink term="cap">caps</GlossaryLink> and tax rules are
+            explained in the UI notes. They are{' '}
             <strong>not</strong> enforced in the projection math — you remain responsible for
             staying within real limits.
           </li>
@@ -78,31 +80,42 @@ export function AssumptionsView() {
         </h2>
         <ul className="assumptions-list">
           <li>
-            Some products (e.g. foreign brokerage in Ukraine) support <strong>FX-adjusted returns</strong>:
-            you enter a foreign-currency asset return and UAH/USD drift (linked to your inflation
-            slider by default). The engine uses nominal ₴ return (1 + asset) × (1 + FX) − 1. Other
+            Some products (e.g. foreign brokerage in Ukraine) support{' '}
+            <strong>
+              <GlossaryLink term="fx">FX</GlossaryLink>-adjusted returns
+            </strong>
+            : you enter a foreign-currency asset return and UAH/USD drift (linked to your inflation
+            slider by default). The engine uses nominal ₴ return (1 + asset) × (1 +{' '}
+            <GlossaryLink term="fx">FX</GlossaryLink>) − 1. Other
             products use a single fixed annual return you enter directly.
           </li>
           <li>
             During working life, each product&apos;s return compounds year after year at that
             effective rate. The main dashboard path is deterministic; the Visuals tab
-            can run a <strong>Monte Carlo</strong> exercise on a simplified combined balance with
+            can run a <strong><GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink></strong>{' '}
+            exercise on a simplified combined balance with
             random yearly returns (see the simulations info popover) — that still does not capture
             every real-world path dependency or sequence-of-returns detail in the headline numbers.
           </li>
           <li>
             After retirement, <strong>return during retirement</strong> is one annual rate applied
-            consistently while you draw down. There is no built-in glide path that automatically
+            consistently while you draw down. There is no built-in{' '}
+            <GlossaryLink term="glidepath">glide path</GlossaryLink> that automatically
             shifts from equities to bonds over time — you choose a conservative or aggressive rate to
             reflect how you invest in drawdown.
           </li>
           <li>
             <strong>Inflation</strong> is a single annual rate (your slider). We do not model different
             inflation rates for rent, healthcare, care costs, or food versus the general consumer basket.
-            In Inputs §5 you can turn on <strong>Model inflation volatility (AR(1))</strong>: Monte Carlo
-            then randomises yearly inflation around that mean; deterministic Dashboard and chart paths use
-            a conservative rate (mean + half the country's σ). With volatility off, the slider rate applies
-            everywhere including Monte Carlo.
+            In Inputs §5 you can turn on{' '}
+            <strong>
+              Model inflation volatility (<GlossaryLink term="ar1">AR(1)</GlossaryLink>)
+            </strong>
+            : <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> then randomises yearly
+            inflation around that mean; deterministic Dashboard and chart paths use a conservative rate
+            (mean + half the country&apos;s <GlossaryLink term="sigma">σ</GlossaryLink>). With volatility
+            off, the slider rate applies everywhere including{' '}
+            <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>.
           </li>
           <li>
             In <strong>real (today's {symbol})</strong> mode, balances and draws are deflated using
@@ -111,7 +124,8 @@ export function AssumptionsView() {
             retirement by the same inflation factor.
           </li>
           <li>
-            Drawdown uses a level monthly annuity-style withdrawal: the portfolio at retirement is
+            Drawdown uses a level monthly <GlossaryLink term="annuity">annuity-style</GlossaryLink>{' '}
+            withdrawal: the portfolio at retirement is
             converted to a steady monthly payment via standard amortisation maths, and remaining
             balances earn the retirement return each period. That assumes smooth draws and steady
             returns, not lumpy spending or cash buffers earning zero.
@@ -160,13 +174,15 @@ export function AssumptionsView() {
           </li>
           <li>
             Product state subsidies and employer matches (where the active country profile defines
-            them) are added on top of your monthly figure. Any caps or thresholds are encoded in
+            them) are added on top of your monthly figure. Any <GlossaryLink term="cap">caps</GlossaryLink>{' '}
+            or thresholds are encoded in
             the product's bonus formula — see the product's info popover for the rule.
           </li>
           <li>
             All product pots belong to one plan. They grow at the return you assign per product,
             and at retirement the portfolio is treated as a single pool for sizing the
-            annuity-style draw, with tax taken product by product on each product's share.
+            <GlossaryLink term="annuity">annuity-style</GlossaryLink> draw, with tax taken product by
+            product on each product&apos;s share.
           </li>
         </ul>
       </section>
