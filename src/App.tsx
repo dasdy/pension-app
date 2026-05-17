@@ -1,10 +1,15 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { TopBar } from './components/layout/TopBar'
-import { AssumptionsView } from './views/AssumptionsView'
 import { DashboardView } from './views/DashboardView'
-import { FaqView } from './views/FaqView'
-import { VisualsView } from './views/VisualsView'
 import { useAppStore } from './store/useAppStore'
+
+const VisualsView = lazy(() =>
+  import('./views/VisualsView').then((m) => ({ default: m.VisualsView })),
+)
+const AssumptionsView = lazy(() =>
+  import('./views/AssumptionsView').then((m) => ({ default: m.AssumptionsView })),
+)
+const FaqView = lazy(() => import('./views/FaqView').then((m) => ({ default: m.FaqView })))
 
 const TAB_TITLES: Record<string, string> = {
   dashboard: 'Dashboard',
@@ -26,9 +31,11 @@ export default function App() {
       <TopBar />
       <div className="app-main">
         {activeTab === 'dashboard' && <DashboardView />}
-        {activeTab === 'visuals' && <VisualsView />}
-        {activeTab === 'assumptions' && <AssumptionsView />}
-        {activeTab === 'faq' && <FaqView />}
+        <Suspense fallback={<div className="view-wrap" aria-busy="true" />}>
+          {activeTab === 'visuals' && <VisualsView />}
+          {activeTab === 'assumptions' && <AssumptionsView />}
+          {activeTab === 'faq' && <FaqView />}
+        </Suspense>
       </div>
     </div>
   )

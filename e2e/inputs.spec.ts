@@ -6,7 +6,7 @@ test('changing a product monthly contribution updates the portfolio KPI', async 
   // "Portfolio at retirement" sits in a KPI block — grab its numeric sibling.
   const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
   await expect(portfolioLabel).toBeVisible()
-  const portfolioValue = portfolioLabel.locator('xpath=following-sibling::div[1]')
+  const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
   const before = (await portfolioValue.textContent())?.trim() ?? ''
 
   // Bump the first compare-card monthly contribution.

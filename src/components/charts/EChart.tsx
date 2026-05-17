@@ -1,5 +1,6 @@
-import ReactECharts from 'echarts-for-react'
+import ReactEChartsCore from 'echarts-for-react/esm/core'
 import type { EChartsOption } from 'echarts'
+import echarts from '../../lib/echartsCore'
 
 interface EChartProps {
   option: EChartsOption
@@ -9,7 +10,8 @@ interface EChartProps {
 
 export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
   return (
-    <ReactECharts
+    <ReactEChartsCore
+      echarts={echarts}
       option={option}
       style={{ height, width: '100%' }}
       opts={{ renderer: 'svg' }}
