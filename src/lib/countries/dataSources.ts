@@ -512,6 +512,11 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
           label: 'Belastingdienst — Income tax brackets',
           url: 'https://www.belastingdienst.nl/wps/wcm/connect/en/individuals',
         },
+        {
+          label: 'Belastingdienst — Most important rates, amounts and percentages 2025',
+          url: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2025/most-important-rates-amounts-percentages-2025',
+          note: 'Canonical 2025 Box 1 brackets, algemene heffingskorting and arbeidskorting maxima plus their phase-out parameters — the source for the bundled NL net-salary model.',
+        },
       ],
     },
     {
@@ -641,6 +646,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
           url: 'https://www.portaldasfinancas.gov.pt/',
           note: 'IRS brackets and social-security contribution rates (TSU).',
         },
+        {
+          label: 'Portal das Finanças — Artigo 68.º do CIRS (bracket table)',
+          url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx',
+          note: 'Statutory IRS bracket schedule — source for the 2025 ceilings and rates (13% / 16.5% / 22% / 25% / 32% / 35.5% / 43.5% / 45% / 48%).',
+        },
+        {
+          label: 'Portal das Finanças — IRS-Jovem 2025 folheto',
+          url: 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Folheto_IRS_jovem_2025.pdf',
+          note: 'Official 2025 guide: relief tiers (100% year 1 → 25% years 8–10), 55× IAS annual cap, eligibility for under-35s on category A/B income.',
+        },
       ],
     },
     {
@@ -760,8 +775,9 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       title: 'Tax & payroll',
       sources: [
         {
-          label: 'Porezna uprava — Income tax',
-          url: 'https://www.porezna-uprava.hr/en/',
+          label: 'Porezna uprava — Income tax (general rules and rates)',
+          url: 'https://porezna-uprava.gov.hr/en/income-t-ax-information-on-the-general-rules-rates-taxpayer-and-submitting-annual-income-tax-return/7322',
+          note: 'Bracket schedule (lower / higher rate up to and above €60 000/yr), €600/mo personal allowance, mandatory pension 20%, and the municipal-surtax rates that vary the headline lower-band figure (Zagreb 23%, smaller towns lower).',
         },
       ],
     },

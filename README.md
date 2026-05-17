@@ -1,15 +1,16 @@
-# Czech Pension Calculator
+# Small Pension Calculator
 
-A personal retirement projection UI for Czech savings products (**DIP**, **DPS**, brokerage equities, building savings **stavební spoření**, life insurance wrappers, deposits). Numbers are projections from your inputs—including inflation, assumed returns, and state pension—with **deterministic paths** on the Dashboard and richer stress / sensitivity tooling on Visuals.
+A personal retirement projection UI covering multiple country regimes (Canada, Czech Republic, Croatia, Netherlands, Poland, Portugal, Spain, Ukraine, United Kingdom, United States). Pick a country and the calculator wires up its local products (e.g. **DIP** / **DPS** / **stavební spoření** for CZ, **ISA** / **SIPP** for UK, **IKE** / **IKZE** for PL, **НПФ** for UA, generic brokerage equities everywhere), payroll model, and individual-contractor regime where one exists (**OSVČ**, **ФОП**, UK sole trader, …). Numbers are projections from your inputs — including inflation, assumed returns, and state pension — with **deterministic paths** on the Dashboard and richer stress / sensitivity tooling on Visuals.
 
 **This app is educational, not financial or tax advice.** Read the Assumptions tab before relying on outputs.
 
 ## Features
 
-- **Dashboard** — live inputs sidebar, KPI summary (portfolio / state pension split), breakdown by product, product comparison with “best efficiency” highlight.
+- **Dashboard** — country selector, live inputs sidebar, KPI summary (portfolio / state pension split), breakdown by product, product comparison with “best efficiency” highlight.
 - **Visuals** — charts (stacked trajectory, gauges, waterfalls, roadmap, Monte Carlo with crisis presets, tornado sensitivities), money-flow Sankey, and more detail on drawdown maths.
-- **Assumptions** — what is and is not modelled for a single household in Czech Kč context.
-- **Real vs nominal** — toggle headline figures between “today’s Kč” and “future Kč at retirement”; settings persist locally (`localStorage`).
+- **Assumptions** — what is and is not modelled for a single household in the selected country.
+- **FAQ** — privacy notes and per-country data-source references for the bundled defaults.
+- **Real vs nominal** — toggle headline figures between “today’s money” and “future money at retirement”; settings (country, inputs, toggles) persist locally (`localStorage`).
 
 ## Screenshots
 
@@ -53,10 +54,11 @@ BASE_URL=http://localhost:5173/ npm run screenshots:chrome
 
 ## Tech stack
 
-- [React](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
+- [React](https://react.dev/) 19 + [TypeScript](https://www.typescriptlang.org/)
 - [Vite](https://vitejs.dev/)
 - [Zustand](https://docs.pmnd.rs/zustand) (persisted store)
 - [Apache ECharts](https://echarts.apache.org/) via `echarts-for-react`
+- [Playwright](https://playwright.dev/) for end-to-end tests + screenshots
 - Fonts: Inter, JetBrains Mono, Caveat ([Fontsource](https://fontsource.org/))
 
 ## Development
@@ -67,9 +69,10 @@ npm run dev
 ```
 
 ```bash
-npm run build       # production build
-npm run preview     # preview build
+npm run build       # tsc -b && vite build
+npm run preview     # preview production build
 npm run test        # vitest unit tests (calc helpers)
+npm run test:e2e    # Playwright end-to-end suite (auto-starts Vite)
 npm run lint
 ```
 

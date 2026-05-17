@@ -8,42 +8,82 @@ import {
 } from './_eu'
 import type { CountryProfile } from './types'
 
-// Simplified Dutch payroll → net. Income tax + national insurance premiums are
-// bundled in the "loonbelasting" up to the second-bracket threshold; above that
-// it's pure income tax. 2025 stylised rates:
-//   - Bracket 1: 35.82% on first €38 441/yr (≈ €3 203/mo) — bundled IB + NI premiums
+// Dutch payroll → net. Income tax + national insurance premiums are bundled in
+// the "loonbelasting" up to the bracket-2 threshold; above that it's pure
+// income tax. 2025 statutory rates and credit phase-outs:
+//   - Bracket 1: 35.82% on first €38 441/yr (≈ €3 203/mo)
 //   - Bracket 2: 37.48% up to €76 817/yr (≈ €6 401/mo)
 //   - Bracket 3: 49.50% above
-// Tax credits applied as a combined monthly flat: heffingskorting (~€280/mo) +
-// arbeidskorting (~€460/mo at the median) ≈ €740/mo. Not statutory-complete.
+// Credits modelled as 2025 piecewise functions (vs the old flat €740/mo):
+//   - Algemene heffingskorting: max €3 362/yr, tapers at 6.337% above €28 406
+//   - Arbeidskorting: 4-segment ramp peaking at ~€5 599/yr around €43k,
+//     tapering at 6.51% to zero by ~€129k. Not available to ZZP.
 const NL_BRACKET_1 = 3_203
 const NL_BRACKET_2 = 6_401
 const NL_RATE_1 = 0.3582
 const NL_RATE_2 = 0.3748
 const NL_RATE_3 = 0.495
-const NL_MONTHLY_CREDITS = 740
+
+// Algemene heffingskorting 2025 (annual, recomputed monthly).
+const NL_AHK_MAX_YEARLY = 3_362
+const NL_AHK_TAPER_START_YEARLY = 28_406
+const NL_AHK_TAPER_RATE = 0.06337
+
+function algemeneHeffingskortingMonthly(grossMonthly: number): number {
+  const yearly = Math.max(0, grossMonthly) * 12
+  if (yearly <= NL_AHK_TAPER_START_YEARLY) return NL_AHK_MAX_YEARLY / 12
+  const taper = (yearly - NL_AHK_TAPER_START_YEARLY) * NL_AHK_TAPER_RATE
+  return Math.max(0, NL_AHK_MAX_YEARLY - taper) / 12
+}
+
+// Arbeidskorting 2025 (annual labour income → annual credit, then /12).
+const NL_AK_KNOT_1 = 12_169 // 8.053% ramp up to here
+const NL_AK_KNOT_2 = 26_288 // +30.030% ramp
+const NL_AK_KNOT_3 = 43_071 // +2.258% ramp to peak
+const NL_AK_TAPER_END = 129_078 // taper to zero
+const NL_AK_RAMP_1 = 0.08053
+const NL_AK_RAMP_2 = 0.30030
+const NL_AK_RAMP_3 = 0.02258
+const NL_AK_TAPER = 0.0651
+const NL_AK_VALUE_1 = NL_AK_KNOT_1 * NL_AK_RAMP_1
+const NL_AK_VALUE_2 = NL_AK_VALUE_1 + (NL_AK_KNOT_2 - NL_AK_KNOT_1) * NL_AK_RAMP_2
+const NL_AK_PEAK = NL_AK_VALUE_2 + (NL_AK_KNOT_3 - NL_AK_KNOT_2) * NL_AK_RAMP_3
+
+function arbeidskortingMonthly(labourMonthly: number): number {
+  const yearly = Math.max(0, labourMonthly) * 12
+  let credit: number
+  if (yearly <= NL_AK_KNOT_1) credit = yearly * NL_AK_RAMP_1
+  else if (yearly <= NL_AK_KNOT_2) credit = NL_AK_VALUE_1 + (yearly - NL_AK_KNOT_1) * NL_AK_RAMP_2
+  else if (yearly <= NL_AK_KNOT_3) credit = NL_AK_VALUE_2 + (yearly - NL_AK_KNOT_2) * NL_AK_RAMP_3
+  else if (yearly <= NL_AK_TAPER_END) credit = NL_AK_PEAK - (yearly - NL_AK_KNOT_3) * NL_AK_TAPER
+  else credit = 0
+  return Math.max(0, credit) / 12
+}
+
+function box1TaxMonthly(taxable: number): number {
+  if (taxable <= NL_BRACKET_1) return taxable * NL_RATE_1
+  if (taxable <= NL_BRACKET_2) {
+    return NL_BRACKET_1 * NL_RATE_1 + (taxable - NL_BRACKET_1) * NL_RATE_2
+  }
+  return (
+    NL_BRACKET_1 * NL_RATE_1 +
+    (NL_BRACKET_2 - NL_BRACKET_1) * NL_RATE_2 +
+    (taxable - NL_BRACKET_2) * NL_RATE_3
+  )
+}
 
 function netSalaryNl(gross: number): number {
   if (gross <= 0) return 0
-  let tax: number
-  if (gross <= NL_BRACKET_1) {
-    tax = gross * NL_RATE_1
-  } else if (gross <= NL_BRACKET_2) {
-    tax = NL_BRACKET_1 * NL_RATE_1 + (gross - NL_BRACKET_1) * NL_RATE_2
-  } else {
-    tax =
-      NL_BRACKET_1 * NL_RATE_1 +
-      (NL_BRACKET_2 - NL_BRACKET_1) * NL_RATE_2 +
-      (gross - NL_BRACKET_2) * NL_RATE_3
-  }
-  tax = Math.max(0, tax - NL_MONTHLY_CREDITS)
+  const credits = algemeneHeffingskortingMonthly(gross) + arbeidskortingMonthly(gross)
+  const tax = Math.max(0, box1TaxMonthly(gross) - credits)
   return Math.max(0, gross - tax)
 }
 
 // Stylised ZZP (self-employed) regime. Revenue is taken as monthly invoice.
 // Approximations: zelfstandigenaftrek €2 470/yr deduction (≈ €206/mo);
 // MKB-winstvrijstelling 12.7% of profit; Zvw 5.32% on profit up to ~€71k/yr.
-// Then income-tax brackets above.
+// Then income-tax brackets above. Heffingskorting available; arbeidskorting
+// not (it requires labour income, not winst uit onderneming).
 const NL_ZZP_DEDUCTION_MONTHLY = 206
 const NL_ZZP_MKB_VRIJSTELLING = 0.127
 const NL_ZVW_RATE = 0.0532
@@ -54,20 +94,7 @@ function netSalaryNlZzp(gross: number): number {
   const profit = Math.max(0, gross - NL_ZZP_DEDUCTION_MONTHLY)
   const zvw = Math.min(profit, NL_ZVW_BASE_CAP_MONTHLY) * NL_ZVW_RATE
   const taxable = profit * (1 - NL_ZZP_MKB_VRIJSTELLING)
-  // Apply same bracket schedule as employee, minus the labour credit (only
-  // available to employees) — heffingskorting only.
-  let tax: number
-  if (taxable <= NL_BRACKET_1) {
-    tax = taxable * NL_RATE_1
-  } else if (taxable <= NL_BRACKET_2) {
-    tax = NL_BRACKET_1 * NL_RATE_1 + (taxable - NL_BRACKET_1) * NL_RATE_2
-  } else {
-    tax =
-      NL_BRACKET_1 * NL_RATE_1 +
-      (NL_BRACKET_2 - NL_BRACKET_1) * NL_RATE_2 +
-      (taxable - NL_BRACKET_2) * NL_RATE_3
-  }
-  tax = Math.max(0, tax - 280) // only heffingskorting, no arbeidskorting
+  const tax = Math.max(0, box1TaxMonthly(taxable) - algemeneHeffingskortingMonthly(taxable))
   return Math.max(0, gross - zvw - tax)
 }
 
@@ -93,7 +120,7 @@ export const nl: CountryProfile = {
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
   payrollBreakdownNote:
-    `${gl('ib')} + ${gl('ni')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} + ${gl('arbeidskorting')} ≈ €740/mo`,
+    `${gl('ib')} + ${gl('ni')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} (max €280/mo) + ${gl('arbeidskorting')} (max €467/mo, both phase out)`,
   contractor: {
     checkboxLabel: 'Working as ZZP (self-employed)',
     modes: [

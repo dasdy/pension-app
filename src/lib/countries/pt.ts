@@ -8,27 +8,30 @@ import {
 } from './_eu'
 import type { CountryProfile } from './types'
 
-// Simplified Portuguese payroll → net. 2025 stylised:
+// Portuguese payroll → net. 2025 statutory rates (OE 2025 reform):
 //   - Employee social security (Segurança Social): 11% of gross
-//   - IRS progressive (9 brackets, stylised monthly ceilings):
-//       13.25% to €679, 18% to €1 029, 23% to €1 423, 26% to €1 836,
-//       32.75% to €2 360, 37% to €3 067, 43.5% to €6 678, 45% to €17 925,
-//       48% above
+//   - IRS progressive 9-bracket schedule (annual taxable, /12 for monthly):
+//       13.0% to €8 059, 16.5% to €12 160, 22.0% to €17 233, 25.0% to €22 306,
+//       32.0% to €28 400, 35.5% to €41 629, 43.5% to €44 987, 45.0% to €83 696,
+//       48.0% above. Rates in brackets 1–6 cut vs 2024 (OE2025 art. 99-A).
 //   - Personal deduction modelled as a flat €100/mo for the median earner.
 //     (Statutory mínimo de existência is more complex.)
 const PT_SS_RATE = 0.11
 const PT_PERSONAL_CREDIT_MONTHLY = 100
 const PT_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
-  { ceiling: 679, rate: 0.1325 },
-  { ceiling: 1_029, rate: 0.18 },
-  { ceiling: 1_423, rate: 0.23 },
-  { ceiling: 1_836, rate: 0.26 },
-  { ceiling: 2_360, rate: 0.3275 },
-  { ceiling: 3_067, rate: 0.37 },
-  { ceiling: 6_678, rate: 0.435 },
-  { ceiling: 17_925, rate: 0.45 },
+  { ceiling: 8_059 / 12, rate: 0.13 },
+  { ceiling: 12_160 / 12, rate: 0.165 },
+  { ceiling: 17_233 / 12, rate: 0.22 },
+  { ceiling: 22_306 / 12, rate: 0.25 },
+  { ceiling: 28_400 / 12, rate: 0.32 },
+  { ceiling: 41_629 / 12, rate: 0.355 },
+  { ceiling: 44_987 / 12, rate: 0.435 },
+  { ceiling: 83_696 / 12, rate: 0.45 },
   { ceiling: Infinity, rate: 0.48 },
 ]
+// IRS-Jovem 2025: exempts a fraction of labour income (cap 55× IAS).
+// IAS 2025 = €522.50, so the annual ceiling is €28 737.50 (≈ €2 394.79/mo).
+const PT_JOVEM_CAP_MONTHLY = (55 * 522.5) / 12
 
 function irsMonthly(taxable: number): number {
   let tax = 0
@@ -65,6 +68,21 @@ function netSalaryPtSimplificado(gross: number): number {
   return Math.max(0, gross - ss - tax)
 }
 
+// IRS-Jovem (2025): under-35s in their first 10 years of work get a tiered IRS
+// reduction on labour income (categoria A or B), capped at 55× IAS/yr. We model
+// it by exempting `min(labour, cap) × reliefFraction` from the IRS taxable base.
+// This is an approximation — strict rule is "isento com englobamento" (still
+// counts for marginal rate determination). Effective net is within ~1–2pp.
+function netSalaryPtJovem(gross: number, reliefFraction: number): number {
+  if (gross <= 0) return 0
+  const ss = gross * PT_SS_RATE
+  const taxableBase = Math.max(0, gross - ss)
+  const exempt = Math.min(taxableBase, PT_JOVEM_CAP_MONTHLY) * reliefFraction
+  const taxAfterRelief = Math.max(0, taxableBase - exempt)
+  const tax = Math.max(0, irsMonthly(taxAfterRelief) - PT_PERSONAL_CREDIT_MONTHLY)
+  return Math.max(0, gross - ss - tax)
+}
+
 export const pt: CountryProfile = {
   id: 'pt',
   name: 'Portugal',
@@ -81,15 +99,39 @@ export const pt: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryPt,
-  payrollBreakdownNote: `social security 11% · ${gl('irs')} 13.25%–48% (9 brackets) · stylised €100/mo credit`,
+  payrollBreakdownNote: `social security 11% · ${gl('irs')} 13%–48% (9 brackets, 2025) · stylised €100/mo credit`,
   contractor: {
-    checkboxLabel: 'Working as recibos verdes (self-employed)',
+    checkboxLabel: 'Self-employed or IRS-Jovem (special regime)',
     modes: [
       {
         key: 'simplificado',
-        label: 'Regime simplificado — categoria B',
+        label: 'Recibos verdes — regime simplificado (cat. B)',
         netSalary: netSalaryPtSimplificado,
         breakdownNote: `75% of revenue taxable · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
+      },
+      {
+        key: 'jovem-y1',
+        label: 'IRS-Jovem — year 1 (100% relief)',
+        netSalary: (g) => netSalaryPtJovem(g, 1.0),
+        breakdownNote: `100% ${gl('irs')} relief on labour income up to 55× IAS (~€28 738/yr) · SS 11%`,
+      },
+      {
+        key: 'jovem-y2-4',
+        label: 'IRS-Jovem — years 2–4 (75% relief)',
+        netSalary: (g) => netSalaryPtJovem(g, 0.75),
+        breakdownNote: `75% ${gl('irs')} relief on labour income up to 55× IAS · SS 11%`,
+      },
+      {
+        key: 'jovem-y5-7',
+        label: 'IRS-Jovem — years 5–7 (50% relief)',
+        netSalary: (g) => netSalaryPtJovem(g, 0.5),
+        breakdownNote: `50% ${gl('irs')} relief on labour income up to 55× IAS · SS 11%`,
+      },
+      {
+        key: 'jovem-y8-10',
+        label: 'IRS-Jovem — years 8–10 (25% relief)',
+        netSalary: (g) => netSalaryPtJovem(g, 0.25),
+        breakdownNote: `25% ${gl('irs')} relief on labour income up to 55× IAS · SS 11%`,
       },
     ],
   },

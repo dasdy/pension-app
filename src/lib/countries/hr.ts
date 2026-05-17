@@ -10,18 +10,18 @@ import type { CountryProfile } from './types'
 
 // Simplified Croatian payroll → net. Croatia adopted the euro on 2023-01-01.
 // 2024 reform: progressive surtax (prirez) replaced by municipal income-tax
-// rate, which varies; this uses the city of Zagreb 2024–25 schedule.
+// rate, which varies; this uses the city of Zagreb 2025 schedule.
 //   - Pension contributions (mirovinski doprinos): 20% of gross, paid by
 //     employee. Of that, 15% to pillar I (state), 5% to pillar II (mandatory
 //     funded). Health insurance 16.5% is paid by the employer on top — not from
 //     gross — and is NOT modelled here.
-//   - Personal allowance (osobni odbitak): €560/mo
-//   - Income tax (Zagreb rates 2024): 23% up to €4 200/mo taxable, 35% above.
+//   - Personal allowance (osobni odbitak): €600/mo (raised from €560 in 2025)
+//   - Income tax (Zagreb rates 2025): 23% up to €5 000/mo taxable, 35% above.
 const HR_PENSION_RATE = 0.2
-const HR_PERSONAL_ALLOWANCE = 560
+const HR_PERSONAL_ALLOWANCE = 600
 const HR_LOWER_RATE = 0.23
 const HR_UPPER_RATE = 0.35
-const HR_BRACKET_CEILING = 4_200
+const HR_BRACKET_CEILING = 5_000
 
 function netSalaryHr(gross: number): number {
   if (gross <= 0) return 0
@@ -71,7 +71,7 @@ export const hr: CountryProfile = {
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryHr,
   payrollBreakdownNote:
-    `pension 20% (${gl('croatianPensionPillars')}) · income tax 23%/35% · personal allowance €560/mo`,
+    `pension 20% (${gl('croatianPensionPillars')}) · income tax 23%/35% · personal allowance €600/mo`,
   contractor: {
     checkboxLabel: 'Working as paušalni obrt (self-employed)',
     modes: [

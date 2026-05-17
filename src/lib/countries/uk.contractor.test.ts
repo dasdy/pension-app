@@ -30,12 +30,13 @@ describe('UK sole trader', () => {
     expect(soleTrader.netSalary(5_000)).toBeCloseTo(3_842.59, 2)
   })
 
-  it('applies the 45% additional rate above £125 140/yr', () => {
-    // 12000/mo (144k/yr). Crosses additional-rate threshold at 10 428.33/mo.
-    // Basic 628.30 + higher 2495.73 + additional 707.25 = 3831.28 tax
-    // NI: 3141.5 × 0.06 + 7811 × 0.02 = 188.49 + 156.22 = 344.71
-    // Net 12000 - 3831.28 - 344.71 = 7824.01
-    expect(soleTrader.netSalary(12_000)).toBeCloseTo(7_824.01, 2)
+  it('applies the 45% additional rate above £125 140/yr with PA fully tapered', () => {
+    // 12000/mo (144k/yr). PA tapers fully out above £125 140 → tax from £0.
+    // Basic 4189 × 0.20 = 837.80
+    // Higher (10 428.33 − 4189) × 0.40 = 2 495.73
+    // Additional (12000 − 10 428.33) × 0.45 = 707.25
+    // Total tax 4 040.78; NI 344.71 → net 7 614.51
+    expect(soleTrader.netSalary(12_000)).toBeCloseTo(7_614.51, 2)
   })
 
   it('saves ~2pp of NI vs the employee path on the basic band', () => {

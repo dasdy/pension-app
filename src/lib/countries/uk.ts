@@ -1,13 +1,16 @@
 import { gl } from '../glossary'
 import type { CountryProfile } from './types'
 
-// Simplified UK payroll → net (PAYE + NI). Not statutory-complete — covers the common bands only.
-// Annual personal allowance £12 570; basic rate 20% up to £50 270; higher rate 40% above.
-// NI: 8% between primary threshold (£12 570) and upper earnings limit (£50 270); 2% above.
-// Numbers tuned for UI defaults — review before treating as advice.
+// UK payroll → net (PAYE + NI). Covers all three income-tax bands plus the
+// personal-allowance taper above £100k/yr. Not statutory-complete: ignores
+// student loan, salary sacrifice, marriage allowance, Scottish bands.
+// Personal allowance £12 570/yr; basic 20% up to £50 270; higher 40% to
+// £125 140; additional 45% above. PA tapers £1 per £2 over £100 000/yr.
+// NI: 8% between primary threshold (£12 570) and UEL (£50 270); 2% above.
 const PA_MONTHLY = 1_047.5 // £12 570 / 12
 const UEL_MONTHLY = 4_189 // £50 270 / 12
-const ADDITIONAL_RATE_MONTHLY = 10_428.33 // £125 140 / 12 (additional-rate threshold)
+const ADDITIONAL_RATE_MONTHLY = 10_428.33 // £125 140 / 12
+const PA_TAPER_START_MONTHLY = 8_333.33 // £100 000 / 12 — PA starts shrinking
 const TAX_BASIC = 0.2
 const TAX_HIGHER = 0.4
 const TAX_ADDITIONAL = 0.45
@@ -19,16 +22,34 @@ const NI_UPPER = 0.02
 const NI_CLASS4_MAIN = 0.06
 const NI_CLASS4_UPPER = 0.02
 
+/** Effective monthly personal allowance after the £100k/yr taper. */
+function effectivePaMonthly(gross: number): number {
+  if (gross <= PA_TAPER_START_MONTHLY) return PA_MONTHLY
+  const taper = (gross - PA_TAPER_START_MONTHLY) * 0.5
+  return Math.max(0, PA_MONTHLY - taper)
+}
+
+/** Progressive UK income tax across basic / higher / additional bands. */
+function incomeTaxUk(gross: number, pa: number): number {
+  if (gross <= pa) return 0
+  let tax = 0
+  const basicBand = Math.min(gross, UEL_MONTHLY) - pa
+  if (basicBand > 0) tax += basicBand * TAX_BASIC
+  if (gross > UEL_MONTHLY) {
+    const higherBand = Math.min(gross, ADDITIONAL_RATE_MONTHLY) - UEL_MONTHLY
+    tax += higherBand * TAX_HIGHER
+    if (gross > ADDITIONAL_RATE_MONTHLY) {
+      tax += (gross - ADDITIONAL_RATE_MONTHLY) * TAX_ADDITIONAL
+    }
+  }
+  return tax
+}
+
 function netSalaryUk(gross: number): number {
   if (gross <= 0) return 0
-  // Income tax
-  let tax = 0
-  if (gross > PA_MONTHLY) {
-    const basicBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
-    tax += basicBand * TAX_BASIC
-    if (gross > UEL_MONTHLY) tax += (gross - UEL_MONTHLY) * TAX_HIGHER
-  }
-  // National Insurance
+  const pa = effectivePaMonthly(gross)
+  const tax = incomeTaxUk(gross, pa)
+  // NI uses the fixed £12 570 primary threshold regardless of the PA taper.
   let ni = 0
   if (gross > PA_MONTHLY) {
     const mainBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
@@ -40,21 +61,11 @@ function netSalaryUk(gross: number): number {
 
 // Stylised sole-trader regime. Treats the salary input as monthly profit (no
 // expense deduction — same simplification as the employee model treats gross).
-// Income tax brackets: 20% / 40% / 45% with personal allowance £12 570/yr.
-// Class 4 NI replaces employee NI: 6% / 2%.
+// Same PA taper applies; Class 4 NI replaces employee NI at 6% / 2%.
 function netSoleTrader(gross: number): number {
   if (gross <= 0) return 0
-  let tax = 0
-  if (gross > PA_MONTHLY) {
-    const basicBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
-    tax += basicBand * TAX_BASIC
-    if (gross > UEL_MONTHLY) {
-      const higherBand = Math.min(gross, ADDITIONAL_RATE_MONTHLY) - UEL_MONTHLY
-      tax += higherBand * TAX_HIGHER
-      if (gross > ADDITIONAL_RATE_MONTHLY)
-        tax += (gross - ADDITIONAL_RATE_MONTHLY) * TAX_ADDITIONAL
-    }
-  }
+  const pa = effectivePaMonthly(gross)
+  const tax = incomeTaxUk(gross, pa)
   let ni = 0
   if (gross > PA_MONTHLY) {
     const mainBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
@@ -95,7 +106,7 @@ export const uk: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
-  payrollBreakdownNote: `income tax 20%/40% · ${gl('ni')} 8%/2% · personal allowance £12 570/yr`,
+  payrollBreakdownNote: `income tax 20%/40%/45% · ${gl('ni')} 8%/2% · personal allowance £12 570/yr (tapered above £100k)`,
   contractor: {
     checkboxLabel: 'Working as a sole trader (self-employed)',
     modes: [
@@ -103,7 +114,7 @@ export const uk: CountryProfile = {
         key: 'sole-trader',
         label: 'Sole trader — income tax + Class 4 NI',
         netSalary: netSoleTrader,
-        breakdownNote: `income tax 20%/40%/45% · Class 4 ${gl('ni')} 6%/2% · personal allowance £12 570/yr`,
+        breakdownNote: `income tax 20%/40%/45% · Class 4 ${gl('ni')} 6%/2% · personal allowance £12 570/yr (tapered above £100k)`,
       },
     ],
   },
