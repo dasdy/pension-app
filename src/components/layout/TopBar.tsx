@@ -1,5 +1,5 @@
 import { RealToggle } from "../inputs/RealToggle";
-import { COUNTRIES, getCountry } from "../../lib/countries";
+import { COUNTRIES } from "../../lib/countries";
 import { useAppStore } from "../../store/useAppStore";
 
 export function TopBar() {
@@ -8,7 +8,6 @@ export function TopBar() {
   const reset = useAppStore((s) => s.reset);
   const countryId = useAppStore((s) => s.countryId);
   const setCountry = useAppStore((s) => s.setCountry);
-  const country = getCountry(countryId);
 
   return (
     <header className="topbar">

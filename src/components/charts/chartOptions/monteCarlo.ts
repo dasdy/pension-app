@@ -27,7 +27,38 @@ export function monteCarloOption(
     grid: { left: 56, right: 72, top: 24, bottom: GRID_BOTTOM_LEGEND },
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (v) => fmt.moneyShort(Number(v), currency),
+      formatter: (raw) => {
+        const params = (Array.isArray(raw) ? raw : [raw]) as Array<{
+          dataIndex: number
+          seriesName?: string
+          value?: unknown
+          color?: string
+        }>
+        if (!params.length) return ''
+        const idx = params[0].dataIndex
+        const b = bands[idx]
+        if (!b) return ''
+        const visible = new Set(params.map((p) => p.seriesName))
+        const m = (v: number) => fmt.moneyShort(v, currency)
+        const swatch = (color: string) =>
+          `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:8px;vertical-align:middle"></span>`
+        const row = (color: string, label: string, value: string) =>
+          `<div style="display:flex;align-items:center;justify-content:space-between;gap:24px;line-height:1.6"><span>${swatch(color)}${label}</span><b>${value}</b></div>`
+        const lines: string[] = [`<div style="margin-bottom:4px">${b.age}</div>`]
+        if (visible.has('P05–P95'))
+          lines.push(row('rgba(74,107,138,0.55)', 'P05–P95', `${m(b.p05)} – ${m(b.p95)}`))
+        if (visible.has('P25–P75'))
+          lines.push(row('rgba(74,107,138,0.85)', 'P25–P75', `${m(b.p25)} – ${m(b.p75)}`))
+        const median = params.find((p) => p.seriesName === 'Median')
+        if (median) lines.push(row(median.color ?? '#4a6b8a', 'Median', m(b.p50)))
+        const determ = params.find((p) => p.seriesName === 'Deterministic')
+        if (determ) {
+          const v = Number(determ.value)
+          if (Number.isFinite(v))
+            lines.push(row(determ.color ?? '#1f1d1a', 'Deterministic', m(v)))
+        }
+        return lines.join('')
+      },
     },
     legend: {
       bottom: 8,
