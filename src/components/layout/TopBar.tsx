@@ -19,9 +19,6 @@ export function TopBar() {
           </div>
           <div>
             <p className="brand-title">Pension Calculator</p>
-            <p className="brand-sub">
-              {country.name} · personal retirement projection
-            </p>
           </div>
         </div>
         <div className="topbar-actions">
