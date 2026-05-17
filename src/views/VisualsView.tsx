@@ -147,14 +147,26 @@ function SensitivityTornado({
     {
       label: 'Investment return ±1%/yr',
       hi: sim((s) => {
-        for (const k of Object.keys(s.products)) {
-          s.products[k].returnRate += 0.01
+        const country = getCountry(s.countryId)
+        for (const p of country.products) {
+          const row = s.products[p.key]
+          if (row.returnModel === 'fxBlended' && p.returnModel === 'fxBlended') {
+            row.assetReturn += 0.01
+          } else {
+            row.returnRate += 0.01
+          }
         }
       }),
       hiLab: '+1%',
       lo: sim((s) => {
-        for (const k of Object.keys(s.products)) {
-          s.products[k].returnRate = Math.max(0, s.products[k].returnRate - 0.01)
+        const country = getCountry(s.countryId)
+        for (const p of country.products) {
+          const row = s.products[p.key]
+          if (row.returnModel === 'fxBlended' && p.returnModel === 'fxBlended') {
+            row.assetReturn = Math.max(0, row.assetReturn - 0.01)
+          } else {
+            row.returnRate = Math.max(0, row.returnRate - 0.01)
+          }
         }
       }),
       loLab: '−1%',

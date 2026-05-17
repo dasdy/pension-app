@@ -78,8 +78,14 @@ export function AssumptionsView() {
         </h2>
         <ul className="assumptions-list">
           <li>
-            During working life, each product uses a <strong>single fixed annual return</strong>{' '}
-            that compounds year after year. The main dashboard path is deterministic; the Visuals tab
+            Some products (e.g. foreign brokerage in Ukraine) support <strong>FX-adjusted returns</strong>:
+            you enter a foreign-currency asset return and UAH/USD drift (linked to your inflation
+            slider by default). The engine uses nominal ₴ return (1 + asset) × (1 + FX) − 1. Other
+            products use a single fixed annual return you enter directly.
+          </li>
+          <li>
+            During working life, each product&apos;s return compounds year after year at that
+            effective rate. The main dashboard path is deterministic; the Visuals tab
             can run a <strong>Monte Carlo</strong> exercise on a simplified combined balance with
             random yearly returns (see the simulations info popover) — that still does not capture
             every real-world path dependency or sequence-of-returns detail in the headline numbers.

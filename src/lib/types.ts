@@ -5,9 +5,19 @@
  */
 export type ProductKey = string
 
+export type ReturnModel = 'simple' | 'fxBlended'
+
 export interface ProductConfig {
   monthly: number
+  /** Used when returnModel is 'simple'; also kept as fallback when switching modes. */
   returnRate: number
+  returnModel: ReturnModel
+  /** Foreign-currency asset return (fxBlended mode). */
+  assetReturn: number
+  /** When true, UAH/USD drift follows state.inflation. */
+  fxDriftLinked: boolean
+  /** Custom UAH/USD drift when fxDriftLinked is false (positive = hryvnia weakens). */
+  fxDrift: number
   taxRate: number
   note: string
 }

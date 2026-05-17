@@ -241,6 +241,45 @@ describe('calc', () => {
     expect(calc.netSalary(s, 3_120)).toBe(employeeNet)
   })
 
+  it('UA stocks fx blended uses asset return plus linked inflation drift', () => {
+    const withFx = defaultState('ua')
+    for (const p of getCountry('ua').products) {
+      if (p.key !== 'stocks') withFx.products[p.key].monthly = 0
+    }
+    withFx.products.stocks.returnModel = 'fxBlended'
+    withFx.products.stocks.assetReturn = 0.07
+    withFx.products.stocks.fxDriftLinked = true
+    withFx.inflation = 0.08
+
+    const noFx = structuredClone(withFx) as typeof withFx
+    noFx.products.stocks.fxDriftLinked = false
+    noFx.products.stocks.fxDrift = 0
+
+    const sumFx = calc.summary(withFx)
+    const sumNoFx = calc.summary(noFx)
+    expect(sumFx.portfolioNom).toBeGreaterThan(sumNoFx.portfolioNom)
+  })
+
+  it('UA stocks simple mode matches fx mode with zero drift at same return', () => {
+    const base = defaultState('ua')
+    for (const p of getCountry('ua').products) {
+      if (p.key !== 'stocks') base.products[p.key].monthly = 0
+    }
+    base.products.stocks.monthly = 5000
+
+    const simple = structuredClone(base) as typeof base
+    simple.products.stocks.returnModel = 'simple'
+    simple.products.stocks.returnRate = 0.05
+
+    const fx = structuredClone(base) as typeof base
+    fx.products.stocks.returnModel = 'fxBlended'
+    fx.products.stocks.assetReturn = 0.05
+    fx.products.stocks.fxDriftLinked = false
+    fx.products.stocks.fxDrift = 0
+
+    expect(calc.summary(simple).portfolioNom).toBeCloseTo(calc.summary(fx).portfolioNom, 0)
+  })
+
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {
     const on = defaultState('ua')
     on.modelInflationVolatility = true

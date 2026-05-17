@@ -1,6 +1,7 @@
 import { calc } from './calc'
 import { getCountry } from './countries'
 import { nextAr1InflationRate, resolveInflationParams } from './inflation'
+import { effectiveReturnRate } from './returns'
 import type { AppState } from './types'
 
 export const CRISIS_PRESETS = {
@@ -82,7 +83,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   if (totalContrib > 0) {
     for (const p of country.products) {
       const w = state.products[p.key].monthly / totalContrib
-      avgReturn += w * state.products[p.key].returnRate
+      avgReturn += w * effectiveReturnRate(state.products[p.key], p, state.inflation)
     }
   } else {
     avgReturn = 0.05

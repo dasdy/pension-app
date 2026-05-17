@@ -24,6 +24,15 @@ export interface ProductDef {
   defaultMonthly: number
   /** Default expected annual return (decimal) */
   defaultReturnRate: number
+  /**
+   * When 'fxBlended', the product can model foreign-currency return × UAH/USD drift.
+   * Profile may set defaultAssetReturn and foreignCurrencyCode for labels.
+   */
+  returnModel?: 'simple' | 'fxBlended'
+  /** Default foreign-currency asset return when returnModel is fxBlended. */
+  defaultAssetReturn?: number
+  /** ISO code for return labels, e.g. 'USD'. */
+  foreignCurrencyCode?: string
   /** Default withdrawal/product tax (decimal) */
   defaultTaxRate: number
   /** Weight used when the investment-rate slider rescales contributions */

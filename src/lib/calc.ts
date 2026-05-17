@@ -2,6 +2,7 @@ import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef } from './countries/types'
 import { cumulativeInflationFactor } from './inflation'
+import { effectiveReturnRate } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export function cloneAppState(state: AppState): AppState {
@@ -12,9 +13,14 @@ export function cloneAppState(state: AppState): AppState {
 function productsFromCountry(country: CountryProfile): Record<ProductKey, ProductConfig> {
   const out: Record<ProductKey, ProductConfig> = {}
   for (const p of country.products) {
+    const fx = p.returnModel === 'fxBlended'
     out[p.key] = {
       monthly: p.defaultMonthly,
       returnRate: p.defaultReturnRate,
+      returnModel: p.returnModel ?? 'simple',
+      assetReturn: p.defaultAssetReturn ?? p.defaultReturnRate,
+      fxDriftLinked: fx,
+      fxDrift: country.inflationAnnual,
       taxRate: p.defaultTaxRate,
       note: p.note,
     }
@@ -189,7 +195,8 @@ export const calc = {
           const row = s.products[p.key]
           const mScaled = row.monthly * fContrib
           const eff = this.effectiveMonthly(p, mScaled)
-          balances[p.key] = balances[p.key] * (1 + row.returnRate) + eff * 12
+          const rate = effectiveReturnRate(row, p, s.inflation)
+          balances[p.key] = balances[p.key] * (1 + rate) + eff * 12
           stateContribCum += this.productBonus(p, mScaled) * 12
         }
       } else {

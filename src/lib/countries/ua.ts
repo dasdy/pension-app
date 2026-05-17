@@ -97,6 +97,9 @@ export const ua: CountryProfile = {
       accent: '#4a6b8a',
       defaultMonthly: 3_000,
       defaultReturnRate: 0.08,
+      returnModel: 'fxBlended',
+      defaultAssetReturn: 0.07,
+      foreignCurrencyCode: 'USD',
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.35,
       note: '18% PIT + 5% military tax on realised gains',
@@ -108,7 +111,7 @@ export const ua: CountryProfile = {
       infoReturnRate: {
         title: 'Stocks — expected annual return',
         body:
-          'Global equity index funds historically deliver <strong>6–9% nominal</strong> (USD/EUR). In hryvnia terms returns are noisier — the long-run UAH depreciation against hard currency adds extra return on top, but with substantially higher volatility.',
+          'In <strong>FX-adjusted</strong> mode, enter the expected return on the foreign asset (e.g. <strong>6–9% nominal</strong> for global equities in USD) and UAH/USD drift (linked to your inflation assumption by default). The app derives the effective nominal return in <strong>₴</strong>: (1 + asset) × (1 + FX) − 1. Switch to <strong>simple</strong> mode to enter one blended ₴ rate directly.',
       },
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',

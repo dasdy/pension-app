@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { calc, defaultState } from '../lib/calc'
 import { COUNTRIES, DEFAULT_COUNTRY_ID, getCountry } from '../lib/countries'
-import type { AppState, CrisisType, McCrisis, ProductKey, TornadoMode } from '../lib/types'
+import type { AppState, CrisisType, McCrisis, ProductConfig, ProductKey, TornadoMode } from '../lib/types'
 
 /** Top-level keys that make up the per-country slice (everything the user can edit per country). */
 const COUNTRY_SLICE_KEYS = [
@@ -55,7 +55,11 @@ interface AppStore extends AppState {
   setActiveTab: (tab: 'dashboard' | 'visuals' | 'assumptions') => void
   setCountry: (id: string) => void
   setField: <K extends keyof AppState>(key: K, value: AppState[K]) => void
-  setProduct: (key: ProductKey, field: 'monthly' | 'returnRate' | 'taxRate', value: number) => void
+  setProduct: <K extends keyof ProductConfig>(
+    key: ProductKey,
+    field: K,
+    value: ProductConfig[K],
+  ) => void
   setInvestmentRate: (fractionOfNet: number) => void
   setRealMode: (real: boolean) => void
   setMcCrisis: (patch: Partial<McCrisis>) => void
@@ -72,7 +76,12 @@ function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: 
     ...persisted,
     countryId, // never trust persisted value here — we know which slot we loaded it from
     mcCrisis: { ...base.mcCrisis, ...(persisted.mcCrisis ?? {}) },
-    products: { ...base.products, ...(persisted.products ?? {}) },
+    products: Object.fromEntries(
+      Object.entries(base.products).map(([key, baseRow]) => [
+        key,
+        { ...baseRow, ...(persisted.products?.[key] ?? {}) },
+      ]),
+    ) as AppState['products'],
   }
 }
 
