@@ -1,0 +1,18 @@
+import { expect, test } from '@playwright/test'
+
+test('app boots with all three tabs and renders dashboard KPIs', async ({ page }) => {
+  await page.goto('/')
+
+  const nav = page.getByRole('navigation', { name: 'Main views' })
+  await expect(nav.getByRole('button', { name: 'Dashboard' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'Visuals' })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'Assumptions' })).toBeVisible()
+
+  // Dashboard is the default landing tab.
+  await expect(page.getByText('Your projected retirement income')).toBeVisible()
+  await expect(page.getByText('Total / month')).toBeVisible()
+  await expect(page.getByText('Portfolio at retirement')).toBeVisible()
+
+  // Inputs sidebar is mounted.
+  await expect(page.getByText('Your inputs')).toBeVisible()
+})

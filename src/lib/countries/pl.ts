@@ -1,0 +1,219 @@
+import type { CountryProfile, CurrencyDef } from './types'
+
+// Simplified Polish payroll → net. 2024 stylised:
+//   - ZUS employee contributions: pension (emerytalna) 9.76% + disability
+//     (rentowa) 1.5% + sickness (chorobowa) 2.45% = 13.71% of gross.
+//     Annual ZUS cap (260 190 PLN/yr for pension+disability) not modelled.
+//   - Health insurance (NFZ): 9% of (gross − ZUS), not deductible from PIT
+//     since 2022 ("Polski Ład").
+//   - PIT: 12% to 120 000 PLN/yr taxable (≈ 10 000 PLN/mo); 32% above.
+//   - Tax-free allowance (kwota wolna): 30 000 PLN/yr — applied as a flat
+//     credit of 3 600 PLN/yr (= 30 000 × 12%) ≈ 300 PLN/mo.
+//   - Employee tax-deductible cost (koszty uzyskania) 250 PLN/mo (basic).
+// Numbers tuned for UI defaults — not statutory-complete.
+const PL_ZUS_RATE = 0.1371
+const PL_HEALTH_RATE = 0.09
+const PL_EMPLOYEE_COSTS_MONTHLY = 250
+const PL_TAX_CREDIT_MONTHLY = 3_600 / 12
+const PL_LOWER_RATE = 0.12
+const PL_UPPER_RATE = 0.32
+const PL_BRACKET_CEILING_MONTHLY = 120_000 / 12
+
+function netSalaryPl(gross: number): number {
+  if (gross <= 0) return 0
+  const zus = gross * PL_ZUS_RATE
+  const health = Math.max(0, gross - zus) * PL_HEALTH_RATE
+  const taxBase = Math.max(0, gross - zus - PL_EMPLOYEE_COSTS_MONTHLY)
+  let pit: number
+  if (taxBase <= PL_BRACKET_CEILING_MONTHLY) {
+    pit = taxBase * PL_LOWER_RATE
+  } else {
+    pit =
+      PL_BRACKET_CEILING_MONTHLY * PL_LOWER_RATE +
+      (taxBase - PL_BRACKET_CEILING_MONTHLY) * PL_UPPER_RATE
+  }
+  pit = Math.max(0, pit - PL_TAX_CREDIT_MONTHLY)
+  return Math.max(0, gross - zus - health - pit)
+}
+
+/** PPK: stylised employer contribution (1.5%) + welcome bonus 250 PLN + annual 240 PLN
+ *  ≈ 20 PLN/mo state. Modelled as a 75% bonus on contribution, capped at 250 PLN/mo. */
+function ppkBonus(monthly: number): number {
+  return Math.min(250, monthly * 0.75)
+}
+
+const PLN: CurrencyDef = {
+  code: 'PLN',
+  symbol: 'zł',
+  symbolPosition: 'suffix',
+  locale: 'pl-PL',
+}
+
+export const pl: CountryProfile = {
+  id: 'pl',
+  name: 'Poland',
+  flag: '🇵🇱',
+  currency: PLN,
+  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 78 },
+  income: {
+    grossSalaryMonthly: 8_500,
+    necessaryExpensesMonthly: 4_500,
+    statePensionMonthly: 3_200,
+  },
+  inflationAnnual: 0.035,
+  retirementReturnAnnual: 0.035,
+  netSalary: netSalaryPl,
+  payrollBreakdownNote:
+    'ZUS 13.71% · NFZ 9% · PIT 12%/32% · kwota wolna 30 000 zł/yr',
+  statePensionLabel: 'Emerytura',
+  statePensionProvider: 'ZUS',
+  livingStandardsMonthly: { modest: 2_500, middle: 4_000, comfortable: 6_000, ceiling: 9_000 },
+  products: [
+    {
+      key: 'ppk',
+      name: 'PPK (workplace)',
+      shortName: 'PPK',
+      accent: '#c8553d',
+      defaultMonthly: 170,
+      defaultReturnRate: 0.05,
+      defaultTaxRate: 0.0,
+      defaultAllocationShare: 0.15,
+      note: 'Employer 1.5% + state bonus (250 zł welcome + 240 zł/yr)',
+      bonus: ppkBonus,
+      info: {
+        title: 'PPK — Pracownicze Plany Kapitałowe',
+        body:
+          'Workplace capital plan, auto-enrolled. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.',
+        link: 'https://www.mojeppk.pl/',
+        linkText: 'MojePPK',
+      },
+      infoWithdrawTax: {
+        title: 'PPK — withdrawal tax',
+        body:
+          '<strong>0%</strong> on qualifying withdrawals after age 60 (25% lump sum + 75% paid out over ≥120 monthly instalments). Earlier withdrawals lose the state bonus and pay 19% Belka on gains.',
+      },
+    },
+    {
+      key: 'ike',
+      name: 'IKE',
+      shortName: 'IKE',
+      accent: '#6b8e4e',
+      defaultMonthly: 250,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.0,
+      defaultAllocationShare: 0.15,
+      note: 'Tax-free at 60 if held 5+ years; 23 472 zł/yr (2024)',
+      info: {
+        title: 'IKE — Indywidualne Konto Emerytalne',
+        body:
+          'Individual retirement account. Contributions <strong>not deductible</strong>, but qualifying withdrawals are <strong>completely free of Belka (capital-gains) tax</strong>. 2024 limit <strong>23 472 PLN/yr</strong> (3× average wage forecast). To qualify: age 60+ (or 55+ if retired) <strong>and</strong> contributed in at least 5 calendar years.',
+      },
+      infoWithdrawTax: {
+        title: 'IKE — withdrawal tax',
+        body:
+          '<strong>0%</strong> on qualifying withdrawals. Early withdrawals taxed at the standard 19% Belka on gains.',
+      },
+    },
+    {
+      key: 'ikze',
+      name: 'IKZE',
+      shortName: 'IKZE',
+      accent: '#d9a441',
+      defaultMonthly: 180,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.1,
+      defaultAllocationShare: 0.1,
+      note: 'PIT-deductible; 9 388.80 zł/yr (2024); 10% flat at 65',
+      info: {
+        title: 'IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego',
+        body:
+          'Individual pension-protection account. Contributions are <strong>deductible from PIT taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% PIT</strong> — much lower than the marginal rate at retirement.',
+      },
+      infoWithdrawTax: {
+        title: 'IKZE — withdrawal tax',
+        body:
+          '<strong>10% flat PIT</strong> on the gross withdrawal at age 65+. No Belka tax on gains.',
+      },
+    },
+    {
+      key: 'brokerage',
+      name: 'Brokerage (akcje / ETF)',
+      shortName: 'Brokerage',
+      accent: '#4a6b8a',
+      defaultMonthly: 300,
+      defaultReturnRate: 0.07,
+      defaultTaxRate: 0.19,
+      defaultAllocationShare: 0.3,
+      note: '19% Belka on realised gains',
+      info: {
+        title: 'Brokerage (akcje / ETF)',
+        body:
+          'Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% (Belka tax)</strong>, reported annually on PIT-38. No contribution cap, no withdrawal age.',
+      },
+      infoReturnRate: {
+        title: 'Brokerage — expected annual return',
+        body:
+          'Global equity index funds historically deliver <strong>6–9% nominal</strong> (~4–6% real) in PLN over the long run. WIG (Polish equities) carries higher volatility than developed markets.',
+      },
+      infoWithdrawTax: {
+        title: 'Brokerage — Belka tax',
+        body:
+          '<strong>19%</strong> on realised capital gains and dividends. Losses can offset gains within the same year and carry forward for 5 years. No tax-loss harvesting wrappers — keep contemporaneous records.',
+      },
+    },
+    {
+      key: 'lokaty',
+      name: 'Lokaty (deposits)',
+      shortName: 'Lokaty',
+      accent: '#6b7280',
+      defaultMonthly: 150,
+      defaultReturnRate: 0.04,
+      defaultTaxRate: 0.19,
+      defaultAllocationShare: 0.15,
+      note: '19% Belka on interest',
+      info: {
+        title: 'Lokaty bankowe (bank deposits)',
+        body:
+          'Savings accounts and term deposits at a Polish bank, covered by the <strong>Bankowy Fundusz Gwarancyjny</strong> up to €100 000 per institution. Easy access and capital-safe. Interest withheld at source by the bank.',
+      },
+      infoReturnRate: {
+        title: 'Lokaty — expected return',
+        body:
+          'Polish deposit rates track the NBP reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons.',
+      },
+      infoWithdrawTax: {
+        title: 'Lokaty — Belka tax',
+        body:
+          '<strong>19%</strong> on interest, withheld automatically by the bank. Principal is never taxed.',
+      },
+    },
+    {
+      key: 'obligacje',
+      name: 'Obligacje skarbowe',
+      shortName: 'Obligacje',
+      accent: '#8a6a9c',
+      defaultMonthly: 100,
+      defaultReturnRate: 0.05,
+      defaultTaxRate: 0.19,
+      defaultAllocationShare: 0.15,
+      note: 'Retail treasuries: TOS, ROR, COI, EDO, ROS, ROD',
+      info: {
+        title: 'Obligacje skarbowe (Polish retail treasuries)',
+        body:
+          'State-issued retail bonds sold via PKO BP and Bank Pekao. Popular series: <strong>3M (TOS)</strong>, <strong>1Y (ROR)</strong>, <strong>4Y inflation-indexed (COI)</strong>, <strong>10Y inflation-indexed (EDO)</strong>, plus 6Y/12Y "family" bonds (ROS/ROD) for 800+ programme recipients. Inflation-indexed series offer real-rate protection over multi-year horizons.',
+        link: 'https://www.obligacjeskarbowe.pl/',
+        linkText: 'obligacjeskarbowe.pl',
+      },
+      infoReturnRate: {
+        title: 'Obligacje — expected return',
+        body:
+          'Recent issuances: TOS <strong>~3%</strong>, ROR <strong>~4.5%</strong>, COI/EDO inflation + <strong>1.0–2.0%</strong> margin. Inflation-indexed bonds beat short-term deposits during high-inflation periods.',
+      },
+      infoWithdrawTax: {
+        title: 'Obligacje — Belka tax',
+        body:
+          '<strong>19%</strong> on coupon interest, withheld at payment. Can be held inside an <strong>IKE/IKZE</strong> wrapper to avoid Belka entirely.',
+      },
+    },
+  ],
+}

@@ -1,0 +1,250 @@
+import type { CountryProfile } from './types'
+
+// Simplified US payroll → net (single filer, California resident). 2024 stylised:
+//   - FICA: Social Security 6.2% on first $168 600/yr (≈ $14 050/mo);
+//     Medicare 1.45% on all earnings (Additional Medicare 0.9% above
+//     $200 000/yr is not modelled).
+//   - Federal income tax (single, 2024 brackets, monthly ceilings):
+//       10% to $11 600/yr, 12% to $47 150, 22% to $100 525,
+//       24% to $191 950, 32% to $243 725, 35% to $609 350, 37% above.
+//   - Standard deduction (single): $14 600/yr ≈ $1 217/mo.
+//   - California state tax (single, 2024 stylised): 1% to $10 412,
+//     2% to $24 684, 4% to $38 959, 6% to $54 081, 8% to $68 350,
+//     9.3% to $349 137, 10.3% to $418 961, 11.3% to $698 271, 12.3% above.
+//     Mental Health Services tax (+1% above $1M) not modelled.
+//   - California standard deduction (single): $5 363/yr ≈ $447/mo.
+// Numbers tuned for UI defaults — not statutory-complete.
+const US_SS_RATE = 0.062
+const US_SS_CAP_MONTHLY = 168_600 / 12
+const US_MEDICARE_RATE = 0.0145
+const US_FED_DEDUCTION_MONTHLY = 14_600 / 12
+const US_FED_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+  { ceiling: 11_600 / 12, rate: 0.1 },
+  { ceiling: 47_150 / 12, rate: 0.12 },
+  { ceiling: 100_525 / 12, rate: 0.22 },
+  { ceiling: 191_950 / 12, rate: 0.24 },
+  { ceiling: 243_725 / 12, rate: 0.32 },
+  { ceiling: 609_350 / 12, rate: 0.35 },
+  { ceiling: Infinity, rate: 0.37 },
+]
+const CA_STATE_DEDUCTION_MONTHLY = 5_363 / 12
+const CA_STATE_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+  { ceiling: 10_412 / 12, rate: 0.01 },
+  { ceiling: 24_684 / 12, rate: 0.02 },
+  { ceiling: 38_959 / 12, rate: 0.04 },
+  { ceiling: 54_081 / 12, rate: 0.06 },
+  { ceiling: 68_350 / 12, rate: 0.08 },
+  { ceiling: 349_137 / 12, rate: 0.093 },
+  { ceiling: 418_961 / 12, rate: 0.103 },
+  { ceiling: 698_271 / 12, rate: 0.113 },
+  { ceiling: Infinity, rate: 0.123 },
+]
+
+function bracketTax(
+  taxable: number,
+  brackets: ReadonlyArray<{ ceiling: number; rate: number }>,
+): number {
+  let tax = 0
+  let prevCeil = 0
+  for (const { ceiling, rate } of brackets) {
+    if (taxable <= prevCeil) break
+    const band = Math.min(taxable, ceiling) - prevCeil
+    tax += band * rate
+    prevCeil = ceiling
+  }
+  return tax
+}
+
+function netSalaryUs(gross: number): number {
+  if (gross <= 0) return 0
+  const ssWage = Math.min(gross, US_SS_CAP_MONTHLY)
+  const fica = ssWage * US_SS_RATE + gross * US_MEDICARE_RATE
+  const fedTaxable = Math.max(0, gross - US_FED_DEDUCTION_MONTHLY)
+  const fedTax = bracketTax(fedTaxable, US_FED_BRACKETS)
+  const caTaxable = Math.max(0, gross - CA_STATE_DEDUCTION_MONTHLY)
+  const caTax = bracketTax(caTaxable, CA_STATE_BRACKETS)
+  return Math.max(0, gross - fica - fedTax - caTax)
+}
+
+/** 401(k): stylised employer match — 100% of contribution up to $300/mo (≈ 5% of $72k). */
+function employerMatch401k(monthly: number): number {
+  return Math.min(300, monthly)
+}
+
+export const us: CountryProfile = {
+  id: 'us',
+  name: 'United States',
+  flag: '🇺🇸',
+  currency: {
+    code: 'USD',
+    symbol: '$',
+    symbolPosition: 'prefix',
+    locale: 'en-US',
+  },
+  demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 79 },
+  income: {
+    grossSalaryMonthly: 6_000,
+    necessaryExpensesMonthly: 3_500,
+    statePensionMonthly: 1_900,
+  },
+  inflationAnnual: 0.025,
+  retirementReturnAnnual: 0.03,
+  netSalary: netSalaryUs,
+  payrollBreakdownNote:
+    'FICA 7.65% · federal 10–37% · CA state 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)',
+  statePensionLabel: 'Social Security',
+  statePensionProvider: 'SSA',
+  livingStandardsMonthly: { modest: 2_000, middle: 3_500, comfortable: 5_500, ceiling: 8_500 },
+  products: [
+    {
+      key: 'k401',
+      name: '401(k)',
+      shortName: '401(k)',
+      accent: '#c8553d',
+      defaultMonthly: 500,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.22,
+      defaultAllocationShare: 0.3,
+      note: 'Pre-tax; employer match (modelled 1:1 up to $300/mo)',
+      bonus: employerMatch401k,
+      info: {
+        title: '401(k) — workplace retirement plan',
+        body:
+          'Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and reduce current taxable income. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers match a portion of your contribution — modelled here as a <strong>1:1 match capped at $300/mo</strong> for illustration. Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals.',
+        link: 'https://www.irs.gov/retirement-plans/401k-plans',
+        linkText: 'IRS: 401(k) plans',
+      },
+      infoWithdrawTax: {
+        title: '401(k) — withdrawal tax',
+        body:
+          'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). Required Minimum Distributions begin at age 73.',
+      },
+    },
+    {
+      key: 'traditionalira',
+      name: 'Traditional IRA',
+      shortName: 'Trad. IRA',
+      accent: '#6b8e4e',
+      defaultMonthly: 200,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.22,
+      defaultAllocationShare: 0.1,
+      note: 'Pre-tax; $7 000/yr limit',
+      info: {
+        title: 'Traditional IRA',
+        body:
+          'Individual retirement account with <strong>pre-tax contributions</strong> (deductibility phases out at higher incomes if you have a workplace plan). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+). Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.',
+        link: 'https://www.irs.gov/retirement-plans/traditional-iras',
+        linkText: 'IRS: Traditional IRA',
+      },
+      infoWithdrawTax: {
+        title: 'Traditional IRA — withdrawal tax',
+        body:
+          'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong>.',
+      },
+    },
+    {
+      key: 'rothira',
+      name: 'Roth IRA',
+      shortName: 'Roth IRA',
+      accent: '#d9a441',
+      defaultMonthly: 200,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.0,
+      defaultAllocationShare: 0.1,
+      note: 'After-tax; tax-free withdrawals after 59½',
+      info: {
+        title: 'Roth IRA',
+        body:
+          'Individual retirement account with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+); contribution phase-out starts at $146 000 MAGI (single). No Required Minimum Distributions in your lifetime.',
+        link: 'https://www.irs.gov/retirement-plans/roth-iras',
+        linkText: 'IRS: Roth IRA',
+      },
+      infoWithdrawTax: {
+        title: 'Roth IRA — withdrawal tax',
+        body:
+          '<strong>0%</strong> on qualified withdrawals. Contributions (basis) can be withdrawn anytime tax- and penalty-free. Earnings withdrawn before 59½ or before the 5-year mark are taxed plus a 10% penalty.',
+      },
+    },
+    {
+      key: 'brokerage',
+      name: 'Taxable brokerage',
+      shortName: 'Brokerage',
+      accent: '#4a6b8a',
+      defaultMonthly: 300,
+      defaultReturnRate: 0.07,
+      defaultTaxRate: 0.15,
+      defaultAllocationShare: 0.3,
+      note: '15% long-term capital gains (federal) + CA ordinary rate',
+      info: {
+        title: 'Taxable brokerage account',
+        body:
+          'Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the Roth IRA.',
+      },
+      infoReturnRate: {
+        title: 'Brokerage — expected annual return',
+        body:
+          'US equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
+      },
+      infoWithdrawTax: {
+        title: 'Brokerage — capital-gains tax',
+        body:
+          'Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal LTCG</strong>; adjust upward if you expect to be in the top bracket or include CA state on top.',
+      },
+    },
+    {
+      key: 'hysa',
+      name: 'HYSA / CDs',
+      shortName: 'HYSA',
+      accent: '#6b7280',
+      defaultMonthly: 150,
+      defaultReturnRate: 0.04,
+      defaultTaxRate: 0.22,
+      defaultAllocationShare: 0.1,
+      note: 'Interest taxed as ordinary income',
+      info: {
+        title: 'High-yield savings & Certificates of Deposit',
+        body:
+          'FDIC-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.',
+      },
+      infoReturnRate: {
+        title: 'HYSA / CDs — expected return',
+        body:
+          'HYSA rates: <strong>3–5%</strong> in recent years (tracks Fed funds). CDs add a small term premium. Both fall sharply when the Fed cuts.',
+      },
+      infoWithdrawTax: {
+        title: 'HYSA / CDs — withdrawal tax',
+        body:
+          'Interest taxed as <strong>ordinary income</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers.',
+      },
+    },
+    {
+      key: 'treasuries',
+      name: 'Treasury bonds',
+      shortName: 'Treasuries',
+      accent: '#8a6a9c',
+      defaultMonthly: 100,
+      defaultReturnRate: 0.04,
+      defaultTaxRate: 0.22,
+      defaultAllocationShare: 0.1,
+      note: 'Federal tax only; state-tax exempt',
+      info: {
+        title: 'US Treasury securities',
+        body:
+          'US government debt: T-Bills (≤ 1yr, zero-coupon), T-Notes (2–10yr), T-Bonds (20–30yr), TIPS (inflation-indexed). Buy at <strong>TreasuryDirect.gov</strong> or via a broker. Considered the safest USD investment.',
+        link: 'https://www.treasurydirect.gov/',
+        linkText: 'TreasuryDirect',
+      },
+      infoReturnRate: {
+        title: 'Treasuries — expected return',
+        body:
+          '10-year Treasury yields track Fed expectations and term premium: <strong>3–5%</strong> in recent years. Shorter bills pay slightly more or less than long bonds depending on the curve.',
+      },
+      infoWithdrawTax: {
+        title: 'Treasuries — withdrawal tax',
+        body:
+          'Interest taxed at <strong>federal ordinary-income rates</strong> (assumed 22%) but <strong>exempt from state & local tax</strong> — meaningful in high-tax states like California. Capital gains on secondary-market sales taxed normally.',
+      },
+    },
+  ],
+}

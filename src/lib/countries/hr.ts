@@ -1,0 +1,214 @@
+import {
+  bankDepositsProduct,
+  brokerageProduct,
+  EU_INFLATION_DEFAULT,
+  EU_RETIREMENT_RETURN_DEFAULT,
+  EUR,
+} from './_eu'
+import type { CountryProfile } from './types'
+
+// Simplified Croatian payroll → net. Croatia adopted the euro on 2023-01-01.
+// 2024 reform: progressive surtax (prirez) replaced by municipal income-tax
+// rate, which varies; this uses the city of Zagreb 2024–25 schedule.
+//   - Pension contributions (mirovinski doprinos): 20% of gross, paid by
+//     employee. Of that, 15% to pillar I (state), 5% to pillar II (mandatory
+//     funded). Health insurance 16.5% is paid by the employer on top — not from
+//     gross — and is NOT modelled here.
+//   - Personal allowance (osobni odbitak): €560/mo
+//   - Income tax (Zagreb rates 2024): 23% up to €4 200/mo taxable, 35% above.
+const HR_PENSION_RATE = 0.2
+const HR_PERSONAL_ALLOWANCE = 560
+const HR_LOWER_RATE = 0.23
+const HR_UPPER_RATE = 0.35
+const HR_BRACKET_CEILING = 4_200
+
+function netSalaryHr(gross: number): number {
+  if (gross <= 0) return 0
+  const pension = gross * HR_PENSION_RATE
+  const baseAfterPension = Math.max(0, gross - pension)
+  const taxable = Math.max(0, baseAfterPension - HR_PERSONAL_ALLOWANCE)
+  let tax: number
+  if (taxable <= HR_BRACKET_CEILING) {
+    tax = taxable * HR_LOWER_RATE
+  } else {
+    tax = HR_BRACKET_CEILING * HR_LOWER_RATE + (taxable - HR_BRACKET_CEILING) * HR_UPPER_RATE
+  }
+  return Math.max(0, gross - pension - tax)
+}
+
+// Stylised paušalni obrt — flat-rate self-employed regime up to €40 000/yr
+// revenue. Tax is a flat % of revenue using statutory income brackets, plus a
+// roughly fixed monthly social-security contribution.
+const HR_PAUSAL_SS_MONTHLY = 200 // stylised minimum mandatory pension+health
+const HR_PAUSAL_TAX_RATE = 0.08 // ~8.05% headline rate on assumed annual profit
+
+function netSalaryHrPausal(gross: number): number {
+  if (gross <= 0) return 0
+  const tax = gross * HR_PAUSAL_TAX_RATE
+  return Math.max(0, gross - HR_PAUSAL_SS_MONTHLY - tax)
+}
+
+/** 3rd-pillar state bonus: 15% on contributions up to €99.54/yr (€8.30/mo). */
+function thirdPillarBonus(monthly: number): number {
+  return Math.min(8.3, monthly * 0.15)
+}
+
+export const hr: CountryProfile = {
+  id: 'hr',
+  name: 'Croatia',
+  flag: '🇭🇷',
+  currency: EUR('hr-HR'),
+  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 79 },
+  income: {
+    grossSalaryMonthly: 1_500,
+    necessaryExpensesMonthly: 900,
+    statePensionMonthly: 550,
+  },
+  inflationAnnual: EU_INFLATION_DEFAULT,
+  retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
+  netSalary: netSalaryHr,
+  payrollBreakdownNote:
+    'pension 20% (pillar I + II) · income tax 23%/35% · personal allowance €560/mo',
+  contractor: {
+    checkboxLabel: 'Working as paušalni obrt (self-employed)',
+    modes: [
+      {
+        key: 'pausal',
+        label: 'Paušalni obrt (flat-rate craft, ≤ €40k/yr)',
+        netSalary: netSalaryHrPausal,
+        breakdownNote: 'paušalni porez ~8% · stylised SS ~€200/mo · revenue cap €40 000/yr',
+      },
+    ],
+  },
+  statePensionLabel: 'State Pension',
+  statePensionProvider: 'HZMO',
+  livingStandardsMonthly: { modest: 700, middle: 1_100, comfortable: 1_700, ceiling: 2_500 },
+  products: [
+    {
+      key: 'pillar3',
+      name: '3rd pillar pension',
+      shortName: 'Pillar III',
+      accent: '#c8553d',
+      defaultMonthly: 80,
+      defaultReturnRate: 0.05,
+      defaultTaxRate: 0.0,
+      defaultAllocationShare: 0.15,
+      note: '15% state bonus, max €99.54/yr',
+      bonus: thirdPillarBonus,
+      info: {
+        title: 'Dobrovoljni mirovinski stup (3rd pillar)',
+        body:
+          'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
+        link: 'https://hanfa.hr/',
+        linkText: 'HANFA — financial supervision',
+      },
+      infoReturnRate: {
+        title: '3rd pillar — expected return',
+        body:
+          'Conservative / balanced funds <strong>3–5%</strong>; dynamic <strong>5–7%</strong>. Fees are regulated and lower than insurance products.',
+      },
+      infoWithdrawTax: {
+        title: '3rd pillar — withdrawal tax',
+        body:
+          'Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a personal-allowance threshold and taxed at the standard income rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.',
+      },
+    },
+    {
+      key: 'fond',
+      name: 'UCITS fond',
+      shortName: 'UCITS',
+      accent: '#6b8e4e',
+      defaultMonthly: 100,
+      defaultReturnRate: 0.06,
+      defaultTaxRate: 0.12,
+      defaultAllocationShare: 0.2,
+      note: '12% + city surtax on gains <2yr; 0% after 2yr',
+      info: {
+        title: 'UCITS investment fund',
+        body:
+          'EU-passported investment fund offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ city surtax)</strong> applies if you sell within <strong>2 years</strong> of purchase. After 2 years gains are tax-free.',
+      },
+      infoWithdrawTax: {
+        title: 'UCITS fond — withdrawal tax',
+        body:
+          '<strong>12% (+ city surtax)</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Mirrors the equity-brokerage regime.',
+      },
+    },
+    brokerageProduct({
+      key: 'brokerage',
+      name: 'Brokerage (dionice / ETFs)',
+      defaultMonthly: 150,
+      defaultReturnRate: 0.07,
+      defaultTaxRate: 0.12,
+      defaultAllocationShare: 0.25,
+      note: '12% + city surtax on gains <2yr; 0% after 2yr',
+      infoWithdrawTax: {
+        title: 'Brokerage — withdrawal tax',
+        body:
+          '<strong>12% (+ city surtax)</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Dividends taxed separately at 12% + surtax.',
+      },
+    }),
+    {
+      key: 'lifeinsurance',
+      name: 'Životno osiguranje',
+      shortName: 'Život. os.',
+      accent: '#d9a441',
+      defaultMonthly: 50,
+      defaultReturnRate: 0.025,
+      defaultTaxRate: 0.0,
+      defaultAllocationShare: 0.05,
+      note: 'Endowment life-insurance, fee-heavy',
+      info: {
+        title: 'Životno osiguranje (life insurance)',
+        body:
+          'Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the 3rd pillar or a UCITS fund.',
+      },
+      infoReturnRate: {
+        title: 'Životno osiguranje — expected return',
+        body:
+          'Guaranteed portion <strong>1.5–3%</strong>; total return including bonuses rarely exceeds <strong>3–4%</strong> after fees.',
+      },
+    },
+    bankDepositsProduct({
+      key: 'deposits',
+      defaultMonthly: 60,
+      defaultReturnRate: 0.025,
+      defaultTaxRate: 0.12,
+      defaultAllocationShare: 0.1,
+      note: '12% + city surtax on interest',
+      infoWithdrawTax: {
+        title: 'Bank deposits — withdrawal tax',
+        body:
+          '<strong>12% (+ city surtax)</strong> on interest, withheld by the bank. Principal is never taxed.',
+      },
+    }),
+    {
+      key: 'bonds',
+      name: 'Državne obveznice',
+      shortName: 'Bonds',
+      accent: '#8a6a9c',
+      defaultMonthly: 60,
+      defaultReturnRate: 0.035,
+      defaultTaxRate: 0.12,
+      defaultAllocationShare: 0.05,
+      note: '12% + city surtax on coupon',
+      info: {
+        title: 'Državne obveznice (Croatian government bonds)',
+        body:
+          'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
+        link: 'https://www.mfin.gov.hr/',
+        linkText: 'Ministry of Finance',
+      },
+      infoReturnRate: {
+        title: 'Bonds — expected return',
+        body:
+          'Recent retail issuances paid <strong>3–4%</strong>. Yields track ECB policy and the HR–Bund spread.',
+      },
+      infoWithdrawTax: {
+        title: 'Bonds — withdrawal tax',
+        body:
+          '<strong>12% (+ city surtax)</strong> on coupon interest. Capital gains on secondary-market sales follow the 2-year rule.',
+      },
+    },
+  ],
+}
