@@ -88,6 +88,7 @@ export const us: CountryProfile = {
     statePensionMonthly: 1_900,
   },
   inflationAnnual: 0.025,
+  inflationVolatility: { sigma: 0.015, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUs,
   payrollBreakdownNote:

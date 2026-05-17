@@ -279,6 +279,7 @@ export function monteCarloOption(
         areaStyle: { opacity: 0 },
       },
       {
+        name: 'P05–P95',
         type: 'line',
         data: bands.map((b) => b.p95 - b.p05),
         lineStyle: { opacity: 0 },
@@ -297,6 +298,7 @@ export function monteCarloOption(
         areaStyle: { opacity: 0 },
       },
       {
+        name: 'P25–P75',
         type: 'line',
         data: bands.map((b) => b.p75 - b.p25),
         lineStyle: { opacity: 0 },

@@ -57,6 +57,8 @@ export const ua: CountryProfile = {
     statePensionMonthly: 5_500,
   },
   inflationAnnual: 0.08,
+  // 2014 spike (~25%) and 2022 spike (~27%) on top of ~10% baseline; high σ, moderate persistence.
+  inflationVolatility: { sigma: 0.07, persistence: 0.65 },
   retirementReturnAnnual: 0.04,
   netSalary: netSalaryUa,
   payrollBreakdownNote: 'PIT 18% · military tax 5% (ESV is paid by employer on top of gross)',

@@ -57,6 +57,7 @@ export const uk: CountryProfile = {
     statePensionMonthly: 950,
   },
   inflationAnnual: 0.025,
+  inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
   payrollBreakdownNote: 'income tax 20%/40% · NI 8%/2% · personal allowance £12 570/yr',

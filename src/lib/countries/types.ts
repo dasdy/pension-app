@@ -80,6 +80,21 @@ export interface CountryProfile {
     statePensionMonthly: number
   }
   inflationAnnual: number
+  /**
+   * Optional AR(1) inflation noise used by the Monte Carlo simulation only.
+   * The deterministic projection still uses `inflationAnnual`.
+   *
+   *   infl_t = inflationAnnual + persistence · (infl_{t−1} − inflationAnnual) + ε,
+   *   ε ~ N(0, sigma · √(1 − persistence²))
+   *
+   * so the unconditional std-dev of yearly inflation matches `sigma`. Pick values
+   * that match the country's CPI history: low-vol economies ≈ 0.012–0.018, high-vol
+   * (UA, AR, TR) ≈ 0.05+. `persistence` close to 1 makes shocks linger; 0 = white noise.
+   */
+  inflationVolatility?: {
+    sigma: number
+    persistence: number
+  }
   retirementReturnAnnual: number
   /** Pure payroll function: gross monthly → net monthly */
   netSalary: (gross: number) => number

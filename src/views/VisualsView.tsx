@@ -211,9 +211,44 @@ function SensitivityTornado({
     return { ...t, dHi, dLo }
   })
 
+  // Inflation-volatility row (real mode only): compares the MC 5th-percentile real
+  // portfolio at retirement under σ = 0 vs σ = 2× the country default, both vs the
+  // MC baseline at the country's default σ. Other rows' deltas are vs the deterministic
+  // baseline, so we render this row's bars on their own MC-p5 scale.
+  const countryProfile = getCountry(appState.countryId)
+  const defaultInflSigma = countryProfile.inflationVolatility?.sigma ?? 0
+  const showInflationVolRow = appState.realMode && defaultInflSigma > 0
+  let inflationVolRow: (typeof tests)[number] | null = null
+  if (showInflationVolRow) {
+    const mcDefault = runMonteCarlo(appState)
+    const mcLowSigma = runMonteCarlo(appState, { inflationSigma: 0 })
+    const mcHighSigma = runMonteCarlo(appState, { inflationSigma: defaultInflSigma * 2 })
+    const lastIdx = mcDefault.bands.length - 1
+    // For the pension metric we scale the portfolio-derived income linearly; state pension is fixed.
+    const toMetric = (portfolioReal: number) => {
+      if (tornadoMode === 'portfolio') return portfolioReal
+      const baseP = baseSum.portfolioReal
+      if (baseP <= 0) return baseSum.stateReal
+      return baseSum.afterTaxReal * (portfolioReal / baseP) + baseSum.stateReal
+    }
+    const baselineP5 = toMetric(mcDefault.bands[lastIdx].p05)
+    const lowP5 = toMetric(mcLowSigma.bands[lastIdx].p05)
+    const highP5 = toMetric(mcHighSigma.bands[lastIdx].p05)
+    inflationVolRow = {
+      label: `Inflation σ (off / ×2) — downside p5`,
+      hi: lowP5,
+      hiLab: 'σ = 0',
+      lo: highP5,
+      loLab: `σ = ${(defaultInflSigma * 200).toFixed(1)}%`,
+      dHi: lowP5 - baselineP5,
+      dLo: highP5 - baselineP5,
+    }
+  }
+  const allTests = inflationVolRow ? [...tests, inflationVolRow] : tests
+
   // Fixed lever order: impact-based sorting would reshuffle rows when toggling portfolio vs monthly
   // pension because sensitivities rank differently by outcome metric.
-  const maxAbs = Math.max(1, ...tests.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
+  const maxAbs = Math.max(1, ...allTests.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
   const fmtDelta = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
     return sign + (tornadoMode === 'pension' ? fmt.money(Math.abs(v), currency) : fmt.moneyShort(Math.abs(v), currency))
@@ -248,7 +283,7 @@ function SensitivityTornado({
           {tornadoMode === 'pension' ? fmt.money(baseValue, currency) + '/mo' : fmt.moneyShort(baseValue, currency)}
         </span>
       </div>
-      {tests.map((t) => {
+      {allTests.map((t) => {
         const wHi = (Math.abs(t.dHi) / maxAbs) * 100
         const wLo = (Math.abs(t.dLo) / maxAbs) * 100
         return (
@@ -287,6 +322,13 @@ function SensitivityTornado({
         The inflation-linked contribution row compares your current setting to the opposite assumption
         (portfolio / monthly pension deltas). Salary path contrasts are in nominal mode below — those
         change the replacement-rate benchmark, not the simulated pot.
+        {showInflationVolRow && (
+          <>
+            {' '}The last row uses the Monte Carlo 5th-percentile real outcome as its metric
+            (everything above is deterministic), so its bars compare downside risk under different
+            inflation-volatility assumptions for this country.
+          </>
+        )}
       </p>
       <ReplacementSalarySensitivity appState={appState} baseSum={baseSum} />
     </div>
@@ -444,6 +486,14 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               contribution compound.
             </li>
             <li>
+              Inflation follows an AR(1) process around your{' '}
+              <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (σ ={' '}
+              <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence ρ ={' '}
+              <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
+              its own price level. In “Real” mode bands are deflated by each path's own cumulative
+              inflation, not a single deterministic deflator.
+            </li>
+            <li>
               Chart x-axis is <strong>accumulation only</strong> (today through retirement age).
             </li>
             {crisisNote && <li>{crisisNote}</li>}
@@ -456,10 +506,10 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               Total yearly contribution
               {state.scaleContributionsWithInflation ? (
                 <>
-                  : steps up each year with your inflation rate (matching the deterministic projection).
-                  Year 1{' '}
-                  <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr; final accumulation
-                  year{' '}
+                  : steps up each year with that path's inflation (deterministic projection uses the
+                  mean). Year 1{' '}
+                  <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr;
+                  mean-path final accumulation year{' '}
                   <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>/yr.
                 </>
               ) : (
@@ -475,11 +525,6 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               <span className="num">{mc.N}</span> paths
             </li>
             <li>Per-product allocation is not modeled — one combined balance</li>
-            <li>
-              Inflation: bands in “Real” mode are deflated by your inflation assumption (
-              <span className="num">{(state.inflation * 100).toFixed(2)}%</span>) for display; not
-              randomised
-            </li>
           </ul>
         </div>
       </div>

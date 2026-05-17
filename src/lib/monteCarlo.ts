@@ -1,6 +1,15 @@
 import { calc } from './calc'
 import { getCountry } from './countries'
+import type { CountryProfile } from './countries/types'
 import type { AppState } from './types'
+
+/** Fallback when a country profile omits `inflationVolatility`. Tuned for a low-vol developed economy. */
+const DEFAULT_INFLATION_VOLATILITY = { sigma: 0.015, persistence: 0.5 }
+const INFLATION_FLOOR = -0.02
+
+function inflationVolatility(country: CountryProfile): { sigma: number; persistence: number } {
+  return country.inflationVolatility ?? DEFAULT_INFLATION_VOLATILITY
+}
 
 export const CRISIS_PRESETS = {
   mild: { label: 'Mild recession', shocks: [-0.15], summary: 'one −15% year (1990-style)' },
@@ -35,6 +44,9 @@ export interface MonteCarloResult {
   bands: McBand[]
   avgReturn: number
   sd: number
+  /** AR(1) inflation noise used for this run (`sigma` = unconditional annual σ; ρ = persistence). */
+  inflationSigma: number
+  inflationPersistence: number
   /** Year-1 total contribution (for display); full path uses `scaleContributionsWithInflation` when set */
   annualContrib: number
   annualContribLastYear: number
@@ -42,6 +54,12 @@ export interface MonteCarloResult {
   crisisStartY: number
   preset: (typeof CRISIS_PRESETS)[keyof typeof CRISIS_PRESETS]
   N: number
+}
+
+/** Overrides for tornado-style what-ifs. Empty object = use country defaults. */
+export interface RunMonteCarloOptions {
+  inflationSigma?: number
+  inflationPersistence?: number
 }
 
 /**
@@ -64,7 +82,7 @@ function equityShareProxy(state: AppState): number {
   return state.products[bestKey].monthly / total
 }
 
-export function runMonteCarlo(state: AppState): MonteCarloResult {
+export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
   const country = getCountry(state.countryId)
   const years = Math.max(1, state.retireAge - state.currentAge)
   const totalContrib = calc.totalMonthlyContrib(state)
@@ -78,6 +96,13 @@ export function runMonteCarlo(state: AppState): MonteCarloResult {
     avgReturn = 0.05
   }
   const sd = 0.04 + equityShareProxy(state) * 0.13
+
+  const inflDefaults = inflationVolatility(country)
+  const inflSigma = Math.max(0, opts.inflationSigma ?? inflDefaults.sigma)
+  const inflRho = Math.min(0.95, Math.max(0, opts.inflationPersistence ?? inflDefaults.persistence))
+  // Scale per-step shock so the *unconditional* std-dev of an AR(1) series matches `inflSigma`.
+  const inflShockSd = inflSigma * Math.sqrt(Math.max(0, 1 - inflRho * inflRho))
+  const inflMean = state.inflation
 
   const annualContribYear0 = calc.annualInvestedForYear(state, 0)
   const annualContribLastYear =
@@ -100,6 +125,8 @@ export function runMonteCarlo(state: AppState): MonteCarloResult {
     (years * 1009 +
       Math.round(avgReturn * 10000) +
       Math.round(annualContribYear0) +
+      Math.round(inflSigma * 100000) * 13 +
+      Math.round(inflRho * 1000) * 17 +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
     0
   const rand = () => {
@@ -110,17 +137,40 @@ export function runMonteCarlo(state: AppState): MonteCarloResult {
 
   const N = 200
   const sims: number[][] = []
+  // Per-path cumulative inflation factor at each year-end (index 0 = today = 1).
+  // Used both to scale contributions (when `scaleContributionsWithInflation`) and
+  // to deflate nominal balances to real terms in `realMode`.
+  const deflators: number[][] = []
   for (let s = 0; s < N; s++) {
     let bal = 0
+    let inflPrev = inflMean
+    let cumInfl = 1
     const row = [0]
+    const dRow = [1]
     for (let y = 1; y <= years; y++) {
-      const r =
-        crisisOverride[y] !== undefined ? crisisOverride[y] : avgReturn + sd * gauss()
-      const add = calc.annualInvestedForYear(state, y - 1)
+      let infl = inflMean + inflRho * (inflPrev - inflMean) + inflShockSd * gauss()
+      if (infl < INFLATION_FLOOR) infl = INFLATION_FLOOR
+      cumInfl *= 1 + infl
+      inflPrev = infl
+
+      const r = crisisOverride[y] !== undefined ? crisisOverride[y] : avgReturn + sd * gauss()
+      // Contributions for the year that *just ended* used last year's cumulative inflation —
+      // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
+      const add = calc.annualInvestedWithScale(state, dRow[y - 1])
       bal = bal * (1 + r) + add
       row.push(bal)
+      dRow.push(cumInfl)
     }
     sims.push(row)
+    deflators.push(dRow)
+  }
+
+  if (state.realMode) {
+    // Deflate each path by its own cumulative inflation before taking percentiles —
+    // otherwise the bands would only reflect return variance, not inflation variance.
+    for (let s = 0; s < N; s++) {
+      for (let y = 0; y <= years; y++) sims[s][y] /= deflators[s][y]
+    }
   }
 
   const bands: McBand[] = []
@@ -137,21 +187,12 @@ export function runMonteCarlo(state: AppState): MonteCarloResult {
     })
   }
 
-  if (state.realMode) {
-    bands.forEach((b, i) => {
-      const d = Math.pow(1 + state.inflation, i)
-      b.p05 /= d
-      b.p25 /= d
-      b.p50 /= d
-      b.p75 /= d
-      b.p95 /= d
-    })
-  }
-
   return {
     bands,
     avgReturn,
     sd,
+    inflationSigma: inflSigma,
+    inflationPersistence: inflRho,
     annualContrib: annualContribYear0,
     annualContribLastYear,
     years,

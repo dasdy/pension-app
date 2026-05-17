@@ -76,6 +76,7 @@ export const cz: CountryProfile = {
     statePensionMonthly: 21_000,
   },
   inflationAnnual: 0.025,
+  inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCz,
   payrollBreakdownNote: 'social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit',

@@ -21,6 +21,12 @@ export const EU_INFLATION_DEFAULT = 0.02
 export const EU_RETIREMENT_RETURN_DEFAULT = 0.03
 
 /**
+ * AR(1) inflation-noise default for eurozone countries (Monte Carlo only).
+ * Rough fit to HICP 2000–2024: ~1.2% annual σ, moderate persistence.
+ */
+export const EU_INFLATION_VOLATILITY = { sigma: 0.012, persistence: 0.5 }
+
+/**
  * Generic brokerage product (global equity index funds via an EU broker).
  * Country files spread this and override `defaultTaxRate`, `note`, and
  * `infoWithdrawTax` with the local capital-gains regime.

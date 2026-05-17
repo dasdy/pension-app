@@ -2,6 +2,7 @@ import {
   bankDepositsProduct,
   brokerageProduct,
   EU_INFLATION_DEFAULT,
+  EU_INFLATION_VOLATILITY,
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
 } from './_eu'
@@ -91,6 +92,7 @@ export const es: CountryProfile = {
     statePensionMonthly: 1_200,
   },
   inflationAnnual: EU_INFLATION_DEFAULT,
+  inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
   payrollBreakdownNote: 'social security 6.35% · IRPF 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr',

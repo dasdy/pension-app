@@ -105,6 +105,18 @@ export const calc = {
   /** Total own + state bonus invested in one full year at `yearOffset` from current age. */
   annualInvestedForYear(state: AppState, yearOffset: number): number {
     const f = contribScaleFactor(state, yearOffset)
+    return this.annualInvestedWithScale(state, f)
+  },
+
+  /**
+   * Same as `annualInvestedForYear` but the caller supplies the contribution
+   * scaling factor directly — used by Monte Carlo to feed in a path-specific
+   * cumulative inflation factor instead of the deterministic
+   * `(1 + inflation)^yearOffset`. If `scaleContributionsWithInflation` is off,
+   * the supplied factor is ignored (always 1).
+   */
+  annualInvestedWithScale(state: AppState, scale: number): number {
+    const f = state.scaleContributionsWithInflation ? scale : 1
     let t = 0
     for (const p of getCountry(state.countryId).products) {
       const mScaled = state.products[p.key].monthly * f
