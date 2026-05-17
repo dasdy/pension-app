@@ -297,6 +297,31 @@ body {
   font-style: italic;
 }
 
+.salary-row-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  row-gap: 4px;
+}
+
+.salary-row-left label {
+  margin: 0;
+}
+
+.salary-period-toggle {
+  padding: 2px;
+}
+
+.salary-period-toggle .rt-btn {
+  padding: 3px 10px;
+  font-size: 11px;
+}
+
+.salary-num-wide .num-wrap {
+  width: 150px;
+}
+
 .num-wrap {
   display: flex;
   align-items: center;

@@ -66,8 +66,12 @@ export interface ContractorMode {
   label: string
   /** Pure: monthly revenue → monthly take-home under this regime. */
   netSalary: (gross: number) => number
-  /** Replaces `payrollBreakdownNote` under the Net widget when active. */
-  breakdownNote: string
+  /**
+   * Replaces `payrollBreakdownNote` under the Net widget when active. May be a
+   * function of the current monthly gross — used by regimes whose effective
+   * tier depends on revenue (e.g. CZ paušál auto-banded).
+   */
+  breakdownNote: string | ((grossMonthly: number) => string)
 }
 
 export interface CountryProfile {

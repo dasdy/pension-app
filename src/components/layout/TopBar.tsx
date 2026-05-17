@@ -66,6 +66,13 @@ export function TopBar() {
         >
           Assumptions
         </button>
+        <button
+          type="button"
+          className={`tab ${activeTab === "faq" ? "active" : ""}`}
+          onClick={() => setActiveTab("faq")}
+        >
+          FAQ
+        </button>
       </nav>
     </header>
   );

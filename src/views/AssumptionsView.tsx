@@ -1,10 +1,5 @@
 import { GlossaryLink } from '../components/GlossaryLink'
 import { getCountry } from '../lib/countries'
-import {
-  GENERAL_DATA_SOURCES,
-  getDataSourcesFor,
-  type DataSourceCategory,
-} from '../lib/countries/dataSources'
 import { useAppStore } from '../store/useAppStore'
 
 /**
@@ -18,7 +13,6 @@ export function AssumptionsView() {
   const country = getCountry(countryId)
   const symbol = country.currency.symbol
   const provider = country.statePensionProvider
-  const countrySources = getDataSourcesFor(countryId)
 
   return (
     <div className="view-wrap view-scroll view-assumptions">
@@ -67,29 +61,6 @@ export function AssumptionsView() {
             staying within real limits.
           </li>
         </ul>
-      </section>
-
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">Recommended data sources</h2>
-        <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Where the bundled defaults for <strong>{country.name}</strong> come from, and where to
-          check for fresher figures. Sources may move or change their URLs over time.
-        </p>
-
-        {countrySources.length > 0 ? (
-          <DataSourceGroups categories={countrySources} />
-        ) : (
-          <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-            No curated country-specific sources yet — use the general references below.
-          </p>
-        )}
-
-        <h3 className="assumptions-sources-cross-title">Cross-country references</h3>
-        <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Comparable datasets across countries — useful for sanity-checking inputs against
-          international benchmarks.
-        </p>
-        <DataSourceGroups categories={GENERAL_DATA_SOURCES} />
       </section>
 
       <section className="card card-pad-lg assumptions-section">
@@ -258,35 +229,6 @@ export function AssumptionsView() {
         These are projections for education and planning, not financial, tax, or legal advice.
       </div>
       </div>
-    </div>
-  )
-}
-
-function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) {
-  return (
-    <div className="assumptions-sources">
-      {categories.map((cat) => (
-        <div key={cat.title} className="assumptions-sources-group">
-          <h4 className="assumptions-sources-group-title">{cat.title}</h4>
-          <ul className="assumptions-list">
-            {cat.sources.map((src) => (
-              <li key={src.url}>
-                <a
-                  className="assumptions-source-link"
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {src.label}
-                </a>
-                {src.note ? (
-                  <div className="assumptions-source-note">{src.note}</div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
     </div>
   )
 }

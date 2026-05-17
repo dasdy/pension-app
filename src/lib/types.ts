@@ -39,6 +39,8 @@ export interface AppState {
   retireAge: number
   lifeExp: number
   salary: number
+  /** Display preference for the salary input — internal value is always monthly. */
+  salaryMode: 'monthly' | 'yearly'
   necessaryExpenses: number
   inflation: number
   retirementReturn: number

@@ -29,9 +29,9 @@ export const INFO: Record<string, InfoContent> = {
     linkText: 'Life-expectancy tables',
   },
   salary: {
-    title: 'Monthly gross salary',
+    title: 'Gross salary',
     body:
-      'Your pre-tax employer-side pay. We derive net by applying the active country\'s payroll model (income tax, social/national insurance, credits). See the breakdown line under the Net widget for the formula used.',
+      'Your pre-tax employer-side pay. Use the <strong>/mo</strong> · <strong>/yr</strong> toggle to switch between monthly and yearly input — the other figure is shown beneath the field. We derive net by applying the active country\'s payroll model (income tax, social/national insurance, credits); see the breakdown line under the Net widget.',
   },
   investRate: {
     title: 'Investment rate',
@@ -61,7 +61,7 @@ export const INFO: Record<string, InfoContent> = {
   inflation: {
     title: 'Long-run inflation',
     body:
-      `Annual consumer-price inflation you assume over your investment horizon (the ${gl('ar1')} mean when volatility is on). Used to (a) discount future amounts into today\'s money in "real" mode, and (b) escalate the state pension to retirement.`,
+      `Annual consumer-price inflation you assume over your investment horizon (the ${gl('ar1')} mean when volatility is on). Used to (a) discount future amounts into today's money in "real" mode, and (b) escalate the state pension to retirement.`,
   },
   modelInflationVolatility: {
     title: 'Inflation volatility (AR(1))',
@@ -85,6 +85,6 @@ export const INFO: Record<string, InfoContent> = {
   retirementReturn: {
     title: 'Return during retirement',
     body:
-      `Expected annualised return on what\'s left of the portfolio while you\'re drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
+      `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
   },
 }

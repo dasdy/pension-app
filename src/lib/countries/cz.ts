@@ -21,31 +21,59 @@ function netSalaryCz(gross: number): number {
 
 // Stylised OSVČ regimes — not statutory-complete. Treats the salary input as
 // monthly revenue (faktura). Paušální daň figures track the 2024–25 statutory
-// monthly flat payments (income tax + social + health bundled).
+// monthly flat payments (income tax + social + health bundled). Bands are
+// keyed off yearly revenue, so the active band is deduced from `salary × 12`.
 const PAUSAL_BAND_1_MONTHLY = 8_716
 const PAUSAL_BAND_2_MONTHLY = 16_745
 const PAUSAL_BAND_3_MONTHLY = 27_139
+const PAUSAL_BAND_1_YEARLY_CAP = 1_000_000
+const PAUSAL_BAND_2_YEARLY_CAP = 1_500_000
+const PAUSAL_BAND_3_YEARLY_CAP = 2_000_000
 // Income-tax regime: 15% up to 1 700 000 Kč/yr revenue (≈ 141 667 Kč/mo), 23% above.
 const OSVC_INCOME_TAX_MONTHLY_THRESHOLD = 1_700_000 / 12
 
-function netOsvcPausalBand1(gross: number): number {
-  if (gross <= 0) return 0
-  return Math.max(0, gross - PAUSAL_BAND_1_MONTHLY)
+type PausalBandInfo =
+  | { kind: 'band'; band: 1 | 2 | 3; flat: number; cap: number }
+  | { kind: 'overflow' }
+
+function pausalBandFor(grossMonthly: number): PausalBandInfo {
+  const yearly = Math.max(0, grossMonthly) * 12
+  if (yearly <= PAUSAL_BAND_1_YEARLY_CAP)
+    return { kind: 'band', band: 1, flat: PAUSAL_BAND_1_MONTHLY, cap: PAUSAL_BAND_1_YEARLY_CAP }
+  if (yearly <= PAUSAL_BAND_2_YEARLY_CAP)
+    return { kind: 'band', band: 2, flat: PAUSAL_BAND_2_MONTHLY, cap: PAUSAL_BAND_2_YEARLY_CAP }
+  if (yearly <= PAUSAL_BAND_3_YEARLY_CAP)
+    return { kind: 'band', band: 3, flat: PAUSAL_BAND_3_MONTHLY, cap: PAUSAL_BAND_3_YEARLY_CAP }
+  return { kind: 'overflow' }
 }
-function netOsvcPausalBand2(gross: number): number {
-  if (gross <= 0) return 0
-  return Math.max(0, gross - PAUSAL_BAND_2_MONTHLY)
-}
-function netOsvcPausalBand3(gross: number): number {
-  if (gross <= 0) return 0
-  return Math.max(0, gross - PAUSAL_BAND_3_MONTHLY)
-}
+
 function netOsvcIncomeTax(gross: number): number {
   if (gross <= 0) return 0
   const lowBand = Math.min(gross, OSVC_INCOME_TAX_MONTHLY_THRESHOLD)
   const highBand = Math.max(0, gross - OSVC_INCOME_TAX_MONTHLY_THRESHOLD)
   const tax = lowBand * 0.15 + highBand * 0.23
   return Math.max(0, gross - tax)
+}
+
+function netOsvcPausalAuto(gross: number): number {
+  if (gross <= 0) return 0
+  const info = pausalBandFor(gross)
+  if (info.kind === 'overflow') return netOsvcIncomeTax(gross)
+  return Math.max(0, gross - info.flat)
+}
+
+function pausalBreakdownNote(grossMonthly: number): string {
+  const info = pausalBandFor(grossMonthly)
+  if (info.kind === 'overflow') {
+    return '⚠ revenue exceeds 2 000 000 Kč/yr — paušál not available; income tax 15% / 23% applied'
+  }
+  const capLabel =
+    info.cap === PAUSAL_BAND_1_YEARLY_CAP
+      ? '1M Kč/yr'
+      : info.cap === PAUSAL_BAND_2_YEARLY_CAP
+        ? '1.5M Kč/yr'
+        : '2M Kč/yr'
+  return `paušální daň · band ${info.band} (revenue ≤ ${capLabel}) · flat ${info.flat.toLocaleString('cs-CZ')} Kč/mo`
 }
 
 /** DPS state bonus: kicks in at 1 700 Kč/mo, 20% of the excess, capped at 340 Kč/mo. */
@@ -85,22 +113,10 @@ export const cz: CountryProfile = {
     checkboxLabel: 'Working as OSVČ (individual contractor)',
     modes: [
       {
-        key: 'pausal-1',
-        label: 'OSVČ — paušální daň, band 1 (revenue ≤ 1M Kč/yr)',
-        netSalary: netOsvcPausalBand1,
-        breakdownNote: 'paušální daň band 1 · flat 8 716 Kč/mo (income tax + social + health bundled)',
-      },
-      {
-        key: 'pausal-2',
-        label: 'OSVČ — paušální daň, band 2 (revenue ≤ 1.5M Kč/yr)',
-        netSalary: netOsvcPausalBand2,
-        breakdownNote: 'paušální daň band 2 · flat 16 745 Kč/mo (income tax + social + health bundled)',
-      },
-      {
-        key: 'pausal-3',
-        label: 'OSVČ — paušální daň, band 3 (revenue ≤ 2M Kč/yr)',
-        netSalary: netOsvcPausalBand3,
-        breakdownNote: 'paušální daň band 3 · flat 27 139 Kč/mo (income tax + social + health bundled)',
+        key: 'pausal',
+        label: 'OSVČ — paušální daň (auto-banded by yearly revenue)',
+        netSalary: netOsvcPausalAuto,
+        breakdownNote: pausalBreakdownNote,
       },
       {
         key: 'income-tax',

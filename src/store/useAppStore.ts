@@ -11,6 +11,7 @@ const COUNTRY_SLICE_KEYS = [
   'retireAge',
   'lifeExp',
   'salary',
+  'salaryMode',
   'necessaryExpenses',
   'inflation',
   'retirementReturn',
@@ -33,6 +34,7 @@ export function pickAppState(s: AppStore): AppState {
     retireAge: s.retireAge,
     lifeExp: s.lifeExp,
     salary: s.salary,
+    salaryMode: s.salaryMode,
     necessaryExpenses: s.necessaryExpenses,
     inflation: s.inflation,
     retirementReturn: s.retirementReturn,
@@ -49,10 +51,10 @@ export function pickAppState(s: AppStore): AppState {
 }
 
 interface AppStore extends AppState {
-  activeTab: 'dashboard' | 'visuals' | 'assumptions'
+  activeTab: 'dashboard' | 'visuals' | 'assumptions' | 'faq'
   /** Per-country saved slices so switching country restores prior edits. */
   statesByCountry: Record<string, AppState>
-  setActiveTab: (tab: 'dashboard' | 'visuals' | 'assumptions') => void
+  setActiveTab: (tab: 'dashboard' | 'visuals' | 'assumptions' | 'faq') => void
   setCountry: (id: string) => void
   setField: <K extends keyof AppState>(key: K, value: AppState[K]) => void
   setProduct: <K extends keyof ProductConfig>(
@@ -71,7 +73,7 @@ interface AppStore extends AppState {
 function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: string): AppState {
   const base = defaultState(countryId)
   if (!persisted) return base
-  return {
+  const merged: AppState = {
     ...base,
     ...persisted,
     countryId, // never trust persisted value here — we know which slot we loaded it from
@@ -83,6 +85,15 @@ function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: 
       ]),
     ) as AppState['products'],
   }
+  // Reset unknown contractorMode keys (e.g. legacy 'pausal-1' / 'pausal-2' /
+  // 'pausal-3' from an earlier app version) so the UI never references a
+  // non-existent contractor sub-mode.
+  if (merged.contractorMode !== null) {
+    const country = getCountry(countryId)
+    const known = country.contractor?.modes.some((m) => m.key === merged.contractorMode) ?? false
+    if (!known) merged.contractorMode = null
+  }
+  return merged
 }
 
 export const useAppStore = create<AppStore>()(

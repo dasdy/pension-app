@@ -200,11 +200,25 @@ describe('calc', () => {
     expect(calc.netSalary(s, 58000)).toBe(employeeNet)
   })
 
-  it('CZ paušální daň band 1 deducts the flat monthly amount', () => {
+  it('CZ paušální daň auto-selects the band from yearly revenue', () => {
     const s = defaultState('cz')
-    s.contractorMode = 'pausal-1'
-    expect(calc.netSalary(s, 60000)).toBe(60000 - 8716)
+    s.contractorMode = 'pausal'
+    // 60 000 Kč/mo → 720 000 Kč/yr (≤ 1M) → band 1, flat 8 716 Kč/mo.
+    expect(calc.netSalary(s, 60_000)).toBe(60_000 - 8716)
+    // 100 000 Kč/mo → 1.2M Kč/yr (≤ 1.5M) → band 2, flat 16 745 Kč/mo.
+    expect(calc.netSalary(s, 100_000)).toBe(100_000 - 16_745)
+    // 150 000 Kč/mo → 1.8M Kč/yr (≤ 2M) → band 3, flat 27 139 Kč/mo.
+    expect(calc.netSalary(s, 150_000)).toBe(150_000 - 27_139)
     expect(calc.netSalary(s, 0)).toBe(0)
+  })
+
+  it('CZ paušál falls back to income-tax math when yearly revenue > 2M Kč', () => {
+    const s = defaultState('cz')
+    s.contractorMode = 'pausal'
+    // 200 000 Kč/mo → 2.4M Kč/yr — above the paušál cap → income-tax formula.
+    const threshold = 1_700_000 / 12
+    const tax = threshold * 0.15 + (200_000 - threshold) * 0.23
+    expect(calc.netSalary(s, 200_000)).toBeCloseTo(200_000 - tax, 0)
   })
 
   it('CZ OSVČ income-tax mode applies 15% below threshold and 23% above', () => {

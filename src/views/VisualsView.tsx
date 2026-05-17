@@ -612,10 +612,11 @@ export function VisualsView() {
           <div style={{ marginBottom: 12 }}>
             <div className="kpi-label">Different ways to look at the same plan</div>
             <div style={{ fontSize: 18, fontWeight: 600, marginTop: 4 }}>
-              Seven views, one number.
+              Eleven views, one plan.
             </div>
             <div style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
-              Each chart answers a different question your future self is asking.
+              Each chart answers a different question your future self is asking — scroll down to
+              walk through them.
             </div>
           </div>
           <div
@@ -628,26 +629,54 @@ export function VisualsView() {
               marginBottom: 10,
             }}
           >
-            <strong style={{ color: 'var(--ink-2)' }}>What varies in simulations</strong>
+            <strong style={{ color: 'var(--ink-2)' }}>What you'll find below</strong>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>
-                  <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
-                </strong>{' '}
-                rolls a new random annual{' '}
-                return each year around your weighted-average product return until retirement; optional
-                crisis years use fixed shocks instead.
+                <strong style={{ color: 'var(--ink)' }}>The shape of your life</strong> — a roadmap of
+                the accumulation and drawdown phases on a single timeline.
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one lever per
-                row with everything else at baseline, and can contrast your inflation-linked contribution
-                vs salary assumptions where relevant.
+                <strong style={{ color: 'var(--ink)' }}>Composition</strong> — two pies (where today's
+                contributions go vs. what each product is worth at retirement) and a Sankey that
+                follows {currency.symbol} from salary through products to retirement income.
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Other charts</strong> are deterministic: they use
-                the assumptions you typed in unless you move a slider yourself.
+                <strong style={{ color: 'var(--ink)' }}>Accumulation</strong> — a stacked portfolio
+                chart over your lifetime and a compound-growth wedge that splits the final pot into
+                contributions vs. interest.
+              </li>
+              <li>
+                <strong style={{ color: 'var(--ink)' }}>Adequacy</strong> — replacement-rate gauge,
+                a {country.name} living-standards band, and an income waterfall showing how the
+                monthly cheque actually arrives net of tax.
+              </li>
+              <li>
+                <strong style={{ color: 'var(--ink)' }}>Risk &amp; levers</strong> — a{' '}
+                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan (200 paths, optional
+                crisis windows) and a tornado that ranks which input moves your outcome most.
               </li>
             </ul>
+            <div style={{ marginTop: 10 }}>
+              <strong style={{ color: 'var(--ink-2)' }}>What varies in simulations</strong>
+              <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+                <li>
+                  <strong style={{ color: 'var(--ink)' }}>
+                    <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
+                  </strong>{' '}
+                  rolls a new random annual return each year around your weighted-average product
+                  return until retirement; optional crisis years use fixed shocks instead.
+                </li>
+                <li>
+                  <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one lever
+                  per row with everything else at baseline, and can contrast your inflation-linked
+                  contribution vs salary assumptions where relevant.
+                </li>
+                <li>
+                  <strong style={{ color: 'var(--ink)' }}>Other charts</strong> are deterministic:
+                  they use the assumptions you typed in unless you move a slider yourself.
+                </li>
+              </ul>
+            </div>
           </div>
           <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Caveat, cursive', color: 'var(--ink)' }}>
             {appState.realMode ? `shown in today's ${currency.symbol} →` : `shown in future ${currency.symbol} →`}

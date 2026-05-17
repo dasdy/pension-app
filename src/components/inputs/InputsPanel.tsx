@@ -1,6 +1,6 @@
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
-import type { ProductDef } from '../../lib/countries/types'
+import type { CurrencyDef, ProductDef } from '../../lib/countries/types'
 import { fmt } from '../../lib/format'
 import { INFO } from '../../lib/info'
 import { effectiveReturnRate } from '../../lib/returns'
@@ -100,6 +100,69 @@ function ProductReturnFields({
   )
 }
 
+function SalaryRow({
+  salary,
+  salaryMode,
+  currencySymbol,
+  currency,
+  onSalaryChange,
+  onModeChange,
+}: {
+  salary: number
+  salaryMode: 'monthly' | 'yearly'
+  currencySymbol: string
+  currency: CurrencyDef
+  onSalaryChange: (v: number) => void
+  onModeChange: (m: 'monthly' | 'yearly') => void
+}) {
+  const isYearly = salaryMode === 'yearly'
+  const displayValue = isYearly ? Math.round(salary * 12) : salary
+  const step = isYearly ? 12000 : 1000
+  const altLabel = isYearly ? 'monthly' : 'yearly'
+  const altAmount = isYearly ? salary : Math.round(salary * 12)
+
+  return (
+    <div className="in-row salary-row">
+      <div className="salary-row-left">
+        <label>
+          Gross salary
+          <InfoBtn info={INFO.salary} />
+        </label>
+        <div className="real-toggle salary-period-toggle" role="group" aria-label="Salary period">
+          <button
+            type="button"
+            className={`rt-btn ${!isYearly ? 'on' : ''}`}
+            aria-pressed={!isYearly}
+            onClick={() => onModeChange('monthly')}
+          >
+            /mo
+          </button>
+          <button
+            type="button"
+            className={`rt-btn ${isYearly ? 'on' : ''}`}
+            aria-pressed={isYearly}
+            onClick={() => onModeChange('yearly')}
+          >
+            /yr
+          </button>
+        </div>
+      </div>
+      <div className={isYearly ? 'salary-num-wide' : undefined}>
+        <NumInput
+          value={displayValue}
+          onChange={(v) => onSalaryChange(isYearly ? Math.round(v / 12) : v)}
+          step={step}
+          min={0}
+          suffix={currencySymbol}
+        />
+      </div>
+      <div className="in-hint">
+        gross <span className="num">{fmt.money(altAmount, currency)}</span> {altLabel}
+      </div>
+    </div>
+  )
+}
+
 export function InputsPanel() {
   const state = useAppStore()
   const country = getCountry(state.countryId)
@@ -111,7 +174,8 @@ export function InputsPanel() {
       ? (contractor.modes.find((m) => m.key === state.contractorMode) ?? null)
       : null
   const isContractor = activeContractorMode !== null
-  const payrollNote = activeContractorMode?.breakdownNote ?? country.payrollBreakdownNote
+  const rawNote = activeContractorMode?.breakdownNote ?? country.payrollBreakdownNote
+  const payrollNote = typeof rawNote === 'function' ? rawNote(state.salary) : rawNote
   const total = calc.totalMonthlyContrib(state)
   const rate = net > 0 ? total / net : 0
   const investPctRaw = net > 0 ? rate * 100 : 0
@@ -171,15 +235,14 @@ export function InputsPanel() {
               suffix="yrs"
             />
           </InputRow>
-          <InputRow label="Monthly salary (gross)" info={<InfoBtn info={INFO.salary} />}>
-            <NumInput
-              value={state.salary}
-              onChange={(v) => state.setField('salary', v)}
-              step={1000}
-              min={0}
-              suffix={currency.symbol}
-            />
-          </InputRow>
+          <SalaryRow
+            salary={state.salary}
+            salaryMode={state.salaryMode}
+            currencySymbol={currency.symbol}
+            currency={currency}
+            onSalaryChange={(v) => state.setField('salary', v)}
+            onModeChange={(m) => state.setField('salaryMode', m)}
+          />
           <div className="derived-net">
             <div className="derived-arrow-row">
               <span className="derived-arrow">↓</span>

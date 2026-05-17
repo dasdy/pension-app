@@ -54,6 +54,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     retireAge: c.demographics.retireAge,
     lifeExp: c.demographics.lifeExpectancy,
     salary: c.income.grossSalaryMonthly,
+    salaryMode: 'monthly',
     necessaryExpenses: c.income.necessaryExpensesMonthly,
     inflation: c.inflationAnnual,
     retirementReturn: c.retirementReturnAnnual,

@@ -1,6 +1,7 @@
 import { TopBar } from './components/layout/TopBar'
 import { AssumptionsView } from './views/AssumptionsView'
 import { DashboardView } from './views/DashboardView'
+import { FaqView } from './views/FaqView'
 import { VisualsView } from './views/VisualsView'
 import { useAppStore } from './store/useAppStore'
 
@@ -14,6 +15,7 @@ export default function App() {
         {activeTab === 'dashboard' && <DashboardView />}
         {activeTab === 'visuals' && <VisualsView />}
         {activeTab === 'assumptions' && <AssumptionsView />}
+        {activeTab === 'faq' && <FaqView />}
       </div>
     </div>
   )

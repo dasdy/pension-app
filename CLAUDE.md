@@ -13,6 +13,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Vitest is configured in `vite.config.ts` with `environment: 'node'` and only picks up `src/**/*.test.ts` — component/JSX tests are not wired up despite `@testing-library/react` and `jsdom` being installed. UI behavior is covered by Playwright in `e2e/` instead (real Chrome via `channel: 'chrome'`, so no chromium download is needed).
 
+### Verifying UI changes
+
+**Don't probe the running dev server with curl, ad-hoc Node scripts, or one-off `node /tmp/foo.mjs` Playwright snippets.** When you need to verify a UI behaviour, add a Playwright spec under `e2e/` and run it via `npx playwright test e2e/<name>.spec.ts`. The Playwright `webServer` config will spin up its own Vite if needed, and the test becomes a regression check instead of throw-away verification. Same rule for capturing screenshots: extend `e2e/` or `scripts/screenshots.ts`, don't write a temp script.
+
 ## Architecture
 
 Single-page React 19 + TypeScript app (Vite). Three tabs (`dashboard`, `visuals`, `assumptions`) selected by a single Zustand store; `App.tsx` is just a switch on `activeTab`.
