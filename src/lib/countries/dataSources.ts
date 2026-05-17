@@ -85,6 +85,21 @@ export const GENERAL_DATA_SOURCES: DataSourceCategory[] = [
       },
     ],
   },
+  {
+    title: 'Cost of living & retirement budgets',
+    sources: [
+      {
+        label: 'Numbeo — Cost of Living',
+        url: 'https://www.numbeo.com/cost-of-living/',
+        note: 'Crowdsourced consumer-price index by city/country (groceries, rent, utilities, transport).',
+      },
+      {
+        label: 'Eurostat — Household budget surveys',
+        url: 'https://ec.europa.eu/eurostat/web/household-budget-surveys',
+        note: 'Harmonised household-budget surveys across EU countries; useful for comparing real consumption baskets.',
+      },
+    ],
+  },
 ]
 
 /** Per-country sources keyed by `CountryProfile.id`. */
@@ -146,6 +161,21 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
           label: 'MFČR — Ministry of Finance',
           url: 'https://www.mfcr.cz/',
           note: 'Legislative changes to pension products and tax policy.',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'ČSÚ — Rodinné účty (household budget survey)',
+          url: 'https://www.czso.cz/csu/czso/household-budget-statistics',
+          note: 'Annual spending by category for typical Czech households — food, housing, energy, transport.',
+        },
+        {
+          label: 'MPSV — Životní a existenční minimum',
+          url: 'https://www.mpsv.cz/zivotni-a-existencni-minimum',
+          note: 'Statutory subsistence thresholds; a useful floor for "minimum acceptable" retirement income.',
         },
       ],
     },
@@ -216,6 +246,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
       ],
     },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'Держстат — Витрати і ресурси домогосподарств',
+          url: 'https://www.ukrstat.gov.ua/',
+          note: 'Household income and expenditure survey; structure of spending by quintile.',
+        },
+      ],
+    },
   ],
 
   uk: [
@@ -268,6 +308,21 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         {
           label: 'GOV.UK — National Insurance contributions',
           url: 'https://www.gov.uk/national-insurance',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'PLSA — Retirement Living Standards',
+          url: 'https://www.retirementlivingstandards.org.uk/',
+          note: 'Annual income targets for a Minimum / Moderate / Comfortable retirement (single and couple).',
+        },
+        {
+          label: 'ONS — Family spending in the UK',
+          url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/familyspendingintheuk/latest',
+          note: 'Average weekly household expenditure by category and age group.',
         },
       ],
     },
@@ -327,6 +382,21 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
       ],
     },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'BLS — Consumer Expenditure Survey',
+          url: 'https://www.bls.gov/cex/',
+          note: 'Annual spending by category for households aged 65+ and other demographics.',
+        },
+        {
+          label: 'EPI — Family Budget Calculator',
+          url: 'https://www.epi.org/resources/budget/',
+          note: 'County-level cost of a modest but adequate standard of living.',
+        },
+      ],
+    },
   ],
 
   ca: [
@@ -378,6 +448,21 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
       ],
     },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'Statistics Canada — Household spending',
+          url: 'https://www150.statcan.gc.ca/n1/en/subjects/income_pensions_and_wealth/household_spending',
+          note: 'Survey of Household Spending: annual expenditure by category and province.',
+        },
+        {
+          label: 'ESDC — Market Basket Measure',
+          url: 'https://www.canada.ca/en/employment-social-development/programs/poverty-reduction/market-basket-measure.html',
+          note: 'Official poverty line — cost of a modest, basic basket of goods and services by region.',
+        },
+      ],
+    },
   ],
 
   nl: [
@@ -426,6 +511,21 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         {
           label: 'Belastingdienst — Income tax brackets',
           url: 'https://www.belastingdienst.nl/wps/wcm/connect/en/individuals',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'Nibud — Reference budgets',
+          url: 'https://www.nibud.nl/',
+          note: 'National budget institute; benchmark household budgets including retiree (AOW) examples.',
+        },
+        {
+          label: 'CBS — Household consumption',
+          url: 'https://www.cbs.nl/en-gb/society/labour-and-income/consumption',
+          note: 'Household consumption expenditure by category.',
         },
       ],
     },
@@ -481,6 +581,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
       ],
     },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'GUS — Household budget surveys',
+          url: 'https://stat.gov.pl/en/topics/living-conditions/living-conditions/household-budget-surveys/',
+          note: 'Annual household expenditure by category, household type, and income quintile.',
+        },
+      ],
+    },
   ],
 
   pt: [
@@ -530,6 +640,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
           label: 'Autoridade Tributária e Aduaneira (AT)',
           url: 'https://www.portaldasfinancas.gov.pt/',
           note: 'IRS brackets and social-security contribution rates (TSU).',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'INE — Inquérito às Despesas das Famílias',
+          url: 'https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_publicacoes&PUBLICACOESpub_boui=257795887&PUBLICACOESmodo=2',
+          note: 'Household expenditure survey by category, age group and region.',
         },
       ],
     },
@@ -584,6 +704,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
       ],
     },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'INE — Encuesta de Presupuestos Familiares',
+          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176806',
+          note: 'Household budget survey: annual spending by category and household type.',
+        },
+      ],
+    },
   ],
 
   hr: [
@@ -632,6 +762,16 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         {
           label: 'Porezna uprava — Income tax',
           url: 'https://www.porezna-uprava.hr/en/',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'DZS — Household Budget Survey',
+          url: 'https://podaci.dzs.hr/en/statistics/household-budget-survey/',
+          note: 'Annual household expenditure by category and household composition.',
         },
       ],
     },

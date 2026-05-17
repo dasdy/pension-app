@@ -116,8 +116,8 @@ export interface CountryProfile {
   payrollBreakdownNote: string
   /**
    * Optional individual-contractor configuration. Countries without an IC
-   * regime worth modelling (UK here) leave this undefined — the checkbox is
-   * then hidden entirely.
+   * regime worth modelling leave this undefined — the checkbox is then
+   * hidden entirely.
    */
   contractor?: {
     /** Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'. */

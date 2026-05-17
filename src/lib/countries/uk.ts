@@ -6,10 +6,17 @@ import type { CountryProfile } from './types'
 // Numbers tuned for UI defaults — review before treating as advice.
 const PA_MONTHLY = 1_047.5 // £12 570 / 12
 const UEL_MONTHLY = 4_189 // £50 270 / 12
+const ADDITIONAL_RATE_MONTHLY = 10_428.33 // £125 140 / 12 (additional-rate threshold)
 const TAX_BASIC = 0.2
 const TAX_HIGHER = 0.4
+const TAX_ADDITIONAL = 0.45
 const NI_MAIN = 0.08
 const NI_UPPER = 0.02
+// Class 4 NI (sole-trader) replaces employee NI: 6% main band, 2% above UEL.
+// Class 2 NI is largely waived from April 2024 for profits above the small-
+// profits threshold, so it's omitted here.
+const NI_CLASS4_MAIN = 0.06
+const NI_CLASS4_UPPER = 0.02
 
 function netSalaryUk(gross: number): number {
   if (gross <= 0) return 0
@@ -26,6 +33,32 @@ function netSalaryUk(gross: number): number {
     const mainBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
     ni += mainBand * NI_MAIN
     if (gross > UEL_MONTHLY) ni += (gross - UEL_MONTHLY) * NI_UPPER
+  }
+  return Math.max(0, gross - tax - ni)
+}
+
+// Stylised sole-trader regime. Treats the salary input as monthly profit (no
+// expense deduction — same simplification as the employee model treats gross).
+// Income tax brackets: 20% / 40% / 45% with personal allowance £12 570/yr.
+// Class 4 NI replaces employee NI: 6% / 2%.
+function netSoleTrader(gross: number): number {
+  if (gross <= 0) return 0
+  let tax = 0
+  if (gross > PA_MONTHLY) {
+    const basicBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
+    tax += basicBand * TAX_BASIC
+    if (gross > UEL_MONTHLY) {
+      const higherBand = Math.min(gross, ADDITIONAL_RATE_MONTHLY) - UEL_MONTHLY
+      tax += higherBand * TAX_HIGHER
+      if (gross > ADDITIONAL_RATE_MONTHLY)
+        tax += (gross - ADDITIONAL_RATE_MONTHLY) * TAX_ADDITIONAL
+    }
+  }
+  let ni = 0
+  if (gross > PA_MONTHLY) {
+    const mainBand = Math.min(gross, UEL_MONTHLY) - PA_MONTHLY
+    ni += mainBand * NI_CLASS4_MAIN
+    if (gross > UEL_MONTHLY) ni += (gross - UEL_MONTHLY) * NI_CLASS4_UPPER
   }
   return Math.max(0, gross - tax - ni)
 }
@@ -62,6 +95,17 @@ export const uk: CountryProfile = {
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
   payrollBreakdownNote: 'income tax 20%/40% · NI 8%/2% · personal allowance £12 570/yr',
+  contractor: {
+    checkboxLabel: 'Working as a sole trader (self-employed)',
+    modes: [
+      {
+        key: 'sole-trader',
+        label: 'Sole trader — income tax + Class 4 NI',
+        netSalary: netSoleTrader,
+        breakdownNote: 'income tax 20%/40%/45% · Class 4 NI 6%/2% · personal allowance £12 570/yr',
+      },
+    ],
+  },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'DWP',
   livingStandardsMonthly: { modest: 1_500, middle: 2_500, comfortable: 3_400, ceiling: 4_600 },

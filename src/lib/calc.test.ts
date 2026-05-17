@@ -248,11 +248,11 @@ describe('calc', () => {
   })
 
   it('countries without a contractor block ignore contractorMode entirely', () => {
-    const s = defaultState('uk')
-    const employeeNet = calc.netSalary(s, 3_120)
+    const s = defaultState('ca')
+    const employeeNet = calc.netSalary(s, 6_000)
     s.contractorMode = 'fop-3' // leaked across countries → still ignored
-    expect(getCountry('uk').contractor).toBeUndefined()
-    expect(calc.netSalary(s, 3_120)).toBe(employeeNet)
+    expect(getCountry('ca').contractor).toBeUndefined()
+    expect(calc.netSalary(s, 6_000)).toBe(employeeNet)
   })
 
   it('UA stocks fx blended uses asset return plus linked inflation drift', () => {

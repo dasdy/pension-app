@@ -43,6 +43,74 @@ function ppkBonus(monthly: number): number {
   return Math.min(250, monthly * 0.75)
 }
 
+// Stylised JDG (jednoosobowa działalność gospodarcza) regimes — not statutory-
+// complete. Treats the salary input as monthly revenue (faktura). All three
+// regimes share a stylised ZUS minimum-base figure (~1 600 PLN/mo, 2024 small-
+// base level for the social leg) and the same PLN-rounded numbers used in the
+// employee model. Health-insurance contributions differ per regime: ryczałt is
+// banded by yearly revenue, liniowy is 4.9% of profit, skala is 9% of profit
+// (both with a minimum-wage floor).
+const PL_JDG_ZUS_MONTHLY = 1_600
+const PL_JDG_HEALTH_MIN_MONTHLY = 314
+const PL_JDG_EXPENSE_LUMP_RATE = 0.1 // 10% stylised cost lump for liniowy / skala
+const PL_RYCZALT_RATE = 0.12
+const PL_RYCZALT_HEALTH_BAND_1_MONTHLY = 376
+const PL_RYCZALT_HEALTH_BAND_2_MONTHLY = 626
+const PL_RYCZALT_HEALTH_BAND_3_MONTHLY = 1_128
+const PL_RYCZALT_BAND_1_YEARLY_CAP = 60_000
+const PL_RYCZALT_BAND_2_YEARLY_CAP = 300_000
+const PL_LINIOWY_RATE = 0.19
+const PL_LINIOWY_HEALTH_RATE = 0.049
+const PL_SKALA_HEALTH_RATE = 0.09
+
+type RyczaltBandInfo = { band: 1 | 2 | 3; flat: number; capLabel: string }
+
+function ryczaltHealthBandFor(grossMonthly: number): RyczaltBandInfo {
+  const yearly = Math.max(0, grossMonthly) * 12
+  if (yearly <= PL_RYCZALT_BAND_1_YEARLY_CAP)
+    return { band: 1, flat: PL_RYCZALT_HEALTH_BAND_1_MONTHLY, capLabel: '60k zł/yr' }
+  if (yearly <= PL_RYCZALT_BAND_2_YEARLY_CAP)
+    return { band: 2, flat: PL_RYCZALT_HEALTH_BAND_2_MONTHLY, capLabel: '300k zł/yr' }
+  return { band: 3, flat: PL_RYCZALT_HEALTH_BAND_3_MONTHLY, capLabel: '>300k zł/yr' }
+}
+
+function netJdgRyczalt(gross: number): number {
+  if (gross <= 0) return 0
+  const pit = gross * PL_RYCZALT_RATE
+  const health = ryczaltHealthBandFor(gross).flat
+  return Math.max(0, gross - pit - PL_JDG_ZUS_MONTHLY - health)
+}
+
+function ryczaltBreakdownNote(grossMonthly: number): string {
+  const info = ryczaltHealthBandFor(grossMonthly)
+  return `ryczałt 12% · health band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
+}
+
+function netJdgLiniowy(gross: number): number {
+  if (gross <= 0) return 0
+  const profit = Math.max(0, gross * (1 - PL_JDG_EXPENSE_LUMP_RATE))
+  const pit = profit * PL_LINIOWY_RATE
+  const health = Math.max(PL_JDG_HEALTH_MIN_MONTHLY, profit * PL_LINIOWY_HEALTH_RATE)
+  return Math.max(0, gross - pit - PL_JDG_ZUS_MONTHLY - health)
+}
+
+function netJdgSkala(gross: number): number {
+  if (gross <= 0) return 0
+  const profit = Math.max(0, gross * (1 - PL_JDG_EXPENSE_LUMP_RATE))
+  const taxBase = profit // no separate kuop here; kwota wolna modelled via the flat credit
+  let pit: number
+  if (taxBase <= PL_BRACKET_CEILING_MONTHLY) {
+    pit = taxBase * PL_LOWER_RATE
+  } else {
+    pit =
+      PL_BRACKET_CEILING_MONTHLY * PL_LOWER_RATE +
+      (taxBase - PL_BRACKET_CEILING_MONTHLY) * PL_UPPER_RATE
+  }
+  pit = Math.max(0, pit - PL_TAX_CREDIT_MONTHLY)
+  const health = Math.max(PL_JDG_HEALTH_MIN_MONTHLY, profit * PL_SKALA_HEALTH_RATE)
+  return Math.max(0, gross - pit - PL_JDG_ZUS_MONTHLY - health)
+}
+
 const PLN: CurrencyDef = {
   code: 'PLN',
   symbol: 'zł',
@@ -68,6 +136,29 @@ export const pl: CountryProfile = {
   netSalary: netSalaryPl,
   payrollBreakdownNote:
     'ZUS 13.71% · NFZ 9% · PIT 12%/32% · kwota wolna 30 000 zł/yr',
+  contractor: {
+    checkboxLabel: 'Working as JDG (jednoosobowa działalność)',
+    modes: [
+      {
+        key: 'ryczalt-12',
+        label: 'JDG — ryczałt 12% (IT, auto-banded health)',
+        netSalary: netJdgRyczalt,
+        breakdownNote: ryczaltBreakdownNote,
+      },
+      {
+        key: 'liniowy-19',
+        label: 'JDG — podatek liniowy (19% on profit)',
+        netSalary: netJdgLiniowy,
+        breakdownNote: 'liniowy 19% on profit · ZUS ~1 600 zł/mo · health 4.9% of profit (min 314 zł)',
+      },
+      {
+        key: 'skala-12-32',
+        label: 'JDG — zasady ogólne (12% / 32% scale)',
+        netSalary: netJdgSkala,
+        breakdownNote: 'scale 12% / 32% on profit · ZUS ~1 600 zł/mo · health 9% of profit (min 314 zł)',
+      },
+    ],
+  },
   statePensionLabel: 'Emerytura',
   statePensionProvider: 'ZUS',
   livingStandardsMonthly: { modest: 3_500, middle: 5_900, comfortable: 8_000, ceiling: 11_000 },
