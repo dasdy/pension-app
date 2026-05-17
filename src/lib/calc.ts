@@ -35,6 +35,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     statePension: c.income.statePensionMonthly,
     scaleContributionsWithInflation: true,
     scaleSalaryWithInflation: true,
+    contractorMode: null,
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
     products: productsFromCountry(c),
@@ -54,9 +55,19 @@ export function salaryNominalAtAge(state: AppState, age: number): number {
 }
 
 export const calc = {
-  /** Net monthly pay from gross — uses the active country's payroll function. */
+  /**
+   * Net monthly pay from gross. When `state.contractorMode` is set and the
+   * active country defines a matching IC sub-mode, the salary is treated as
+   * monthly revenue and the IC formula is used; otherwise the country's
+   * employee payroll function applies.
+   */
   netSalary(state: AppState, gross: number): number {
-    return getCountry(state.countryId).netSalary(gross)
+    const country = getCountry(state.countryId)
+    if (state.contractorMode && country.contractor) {
+      const mode = country.contractor.modes.find((m) => m.key === state.contractorMode)
+      if (mode) return mode.netSalary(gross)
+    }
+    return country.netSalary(gross)
   },
 
   totalMonthlyContrib(state: AppState): number {

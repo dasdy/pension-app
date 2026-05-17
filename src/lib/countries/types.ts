@@ -44,6 +44,23 @@ export interface ProductDef {
   bonus?: (monthly: number) => number
 }
 
+/**
+ * Individual-contractor (self-employed) tax variant. When the user toggles IC
+ * mode on, `calc.netSalary` routes through the selected mode's `netSalary`
+ * instead of the country's default employee `netSalary`. The salary input is
+ * then interpreted as monthly revenue/invoice rather than employee gross.
+ */
+export interface ContractorMode {
+  /** Stable key, unique within a country (e.g. 'fop3', 'pausal-band-1'). */
+  key: string
+  /** Dropdown label shown when IC is on (e.g. 'ФОП Group 3 (5%)'). */
+  label: string
+  /** Pure: monthly revenue → monthly take-home under this regime. */
+  netSalary: (gross: number) => number
+  /** Replaces `payrollBreakdownNote` under the Net widget when active. */
+  breakdownNote: string
+}
+
 export interface CountryProfile {
   /** Short, stable id used in URLs and localStorage (e.g. 'cz', 'uk') */
   id: string
@@ -68,6 +85,17 @@ export interface CountryProfile {
   netSalary: (gross: number) => number
   /** Short description of how `netSalary` works (rendered under the Net widget) */
   payrollBreakdownNote: string
+  /**
+   * Optional individual-contractor configuration. Countries without an IC
+   * regime worth modelling (UK here) leave this undefined — the checkbox is
+   * then hidden entirely.
+   */
+  contractor?: {
+    /** Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'. */
+    checkboxLabel: string
+    /** Available IC sub-modes. First entry is the default when IC is flipped on. */
+    modes: ContractorMode[]
+  }
   /** Ordered list of products available in this country */
   products: ProductDef[]
   /** Net monthly bands for the living-standard gauge (today's currency) */

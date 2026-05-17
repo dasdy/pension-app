@@ -360,6 +360,37 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
+.derived-contractor {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.derived-contractor-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.derived-contractor-toggle input {
+  margin: 0;
+}
+
+.derived-contractor-select {
+  font-size: 11.5px;
+  padding: 4px 6px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  background: var(--bg);
+  color: inherit;
+  width: 100%;
+}
+
 .rate-head-3 {
   display: flex;
   flex-direction: column;

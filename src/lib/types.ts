@@ -36,6 +36,12 @@ export interface AppState {
   statePension: number
   scaleContributionsWithInflation: boolean
   scaleSalaryWithInflation: boolean
+  /**
+   * Active individual-contractor mode key (matches a key in the country's
+   * `contractor.modes`). `null` means "employed" — the country's default
+   * payroll function is used.
+   */
+  contractorMode: string | null
   mcCrisis: McCrisis
   tornadoMode: TornadoMode
   products: Record<ProductKey, ProductConfig>

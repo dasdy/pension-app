@@ -164,4 +164,52 @@ describe('calc', () => {
       expect(c.netSalary(1000)).toBeLessThanOrEqual(1000)
     }
   })
+
+  it('contractor modes leave employee net untouched when contractorMode is null', () => {
+    const s = defaultState('cz')
+    const employeeNet = calc.netSalary(s, 58000)
+    s.contractorMode = null
+    expect(calc.netSalary(s, 58000)).toBe(employeeNet)
+  })
+
+  it('CZ paušální daň band 1 deducts the flat monthly amount', () => {
+    const s = defaultState('cz')
+    s.contractorMode = 'pausal-1'
+    expect(calc.netSalary(s, 60000)).toBe(60000 - 8716)
+    expect(calc.netSalary(s, 0)).toBe(0)
+  })
+
+  it('CZ OSVČ income-tax mode applies 15% below threshold and 23% above', () => {
+    const s = defaultState('cz')
+    s.contractorMode = 'income-tax'
+    // Monthly equivalent of 1.7M Kč/yr ≈ 141 667 Kč/mo.
+    // At 100k/mo (below threshold): tax = 100k * 0.15 = 15k → net 85k.
+    expect(calc.netSalary(s, 100_000)).toBeCloseTo(85_000, 0)
+    // At 200k/mo (above threshold): tax = 141 666.67 * 0.15 + 58 333.33 * 0.23.
+    const threshold = 1_700_000 / 12
+    const tax = threshold * 0.15 + (200_000 - threshold) * 0.23
+    expect(calc.netSalary(s, 200_000)).toBeCloseTo(200_000 - tax, 0)
+  })
+
+  it('UA ФОП group 3 charges 5% unified + 5% military + min ESV', () => {
+    const s = defaultState('ua')
+    s.contractorMode = 'fop-3'
+    // 50 000 ₴ revenue → 50 000*0.90 - 1 760 = 43 240 ₴ net.
+    expect(calc.netSalary(s, 50_000)).toBeCloseTo(43_240, 0)
+  })
+
+  it('unknown contractorMode falls back to employee netSalary', () => {
+    const s = defaultState('cz')
+    const employeeNet = calc.netSalary(s, 58000)
+    s.contractorMode = 'totally-made-up'
+    expect(calc.netSalary(s, 58000)).toBe(employeeNet)
+  })
+
+  it('countries without a contractor block ignore contractorMode entirely', () => {
+    const s = defaultState('uk')
+    const employeeNet = calc.netSalary(s, 3500)
+    s.contractorMode = 'fop-3' // leaked across countries → still ignored
+    expect(getCountry('uk').contractor).toBeUndefined()
+    expect(calc.netSalary(s, 3500)).toBe(employeeNet)
+  })
 })

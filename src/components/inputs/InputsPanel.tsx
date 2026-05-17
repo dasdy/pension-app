@@ -19,6 +19,13 @@ export function InputsPanel() {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const net = calc.netSalary(state, state.salary)
+  const contractor = country.contractor
+  const activeContractorMode =
+    contractor && state.contractorMode
+      ? (contractor.modes.find((m) => m.key === state.contractorMode) ?? null)
+      : null
+  const isContractor = activeContractorMode !== null
+  const payrollNote = activeContractorMode?.breakdownNote ?? country.payrollBreakdownNote
   const total = calc.totalMonthlyContrib(state)
   const rate = net > 0 ? total / net : 0
   const investPctRaw = net > 0 ? rate * 100 : 0
@@ -102,7 +109,39 @@ export function InputsPanel() {
                 <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>/mo</span>
               </div>
             </div>
-            <div className="derived-breakdown">{country.payrollBreakdownNote}</div>
+            <div className="derived-breakdown">{payrollNote}</div>
+            {contractor && (
+              <div className="derived-contractor">
+                <label className="derived-contractor-toggle">
+                  <input
+                    type="checkbox"
+                    checked={isContractor}
+                    onChange={(e) =>
+                      state.setField(
+                        'contractorMode',
+                        e.target.checked ? contractor.modes[0]!.key : null,
+                      )
+                    }
+                    aria-label={contractor.checkboxLabel}
+                  />
+                  <span>{contractor.checkboxLabel}</span>
+                </label>
+                {isContractor && contractor.modes.length > 1 && (
+                  <select
+                    className="derived-contractor-select"
+                    value={activeContractorMode!.key}
+                    onChange={(e) => state.setField('contractorMode', e.target.value)}
+                    aria-label="Individual contractor tax regime"
+                  >
+                    {contractor.modes.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
           </div>
           <InputRow label="Grow contributions with inflation" info={<InfoBtn info={INFO.scaleContributions} />}>
             <input

@@ -19,6 +19,35 @@ function netSalaryCz(gross: number): number {
   return Math.max(0, gross - si - hi - tax)
 }
 
+// Stylised OSVČ regimes — not statutory-complete. Treats the salary input as
+// monthly revenue (faktura). Paušální daň figures track the 2024–25 statutory
+// monthly flat payments (income tax + social + health bundled).
+const PAUSAL_BAND_1_MONTHLY = 8_716
+const PAUSAL_BAND_2_MONTHLY = 16_745
+const PAUSAL_BAND_3_MONTHLY = 27_139
+// Income-tax regime: 15% up to 1 700 000 Kč/yr revenue (≈ 141 667 Kč/mo), 23% above.
+const OSVC_INCOME_TAX_MONTHLY_THRESHOLD = 1_700_000 / 12
+
+function netOsvcPausalBand1(gross: number): number {
+  if (gross <= 0) return 0
+  return Math.max(0, gross - PAUSAL_BAND_1_MONTHLY)
+}
+function netOsvcPausalBand2(gross: number): number {
+  if (gross <= 0) return 0
+  return Math.max(0, gross - PAUSAL_BAND_2_MONTHLY)
+}
+function netOsvcPausalBand3(gross: number): number {
+  if (gross <= 0) return 0
+  return Math.max(0, gross - PAUSAL_BAND_3_MONTHLY)
+}
+function netOsvcIncomeTax(gross: number): number {
+  if (gross <= 0) return 0
+  const lowBand = Math.min(gross, OSVC_INCOME_TAX_MONTHLY_THRESHOLD)
+  const highBand = Math.max(0, gross - OSVC_INCOME_TAX_MONTHLY_THRESHOLD)
+  const tax = lowBand * 0.15 + highBand * 0.23
+  return Math.max(0, gross - tax)
+}
+
 /** DPS state bonus: kicks in at 1 700 Kč/mo, 20% of the excess, capped at 340 Kč/mo. */
 function dpsBonus(monthly: number): number {
   if (monthly < 1700) return 0
@@ -50,6 +79,35 @@ export const cz: CountryProfile = {
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCz,
   payrollBreakdownNote: 'social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit',
+  contractor: {
+    checkboxLabel: 'Working as OSVČ (individual contractor)',
+    modes: [
+      {
+        key: 'pausal-1',
+        label: 'OSVČ — paušální daň, band 1 (revenue ≤ 1M Kč/yr)',
+        netSalary: netOsvcPausalBand1,
+        breakdownNote: 'paušální daň band 1 · flat 8 716 Kč/mo (income tax + social + health bundled)',
+      },
+      {
+        key: 'pausal-2',
+        label: 'OSVČ — paušální daň, band 2 (revenue ≤ 1.5M Kč/yr)',
+        netSalary: netOsvcPausalBand2,
+        breakdownNote: 'paušální daň band 2 · flat 16 745 Kč/mo (income tax + social + health bundled)',
+      },
+      {
+        key: 'pausal-3',
+        label: 'OSVČ — paušální daň, band 3 (revenue ≤ 2M Kč/yr)',
+        netSalary: netOsvcPausalBand3,
+        breakdownNote: 'paušální daň band 3 · flat 27 139 Kč/mo (income tax + social + health bundled)',
+      },
+      {
+        key: 'income-tax',
+        label: 'OSVČ — income tax (15% / 23% above 1.7M/yr)',
+        netSalary: netOsvcIncomeTax,
+        breakdownNote: 'income tax 15% up to 1 700 000 Kč/yr revenue · 23% on the excess',
+      },
+    ],
+  },
   statePensionLabel: 'důchod',
   statePensionProvider: 'ČSSZ',
   livingStandardsMonthly: { modest: 22_000, middle: 35_000, comfortable: 50_000, ceiling: 70_000 },
