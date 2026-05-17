@@ -819,8 +819,9 @@ body {
 }
 
 /* Assumptions page */
-.view-assumptions {
+.view-assumptions .assumptions-inner {
   max-width: 720px;
+  margin: 0 auto;
 }
 
 .view-assumptions .assumptions-lead {
@@ -864,6 +865,47 @@ body {
 .view-assumptions .note-callout {
   width: 100%;
   box-sizing: border-box;
+}
+
+.assumptions-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.assumptions-sources-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.assumptions-sources-cross-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin: 22px 0 4px;
+}
+
+.assumptions-source-link {
+  color: var(--terracotta);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--terracotta) 45%, transparent);
+  text-underline-offset: 2px;
+  font-weight: 500;
+}
+
+.assumptions-source-link:hover {
+  text-decoration-color: var(--terracotta);
+}
+
+.assumptions-source-note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+  line-height: 1.45;
 }
 
 .chart-card-title {
