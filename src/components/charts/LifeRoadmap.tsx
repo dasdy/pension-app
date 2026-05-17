@@ -50,7 +50,16 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   }
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', minHeight: 180 }}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={`Life roadmap from age ${state.currentAge} to ${state.lifeExp}: accumulating until retirement at ${state.retireAge}, then drawdown. Portfolio at retirement: ${portfolioStr}.`}
+      style={{ display: 'block', minHeight: 180 }}
+    >
+      <title>
+        {`Life roadmap: ages ${state.currentAge}–${state.lifeExp}, retire at ${state.retireAge}`}
+      </title>
       <rect
         x={xScale(xMin)}
         y={trackY}

@@ -12,7 +12,7 @@ export function FaqView() {
   const countrySources = getDataSourcesFor(countryId)
 
   return (
-    <div className="view-wrap view-scroll view-assumptions">
+    <main id="main-content" className="view-wrap view-scroll view-assumptions">
       <div className="assumptions-inner">
         <header className="assumptions-lead">
           <h1 className="assumptions-title">FAQ</h1>
@@ -69,7 +69,7 @@ export function FaqView() {
           <DataSourceGroups categories={GENERAL_DATA_SOURCES} />
         </section>
       </div>
-    </div>
+    </main>
   )
 }
 

@@ -15,7 +15,7 @@ export function AssumptionsView() {
   const provider = country.statePensionProvider
 
   return (
-    <div className="view-wrap view-scroll view-assumptions">
+    <main id="main-content" className="view-wrap view-scroll view-assumptions">
       <div className="assumptions-inner">
       <header className="assumptions-lead">
         <h1 className="assumptions-title">Modelling assumptions</h1>
@@ -229,6 +229,6 @@ export function AssumptionsView() {
         These are projections for education and planning, not financial, tax, or legal advice.
       </div>
       </div>
-    </div>
+    </main>
   )
 }

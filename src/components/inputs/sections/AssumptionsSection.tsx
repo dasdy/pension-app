@@ -1,0 +1,64 @@
+import { getCountry } from '../../../lib/countries'
+import { INFO } from '../../../lib/info'
+import { useAppStore } from '../../../store/useAppStore'
+import { InfoBtn } from '../InfoBtn'
+import { InputRow, PctInput } from '../NumInput'
+
+export function AssumptionsSection() {
+  const state = useAppStore()
+  const country = getCountry(state.countryId)
+
+  return (
+    <details className="sec">
+      <summary>
+        <span className="sec-title">5. Assumptions</span>
+        <span className="sec-caret">›</span>
+      </summary>
+        <div className="sec-body">
+          <fieldset>
+            <legend className="sr-only">5. Assumptions</legend>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              flexWrap: 'wrap',
+              marginBottom: 12,
+              fontSize: 12,
+              color: 'var(--muted)',
+            }}
+          >
+            <span>What varies vs fixed in projections?</span>
+            <InfoBtn info={INFO.simulations} />
+          </div>
+          <InputRow label="Inflation" info={<InfoBtn info={INFO.inflation} />}>
+            <PctInput
+              value01={state.inflation}
+              onChange={(v) => state.setField('inflation', v)}
+            />
+          </InputRow>
+          <InputRow
+            label={
+              country.inflationVolatility
+                ? `Model inflation volatility (AR(1)) — σ ${(country.inflationVolatility.sigma * 100).toFixed(1)}%, ρ ${country.inflationVolatility.persistence.toFixed(2)}`
+                : 'Model inflation volatility (AR(1))'
+            }
+            info={<InfoBtn info={INFO.modelInflationVolatility} />}
+          >
+            <input
+              type="checkbox"
+              checked={state.modelInflationVolatility}
+              onChange={(e) => state.setField('modelInflationVolatility', e.target.checked)}
+            />
+          </InputRow>
+          <InputRow label="Return during retirement" info={<InfoBtn info={INFO.retirementReturn} />}>
+            <PctInput
+              value01={state.retirementReturn}
+              onChange={(v) => state.setField('retirementReturn', v)}
+            />
+          </InputRow>
+          </fieldset>
+        </div>
+    </details>
+  )
+}

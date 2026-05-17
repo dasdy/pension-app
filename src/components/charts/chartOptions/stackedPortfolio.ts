@@ -1,0 +1,122 @@
+import type { EChartsOption } from 'echarts'
+import { getCountry } from '../../../lib/countries'
+import { fmt } from '../../../lib/format'
+import type { AppState, PickedSummary } from '../../../lib/types'
+import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+
+export function stackedPortfolioOption(
+  state: AppState,
+  picked: PickedSummary,
+): EChartsOption {
+  const country = getCountry(state.countryId)
+  const currency = country.currency
+  const retire = state.retireAge
+  const seriesPts = picked.series
+  const agesAxis = seriesPts.map((pt) => pt.age)
+  const productSeries = country.products.map((p) => {
+    const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
+    return {
+      name: p.shortName,
+      type: 'line' as const,
+      stack: 'total',
+      areaStyle: { opacity: 0.75 },
+      lineStyle: { width: 0.5 },
+      showSymbol: false,
+      color: p.accent,
+      data,
+      yAxisIndex: 0,
+    }
+  })
+
+  const investAvgMo = seriesPts.map((pt) =>
+    pt.phase === 'accumulation' && pt.annualInvested != null ? pt.annualInvested / 12 : null,
+  )
+  const salaryMo = seriesPts.map((pt) =>
+    pt.phase === 'accumulation' && pt.salaryGrossMonthly != null ? pt.salaryGrossMonthly : null,
+  )
+
+  return {
+    grid: { left: 56, right: 52, top: 20, bottom: GRID_BOTTOM_LEGEND },
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params) => {
+        const items = Array.isArray(params) ? params : params ? [params] : []
+        return items
+          .filter((p) => p.value != null && p.value !== '' && Number.isFinite(Number(p.value)))
+          .map((p) => {
+            const isMo = p.seriesName === 'Invested (avg/mo)' || p.seriesName === 'Gross salary'
+            const suffix = isMo ? '/mo' : ''
+            const marker = typeof p.marker === 'string' ? p.marker : ''
+            return `${marker}${p.seriesName}: ${fmt.moneyShort(Number(p.value), currency)}${suffix}`
+          })
+          .join('<br/>')
+      },
+    },
+    legend: { bottom: 8, type: 'scroll', left: 'center' },
+    xAxis: {
+      type: 'category',
+      data: agesAxis,
+      boundaryGap: false,
+      ...xAxisAge,
+    },
+    yAxis: [
+      {
+        type: 'value',
+        axisLabel: {
+          fontFamily: font,
+          fontSize: 10,
+          formatter: (v: number) => fmt.numberShort(v),
+        },
+        splitLine: { lineStyle: { type: 'dashed', color: '#e8e3da' } },
+      },
+      {
+        type: 'value',
+        position: 'right',
+        axisLabel: {
+          fontFamily: font,
+          fontSize: 10,
+          formatter: (v: number) => fmt.numberShort(v),
+        },
+        splitLine: { show: false },
+        name: `${currency.symbol}/mo`,
+        nameTextStyle: { fontFamily: font, fontSize: 10 },
+        nameGap: 40,
+      },
+    ],
+    series: [
+      ...productSeries,
+      {
+        name: 'Invested (avg/mo)',
+        type: 'line',
+        yAxisIndex: 1,
+        showSymbol: false,
+        lineStyle: { width: 2, type: 'dashed' as const },
+        color: '#8b6914',
+        data: investAvgMo,
+        z: 10,
+      },
+      {
+        name: 'Gross salary',
+        type: 'line',
+        yAxisIndex: 1,
+        showSymbol: false,
+        lineStyle: { width: 1.8 },
+        color: '#4a6b8a',
+        data: salaryMo,
+        z: 10,
+      },
+      {
+        type: 'line',
+        yAxisIndex: 0,
+        tooltip: { show: false },
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: '#c8553d', type: 'dashed' },
+          data: [{ xAxis: retire, label: { formatter: 'retirement', color: '#c8553d' } }],
+        },
+        data: [],
+      },
+    ],
+  }
+}

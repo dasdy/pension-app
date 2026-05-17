@@ -18,10 +18,10 @@ export function TopBar() {
             💰
           </div>
           <div>
-            <div className="brand-title">Pension Calculator</div>
-            <div className="brand-sub">
+            <p className="brand-title">Pension Calculator</p>
+            <p className="brand-sub">
               {country.name} · personal retirement projection
-            </div>
+            </p>
           </div>
         </div>
         <div className="topbar-actions">
@@ -48,6 +48,7 @@ export function TopBar() {
         <button
           type="button"
           className={`tab ${activeTab === "dashboard" ? "active" : ""}`}
+          aria-current={activeTab === "dashboard" ? "page" : undefined}
           onClick={() => setActiveTab("dashboard")}
         >
           Dashboard
@@ -55,6 +56,7 @@ export function TopBar() {
         <button
           type="button"
           className={`tab ${activeTab === "visuals" ? "active" : ""}`}
+          aria-current={activeTab === "visuals" ? "page" : undefined}
           onClick={() => setActiveTab("visuals")}
         >
           Visuals
@@ -62,6 +64,7 @@ export function TopBar() {
         <button
           type="button"
           className={`tab ${activeTab === "assumptions" ? "active" : ""}`}
+          aria-current={activeTab === "assumptions" ? "page" : undefined}
           onClick={() => setActiveTab("assumptions")}
         >
           Assumptions
@@ -69,6 +72,7 @@ export function TopBar() {
         <button
           type="button"
           className={`tab ${activeTab === "faq" ? "active" : ""}`}
+          aria-current={activeTab === "faq" ? "page" : undefined}
           onClick={() => setActiveTab("faq")}
         >
           FAQ

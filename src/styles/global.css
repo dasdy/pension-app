@@ -22,6 +22,44 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 1000;
+  padding: 10px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--hair-2);
+  border-radius: 6px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .mono {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -955,6 +993,18 @@ body {
 .chart-card-title {
   font-weight: 600;
   font-size: 14px;
+  margin: 0;
+}
+
+.panel-title {
+  margin: 0;
+}
+
+.sec fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
 }
 
 .chart-card-sub {
@@ -1144,6 +1194,7 @@ body {
   border-radius: 8px;
 }
 
+.mc-meta-col h3,
 .mc-meta-col h5 {
   margin: 0 0 6px;
   font-size: 10px;
@@ -1175,6 +1226,15 @@ body {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.crisis-title,
+.crisis-panel h3.crisis-title {
+  margin: 0;
+}
+
+.crisis-sub {
+  margin: 0;
 }
 
 .crisis-title {

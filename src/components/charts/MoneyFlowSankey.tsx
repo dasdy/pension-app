@@ -155,7 +155,14 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   const stL = rightLayout['state']
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: 'block', minHeight: 460 }}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      width="100%"
+      role="img"
+      aria-label={`Money flow from gross salary through investment products to retirement income in ${currency.symbol}.`}
+      style={{ display: 'block', minHeight: 460 }}
+    >
+      <title>Salary to products to retirement income flow</title>
       <text
         x={colSalaryX + nodeWidth / 2}
         y={22}

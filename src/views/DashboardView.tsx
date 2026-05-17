@@ -27,57 +27,59 @@ export function DashboardView() {
 
   return (
     <div className="view-wrap view-grid">
-      <aside className="view-col-scroll">
+      <aside className="view-col-scroll" aria-label="Calculator inputs">
         <div className="panel-title-wrap">
-          <div className="panel-title">Your inputs</div>
-          <div className="panel-sub">edit anything, everything updates</div>
+          <h2 className="panel-title">Your inputs</h2>
+          <p className="panel-sub">edit anything, everything updates</p>
         </div>
         <InputsPanel />
       </aside>
 
-      <main className="view-col-scroll col gap-4">
+      <main id="main-content" className="view-col-scroll col gap-4">
         <section
           className="card card-pad-lg"
           style={{
             background: 'linear-gradient(180deg, var(--bg-2), var(--paper))',
             borderColor: 'var(--hair-2)',
           }}
-          aria-label="Retirement income summary"
         >
-          <div style={{ marginBottom: 16 }}>
-            <div className="kpi-label">Your projected retirement income</div>
-            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
+          <header style={{ marginBottom: 16 }}>
+            <h1 className="kpi-label" style={{ fontSize: 'inherit', fontWeight: 'inherit', margin: 0 }}>
+              Your projected retirement income
+            </h1>
+            <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
               {state.realMode ? `in today's ${currency.symbol}` : `at retirement, future ${currency.symbol}`}
-            </div>
-          </div>
-          <div
+            </p>
+          </header>
+          <dl
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
               gap: 16,
+              margin: 0,
             }}
           >
             <div>
-              <div className="kpi-label">Total / month</div>
-              <div className="kpi-value big">{fmt.money(ttl, currency)}</div>
-              <div className="kpi-sub">after tax + state pension</div>
+              <dt className="kpi-label">Total / month</dt>
+              <dd className="kpi-value big" style={{ margin: 0 }}>{fmt.money(ttl, currency)}</dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>after tax + state pension</dd>
             </div>
             <div>
-              <div className="kpi-label">From investments</div>
-              <div className="kpi-value">{fmt.money(fromInv, currency)}</div>
-              <div className="kpi-sub">{((fromInv / ttl) * 100 || 0).toFixed(0)}% of total</div>
+              <dt className="kpi-label">From investments</dt>
+              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.money(fromInv, currency)}</dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>{((fromInv / ttl) * 100 || 0).toFixed(0)}% of total</dd>
             </div>
             <div>
-              <div className="kpi-label">From state pension</div>
-              <div className="kpi-value">{fmt.money(fromState, currency)}</div>
-              <div className="kpi-sub">{((fromState / ttl) * 100 || 0).toFixed(0)}% of total</div>
+              <dt className="kpi-label">From state pension</dt>
+              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.money(fromState, currency)}</dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>{((fromState / ttl) * 100 || 0).toFixed(0)}% of total</dd>
             </div>
             <div>
-              <div className="kpi-label">Portfolio at retirement</div>
-              <div className="kpi-value">{fmt.moneyShort(portfolio, currency)}</div>
-              <div className="kpi-sub">over {summary.yearsInRetirement} retirement years</div>
+              <dt className="kpi-label">Portfolio at retirement</dt>
+              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.moneyShort(portfolio, currency)}</dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>over {summary.yearsInRetirement} retirement years</dd>
             </div>
-          </div>
+          </dl>
         </section>
 
         <ChartCard title="By product at retirement" subtitle="where your wealth comes from">
@@ -159,15 +161,16 @@ export function DashboardView() {
 
         <ChartCard title="Year-by-year snapshot" subtitle="every 5 years">
           <table className="snapshot-table">
+            <caption className="sr-only">Year-by-year snapshot every 5 years</caption>
             <thead>
               <tr>
-                <th>Age</th>
-                <th>Phase</th>
-                <th style={{ textAlign: 'right' }}>Annual invest.</th>
-                <th style={{ textAlign: 'right' }}>Avg mo. invest</th>
-                <th style={{ textAlign: 'right' }}>Gross salary</th>
-                <th style={{ textAlign: 'right' }}>Portfolio</th>
-                <th style={{ textAlign: 'right' }}>Annual draw</th>
+                <th scope="col">Age</th>
+                <th scope="col">Phase</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Annual invest.</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Avg mo. invest</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Gross salary</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Portfolio</th>
+                <th scope="col" style={{ textAlign: 'right' }}>Annual draw</th>
               </tr>
             </thead>
             <tbody>

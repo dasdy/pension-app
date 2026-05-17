@@ -1,0 +1,148 @@
+import { useId } from 'react'
+import { GlossaryLink } from '../GlossaryLink'
+import { getCountry } from '../../lib/countries'
+import { fmt } from '../../lib/format'
+import { CRISIS_PRESETS, runMonteCarlo } from '../../lib/monteCarlo'
+import { useAppStore } from '../../store/useAppStore'
+import type { CrisisType } from '../../lib/types'
+
+export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
+  const scenarioId = useId()
+  const crisisAgeId = useId()
+  const state = useAppStore()
+  const currency = getCountry(state.countryId).currency
+  const crisis = state.mcCrisis
+  const preset = CRISIS_PRESETS[crisis.type]
+  const minAge = state.currentAge + 1
+  const maxAge = state.retireAge - preset.shocks.length
+  let crisisNote: string | null = null
+  if (crisis.enabled) {
+    const y0 = mc.crisisStartY
+    const a0 = state.currentAge + y0
+    const a1 = state.currentAge + y0 + preset.shocks.length - 1
+    crisisNote = `Forced returns at ages ${a0}–${a1} replace the random draw in those years.`
+  }
+
+  return (
+    <div className="crisis-panel">
+      <div className="crisis-head">
+        <div>
+          <h3 className="crisis-title">What if a crisis hits before retirement?</h3>
+          <p className="crisis-sub">Force a specific market shock into the simulation</p>
+        </div>
+        <button
+          type="button"
+          className={`crisis-toggle ${crisis.enabled ? 'on' : ''}`}
+          onClick={() => state.setMcCrisis({ enabled: !crisis.enabled })}
+        >
+          <span>{crisis.enabled ? 'Crisis ON' : 'Crisis OFF'}</span>
+          <span className="crisis-switch" />
+        </button>
+      </div>
+      <div className={`crisis-controls ${crisis.enabled ? '' : 'hidden'}`}>
+        <div className="crisis-field">
+          <label htmlFor={scenarioId}>Scenario</label>
+          <select
+            id={scenarioId}
+            className="crisis-select"
+            value={crisis.type}
+            onChange={(e) => state.setMcCrisis({ type: e.target.value as CrisisType })}
+          >
+            {Object.entries(CRISIS_PRESETS).map(([key, v]) => (
+              <option key={key} value={key}>
+                {v.label} — {v.summary}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="crisis-field">
+          <label htmlFor={crisisAgeId}>Hits at age</label>
+          <div className="crisis-age-row">
+            <input
+              id={crisisAgeId}
+              type="range"
+              className="rate-slider"
+              min={minAge}
+              max={maxAge}
+              value={crisis.age}
+              onChange={(e) => state.setMcCrisis({ age: parseInt(e.target.value, 10) })}
+            />
+            <span className="crisis-age-val num">age {crisis.age}</span>
+          </div>
+        </div>
+      </div>
+      {crisis.enabled && (
+        <div className="crisis-note">
+          Showing <strong>{preset.label}</strong>: {preset.summary}
+        </div>
+      )}
+      <div className="mc-meta" style={{ marginTop: 12 }}>
+        <div className="mc-meta-col">
+          <h3>Varied across paths</h3>
+          <ul>
+            <li>
+              One pooled portfolio: each year draws a return ~ N(
+              <span className="num">{(mc.avgReturn * 100).toFixed(1)}%</span>,{' '}
+              <span className="num">{(mc.sd * 100).toFixed(1)}%</span>), then growth + annual
+              contribution compound.
+            </li>
+            <li>
+              {state.modelInflationVolatility && mc.inflationSigma > 0 ? (
+                <>
+                  Inflation follows an <GlossaryLink term="ar1">AR(1)</GlossaryLink> process around your{' '}
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (
+                  <GlossaryLink term="sigma">σ</GlossaryLink> ={' '}
+                  <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence{' '}
+                  <GlossaryLink term="rho">ρ</GlossaryLink> ={' '}
+                  <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
+                  its own price level. In “Real” mode bands are deflated by each path's own cumulative
+                  inflation, not a single deterministic deflator. Deterministic charts use a conservative
+                  rate (mean + 0.5σ) when volatility is enabled in Assumptions.
+                </>
+              ) : (
+                <>
+                  Inflation is fixed at your{' '}
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> assumption on every
+                  path (volatility off in Assumptions). In “Real” mode bands use that same cumulative
+                  deflator on all paths.
+                </>
+              )}
+            </li>
+            <li>
+              Chart x-axis is <strong>accumulation only</strong> (today through retirement age).
+            </li>
+            {crisisNote && <li>{crisisNote}</li>}
+          </ul>
+        </div>
+        <div className="mc-meta-col">
+          <h3>Held fixed</h3>
+          <ul>
+            <li>
+              Total yearly contribution
+              {state.scaleContributionsWithInflation ? (
+                <>
+                  : steps up each year with that path's inflation (deterministic projection uses the
+                  mean). Year 1{' '}
+                  <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr;
+                  mean-path final accumulation year{' '}
+                  <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>/yr.
+                </>
+              ) : (
+                <>
+                  {' '}
+                  held at <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr (
+                  {fmt.moneyShort(mc.annualContrib / 12, currency)}/mo equivalent).
+                </>
+              )}
+            </li>
+            <li>
+              Horizon: <span className="num">{mc.years}</span> years to retirement;{' '}
+              <span className="num">{mc.N}</span> paths
+            </li>
+            <li>Per-product allocation is not modeled — one combined balance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  )
+}

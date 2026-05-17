@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 export function ChartCard({
   title,
   subtitle,
@@ -7,11 +9,15 @@ export function ChartCard({
   subtitle?: string
   children: React.ReactNode
 }) {
+  const titleId = useId()
+
   return (
-    <div className="card card-pad">
-      <div className="chart-card-title">{title}</div>
-      {subtitle && <div className="chart-card-sub">{subtitle}</div>}
+    <section className="card card-pad" aria-labelledby={titleId}>
+      <h2 id={titleId} className="chart-card-title">
+        {title}
+      </h2>
+      {subtitle && <p className="chart-card-sub">{subtitle}</p>}
       <div className="chart-body">{children}</div>
-    </div>
+    </section>
   )
 }
