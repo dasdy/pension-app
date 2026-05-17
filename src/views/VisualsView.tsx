@@ -5,7 +5,7 @@ import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import {
   compoundWedgeOption,
   contributionsPieOption,
-  czechLivingStandardGaugeOption,
+  livingStandardGaugeOption,
   monteCarloOption,
   replacementGaugeOption,
   retirementFvPieOption,
@@ -15,10 +15,11 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { calc, cloneAppState } from '../lib/calc'
+import { getCountry } from '../lib/countries'
 import { fmt } from '../lib/format'
 import { CRISIS_PRESETS, runMonteCarlo } from '../lib/monteCarlo'
 import { pickAppState, useAppStore } from '../store/useAppStore'
-import type { AppState, CrisisType, ProductKey, Summary, TornadoMode } from '../lib/types'
+import type { AppState, CrisisType, Summary, TornadoMode } from '../lib/types'
 
 /**
  * Tornado layout: left column (dLo) = downside, right (dHi) = upside. Asymmetric rows that only
@@ -40,6 +41,7 @@ function balanceTornadoSingleSidedDeltas(dHi: number, dLo: number): { dHi: numbe
 }
 
 function IncomeWaterfall({ appState, summary }: { appState: AppState; summary: Summary }) {
+  const currency = getCountry(appState.countryId).currency
   const state = appState
   const real = state.realMode
   const gross = real
@@ -77,7 +79,7 @@ function IncomeWaterfall({ appState, summary }: { appState: AppState; summary: S
             </div>
             <div className="num" style={{ textAlign: 'right', fontWeight: r.bold ? 600 : 500 }}>
               {sign}
-              {fmt.kcShort(Math.abs(r.value))}
+              {fmt.moneyShort(Math.abs(r.value), currency)}
             </div>
           </div>
         )
@@ -94,7 +96,7 @@ function IncomeWaterfall({ appState, summary }: { appState: AppState; summary: S
           flexWrap: 'wrap',
         }}
       >
-        <span>{real ? "in today's Kč" : 'in future Kč at retirement'}</span>
+        <span>{real ? `in today's ${currency.symbol}` : `in future ${currency.symbol} at retirement`}</span>
         <span>{((statep / Math.max(total, 1)) * 100).toFixed(0)}% of income from the state</span>
       </div>
     </div>
@@ -112,6 +114,7 @@ function SensitivityTornado({
   tornadoMode: TornadoMode
   setTornadoMode: (mode: TornadoMode) => void
 }) {
+  const currency = getCountry(appState.countryId).currency
   const pickValue = (sm: Summary) => {
     if (tornadoMode === 'pension') {
       return appState.realMode ? sm.afterTaxReal + sm.stateReal : sm.totalMonthlyNom
@@ -141,13 +144,13 @@ function SensitivityTornado({
     {
       label: 'Investment return ±1%/yr',
       hi: sim((s) => {
-        for (const k of Object.keys(s.products) as ProductKey[]) {
+        for (const k of Object.keys(s.products)) {
           s.products[k].returnRate += 0.01
         }
       }),
       hiLab: '+1%',
       lo: sim((s) => {
-        for (const k of Object.keys(s.products) as ProductKey[]) {
+        for (const k of Object.keys(s.products)) {
           s.products[k].returnRate = Math.max(0, s.products[k].returnRate - 0.01)
         }
       }),
@@ -156,13 +159,13 @@ function SensitivityTornado({
     {
       label: 'Monthly contributions ±25%',
       hi: sim((s) => {
-        for (const k of Object.keys(s.products) as ProductKey[]) {
+        for (const k of Object.keys(s.products)) {
           s.products[k].monthly *= 1.25
         }
       }),
       hiLab: '+25%',
       lo: sim((s) => {
-        for (const k of Object.keys(s.products) as ProductKey[]) {
+        for (const k of Object.keys(s.products)) {
           s.products[k].monthly *= 0.75
         }
       }),
@@ -198,7 +201,7 @@ function SensitivityTornado({
         s.scaleContributionsWithInflation = !appState.scaleContributionsWithInflation
       }),
       hiLab: 'opposite',
-      lo: sim((_s: AppState) => {}),
+      lo: sim(() => {}),
       loLab: 'baseline',
     },
   ].map((t) => {
@@ -213,7 +216,7 @@ function SensitivityTornado({
   const maxAbs = Math.max(1, ...tests.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
   const fmtDelta = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
-    return sign + (tornadoMode === 'pension' ? fmt.kc(Math.abs(v)) : fmt.kcShort(Math.abs(v)))
+    return sign + (tornadoMode === 'pension' ? fmt.money(Math.abs(v), currency) : fmt.moneyShort(Math.abs(v), currency))
   }
 
   return (
@@ -242,7 +245,7 @@ function SensitivityTornado({
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
         Baseline:{' '}
         <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
-          {tornadoMode === 'pension' ? fmt.kc(baseValue) + '/mo' : fmt.kcShort(baseValue)}
+          {tornadoMode === 'pension' ? fmt.money(baseValue, currency) + '/mo' : fmt.moneyShort(baseValue, currency)}
         </span>
       </div>
       {tests.map((t) => {
@@ -366,6 +369,7 @@ function ReplacementSalarySensitivity({
 
 function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
   const state = useAppStore()
+  const currency = getCountry(state.countryId).currency
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type]
   const minAge = state.currentAge + 1
@@ -454,15 +458,15 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
                 <>
                   : steps up each year with your inflation rate (matching the deterministic projection).
                   Year 1{' '}
-                  <span className="num">{fmt.kcShort(mc.annualContrib)}</span>/yr; final accumulation
+                  <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr; final accumulation
                   year{' '}
-                  <span className="num">{fmt.kcShort(mc.annualContribLastYear)}</span>/yr.
+                  <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>/yr.
                 </>
               ) : (
                 <>
                   {' '}
-                  held at <span className="num">{fmt.kcShort(mc.annualContrib)}</span>/yr (
-                  {fmt.kcShort(mc.annualContrib / 12)}/mo equivalent).
+                  held at <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr (
+                  {fmt.moneyShort(mc.annualContrib / 12, currency)}/mo equivalent).
                 </>
               )}
             </li>
@@ -485,6 +489,8 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
 
 export function VisualsView() {
   const state = useAppStore()
+  const country = getCountry(state.countryId)
+  const currency = country.currency
   const appState = useMemo(() => pickAppState(state), [state])
   const debouncedAppState = useDebouncedValue(appState, 150)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
@@ -501,10 +507,11 @@ export function VisualsView() {
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
   const ratio = calc.replacementRatio(appState, summary)
 
-  const czBandsInfl = appState.realMode ? 1 : Math.pow(1 + appState.inflation, summary.yearsToRetire)
-  const czModest = 22_000 * czBandsInfl
-  const czMiddle = 35_000 * czBandsInfl
-  const czComfort = 50_000 * czBandsInfl
+  const bandsInfl = appState.realMode ? 1 : Math.pow(1 + appState.inflation, summary.yearsToRetire)
+  const bands = country.livingStandardsMonthly
+  const lsModest = bands.modest * bandsInfl
+  const lsMiddle = bands.middle * bandsInfl
+  const lsComfort = bands.comfortable * bandsInfl
 
   return (
     <div className="view-wrap view-grid">
@@ -562,7 +569,7 @@ export function VisualsView() {
             </ul>
           </div>
           <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Caveat, cursive', color: 'var(--ink)' }}>
-            {appState.realMode ? "shown in today's Kč →" : 'shown in future Kč →'}
+            {appState.realMode ? `shown in today's ${currency.symbol} →` : `shown in future ${currency.symbol} →`}
           </div>
         </section>
 
@@ -576,7 +583,7 @@ export function VisualsView() {
         <div className="chart-split-two">
           <ChartCard
             title="Where does your monthly investment go?"
-            subtitle="Per-product split of your monthly Kč contributions. State bonuses are added on top, not shown in the slices."
+            subtitle={`Per-product split of your monthly ${currency.symbol} contributions. State bonuses are added on top, not shown in the slices.`}
           >
             <EChart
               option={contributionsPieOption(appState)}
@@ -587,7 +594,7 @@ export function VisualsView() {
 
           <ChartCard
             title="By product at retirement"
-            subtitle={`Per-product split of your projected retirement balance (${appState.realMode ? "today's Kč" : 'future Kč'})`}
+            subtitle={`Per-product split of your projected retirement balance (${appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`})`}
           >
             <EChart
               option={retirementFvPieOption(appState, picked)}
@@ -640,8 +647,8 @@ export function VisualsView() {
               appState.realMode
                 ? "Replacement rate: % of today's net salary that your retirement income covers."
                 : appState.scaleSalaryWithInflation
-                  ? 'Replacement rate: retirement income vs estimated net salary at retirement (future Kč).'
-                  : 'Replacement rate: retirement income vs flat nominal salary (net unchanged in nominal Kč).'
+                  ? `Replacement rate: retirement income vs estimated net salary at retirement (future ${currency.symbol}).`
+                  : `Replacement rate: retirement income vs flat nominal salary (net unchanged in nominal ${currency.symbol}).`
             }
           >
             <EChart option={replacementGaugeOption(ratio)} height={220} ariaLabel="Replacement gauge" />
@@ -670,30 +677,30 @@ export function VisualsView() {
                       : 'NET (flat nominal)'}
                 </div>
                 <div className="num" style={{ fontWeight: 600 }}>
-                  {fmt.kcShort(baselineNet)}
+                  {fmt.moneyShort(baselineNet, currency)}
                 </div>
               </div>
               <div style={{ textAlign: 'center' }}>
                 <div style={{ color: 'var(--muted)', fontSize: 10 }}>RETIREMENT</div>
                 <div className="num" style={{ fontWeight: 600 }}>
-                  {fmt.kcShort(retIncome)}
+                  {fmt.moneyShort(retIncome, currency)}
                 </div>
               </div>
             </div>
           </ChartCard>
 
           <ChartCard
-            title="How does that compare to Czech living standards?"
+            title={`How does that compare to ${country.name} living standards?`}
             subtitle={
               appState.realMode
-                ? "Rough net monthly bands for a single person (today's Kč): tight near typical pension, green ≈ median wage territory, blue ≈ comfortable."
-                : 'Same bands escalated to retirement year with your inflation assumption — comparable to the future-Kč total above.'
+                ? `Rough net monthly bands for a single person (today's ${currency.symbol}): tight near typical pension, green ≈ median wage territory, blue ≈ comfortable.`
+                : 'Same bands escalated to retirement year with your inflation assumption — comparable to the future total above.'
             }
           >
             <EChart
-              option={czechLivingStandardGaugeOption(retIncome, appState, summary.yearsToRetire)}
+              option={livingStandardGaugeOption(retIncome, appState, summary.yearsToRetire)}
               height={220}
-              ariaLabel="Retirement income on Czech living standard gauge"
+              ariaLabel="Retirement income on living-standard gauge"
             />
             <div
               className="gauge-footer"
@@ -706,14 +713,14 @@ export function VisualsView() {
                 gap: 8,
               }}
             >
-              <span>≈ under {fmt.kcShort(czModest)} tight</span>
+              <span>≈ under {fmt.moneyShort(lsModest, currency)} tight</span>
               <span>
-                {fmt.kcShort(czModest)} – {fmt.kcShort(czMiddle)} modest
+                {fmt.moneyShort(lsModest, currency)} – {fmt.moneyShort(lsMiddle, currency)} modest
               </span>
               <span>
-                {fmt.kcShort(czMiddle)} – {fmt.kcShort(czComfort)} middle
+                {fmt.moneyShort(lsMiddle, currency)} – {fmt.moneyShort(lsComfort, currency)} middle
               </span>
-              <span>{fmt.kcShort(czComfort)}+ comfortable</span>
+              <span>{fmt.moneyShort(lsComfort, currency)}+ comfortable</span>
             </div>
           </ChartCard>
 
@@ -729,7 +736,7 @@ export function VisualsView() {
 
         <ChartCard
           title="Follow the money"
-          subtitle="Salary → products → retirement income. Flow widths reflect monthly Kč; product labels show totals in and FV at retirement."
+          subtitle={`Salary → products → retirement income. Flow widths reflect monthly ${currency.symbol}; product labels show totals in and FV at retirement.`}
         >
           <MoneyFlowSankey state={appState} summary={summary} />
         </ChartCard>

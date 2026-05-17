@@ -1,28 +1,43 @@
-import { ASSUMPTION_DEFAULTS, DEFAULT_PRODUCTS } from './assumptionDefaults'
-import { DEFAULT_MIX, PRODUCTS } from './products'
-import type { AppState, PickedSummary, ProductKey, Summary } from './types'
+import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
+import type { CountryProfile, ProductDef } from './countries/types'
+import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export function cloneAppState(state: AppState): AppState {
   return structuredClone(state)
 }
 
-export function defaultState(): AppState {
-  const a = ASSUMPTION_DEFAULTS
+/** Build the default `products` map from a country profile's `ProductDef[]`. */
+function productsFromCountry(country: CountryProfile): Record<ProductKey, ProductConfig> {
+  const out: Record<ProductKey, ProductConfig> = {}
+  for (const p of country.products) {
+    out[p.key] = {
+      monthly: p.defaultMonthly,
+      returnRate: p.defaultReturnRate,
+      taxRate: p.defaultTaxRate,
+      note: p.note,
+    }
+  }
+  return out
+}
+
+export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
+  const c = getCountry(countryId)
   return {
-    currentAge: a.demographics.currentAge,
-    retireAge: a.demographics.retireAge,
-    lifeExp: a.demographics.lifeExpectancy,
-    salary: a.incomeKc.grossSalaryMonthly,
-    necessaryExpenses: a.incomeKc.necessaryExpensesMonthly,
-    inflation: a.inflationAnnual,
-    retirementReturn: a.retirementReturnAnnual,
+    countryId: c.id,
+    currentAge: c.demographics.currentAge,
+    retireAge: c.demographics.retireAge,
+    lifeExp: c.demographics.lifeExpectancy,
+    salary: c.income.grossSalaryMonthly,
+    necessaryExpenses: c.income.necessaryExpensesMonthly,
+    inflation: c.inflationAnnual,
+    retirementReturn: c.retirementReturnAnnual,
     realMode: true,
-    statePension: a.incomeKc.statePensionMonthly,
+    statePension: c.income.statePensionMonthly,
     scaleContributionsWithInflation: true,
     scaleSalaryWithInflation: true,
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
-    products: structuredClone(DEFAULT_PRODUCTS),
+    products: productsFromCountry(c),
   }
 }
 
@@ -39,17 +54,9 @@ export function salaryNominalAtAge(state: AppState, age: number): number {
 }
 
 export const calc = {
-  netSalary(gross: number): number {
-    if (gross <= 0) return 0
-    const p = ASSUMPTION_DEFAULTS.payroll
-    const si = gross * p.socialInsuranceRate
-    const hi = gross * p.healthInsuranceRate
-    const threshold = p.incomeTaxThresholdMonthlyKc
-    let tax: number
-    if (gross <= threshold) tax = gross * p.incomeTaxRateLow
-    else tax = threshold * p.incomeTaxRateLow + (gross - threshold) * p.incomeTaxRateHigh
-    tax = Math.max(0, tax - p.monthlyTaxCreditKc)
-    return Math.max(0, gross - si - hi - tax)
+  /** Net monthly pay from gross — uses the active country's payroll function. */
+  netSalary(state: AppState, gross: number): number {
+    return getCountry(state.countryId).netSalary(gross)
   },
 
   totalMonthlyContrib(state: AppState): number {
@@ -57,45 +64,40 @@ export const calc = {
   },
 
   setInvestmentRate(state: AppState, fractionOfNet: number): void {
-    const net = this.netSalary(state.salary)
+    const country = getCountry(state.countryId)
+    const net = country.netSalary(state.salary)
     const target = Math.max(0, net * fractionOfNet)
     const current = this.totalMonthlyContrib(state)
     if (current < 1) {
-      for (const k of Object.keys(state.products) as ProductKey[]) {
-        const share = DEFAULT_MIX[k] || 0
-        state.products[k].monthly = Math.round((target * share) / 100) * 100
+      for (const p of country.products) {
+        state.products[p.key].monthly = Math.round((target * p.defaultAllocationShare) / 100) * 100
       }
     } else {
       const scale = target / current
-      for (const k of Object.keys(state.products) as ProductKey[]) {
-        state.products[k].monthly = Math.round((state.products[k].monthly * scale) / 100) * 100
+      for (const p of country.products) {
+        const row = state.products[p.key]
+        if (row) row.monthly = Math.round((row.monthly * scale) / 100) * 100
       }
     }
   },
 
-  dpsStateBonus(monthly: number): number {
-    if (monthly < 500) return 0
-    if (monthly < 1700) return 0
-    return Math.min(340, 0.2 * Math.min(1700, monthly - 1700) + 0)
+  /** Monthly bonus (state subsidy / employer match) for one product, given the user's monthly. */
+  productBonus(productDef: ProductDef, monthly: number): number {
+    return productDef.bonus ? productDef.bonus(monthly) : 0
   },
 
-  savingsStateBonus(monthly: number): number {
-    return Math.min(167, monthly * 0.1)
-  },
-
-  effectiveMonthly(key: ProductKey, monthly: number): number {
-    if (key === 'dps') return monthly + this.dpsStateBonus(monthly)
-    if (key === 'savings') return monthly + this.savingsStateBonus(monthly)
-    return monthly
+  /** User's monthly + any bonus for this product — what actually goes into the pot each month. */
+  effectiveMonthly(productDef: ProductDef, monthly: number): number {
+    return monthly + this.productBonus(productDef, monthly)
   },
 
   /** Total own + state bonus invested in one full year at `yearOffset` from current age. */
   annualInvestedForYear(state: AppState, yearOffset: number): number {
     const f = contribScaleFactor(state, yearOffset)
     let t = 0
-    for (const p of PRODUCTS) {
+    for (const p of getCountry(state.countryId).products) {
       const mScaled = state.products[p.key].monthly * f
-      t += this.effectiveMonthly(p.key, mScaled) * 12
+      t += this.effectiveMonthly(p, mScaled) * 12
     }
     return t
   },
@@ -117,10 +119,11 @@ export const calc = {
   },
 
   simulate(s: AppState) {
+    const country = getCountry(s.countryId)
     const yearsTotal = Math.max(1, s.lifeExp - s.currentAge)
     const series: Summary['series'] = []
-    const balances = {} as Record<ProductKey, number>
-    PRODUCTS.forEach((p) => (balances[p.key] = 0))
+    const balances: Record<ProductKey, number> = {}
+    country.products.forEach((p) => (balances[p.key] = 0))
     let stateContribCum = 0
     let plannedMonthlyDraw = 0
 
@@ -148,15 +151,12 @@ export const calc = {
 
       if (inAccum) {
         const fContrib = contribScaleFactor(s, y)
-        for (const p of PRODUCTS) {
-          const mScaled = s.products[p.key].monthly * fContrib
-          const eff = this.effectiveMonthly(p.key, mScaled)
-          balances[p.key] =
-            balances[p.key] * (1 + s.products[p.key].returnRate) + eff * 12
-          if (p.key === 'dps')
-            stateContribCum += this.dpsStateBonus(mScaled) * 12
-          if (p.key === 'savings')
-            stateContribCum += this.savingsStateBonus(mScaled) * 12
+        for (const p of country.products) {
+          const row = s.products[p.key]
+          const mScaled = row.monthly * fContrib
+          const eff = this.effectiveMonthly(p, mScaled)
+          balances[p.key] = balances[p.key] * (1 + row.returnRate) + eff * 12
+          stateContribCum += this.productBonus(p, mScaled) * 12
         }
       } else {
         if (age === s.retireAge) {
@@ -169,7 +169,7 @@ export const calc = {
         const rm = s.retirementReturn / 12
         for (let m = 0; m < 12; m++) {
           const tot = Object.values(balances).reduce((a, b) => a + b, 0)
-          for (const p of PRODUCTS) {
+          for (const p of country.products) {
             const share = tot > 0 ? balances[p.key] / tot : 0
             balances[p.key] = balances[p.key] * (1 + rm) - plannedMonthlyDraw * share
             if (balances[p.key] < 0) balances[p.key] = 0
@@ -181,6 +181,7 @@ export const calc = {
   },
 
   summary(s: AppState): Summary {
+    const country = getCountry(s.countryId)
     const sim = this.simulate(s)
     const yearsToRetire = Math.max(0, s.retireAge - s.currentAge)
     const yearsInRetirement = Math.max(1, s.lifeExp - s.retireAge)
@@ -192,12 +193,13 @@ export const calc = {
 
     let afterTaxNom = 0
     let totalContribMonthly = 0
-    const fvByProduct = {} as Record<ProductKey, number>
-    for (const p of PRODUCTS) {
+    const fvByProduct: Record<ProductKey, number> = {}
+    for (const p of country.products) {
+      const row = s.products[p.key]
       const share = portfolioNom > 0 ? atRetire.balances[p.key] / portfolioNom : 0
-      afterTaxNom += share * monthlyGrossNom * (1 - s.products[p.key].taxRate)
+      afterTaxNom += share * monthlyGrossNom * (1 - row.taxRate)
       fvByProduct[p.key] = atRetire.balances[p.key]
-      totalContribMonthly += s.products[p.key].monthly
+      totalContribMonthly += row.monthly
     }
 
     const inflMult = Math.pow(1 + s.inflation, yearsToRetire)
@@ -208,9 +210,8 @@ export const calc = {
     const portfolioReal = portfolioNom / defl
     const afterTaxReal = afterTaxNom / defl
     const totalMonthlyReal = afterTaxReal + s.statePension
-    const fvByProductReal = {} as Record<ProductKey, number>
-    for (const k of Object.keys(fvByProduct) as ProductKey[])
-      fvByProductReal[k] = fvByProduct[k] / defl
+    const fvByProductReal: Record<ProductKey, number> = {}
+    for (const k of Object.keys(fvByProduct)) fvByProductReal[k] = fvByProduct[k] / defl
 
     return {
       yearsToRetire,
@@ -237,11 +238,11 @@ export const calc = {
   },
 
   baselineNetForReplacement(state: AppState, summary: Summary): number {
-    const netNow = this.netSalary(state.salary)
+    const netNow = this.netSalary(state, state.salary)
     if (state.realMode) return netNow
     if (state.scaleSalaryWithInflation) {
       const grossRet = state.salary * Math.pow(1 + state.inflation, summary.yearsToRetire)
-      return this.netSalary(grossRet)
+      return this.netSalary(state, grossRet)
     }
     return netNow
   },
@@ -266,10 +267,7 @@ export const calc = {
             ...pt,
             total: pt.total / d,
             balances: Object.fromEntries(
-              Object.entries(pt.balances).map(([k, v]) => [
-                k,
-                (v as number) / d,
-              ]),
+              Object.entries(pt.balances).map(([k, v]) => [k, (v as number) / d]),
             ) as Record<ProductKey, number>,
             ...(pt.annualInvested != null ? { annualInvested: pt.annualInvested / d } : {}),
             ...(pt.salaryGrossMonthly != null ? { salaryGrossMonthly: pt.salaryGrossMonthly / d } : {}),

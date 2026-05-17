@@ -1,4 +1,5 @@
 import { calc } from '../../lib/calc'
+import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
@@ -7,6 +8,7 @@ const H = 200
 const PAD = { left: 60, right: 60, top: 50 }
 
 export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summary }) {
+  const currency = getCountry(state.countryId).currency
   const trackY = PAD.top + 10
   const xMin = state.currentAge
   const xMax = state.lifeExp
@@ -15,7 +17,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   const accumW = xScale(state.retireAge) - xScale(xMin)
   const drawW = xScale(xMax) - xScale(state.retireAge)
 
-  const portfolioStr = fmt.kcShort(state.realMode ? summary.portfolioReal : summary.portfolioNom)
+  const portfolioStr = fmt.moneyShort(state.realMode ? summary.portfolioReal : summary.portfolioNom, currency)
   const milestones: { age: number; label: string; sub: string; colorIx: number }[] = [
     { age: state.currentAge, label: 'today', sub: `age ${state.currentAge}`, colorIx: 0 },
     { age: state.retireAge, label: 'retirement', sub: `${portfolioStr} saved`, colorIx: 1 },
@@ -27,13 +29,13 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   const firstInvest = accumPts[0]?.annualInvested ?? 0
   const lastInvest = accumPts.length ? accumPts[accumPts.length - 1]!.annualInvested! : 0
   let investCaption =
-    accumPts.length === 0 ? '—' : `~${fmt.kcShort(firstInvest)}/yr`
+    accumPts.length === 0 ? '—' : `~${fmt.moneyShort(firstInvest, currency)}/yr`
   if (
     accumPts.length > 0 &&
     state.scaleContributionsWithInflation &&
     Math.abs(lastInvest - firstInvest) > 100
   ) {
-    investCaption = `${fmt.kcShort(firstInvest)}→${fmt.kcShort(lastInvest)}/yr (inflation path)`
+    investCaption = `${fmt.moneyShort(firstInvest, currency)}→${fmt.moneyShort(lastInvest, currency)}/yr (inflation path)`
   }
   const annualDraw =
     (summary.monthlyGrossNom * 12) /
@@ -109,7 +111,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
         fontSize={17}
         fill="var(--ink-2)"
       >
-        taking out ~{fmt.kcShort(annualDraw)}/yr
+        taking out ~{fmt.moneyShort(annualDraw, currency)}/yr
       </text>
 
       {decadeTicks.map((a) => {

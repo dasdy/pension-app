@@ -1,11 +1,32 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { calc, defaultState } from '../lib/calc'
+import { COUNTRIES, DEFAULT_COUNTRY_ID, getCountry } from '../lib/countries'
 import type { AppState, CrisisType, McCrisis, ProductKey, TornadoMode } from '../lib/types'
+
+/** Top-level keys that make up the per-country slice (everything the user can edit per country). */
+const COUNTRY_SLICE_KEYS = [
+  'countryId',
+  'currentAge',
+  'retireAge',
+  'lifeExp',
+  'salary',
+  'necessaryExpenses',
+  'inflation',
+  'retirementReturn',
+  'realMode',
+  'statePension',
+  'scaleContributionsWithInflation',
+  'scaleSalaryWithInflation',
+  'mcCrisis',
+  'tornadoMode',
+  'products',
+] as const satisfies readonly (keyof AppState)[]
 
 /** Serializable slice of the store — safe to structuredClone for what-if sims. */
 export function pickAppState(s: AppStore): AppState {
   return {
+    countryId: s.countryId,
     currentAge: s.currentAge,
     retireAge: s.retireAge,
     lifeExp: s.lifeExp,
@@ -25,7 +46,10 @@ export function pickAppState(s: AppStore): AppState {
 
 interface AppStore extends AppState {
   activeTab: 'dashboard' | 'visuals' | 'assumptions'
+  /** Per-country saved slices so switching country restores prior edits. */
+  statesByCountry: Record<string, AppState>
   setActiveTab: (tab: 'dashboard' | 'visuals' | 'assumptions') => void
+  setCountry: (id: string) => void
   setField: <K extends keyof AppState>(key: K, value: AppState[K]) => void
   setProduct: (key: ProductKey, field: 'monthly' | 'returnRate' | 'taxRate', value: number) => void
   setInvestmentRate: (fractionOfNet: number) => void
@@ -35,30 +59,42 @@ interface AppStore extends AppState {
   reset: () => void
 }
 
-const persistedKeys: (keyof AppState)[] = [
-  'currentAge',
-  'retireAge',
-  'lifeExp',
-  'salary',
-  'necessaryExpenses',
-  'inflation',
-  'retirementReturn',
-  'realMode',
-  'statePension',
-  'scaleContributionsWithInflation',
-  'scaleSalaryWithInflation',
-  'mcCrisis',
-  'tornadoMode',
-  'products',
-]
+/** Merge persisted product rows over the country's current defaults so new products show up after upgrades. */
+function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: string): AppState {
+  const base = defaultState(countryId)
+  if (!persisted) return base
+  return {
+    ...base,
+    ...persisted,
+    countryId, // never trust persisted value here — we know which slot we loaded it from
+    mcCrisis: { ...base.mcCrisis, ...(persisted.mcCrisis ?? {}) },
+    products: { ...base.products, ...(persisted.products ?? {}) },
+  }
+}
 
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
-      ...defaultState(),
+      ...defaultState(DEFAULT_COUNTRY_ID),
+      statesByCountry: {},
       activeTab: 'dashboard',
 
       setActiveTab: (tab) => set({ activeTab: tab }),
+
+      setCountry: (id) => {
+        const state = get()
+        if (state.countryId === id) return
+        const snapshot = pickAppState(state)
+        const nextStored = state.statesByCountry[id]
+        const nextSlice = mergeCountrySlice(nextStored, id)
+        set({
+          ...nextSlice,
+          statesByCountry: {
+            ...state.statesByCountry,
+            [state.countryId]: snapshot,
+          },
+        })
+      },
 
       setField: (key, value) => set({ [key]: value } as Partial<AppStore>),
 
@@ -84,27 +120,50 @@ export const useAppStore = create<AppStore>()(
 
       setTornadoMode: (mode) => set({ tornadoMode: mode }),
 
-      reset: () => set({ ...defaultState(), activeTab: get().activeTab }),
+      reset: () => {
+        const { countryId, activeTab, statesByCountry } = get()
+        const fresh = defaultState(countryId)
+        const remaining: Record<string, AppState> = {}
+        for (const [k, v] of Object.entries(statesByCountry)) {
+          if (k !== countryId) remaining[k] = v
+        }
+        set({ ...fresh, activeTab, statesByCountry: remaining })
+      },
     }),
     {
-      name: 'pension-app-state',
+      name: 'pension-app-state-v2',
       partialize: (s) => {
-        const out: Record<string, unknown> = {}
-        for (const k of persistedKeys) out[k] = s[k]
-        return out
+        const slice: Record<string, unknown> = {}
+        for (const k of COUNTRY_SLICE_KEYS) slice[k] = s[k]
+        return {
+          activeCountry: s.countryId,
+          statesByCountry: { ...s.statesByCountry, [s.countryId]: slice as unknown as AppState },
+        }
       },
-      merge: (persisted, current) => ({
-        ...current,
-        ...(persisted as Partial<AppState>),
-        mcCrisis: {
-          ...defaultState().mcCrisis,
-          ...((persisted as Partial<AppState>)?.mcCrisis ?? {}),
-        },
-        products: {
-          ...defaultState().products,
-          ...((persisted as Partial<AppState>)?.products ?? {}),
-        },
-      }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as {
+          activeCountry?: string
+          statesByCountry?: Record<string, Partial<AppState>>
+        }
+        const activeId =
+          p.activeCountry && getCountry(p.activeCountry).id === p.activeCountry
+            ? p.activeCountry
+            : DEFAULT_COUNTRY_ID
+        const stored = p.statesByCountry ?? {}
+        // Rebuild map: only keep slots for currently-known countries.
+        const rebuilt: Record<string, AppState> = {}
+        for (const country of COUNTRIES) {
+          if (stored[country.id]) {
+            rebuilt[country.id] = mergeCountrySlice(stored[country.id], country.id)
+          }
+        }
+        const activeSlice = mergeCountrySlice(stored[activeId], activeId)
+        return {
+          ...current,
+          ...activeSlice,
+          statesByCountry: rebuilt,
+        }
+      },
     },
   ),
 )

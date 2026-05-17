@@ -1,9 +1,8 @@
 import type { EChartsOption } from 'echarts'
-import { ASSUMPTION_DEFAULTS } from '../../lib/assumptionDefaults'
 import { calc } from '../../lib/calc'
+import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { McBand } from '../../lib/monteCarlo'
-import { PRODUCTS } from '../../lib/products'
 import type { AppState, PickedSummary, ProductKey, Summary } from '../../lib/types'
 
 const font = 'JetBrains Mono, monospace'
@@ -23,11 +22,13 @@ export function stackedPortfolioOption(
   state: AppState,
   picked: PickedSummary,
 ): EChartsOption {
+  const country = getCountry(state.countryId)
+  const currency = country.currency
   const retire = state.retireAge
   const seriesPts = picked.series
   const agesAxis = seriesPts.map((pt) => pt.age)
-  const productSeries = PRODUCTS.map((p) => {
-    const data = seriesPts.map((pt) => pt.balances[p.key])
+  const productSeries = country.products.map((p) => {
+    const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
     return {
       name: p.shortName,
       type: 'line' as const,
@@ -60,7 +61,7 @@ export function stackedPortfolioOption(
             const isMo = p.seriesName === 'Invested (avg/mo)' || p.seriesName === 'Gross salary'
             const suffix = isMo ? '/mo' : ''
             const marker = typeof p.marker === 'string' ? p.marker : ''
-            return `${marker}${p.seriesName}: ${fmt.kcShort(Number(p.value))}${suffix}`
+            return `${marker}${p.seriesName}: ${fmt.moneyShort(Number(p.value), currency)}${suffix}`
           })
           .join('<br/>')
       },
@@ -78,7 +79,7 @@ export function stackedPortfolioOption(
         axisLabel: {
           fontFamily: font,
           fontSize: 10,
-          formatter: (v: number) => fmt.kcShort(v).replace(' Kč', ''),
+          formatter: (v: number) => fmt.numberShort(v),
         },
         splitLine: { lineStyle: { type: 'dashed', color: '#e8e3da' } },
       },
@@ -88,10 +89,10 @@ export function stackedPortfolioOption(
         axisLabel: {
           fontFamily: font,
           fontSize: 10,
-          formatter: (v: number) => fmt.kcShort(v).replace(' Kč', ''),
+          formatter: (v: number) => fmt.numberShort(v),
         },
         splitLine: { show: false },
-        name: 'Kč/mo',
+        name: `${currency.symbol}/mo`,
         nameTextStyle: { fontFamily: font, fontSize: 10 },
         nameGap: 40,
       },
@@ -156,6 +157,7 @@ function getContribTrack(state: AppState) {
 }
 
 export function compoundWedgeOption(state: AppState, picked: PickedSummary): EChartsOption {
+  const currency = getCountry(state.countryId).currency
   const contrib = getContribTrack(state)
   const series = picked.series
   const contribByAge = new Map(contrib.map((c) => [c.age, c.cum]))
@@ -171,7 +173,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
 
   return {
     grid: { left: 56, right: 16, top: 24, bottom: GRID_BOTTOM_LEGEND },
-    tooltip: { trigger: 'axis', valueFormatter: (v) => fmt.kcShort(Number(v)) },
+    tooltip: { trigger: 'axis', valueFormatter: (v) => fmt.moneyShort(Number(v), currency) },
     legend: { data: ['Contributions', 'Growth', 'Total'], bottom: 8, left: 'center' },
     xAxis: {
       type: 'category',
@@ -184,7 +186,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
       axisLabel: {
         fontFamily: font,
         fontSize: 10,
-        formatter: (v: number) => fmt.kcShort(v).replace(' Kč', ''),
+        formatter: (v: number) => fmt.numberShort(v),
       },
     },
     series: [
@@ -236,6 +238,7 @@ export function monteCarloOption(
   bands: McBand[],
   summary: Summary,
 ): EChartsOption {
+  const currency = getCountry(state.countryId).currency
   const ages = bands.map((b) => b.age)
   const determ = summary.series
     .filter((s) => s.age <= state.retireAge)
@@ -248,7 +251,7 @@ export function monteCarloOption(
     grid: { left: 56, right: 72, top: 24, bottom: GRID_BOTTOM_LEGEND },
     tooltip: {
       trigger: 'axis',
-      valueFormatter: (v) => fmt.kcShort(Number(v)),
+      valueFormatter: (v) => fmt.moneyShort(Number(v), currency),
     },
     legend: {
       bottom: 8,
@@ -261,7 +264,7 @@ export function monteCarloOption(
       axisLabel: {
         fontFamily: font,
         fontSize: 10,
-        formatter: (v: number) => fmt.kcShort(v).replace(' Kč', ''),
+        formatter: (v: number) => fmt.numberShort(v),
       },
     },
     series: [
@@ -356,15 +359,17 @@ export function replacementGaugeOption(ratio: number): EChartsOption {
 }
 
 /**
- * Monthly net income vs rough Czech single-person benchmarks (today's Kč).
- * In nominal mode, thresholds are escalated by `inflation` to the retirement year so they match `retIncome`.
+ * Monthly net income vs the active country's rough single-person living-standard bands
+ * (today's money). In nominal mode, thresholds are escalated by `inflation` to retirement.
  */
-export function czechLivingStandardGaugeOption(
+export function livingStandardGaugeOption(
   monthlyIncome: number,
   state: AppState,
   yearsToRetire: number,
 ): EChartsOption {
-  const bands = ASSUMPTION_DEFAULTS.livingStandardsMonthlyKc
+  const country = getCountry(state.countryId)
+  const bands = country.livingStandardsMonthly
+  const currency = country.currency
   const inflF = state.realMode ? 1 : Math.pow(1 + state.inflation, yearsToRetire)
   const modestKc = inflF * bands.modest
   const middleKc = inflF * bands.middle
@@ -411,7 +416,7 @@ export function czechLivingStandardGaugeOption(
           fontSize: 22,
           fontFamily: font,
           offsetCenter: [0, '20%'],
-          formatter: (val) => fmt.kcShort(typeof val === 'number' ? val : Number(val)),
+          formatter: (val) => fmt.moneyShort(typeof val === 'number' ? val : Number(val), currency),
         },
         data: [{ value: Math.round(inc) }],
       },
@@ -420,18 +425,22 @@ export function czechLivingStandardGaugeOption(
 }
 
 export function contributionsPieOption(state: AppState): EChartsOption {
-  const data = PRODUCTS.filter((p) => state.products[p.key].monthly > 0).map((p) => ({
-    name: p.shortName,
-    value: state.products[p.key].monthly,
-    itemStyle: { color: p.accent },
-  }))
+  const country = getCountry(state.countryId)
+  const symbol = country.currency.symbol
+  const data = country.products
+    .filter((p) => (state.products[p.key]?.monthly ?? 0) > 0)
+    .map((p) => ({
+      name: p.shortName,
+      value: state.products[p.key].monthly,
+      itemStyle: { color: p.accent },
+    }))
   return {
-    tooltip: { trigger: 'item', formatter: '{b}: {c} Kč/mo ({d}%)' },
+    tooltip: { trigger: 'item', formatter: `{b}: {c} ${symbol}/mo ({d}%)` },
     series: [
       {
         type: 'pie',
         radius: ['42%', '68%'],
-        label: { formatter: '{b}\n{c} Kč' },
+        label: { formatter: `{b}\n{c} ${symbol}` },
         data,
       },
     ],
@@ -439,12 +448,16 @@ export function contributionsPieOption(state: AppState): EChartsOption {
 }
 
 /** Projected retirement balance by product — values follow real/nominal from `picked` */
-export function retirementFvPieOption(_state: AppState, picked: PickedSummary): EChartsOption {
-  const data = PRODUCTS.filter((p) => picked.fvByProduct[p.key] > 0).map((p) => ({
-    name: p.shortName,
-    value: picked.fvByProduct[p.key],
-    itemStyle: { color: p.accent },
-  }))
+export function retirementFvPieOption(state: AppState, picked: PickedSummary): EChartsOption {
+  const country = getCountry(state.countryId)
+  const currency = country.currency
+  const data = country.products
+    .filter((p) => (picked.fvByProduct[p.key] ?? 0) > 0)
+    .map((p) => ({
+      name: p.shortName,
+      value: picked.fvByProduct[p.key],
+      itemStyle: { color: p.accent },
+    }))
   return {
     tooltip: {
       trigger: 'item',
@@ -453,7 +466,7 @@ export function retirementFvPieOption(_state: AppState, picked: PickedSummary): 
         const name = p.name ?? ''
         const value = typeof p.value === 'number' ? p.value : 0
         const pct = typeof p.percent === 'number' ? p.percent : 0
-        return `${name}: ${fmt.kcShort(value)} (${pct.toFixed(0)}%)`
+        return `${name}: ${fmt.moneyShort(value, currency)} (${pct.toFixed(0)}%)`
       },
     },
     series: [
@@ -466,7 +479,7 @@ export function retirementFvPieOption(_state: AppState, picked: PickedSummary): 
             const name = p.name ?? ''
             const raw = Array.isArray(p.value) ? p.value[0] : p.value
             const value = typeof raw === 'number' ? raw : 0
-            return `${name}\n${fmt.kcShort(value)}`
+            return `${name}\n${fmt.moneyShort(value, currency)}`
           },
         },
         data,
@@ -478,8 +491,8 @@ export function retirementFvPieOption(_state: AppState, picked: PickedSummary): 
 export function findBestProductKey(state: AppState, summary: Summary): ProductKey | null {
   let bestKey: ProductKey | null = null
   let bestRatio = 0
-  for (const p of PRODUCTS) {
-    const m = state.products[p.key].monthly
+  for (const p of getCountry(state.countryId).products) {
+    const m = state.products[p.key]?.monthly ?? 0
     if (m > 0) {
       const fv = summary.fvByProduct[p.key]
       const invested = m * 12 * summary.yearsToRetire

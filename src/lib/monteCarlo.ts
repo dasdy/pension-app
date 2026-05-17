@@ -1,5 +1,5 @@
 import { calc } from './calc'
-import { PRODUCTS } from './products'
+import { getCountry } from './countries'
 import type { AppState } from './types'
 
 export const CRISIS_PRESETS = {
@@ -44,20 +44,40 @@ export interface MonteCarloResult {
   N: number
 }
 
+/**
+ * Volatility model: every country has roughly one "stocks-like" product (highest expected return)
+ * which we use as a proxy for equity exposure. σ scales with that product's share of contributions.
+ */
+function equityShareProxy(state: AppState): number {
+  const country = getCountry(state.countryId)
+  const total = calc.totalMonthlyContrib(state)
+  if (total <= 0) return 0.4
+  let bestKey: string | null = null
+  let bestRate = -Infinity
+  for (const p of country.products) {
+    if (p.defaultReturnRate > bestRate) {
+      bestRate = p.defaultReturnRate
+      bestKey = p.key
+    }
+  }
+  if (!bestKey) return 0.4
+  return state.products[bestKey].monthly / total
+}
+
 export function runMonteCarlo(state: AppState): MonteCarloResult {
+  const country = getCountry(state.countryId)
   const years = Math.max(1, state.retireAge - state.currentAge)
   const totalContrib = calc.totalMonthlyContrib(state)
   let avgReturn = 0
   if (totalContrib > 0) {
-    for (const p of PRODUCTS) {
+    for (const p of country.products) {
       const w = state.products[p.key].monthly / totalContrib
       avgReturn += w * state.products[p.key].returnRate
     }
   } else {
     avgReturn = 0.05
   }
-  const stockShare = totalContrib > 0 ? state.products.stocks.monthly / totalContrib : 0.4
-  const sd = 0.04 + stockShare * 0.13
+  const sd = 0.04 + equityShareProxy(state) * 0.13
 
   const annualContribYear0 = calc.annualInvestedForYear(state, 0)
   const annualContribLastYear =

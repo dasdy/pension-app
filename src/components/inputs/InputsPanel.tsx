@@ -1,7 +1,7 @@
 import { calc } from '../../lib/calc'
+import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
-import { INFO, INFO_PRODUCT } from '../../lib/info'
-import { PRODUCTS } from '../../lib/products'
+import { INFO } from '../../lib/info'
 import { useAppStore } from '../../store/useAppStore'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, NumInput, PctInput } from './NumInput'
@@ -16,7 +16,9 @@ function pctOfNetLabel(net: number, kcAlongTrack: number): string {
 
 export function InputsPanel() {
   const state = useAppStore()
-  const net = calc.netSalary(state.salary)
+  const country = getCountry(state.countryId)
+  const currency = country.currency
+  const net = calc.netSalary(state, state.salary)
   const total = calc.totalMonthlyContrib(state)
   const rate = net > 0 ? total / net : 0
   const investPctRaw = net > 0 ? rate * 100 : 0
@@ -31,6 +33,11 @@ export function InputsPanel() {
     const v = parseFloat(raw)
     if (!Number.isFinite(v)) return
     state.setInvestmentRate(v / 100)
+  }
+
+  const statePensionInfo = {
+    title: INFO.statePension.title,
+    body: INFO.statePension.body + ` Provider: <strong>${country.statePensionProvider}</strong>.`,
   }
 
   return (
@@ -77,7 +84,7 @@ export function InputsPanel() {
               onChange={(v) => state.setField('salary', v)}
               step={1000}
               min={0}
-              suffix="Kč"
+              suffix={currency.symbol}
             />
           </InputRow>
           <div className="derived-net">
@@ -91,13 +98,11 @@ export function InputsPanel() {
                 <div className="derived-sub">your take-home</div>
               </div>
               <div className="num derived-value">
-                {fmt.kc(net)}
+                {fmt.money(net, currency)}
                 <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>/mo</span>
               </div>
             </div>
-            <div className="derived-breakdown">
-              social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit
-            </div>
+            <div className="derived-breakdown">{country.payrollBreakdownNote}</div>
           </div>
           <InputRow label="Grow contributions with inflation" info={<InfoBtn info={INFO.scaleContributions} />}>
             <input
@@ -136,19 +141,19 @@ export function InputsPanel() {
             <div className="rate-kpi rate-kpi-invest">
               <div className="rate-kpi-label">INVEST</div>
               <div className="rate-kpi-value num">
-                {fmt.kc(total)}
+                {fmt.money(total, currency)}
                 <span className="rate-kpi-sub">/mo</span>
               </div>
               <div className="rate-kpi-pct num">{(rate * 100).toFixed(1)}% of net</div>
             </div>
             <div className="rate-kpi rate-kpi-needs">
               <div className="rate-kpi-label">NECESSARY</div>
-              <div className="rate-kpi-value num">{fmt.kc(necessary)}</div>
+              <div className="rate-kpi-value num">{fmt.money(necessary, currency)}</div>
               <div className="rate-kpi-pct num">{((necessary / net) * 100 || 0).toFixed(1)}% of net</div>
             </div>
             <div className="rate-kpi rate-kpi-spend">
               <div className="rate-kpi-label">DISCRETIONARY</div>
-              <div className="rate-kpi-value num">{fmt.kc(discretionary)}</div>
+              <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
               <div className="rate-kpi-pct num">{((discretionary / net) * 100 || 0).toFixed(1)}% of net</div>
             </div>
           </div>
@@ -211,7 +216,7 @@ export function InputsPanel() {
               ))}
             </div>
             <div className="rate-slider-axis-caption">
-              % of net at each tick (slider is Kč/mo; right end {fmt.kc(maxExp)})
+              % of net at each tick (slider is {currency.symbol}/mo; right end {fmt.money(maxExp, currency)})
             </div>
           </div>
         </div>
@@ -223,9 +228,9 @@ export function InputsPanel() {
           <span className="sec-caret">›</span>
         </summary>
         <div className="sec-body">
-          {PRODUCTS.map((p) => {
-            const pInfo = INFO_PRODUCT[p.key] || {}
+          {country.products.map((p) => {
             const prod = state.products[p.key]
+            if (!prod) return null
             return (
               <div
                 key={p.key}
@@ -235,7 +240,7 @@ export function InputsPanel() {
                 <div className="product-head">
                   <span className="dot" />
                   <span className="pname">{p.name}</span>
-                  {INFO[p.key] && <InfoBtn info={INFO[p.key]} />}
+                  <InfoBtn info={p.info} />
                 </div>
                 <div className="product-grid">
                   <InputRow label="Monthly">
@@ -244,14 +249,12 @@ export function InputsPanel() {
                       onChange={(v) => state.setProduct(p.key, 'monthly', v)}
                       step={100}
                       min={0}
-                      suffix="Kč"
+                      suffix={currency.symbol}
                     />
                   </InputRow>
                   <InputRow
                     label="Return"
-                    info={
-                      <InfoBtn info={pInfo.returnRate || INFO.returnRate} />
-                    }
+                    info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
                   >
                     <PctInput
                       value01={prod.returnRate}
@@ -260,9 +263,7 @@ export function InputsPanel() {
                   </InputRow>
                   <InputRow
                     label="Withdraw tax"
-                    info={
-                      <InfoBtn info={pInfo.withdrawTax || INFO.withdrawTax} />
-                    }
+                    info={<InfoBtn info={p.infoWithdrawTax ?? INFO.withdrawTax} />}
                   >
                     <PctInput
                       value01={prod.taxRate}
@@ -270,7 +271,7 @@ export function InputsPanel() {
                     />
                   </InputRow>
                 </div>
-                <div className="product-note">{prod.note}</div>
+                <div className="product-note">{p.note}</div>
               </div>
             )
           })}
@@ -284,16 +285,16 @@ export function InputsPanel() {
         </summary>
         <div className="sec-body">
           <InputRow
-            label="Estimated monthly důchod"
-            hint="in today's Kč"
-            info={<InfoBtn info={INFO.statePension} />}
+            label={`Estimated monthly ${country.statePensionLabel}`}
+            hint="in today's money"
+            info={<InfoBtn info={statePensionInfo} />}
           >
             <NumInput
               value={state.statePension}
               onChange={(v) => state.setField('statePension', v)}
               step={500}
               min={0}
-              suffix="Kč"
+              suffix={currency.symbol}
             />
           </InputRow>
         </div>

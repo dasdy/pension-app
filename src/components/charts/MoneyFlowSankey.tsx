@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { calc } from '../../lib/calc'
+import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
-import { PRODUCTS } from '../../lib/products'
 import type { AppState, Summary } from '../../lib/types'
 
 const W = 1180
@@ -16,24 +16,29 @@ function flowPath(x1: number, y1: number, h1: number, x2: number, y2: number, h2
 }
 
 export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: Summary }) {
+  const country = getCountry(state.countryId)
+  const currency = country.currency
   const colSalaryX = 80
   const colProductsX = 460
   const colIncomeX = 920
   const nodeWidth = 18
 
-  const stateBonus = {
-    dps: calc.dpsStateBonus(state.products.dps.monthly),
-    savings: calc.savingsStateBonus(state.products.savings.monthly),
+  const bonusByProduct: Record<string, number> = {}
+  for (const p of country.products) {
+    bonusByProduct[p.key] = calc.productBonus(p, state.products[p.key]?.monthly ?? 0)
   }
-  const totalOwnContrib = PRODUCTS.reduce((a, p) => a + state.products[p.key].monthly, 0)
-  const totalBonus = stateBonus.dps + stateBonus.savings
+  const totalOwnContrib = country.products.reduce(
+    (a, p) => a + (state.products[p.key]?.monthly ?? 0),
+    0,
+  )
+  const totalBonus = Object.values(bonusByProduct).reduce((a, b) => a + b, 0)
 
   const portfolioForShare = state.realMode ? summary.portfolioReal : summary.portfolioNom
   const afterTax = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
   const fvMap = state.realMode ? summary.fvByProductReal : summary.fvByProduct
 
-  const incomeByProd = PRODUCTS.map((p) => {
-    const fv = fvMap[p.key]
+  const incomeByProd = country.products.map((p) => {
+    const fv = fvMap[p.key] ?? 0
     const share = portfolioForShare > 0 ? fv / portfolioForShare : 0
     return { key: p.key, p, value: share * afterTax }
   })
@@ -50,10 +55,10 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   const stateBonusNodeY = salaryNodeY + salaryNodeH + 24
 
   const productInflow: Record<string, number> = {}
-  PRODUCTS.forEach((p) => {
-    productInflow[p.key] = state.products[p.key].monthly + (stateBonus[p.key as 'dps' | 'savings'] || 0)
+  country.products.forEach((p) => {
+    productInflow[p.key] = (state.products[p.key]?.monthly ?? 0) + bonusByProduct[p.key]
   })
-  const visibleProducts = PRODUCTS.filter((p) => productInflow[p.key] > 0)
+  const visibleProducts = country.products.filter((p) => productInflow[p.key] > 0)
   const totalMid = Object.values(productInflow).reduce((a, b) => a + b, 0)
   const midGap = 10
   const midScale =
@@ -95,8 +100,8 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   let salaryCursor = salaryNodeY
   let bonusCursor = stateBonusNodeY
   visibleProducts.forEach((p) => {
-    const ownVal = state.products[p.key].monthly
-    const bonusVal = stateBonus[p.key as 'dps' | 'savings'] || 0
+    const ownVal = state.products[p.key]?.monthly ?? 0
+    const bonusVal = bonusByProduct[p.key]
     const mid = productLayout[p.key]
     const totalInflow = ownVal + bonusVal
     const salPortion = totalInflow > 0 ? (ownVal / totalInflow) * mid.h : 0
@@ -212,7 +217,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         fontSize={11}
         fill="var(--muted)"
       >
-        monthly, {state.realMode ? "today's Kč" : 'future Kč'}
+        monthly, {state.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`}
       </text>
 
       <rect
@@ -242,7 +247,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         fontSize={11}
         fill="var(--muted)"
       >
-        {fmt.kc(totalOwnContrib)}/mo invested
+        {fmt.money(totalOwnContrib, currency)}/mo invested
       </text>
       <text
         x={colSalaryX - 10}
@@ -252,7 +257,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         fontSize={14}
         fill="var(--muted)"
       >
-        of {fmt.kcShort(state.salary)} gross
+        of {fmt.moneyShort(state.salary, currency)} gross
       </text>
 
       {totalBonus > 0 && (
@@ -284,7 +289,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
             fontSize={11}
             fill="var(--muted)"
           >
-            +{fmt.kc(totalBonus)}/mo
+            +{fmt.money(totalBonus, currency)}/mo
           </text>
         </>
       )}
@@ -312,7 +317,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
               fontSize={11}
               fill="var(--muted)"
             >
-              {fmt.kc(productInflow[p.key])}/mo in
+              {fmt.money(productInflow[p.key], currency)}/mo in
             </text>
             {h > 50 && (
               <text
@@ -322,7 +327,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
                 fontSize={10}
                 fill="var(--muted)"
               >
-                → {fmt.kcShort(fvMap[p.key])}
+                → {fmt.moneyShort(fvMap[p.key] ?? 0, currency)}
               </text>
             )}
           </g>
@@ -352,7 +357,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
               fontSize={11}
               fill="var(--muted)"
             >
-              {fmt.kc(n.value)}/mo
+              {fmt.money(n.value, currency)}/mo
             </text>
           </g>
         )

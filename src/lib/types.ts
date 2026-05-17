@@ -1,10 +1,9 @@
-export type ProductKey =
-  | 'stocks'
-  | 'dip'
-  | 'dps'
-  | 'savings'
-  | 'insurance'
-  | 'deposits'
+/**
+ * Product keys are plain strings — the set varies per country, so we don't
+ * enforce a union here. Each country's profile (see `lib/countries/`) is the
+ * source of truth for which keys are valid in a given `AppState`.
+ */
+export type ProductKey = string
 
 export interface ProductConfig {
   monthly: number
@@ -24,6 +23,8 @@ export interface McCrisis {
 export type TornadoMode = 'portfolio' | 'pension'
 
 export interface AppState {
+  /** Active country profile (see `lib/countries/`). Drives products, payroll, currency, copy. */
+  countryId: string
   currentAge: number
   retireAge: number
   lifeExp: number
@@ -46,9 +47,9 @@ export interface SeriesPoint {
   phase: 'accumulation' | 'drawdown'
   balances: Record<ProductKey, number>
   total: number
-  /** Own + state bonus invested this year (accumulation only), nominal Kč */
+  /** Own + state bonus invested this year (accumulation only), nominal */
   annualInvested?: number
-  /** Expected gross salary this age, nominal Kč (accumulation only) */
+  /** Expected gross salary this age, nominal (accumulation only) */
   salaryGrossMonthly?: number
 }
 

@@ -1,32 +1,54 @@
 import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from './calc'
+import { COUNTRIES, getCountry } from './countries'
+
+function productDef(countryId: string, key: string) {
+  return getCountry(countryId).products.find((p) => p.key === key)!
+}
 
 describe('calc', () => {
-  it('computes net salary for typical gross', () => {
-    const net = calc.netSalary(58000)
+  it('computes net salary for typical CZ gross', () => {
+    const s = defaultState('cz')
+    const net = calc.netSalary(s, 58000)
     expect(net).toBeGreaterThan(40000)
     expect(net).toBeLessThan(58000)
   })
 
   it('returns zero net for zero gross', () => {
-    expect(calc.netSalary(0)).toBe(0)
+    const s = defaultState('cz')
+    expect(calc.netSalary(s, 0)).toBe(0)
   })
 
-  it('applies DPS state bonus above 1700', () => {
-    expect(calc.dpsStateBonus(1600)).toBe(0)
-    expect(calc.dpsStateBonus(1700)).toBe(0)
-    expect(calc.dpsStateBonus(2000)).toBeGreaterThan(0)
-    expect(calc.dpsStateBonus(2000)).toBeLessThanOrEqual(340)
+  it('UK netSalary returns less than gross at typical UK gross', () => {
+    const s = defaultState('uk')
+    const net = calc.netSalary(s, 3500)
+    expect(net).toBeGreaterThan(2000)
+    expect(net).toBeLessThan(3500)
   })
 
-  it('caps savings state bonus', () => {
-    expect(calc.savingsStateBonus(1000)).toBe(100)
-    expect(calc.savingsStateBonus(2000)).toBe(167)
+  it('CZ DPS bonus applies above 1700 only', () => {
+    const dps = productDef('cz', 'dps')
+    expect(dps.bonus!(1600)).toBe(0)
+    expect(dps.bonus!(1700)).toBe(0)
+    expect(dps.bonus!(2000)).toBeGreaterThan(0)
+    expect(dps.bonus!(2000)).toBeLessThanOrEqual(340)
+  })
+
+  it('CZ stavební spoření bonus is capped', () => {
+    const savings = productDef('cz', 'savings')
+    expect(savings.bonus!(1000)).toBe(100)
+    expect(savings.bonus!(2000)).toBe(167)
+  })
+
+  it('UK LISA bonus is 25% capped', () => {
+    const lisa = productDef('uk', 'lisa')
+    expect(lisa.bonus!(200)).toBeCloseTo(50, 5)
+    expect(lisa.bonus!(500)).toBeCloseTo(83.33, 2)
   })
 
   it('setInvestmentRate applies default mix when zero', () => {
-    const s = defaultState()
-    for (const k of Object.keys(s.products) as (keyof typeof s.products)[]) {
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) {
       s.products[k].monthly = 0
     }
     calc.setInvestmentRate(s, 0.2)
@@ -35,17 +57,17 @@ describe('calc', () => {
   })
 
   it('setInvestmentRate scales proportionally', () => {
-    const s = defaultState()
-    const before = { ...s.products.stocks, monthly: s.products.stocks.monthly }
+    const s = defaultState('cz')
+    const before = s.products.stocks.monthly
     const ratioBefore = s.products.dip.monthly / s.products.stocks.monthly
     calc.setInvestmentRate(s, 0.3)
     const ratioAfter = s.products.dip.monthly / s.products.stocks.monthly
-    expect(s.products.stocks.monthly).not.toBe(before.monthly)
+    expect(s.products.stocks.monthly).not.toBe(before)
     expect(ratioAfter).toBeCloseTo(ratioBefore, 1)
   })
 
   it('simulate produces correct number of years', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     const { series } = calc.simulate(s)
     expect(series.length).toBe(s.lifeExp - s.currentAge + 1)
     expect(series[0].age).toBe(s.currentAge)
@@ -53,7 +75,7 @@ describe('calc', () => {
   })
 
   it('drawdown depletes the portfolio by life expectancy (no late rebound)', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     const { series } = calc.simulate(s)
     const peak = series.find((r) => r.age === s.retireAge)!
     const last = series[series.length - 1]
@@ -67,7 +89,7 @@ describe('calc', () => {
   })
 
   it('pick deflates in real mode', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     s.realMode = true
     const sum = calc.summary(s)
     const picked = calc.pick(s, sum)
@@ -76,7 +98,7 @@ describe('calc', () => {
   })
 
   it('pick uses nominal in future mode', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     s.realMode = false
     const sum = calc.summary(s)
     const picked = calc.pick(s, sum)
@@ -85,7 +107,7 @@ describe('calc', () => {
   })
 
   it('holds inflation-linked annualInvested roughly constant in real terms across years', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     s.scaleContributionsWithInflation = true
     s.realMode = true
     s.inflation = 0.04
@@ -104,9 +126,9 @@ describe('calc', () => {
   })
 
   it('inflation-linked contributions increase portfolio vs flat when enabled', () => {
-    const base = defaultState()
+    const base = defaultState('cz')
     base.scaleContributionsWithInflation = false
-    const up = defaultState()
+    const up = defaultState('cz')
     up.scaleContributionsWithInflation = true
     up.inflation = 0.03
     const nomScale = calc.summary(up).portfolioNom
@@ -115,7 +137,7 @@ describe('calc', () => {
   })
 
   it('replacementRatio uses flat vs escalated net in nominal mode', () => {
-    const s = defaultState()
+    const s = defaultState('cz')
     s.realMode = false
     s.scaleSalaryWithInflation = false
     const sum = calc.summary(s)
@@ -124,5 +146,22 @@ describe('calc', () => {
     sUp.scaleSalaryWithInflation = true
     const rGrow = calc.replacementRatio(sUp, sum)
     expect(rGrow).toBeLessThan(rFlat)
+  })
+
+  it('UK profile simulates without referencing CZ-only product keys', () => {
+    const s = defaultState('uk')
+    const sum = calc.summary(s)
+    expect(sum.portfolioNom).toBeGreaterThan(0)
+    expect(Object.keys(sum.fvByProduct).sort()).toEqual(
+      getCountry('uk').products.map((p) => p.key).sort(),
+    )
+  })
+
+  it('every country has at least one product and a working netSalary', () => {
+    for (const c of COUNTRIES) {
+      expect(c.products.length).toBeGreaterThan(0)
+      expect(c.netSalary(0)).toBe(0)
+      expect(c.netSalary(1000)).toBeLessThanOrEqual(1000)
+    }
   })
 })

@@ -100,6 +100,17 @@ body {
   gap: 12px;
 }
 
+.country-picker select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--hair-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
 .tab-bar {
   display: flex;
   gap: 4px;
