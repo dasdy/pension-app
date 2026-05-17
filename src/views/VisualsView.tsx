@@ -593,7 +593,7 @@ export function VisualsView() {
 
   return (
     <div className="view-wrap view-grid">
-      <aside className="inputs-sticky">
+      <aside className="view-col-scroll">
         <div className="panel-title-wrap">
           <div className="panel-title">Your inputs</div>
           <div className="panel-sub">every chart updates live</div>
@@ -601,7 +601,7 @@ export function VisualsView() {
         <InputsPanel />
       </aside>
 
-      <main className="col gap-4">
+      <main className="view-col-scroll col gap-4">
         <section
           className="card card-pad"
           style={{

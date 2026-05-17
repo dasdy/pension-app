@@ -10,6 +10,7 @@ body,
   margin: 0;
   padding: 0;
   min-height: 100%;
+  height: 100%;
 }
 
 body {
@@ -47,10 +48,23 @@ body {
   }
 }
 
+/* App shell */
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 /* Top bar */
 .topbar {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 50;
   background: var(--bg);
   border-bottom: 1px solid var(--hair);
@@ -145,16 +159,42 @@ body {
   padding: 28px;
 }
 
-.view-grid {
+.view-wrap.view-grid {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(320px, 360px) 1fr;
-  gap: 24px;
-  align-items: start;
 }
 
-.inputs-sticky {
-  position: sticky;
-  top: 120px;
+.view-wrap.view-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.view-grid {
+  grid-template-columns: minmax(320px, 360px) 1fr;
+  gap: 24px;
+  padding: 28px;
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.view-col-scroll {
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+
+.view-col-scroll:first-child {
+  padding-right: 4px;
+}
+
+.view-col-scroll:last-child {
+  padding-left: 4px;
 }
 
 /* Inputs panel */
@@ -1242,13 +1282,65 @@ body {
   flex-wrap: wrap;
 }
 
-@media (max-width: 900px) {
-  .view-grid {
-    grid-template-columns: 1fr;
+@media (min-width: 901px) {
+  html,
+  body {
+    overflow: hidden;
   }
 
-  .inputs-sticky {
-    position: static;
+  #root {
+    overflow: hidden;
+  }
+
+  .app-frame {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-main {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 900px) {
+  .view-wrap.view-grid {
+    flex: none;
+    min-height: auto;
+    display: block;
+    padding: 28px;
+  }
+
+  .view-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 0;
+  }
+
+  .view-col-scroll {
+    overflow: visible;
+    min-height: auto;
+    padding-bottom: 0;
+  }
+
+  .view-col-scroll:first-child,
+  .view-col-scroll:last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .view-col-scroll + .view-col-scroll {
+    margin-top: 24px;
+  }
+
+  .view-wrap.view-scroll {
+    flex: none;
+    min-height: auto;
+    overflow: visible;
+  }
+
+  .app-frame {
+    height: auto;
+    min-height: 100dvh;
   }
 
   .mc-meta {

@@ -8,11 +8,13 @@ export default function App() {
   const activeTab = useAppStore((s) => s.activeTab)
 
   return (
-    <>
+    <div className="app-frame">
       <TopBar />
-      {activeTab === 'dashboard' && <DashboardView />}
-      {activeTab === 'visuals' && <VisualsView />}
-      {activeTab === 'assumptions' && <AssumptionsView />}
-    </>
+      <div className="app-main">
+        {activeTab === 'dashboard' && <DashboardView />}
+        {activeTab === 'visuals' && <VisualsView />}
+        {activeTab === 'assumptions' && <AssumptionsView />}
+      </div>
+    </div>
   )
 }

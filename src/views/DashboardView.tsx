@@ -27,7 +27,7 @@ export function DashboardView() {
 
   return (
     <div className="view-wrap view-grid">
-      <aside className="inputs-sticky">
+      <aside className="view-col-scroll">
         <div className="panel-title-wrap">
           <div className="panel-title">Your inputs</div>
           <div className="panel-sub">edit anything, everything updates</div>
@@ -35,7 +35,7 @@ export function DashboardView() {
         <InputsPanel />
       </aside>
 
-      <main className="col gap-4">
+      <main className="view-col-scroll col gap-4">
         <section
           className="card card-pad-lg"
           style={{
