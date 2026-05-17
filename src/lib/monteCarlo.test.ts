@@ -22,6 +22,12 @@ describe('runMonteCarlo — AR(1) inflation', () => {
     expect(mc.inflationPersistence).toBe(0)
   })
 
+  it('uses sigma = 0 when modelInflationVolatility is off', () => {
+    const ua = { ...defaultState('ua'), modelInflationVolatility: false }
+    const mc = runMonteCarlo(ua)
+    expect(mc.inflationSigma).toBe(0)
+  })
+
   it('with σ = 0 produces identical real bands to the legacy deterministic deflation', () => {
     // When inflation noise is off, every path has the same deflator (1 + mean)^y, so the
     // per-path deflation in `realMode` is equivalent to a single end-of-run deflator.

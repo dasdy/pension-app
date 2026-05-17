@@ -37,6 +37,11 @@ export interface AppState {
   scaleContributionsWithInflation: boolean
   scaleSalaryWithInflation: boolean
   /**
+   * When true: Monte Carlo uses AR(1) inflation σ/ρ; deterministic projections use
+   * a conservative rate (μ + 0.5σ). When false: fixed slider rate everywhere; MC σ = 0.
+   */
+  modelInflationVolatility: boolean
+  /**
    * Active individual-contractor mode key (matches a key in the country's
    * `contractor.modes`). `null` means "employed" — the country's default
    * payroll function is used.

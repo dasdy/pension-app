@@ -1,6 +1,7 @@
 import type { EChartsOption } from 'echarts'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
+import { cumulativeInflationFactor } from '../../lib/inflation'
 import { fmt } from '../../lib/format'
 import type { McBand } from '../../lib/monteCarlo'
 import type { AppState, PickedSummary, ProductKey, Summary } from '../../lib/types'
@@ -136,6 +137,7 @@ export function stackedPortfolioOption(
 }
 
 function getContribTrack(state: AppState) {
+  const country = getCountry(state.countryId)
   let cumNominal = 0
   const out: { age: number; cum: number }[] = []
   /** In real mode, freeze displayed cumulative contributions after retirement (no new flows). */
@@ -143,7 +145,8 @@ function getContribTrack(state: AppState) {
 
   for (let y = 0; y <= state.lifeExp - state.currentAge; y++) {
     const age = state.currentAge + y
-    let cum = cumNominal / (state.realMode ? Math.pow(1 + state.inflation, y) : 1)
+    let cum =
+      cumNominal / (state.realMode ? cumulativeInflationFactor(state, country, y) : 1)
     if (age === state.retireAge && state.realMode) realCumAtRetire = cum
     if (age > state.retireAge && state.realMode && realCumAtRetire != null) {
       cum = realCumAtRetire
@@ -238,13 +241,16 @@ export function monteCarloOption(
   bands: McBand[],
   summary: Summary,
 ): EChartsOption {
-  const currency = getCountry(state.countryId).currency
+  const country = getCountry(state.countryId)
+  const currency = country.currency
   const ages = bands.map((b) => b.age)
   const determ = summary.series
     .filter((s) => s.age <= state.retireAge)
-    .map((pt, i) => [
+    .map((pt) => [
       pt.age,
-      state.realMode ? pt.total / Math.pow(1 + state.inflation, i) : pt.total,
+      state.realMode
+        ? pt.total / cumulativeInflationFactor(state, country, pt.age - state.currentAge)
+        : pt.total,
     ])
 
   return {
@@ -372,7 +378,7 @@ export function livingStandardGaugeOption(
   const country = getCountry(state.countryId)
   const bands = country.livingStandardsMonthly
   const currency = country.currency
-  const inflF = state.realMode ? 1 : Math.pow(1 + state.inflation, yearsToRetire)
+  const inflF = state.realMode ? 1 : cumulativeInflationFactor(state, country, yearsToRetire)
   const modestKc = inflF * bands.modest
   const middleKc = inflF * bands.middle
   const comfortableKc = inflF * bands.comfortable

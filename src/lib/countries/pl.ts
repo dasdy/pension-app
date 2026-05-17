@@ -54,13 +54,14 @@ export const pl: CountryProfile = {
   name: 'Poland',
   flag: '🇵🇱',
   currency: PLN,
-  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 78 },
+  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 79 },
+  // Macro defaults: GUS average gross wage 2024; CPI 2025; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 8_500,
-    necessaryExpensesMonthly: 4_500,
+    grossSalaryMonthly: 8_200,
+    necessaryExpensesMonthly: 3_500,
     statePensionMonthly: 3_200,
   },
-  inflationAnnual: 0.035,
+  inflationAnnual: 0.038,
   inflationVolatility: { sigma: 0.025, persistence: 0.6 },
   retirementReturnAnnual: 0.035,
   netSalary: netSalaryPl,
@@ -68,7 +69,7 @@ export const pl: CountryProfile = {
     'ZUS 13.71% · NFZ 9% · PIT 12%/32% · kwota wolna 30 000 zł/yr',
   statePensionLabel: 'Emerytura',
   statePensionProvider: 'ZUS',
-  livingStandardsMonthly: { modest: 2_500, middle: 4_000, comfortable: 6_000, ceiling: 9_000 },
+  livingStandardsMonthly: { modest: 3_500, middle: 5_900, comfortable: 8_000, ceiling: 11_000 },
   products: [
     {
       key: 'ppk',

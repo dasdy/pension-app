@@ -16,6 +16,7 @@ import { InputsPanel } from '../components/inputs/InputsPanel'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { calc, cloneAppState } from '../lib/calc'
 import { getCountry } from '../lib/countries'
+import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
 import { CRISIS_PRESETS, runMonteCarlo } from '../lib/monteCarlo'
 import { pickAppState, useAppStore } from '../store/useAppStore'
@@ -44,8 +45,10 @@ function IncomeWaterfall({ appState, summary }: { appState: AppState; summary: S
   const currency = getCountry(appState.countryId).currency
   const state = appState
   const real = state.realMode
+  const country = getCountry(state.countryId)
   const gross = real
-    ? summary.monthlyGrossNom / Math.pow(1 + state.inflation, summary.yearsToRetire)
+    ? summary.monthlyGrossNom /
+      cumulativeInflationFactor(state, country, summary.yearsToRetire)
     : summary.monthlyGrossNom
   const net = real ? summary.afterTaxReal : summary.afterTaxNom
   const tax = Math.max(0, gross - net)
@@ -217,7 +220,8 @@ function SensitivityTornado({
   // baseline, so we render this row's bars on their own MC-p5 scale.
   const countryProfile = getCountry(appState.countryId)
   const defaultInflSigma = countryProfile.inflationVolatility?.sigma ?? 0
-  const showInflationVolRow = appState.realMode && defaultInflSigma > 0
+  const showInflationVolRow =
+    appState.realMode && appState.modelInflationVolatility && defaultInflSigma > 0
   let inflationVolRow: (typeof tests)[number] | null = null
   if (showInflationVolRow) {
     const mcDefault = runMonteCarlo(appState)
@@ -486,12 +490,24 @@ function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               contribution compound.
             </li>
             <li>
-              Inflation follows an AR(1) process around your{' '}
-              <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (σ ={' '}
-              <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence ρ ={' '}
-              <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
-              its own price level. In “Real” mode bands are deflated by each path's own cumulative
-              inflation, not a single deterministic deflator.
+              {state.modelInflationVolatility && mc.inflationSigma > 0 ? (
+                <>
+                  Inflation follows an AR(1) process around your{' '}
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (σ ={' '}
+                  <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence ρ ={' '}
+                  <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
+                  its own price level. In “Real” mode bands are deflated by each path's own cumulative
+                  inflation, not a single deterministic deflator. Deterministic charts use a conservative
+                  rate (mean + 0.5σ) when volatility is enabled in Assumptions.
+                </>
+              ) : (
+                <>
+                  Inflation is fixed at your{' '}
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> assumption on every
+                  path (volatility off in Assumptions). In “Real” mode bands use that same cumulative
+                  deflator on all paths.
+                </>
+              )}
             </li>
             <li>
               Chart x-axis is <strong>accumulation only</strong> (today through retirement age).
@@ -552,7 +568,9 @@ export function VisualsView() {
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
   const ratio = calc.replacementRatio(appState, summary)
 
-  const bandsInfl = appState.realMode ? 1 : Math.pow(1 + appState.inflation, summary.yearsToRetire)
+  const bandsInfl = appState.realMode
+    ? 1
+    : cumulativeInflationFactor(appState, country, summary.yearsToRetire)
   const bands = country.livingStandardsMonthly
   const lsModest = bands.modest * bandsInfl
   const lsMiddle = bands.middle * bandsInfl

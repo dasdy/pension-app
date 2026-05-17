@@ -81,8 +81,9 @@ export interface CountryProfile {
   }
   inflationAnnual: number
   /**
-   * Optional AR(1) inflation noise used by the Monte Carlo simulation only.
-   * The deterministic projection still uses `inflationAnnual`.
+   * Optional AR(1) inflation parameters when `modelInflationVolatility` is on.
+   * Monte Carlo draws stochastic paths; deterministic projections use a conservative
+   * rate (μ + 0.5σ) from the same profile. When volatility is off, only μ applies.
    *
    *   infl_t = inflationAnnual + persistence · (infl_{t−1} − inflationAnnual) + ε,
    *   ε ~ N(0, sigma · √(1 − persistence²))

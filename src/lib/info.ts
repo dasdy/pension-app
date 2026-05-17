@@ -59,7 +59,14 @@ export const INFO: Record<string, InfoContent> = {
   inflation: {
     title: 'Long-run inflation',
     body:
-      'Annual consumer-price inflation you assume over your investment horizon. Used to (a) discount future amounts into today\'s money in "real" mode, and (b) escalate the state pension to retirement.',
+      'Annual consumer-price inflation you assume over your investment horizon (the AR(1) mean when volatility is on). Used to (a) discount future amounts into today\'s money in "real" mode, and (b) escalate the state pension to retirement.',
+  },
+  modelInflationVolatility: {
+    title: 'Inflation volatility (AR(1))',
+    body:
+      '<p><strong>On:</strong> Monte Carlo draws yearly inflation around your slider mean with country-specific σ and persistence ρ. Deterministic charts and Dashboard KPIs use a <strong>conservative</strong> fixed rate of mean + 0.5σ (same horizon compounding as before).</p>' +
+      '<p><strong>Off:</strong> inflation stays at your slider rate everywhere — Monte Carlo included (σ = 0).</p>' +
+      '<p>σ and ρ are set per country in the model; they are not editable here. Use the Visuals tornado “Inflation σ” row (real mode) to see how band width changes when σ is zero vs doubled.</p>',
   },
   scaleContributions: {
     title: 'Inflation-linked contributions',

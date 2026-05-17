@@ -1,15 +1,7 @@
 import { calc } from './calc'
 import { getCountry } from './countries'
-import type { CountryProfile } from './countries/types'
+import { nextAr1InflationRate, resolveInflationParams } from './inflation'
 import type { AppState } from './types'
-
-/** Fallback when a country profile omits `inflationVolatility`. Tuned for a low-vol developed economy. */
-const DEFAULT_INFLATION_VOLATILITY = { sigma: 0.015, persistence: 0.5 }
-const INFLATION_FLOOR = -0.02
-
-function inflationVolatility(country: CountryProfile): { sigma: number; persistence: number } {
-  return country.inflationVolatility ?? DEFAULT_INFLATION_VOLATILITY
-}
 
 export const CRISIS_PRESETS = {
   mild: { label: 'Mild recession', shocks: [-0.15], summary: 'one −15% year (1990-style)' },
@@ -97,12 +89,11 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   }
   const sd = 0.04 + equityShareProxy(state) * 0.13
 
-  const inflDefaults = inflationVolatility(country)
-  const inflSigma = Math.max(0, opts.inflationSigma ?? inflDefaults.sigma)
-  const inflRho = Math.min(0.95, Math.max(0, opts.inflationPersistence ?? inflDefaults.persistence))
-  // Scale per-step shock so the *unconditional* std-dev of an AR(1) series matches `inflSigma`.
-  const inflShockSd = inflSigma * Math.sqrt(Math.max(0, 1 - inflRho * inflRho))
-  const inflMean = state.inflation
+  const infl = resolveInflationParams(state, country, opts)
+  const inflMean = infl.mean
+  const inflSigma = infl.sigma
+  const inflRho = infl.rho
+  const inflShockSd = infl.shockSd
 
   const annualContribYear0 = calc.annualInvestedForYear(state, 0)
   const annualContribLastYear =
@@ -127,6 +118,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       Math.round(annualContribYear0) +
       Math.round(inflSigma * 100000) * 13 +
       Math.round(inflRho * 1000) * 17 +
+      (state.modelInflationVolatility ? 1 : 0) * 19 +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
     0
   const rand = () => {
@@ -148,10 +140,9 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     const row = [0]
     const dRow = [1]
     for (let y = 1; y <= years; y++) {
-      let infl = inflMean + inflRho * (inflPrev - inflMean) + inflShockSd * gauss()
-      if (infl < INFLATION_FLOOR) infl = INFLATION_FLOOR
-      cumInfl *= 1 + infl
-      inflPrev = infl
+      const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)
+      inflPrev = rate
+      cumInfl *= 1 + rate
 
       const r = crisisOverride[y] !== undefined ? crisisOverride[y] : avgReturn + sd * gauss()
       // Contributions for the year that *just ended* used last year's cumulative inflation —

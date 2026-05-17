@@ -81,12 +81,13 @@ export const ca: CountryProfile = {
     locale: 'en-CA',
   },
   demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 82 },
+  // Macro defaults: StatCan average weekly earnings Sep 2024; CPI 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 5_500,
-    necessaryExpensesMonthly: 3_200,
+    grossSalaryMonthly: 5_550,
+    necessaryExpensesMonthly: 2_200,
     statePensionMonthly: 1_800,
   },
-  inflationAnnual: 0.02,
+  inflationAnnual: 0.022,
   inflationVolatility: { sigma: 0.013, persistence: 0.5 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCa,
@@ -94,7 +95,7 @@ export const ca: CountryProfile = {
     'CPP 5.95% · EI 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited',
   statePensionLabel: 'CPP + OAS',
   statePensionProvider: 'Service Canada',
-  livingStandardsMonthly: { modest: 1_900, middle: 3_000, comfortable: 4_500, ceiling: 6_500 },
+  livingStandardsMonthly: { modest: 2_200, middle: 4_150, comfortable: 5_600, ceiling: 7_700 },
   products: [
     {
       key: 'rrsp',

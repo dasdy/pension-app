@@ -91,13 +91,18 @@ export function AssumptionsView() {
             reflect how you invest in drawdown.
           </li>
           <li>
-            <strong>Inflation</strong> is a single annual rate. We do not model different inflation
-            rates for rent, healthcare, care costs, or food versus the general consumer basket.
+            <strong>Inflation</strong> is a single annual rate (your slider). We do not model different
+            inflation rates for rent, healthcare, care costs, or food versus the general consumer basket.
+            In Inputs §5 you can turn on <strong>Model inflation volatility (AR(1))</strong>: Monte Carlo
+            then randomises yearly inflation around that mean; deterministic Dashboard and chart paths use
+            a conservative rate (mean + half the country's σ). With volatility off, the slider rate applies
+            everywhere including Monte Carlo.
           </li>
           <li>
             In <strong>real (today's {symbol})</strong> mode, balances and draws are deflated using
-            that inflation series. The state pension input is already in today's money in that mode;
-            in nominal mode, the pension is escalated to retirement by the same inflation factor.
+            that inflation series (conservative compounding when volatility is on). The state pension input
+            is already in today's money in that mode; in nominal mode, the pension is escalated to
+            retirement by the same inflation factor.
           </li>
           <li>
             Drawdown uses a level monthly annuity-style withdrawal: the portfolio at retirement is

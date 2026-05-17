@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from './calc'
 import { COUNTRIES, getCountry } from './countries'
+import { cumulativeInflationFactor } from './inflation'
 
 function productDef(countryId: string, key: string) {
   return getCountry(countryId).products.find((p) => p.key === key)!
@@ -9,9 +10,9 @@ function productDef(countryId: string, key: string) {
 describe('calc', () => {
   it('computes net salary for typical CZ gross', () => {
     const s = defaultState('cz')
-    const net = calc.netSalary(s, 58000)
-    expect(net).toBeGreaterThan(40000)
-    expect(net).toBeLessThan(58000)
+    const net = calc.netSalary(s, 52_000)
+    expect(net).toBeGreaterThan(35_000)
+    expect(net).toBeLessThan(52_000)
   })
 
   it('returns zero net for zero gross', () => {
@@ -21,9 +22,9 @@ describe('calc', () => {
 
   it('UK netSalary returns less than gross at typical UK gross', () => {
     const s = defaultState('uk')
-    const net = calc.netSalary(s, 3500)
-    expect(net).toBeGreaterThan(2000)
-    expect(net).toBeLessThan(3500)
+    const net = calc.netSalary(s, 3_120)
+    expect(net).toBeGreaterThan(2_000)
+    expect(net).toBeLessThan(3_120)
   })
 
   it('CZ DPS bonus applies above 1700 only', () => {
@@ -64,6 +65,33 @@ describe('calc', () => {
     const ratioAfter = s.products.dip.monthly / s.products.stocks.monthly
     expect(s.products.stocks.monthly).not.toBe(before)
     expect(ratioAfter).toBeCloseTo(ratioBefore, 1)
+  })
+
+  it('defaultState invests about 10% of net across products', () => {
+    const s = defaultState('pt')
+    const net = calc.netSalary(s, s.salary)
+    const total = calc.totalMonthlyContrib(s)
+    expect(net).toBeGreaterThan(0)
+    expect(total / net).toBeGreaterThan(0.07)
+    expect(total / net).toBeLessThan(0.14)
+  })
+
+  it('setInvestmentRate at 10% does not zero all products for small net', () => {
+    const s = defaultState('pt')
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+    }
+    calc.setInvestmentRate(s, 0.1)
+    const total = calc.totalMonthlyContrib(s)
+    expect(total).toBeGreaterThan(0)
+    const nonZero = Object.values(s.products).filter((p) => p.monthly > 0).length
+    expect(nonZero).toBeGreaterThan(2)
+  })
+
+  it('country necessary expenses match modest living band', () => {
+    for (const c of COUNTRIES) {
+      expect(c.income.necessaryExpensesMonthly).toBe(c.livingStandardsMonthly.modest)
+    }
   })
 
   it('simulate produces correct number of years', () => {
@@ -207,9 +235,24 @@ describe('calc', () => {
 
   it('countries without a contractor block ignore contractorMode entirely', () => {
     const s = defaultState('uk')
-    const employeeNet = calc.netSalary(s, 3500)
+    const employeeNet = calc.netSalary(s, 3_120)
     s.contractorMode = 'fop-3' // leaked across countries → still ignored
     expect(getCountry('uk').contractor).toBeUndefined()
-    expect(calc.netSalary(s, 3500)).toBe(employeeNet)
+    expect(calc.netSalary(s, 3_120)).toBe(employeeNet)
+  })
+
+  it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {
+    const on = defaultState('ua')
+    on.modelInflationVolatility = true
+    const off = defaultState('ua')
+    off.modelInflationVolatility = false
+    const years = on.retireAge - on.currentAge
+    const country = getCountry('ua')
+    const multOn = cumulativeInflationFactor(on, country, years)
+    const multOff = cumulativeInflationFactor(off, country, years)
+    expect(multOn).toBeGreaterThan(multOff)
+    const sumOn = calc.summary(on)
+    const sumOff = calc.summary(off)
+    expect(sumOn.portfolioReal).toBeLessThan(sumOff.portfolioReal)
   })
 })

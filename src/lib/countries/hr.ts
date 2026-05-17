@@ -1,7 +1,6 @@
 import {
   bankDepositsProduct,
   brokerageProduct,
-  EU_INFLATION_DEFAULT,
   EU_INFLATION_VOLATILITY,
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
@@ -59,13 +58,14 @@ export const hr: CountryProfile = {
   name: 'Croatia',
   flag: '🇭🇷',
   currency: EUR('hr-HR'),
-  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 79 },
+  demographics: { currentAge: 25, retireAge: 65, lifeExpectancy: 78 },
+  // Macro defaults: DZS average gross earnings 2024; HICP 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 1_500,
-    necessaryExpensesMonthly: 900,
+    grossSalaryMonthly: 1_820,
+    necessaryExpensesMonthly: 750,
     statePensionMonthly: 550,
   },
-  inflationAnnual: EU_INFLATION_DEFAULT,
+  inflationAnnual: 0.025,
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryHr,
@@ -84,7 +84,7 @@ export const hr: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'HZMO',
-  livingStandardsMonthly: { modest: 700, middle: 1_100, comfortable: 1_700, ceiling: 2_500 },
+  livingStandardsMonthly: { modest: 750, middle: 1_250, comfortable: 1_700, ceiling: 2_300 },
   products: [
     {
       key: 'pillar3',

@@ -70,12 +70,13 @@ export const cz: CountryProfile = {
     locale: 'cs-CZ',
   },
   demographics: { currentAge: 20, retireAge: 53, lifeExpectancy: 80 },
+  // Macro defaults: CZSO average gross wage Q4 2025; CPI 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 58_000,
-    necessaryExpensesMonthly: 20_500,
+    grossSalaryMonthly: 52_000,
+    necessaryExpensesMonthly: 20_000,
     statePensionMonthly: 21_000,
   },
-  inflationAnnual: 0.025,
+  inflationAnnual: 0.024,
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCz,
@@ -111,7 +112,7 @@ export const cz: CountryProfile = {
   },
   statePensionLabel: 'důchod',
   statePensionProvider: 'ČSSZ',
-  livingStandardsMonthly: { modest: 22_000, middle: 35_000, comfortable: 50_000, ceiling: 70_000 },
+  livingStandardsMonthly: { modest: 20_000, middle: 41_000, comfortable: 55_000, ceiling: 76_000 },
   products: [
     {
       key: 'stocks',

@@ -365,6 +365,21 @@ export function InputsPanel() {
               onChange={(v) => state.setField('inflation', v)}
             />
           </InputRow>
+          <InputRow
+            label={
+              country.inflationVolatility
+                ? `Model inflation volatility (AR(1)) — σ ${(country.inflationVolatility.sigma * 100).toFixed(1)}%, ρ ${country.inflationVolatility.persistence.toFixed(2)}`
+                : 'Model inflation volatility (AR(1))'
+            }
+            info={<InfoBtn info={INFO.modelInflationVolatility} />}
+          >
+            <input
+              type="checkbox"
+              checked={state.modelInflationVolatility}
+              onChange={(e) => state.setField('modelInflationVolatility', e.target.checked)}
+              aria-label="Model inflation volatility with AR(1) in Monte Carlo and conservative rate in deterministic projections"
+            />
+          </InputRow>
           <InputRow label="Return during retirement" info={<InfoBtn info={INFO.retirementReturn} />}>
             <PctInput
               value01={state.retirementReturn}

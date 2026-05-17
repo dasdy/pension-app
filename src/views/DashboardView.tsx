@@ -4,6 +4,7 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { calc } from '../lib/calc'
 import { getCountry } from '../lib/countries'
+import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
 import { useAppStore } from '../store/useAppStore'
 
@@ -183,7 +184,11 @@ export function DashboardView() {
                   fmt.moneyShort(
                     (summary.monthlyGrossNom * 12) /
                       (state.realMode
-                        ? Math.pow(1 + state.inflation, pt.age - state.currentAge)
+                        ? cumulativeInflationFactor(
+                            state,
+                            country,
+                            pt.age - state.currentAge,
+                          )
                         : 1),
                     currency,
                   )

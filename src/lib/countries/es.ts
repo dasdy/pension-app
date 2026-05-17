@@ -1,7 +1,6 @@
 import {
   bankDepositsProduct,
   brokerageProduct,
-  EU_INFLATION_DEFAULT,
   EU_INFLATION_VOLATILITY,
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
@@ -85,13 +84,14 @@ export const es: CountryProfile = {
   name: 'Spain',
   flag: '🇪🇸',
   currency: EUR('es-ES'),
-  demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 83 },
+  demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 84 },
+  // Macro defaults: INE EPA average gross wage 2024; CPI 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 2_500,
-    necessaryExpensesMonthly: 1_300,
+    grossSalaryMonthly: 2_400,
+    necessaryExpensesMonthly: 1_100,
     statePensionMonthly: 1_200,
   },
-  inflationAnnual: EU_INFLATION_DEFAULT,
+  inflationAnnual: 0.028,
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
@@ -109,7 +109,7 @@ export const es: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'Seguridad Social',
-  livingStandardsMonthly: { modest: 1_100, middle: 1_700, comfortable: 2_500, ceiling: 3_500 },
+  livingStandardsMonthly: { modest: 1_100, middle: 1_750, comfortable: 2_400, ceiling: 3_300 },
   products: [
     {
       key: 'planpensiones',

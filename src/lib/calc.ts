@@ -1,5 +1,7 @@
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
+import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef } from './countries/types'
+import { cumulativeInflationFactor } from './inflation'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export function cloneAppState(state: AppState): AppState {
@@ -20,9 +22,27 @@ function productsFromCountry(country: CountryProfile): Record<ProductKey, Produc
   return out
 }
 
+function applyInvestmentRate(state: AppState, fractionOfNet: number): void {
+  const country = getCountry(state.countryId)
+  const net = country.netSalary(state.salary)
+  const target = Math.max(0, net * fractionOfNet)
+  const current = Object.values(state.products).reduce((a, p) => a + p.monthly, 0)
+  if (current < 1) {
+    for (const p of country.products) {
+      state.products[p.key].monthly = roundMonthlyContrib(target * p.defaultAllocationShare)
+    }
+  } else {
+    const scale = target / current
+    for (const p of country.products) {
+      const row = state.products[p.key]
+      if (row) row.monthly = roundMonthlyContrib(row.monthly * scale)
+    }
+  }
+}
+
 export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
   const c = getCountry(countryId)
-  return {
+  const state: AppState = {
     countryId: c.id,
     currentAge: c.demographics.currentAge,
     retireAge: c.demographics.retireAge,
@@ -35,22 +55,27 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     statePension: c.income.statePensionMonthly,
     scaleContributionsWithInflation: true,
     scaleSalaryWithInflation: true,
+    modelInflationVolatility: true,
     contractorMode: null,
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
     products: productsFromCountry(c),
   }
+  applyInvestmentRate(state, DEFAULT_INVESTMENT_RATE)
+  return state
 }
 
 /** Year offset `y` from current age (same index as `simulate` loop). */
 export function contribScaleFactor(state: AppState, yearOffset: number): number {
   if (!state.scaleContributionsWithInflation) return 1
-  return Math.pow(1 + state.inflation, yearOffset)
+  const country = getCountry(state.countryId)
+  return cumulativeInflationFactor(state, country, yearOffset)
 }
 
 export function salaryNominalAtAge(state: AppState, age: number): number {
   const y = Math.max(0, age - state.currentAge)
-  const f = state.scaleSalaryWithInflation ? Math.pow(1 + state.inflation, y) : 1
+  const country = getCountry(state.countryId)
+  const f = state.scaleSalaryWithInflation ? cumulativeInflationFactor(state, country, y) : 1
   return state.salary * f
 }
 
@@ -75,21 +100,7 @@ export const calc = {
   },
 
   setInvestmentRate(state: AppState, fractionOfNet: number): void {
-    const country = getCountry(state.countryId)
-    const net = country.netSalary(state.salary)
-    const target = Math.max(0, net * fractionOfNet)
-    const current = this.totalMonthlyContrib(state)
-    if (current < 1) {
-      for (const p of country.products) {
-        state.products[p.key].monthly = Math.round((target * p.defaultAllocationShare) / 100) * 100
-      }
-    } else {
-      const scale = target / current
-      for (const p of country.products) {
-        const row = state.products[p.key]
-        if (row) row.monthly = Math.round((row.monthly * scale) / 100) * 100
-      }
-    }
+    applyInvestmentRate(state, fractionOfNet)
   },
 
   /** Monthly bonus (state subsidy / employer match) for one product, given the user's monthly. */
@@ -225,7 +236,7 @@ export const calc = {
       totalContribMonthly += row.monthly
     }
 
-    const inflMult = Math.pow(1 + s.inflation, yearsToRetire)
+    const inflMult = cumulativeInflationFactor(s, country, yearsToRetire)
     const stateNom = s.statePension * inflMult
     const totalMonthlyNom = afterTaxNom + stateNom
 
@@ -264,7 +275,9 @@ export const calc = {
     const netNow = this.netSalary(state, state.salary)
     if (state.realMode) return netNow
     if (state.scaleSalaryWithInflation) {
-      const grossRet = state.salary * Math.pow(1 + state.inflation, summary.yearsToRetire)
+      const country = getCountry(state.countryId)
+      const grossRet =
+        state.salary * cumulativeInflationFactor(state, country, summary.yearsToRetire)
       return this.netSalary(state, grossRet)
     }
     return netNow
@@ -285,7 +298,8 @@ export const calc = {
         total: summary.afterTaxReal + summary.stateReal,
         fvByProduct: summary.fvByProductReal,
         series: summary.series.map((pt) => {
-          const d = Math.pow(1 + s.inflation, pt.age - s.currentAge)
+          const country = getCountry(s.countryId)
+          const d = cumulativeInflationFactor(s, country, pt.age - s.currentAge)
           return {
             ...pt,
             total: pt.total / d,

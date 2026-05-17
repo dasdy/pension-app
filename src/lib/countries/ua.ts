@@ -50,10 +50,11 @@ export const ua: CountryProfile = {
     symbolPosition: 'suffix',
     locale: 'uk-UA',
   },
-  demographics: { currentAge: 25, retireAge: 60, lifeExpectancy: 72 },
+  demographics: { currentAge: 25, retireAge: 60, lifeExpectancy: 73 },
+  // Macro defaults: Ukrstat average wage mid-2025; NBU CPI 2025; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 24_000,
-    necessaryExpensesMonthly: 12_000,
+    grossSalaryMonthly: 26_500,
+    necessaryExpensesMonthly: 14_000,
     statePensionMonthly: 5_500,
   },
   inflationAnnual: 0.08,
@@ -87,7 +88,7 @@ export const ua: CountryProfile = {
   },
   statePensionLabel: 'пенсія',
   statePensionProvider: 'PFU',
-  livingStandardsMonthly: { modest: 12_000, middle: 20_000, comfortable: 35_000, ceiling: 60_000 },
+  livingStandardsMonthly: { modest: 14_000, middle: 20_500, comfortable: 28_000, ceiling: 38_000 },
   products: [
     {
       key: 'stocks',

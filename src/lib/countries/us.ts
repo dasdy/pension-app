@@ -82,12 +82,13 @@ export const us: CountryProfile = {
     locale: 'en-US',
   },
   demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 79 },
+  // Macro defaults: BLS median weekly earnings 2024 (national); CPI 2024; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 6_000,
-    necessaryExpensesMonthly: 3_500,
+    grossSalaryMonthly: 5_020,
+    necessaryExpensesMonthly: 2_800,
     statePensionMonthly: 1_900,
   },
-  inflationAnnual: 0.025,
+  inflationAnnual: 0.029,
   inflationVolatility: { sigma: 0.015, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUs,
@@ -95,7 +96,7 @@ export const us: CountryProfile = {
     'FICA 7.65% · federal 10–37% · CA state 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)',
   statePensionLabel: 'Social Security',
   statePensionProvider: 'SSA',
-  livingStandardsMonthly: { modest: 2_000, middle: 3_500, comfortable: 5_500, ceiling: 8_500 },
+  livingStandardsMonthly: { modest: 2_800, middle: 3_900, comfortable: 5_300, ceiling: 7_200 },
   products: [
     {
       key: 'k401',

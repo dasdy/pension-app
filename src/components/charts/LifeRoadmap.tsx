@@ -1,5 +1,6 @@
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
+import { cumulativeInflationFactor } from '../../lib/inflation'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
@@ -8,7 +9,8 @@ const H = 200
 const PAD = { left: 60, right: 60, top: 50 }
 
 export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summary }) {
-  const currency = getCountry(state.countryId).currency
+  const country = getCountry(state.countryId)
+  const currency = country.currency
   const trackY = PAD.top + 10
   const xMin = state.currentAge
   const xMax = state.lifeExp
@@ -39,7 +41,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   }
   const annualDraw =
     (summary.monthlyGrossNom * 12) /
-    (state.realMode ? Math.pow(1 + state.inflation, summary.yearsToRetire) : 1)
+    (state.realMode ? cumulativeInflationFactor(state, country, summary.yearsToRetire) : 1)
 
   const decadeTicks: number[] = []
   for (let a = Math.ceil(xMin / 10) * 10; a <= xMax; a += 10) {

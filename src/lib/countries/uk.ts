@@ -50,20 +50,21 @@ export const uk: CountryProfile = {
     symbolPosition: 'prefix',
     locale: 'en-GB',
   },
-  demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 82 },
+  demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 81 },
+  // Macro defaults: ONS ASHE 2024 median FT gross; UK CPI 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 3_500,
-    necessaryExpensesMonthly: 1_800,
+    grossSalaryMonthly: 3_120,
+    necessaryExpensesMonthly: 1_500,
     statePensionMonthly: 950,
   },
-  inflationAnnual: 0.025,
+  inflationAnnual: 0.028,
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
   payrollBreakdownNote: 'income tax 20%/40% · NI 8%/2% · personal allowance £12 570/yr',
   statePensionLabel: 'State Pension',
   statePensionProvider: 'DWP',
-  livingStandardsMonthly: { modest: 1_400, middle: 2_300, comfortable: 3_300, ceiling: 4_500 },
+  livingStandardsMonthly: { modest: 1_500, middle: 2_500, comfortable: 3_400, ceiling: 4_600 },
   products: [
     {
       key: 'isa',

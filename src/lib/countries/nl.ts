@@ -1,7 +1,6 @@
 import {
   bankDepositsProduct,
   brokerageProduct,
-  EU_INFLATION_DEFAULT,
   EU_INFLATION_VOLATILITY,
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
@@ -82,12 +81,13 @@ export const nl: CountryProfile = {
   flag: '🇳🇱',
   currency: EUR('nl-NL'),
   demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 82 },
+  // Macro defaults: CBS average gross wage 2024; HICP 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 4_200,
-    necessaryExpensesMonthly: 2_400,
+    grossSalaryMonthly: 4_450,
+    necessaryExpensesMonthly: 1_700,
     statePensionMonthly: 1_500,
   },
-  inflationAnnual: EU_INFLATION_DEFAULT,
+  inflationAnnual: 0.025,
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
@@ -107,7 +107,7 @@ export const nl: CountryProfile = {
   },
   statePensionLabel: 'AOW',
   statePensionProvider: 'SVB',
-  livingStandardsMonthly: { modest: 1_600, middle: 2_500, comfortable: 3_600, ceiling: 5_000 },
+  livingStandardsMonthly: { modest: 1_700, middle: 3_600, comfortable: 4_900, ceiling: 6_700 },
   products: [
     {
       key: 'workplace',

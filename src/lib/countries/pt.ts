@@ -1,7 +1,6 @@
 import {
   bankDepositsProduct,
   brokerageProduct,
-  EU_INFLATION_DEFAULT,
   EU_INFLATION_VOLATILITY,
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
@@ -70,13 +69,14 @@ export const pt: CountryProfile = {
   name: 'Portugal',
   flag: '🇵🇹',
   currency: EUR('pt-PT'),
-  demographics: { currentAge: 25, retireAge: 66, lifeExpectancy: 82 },
+  demographics: { currentAge: 25, retireAge: 66, lifeExpectancy: 81 },
+  // Macro defaults: INE average gross remuneration 2024; CPI 2024–25; WHO life expectancy 2023.
   income: {
-    grossSalaryMonthly: 1_500,
-    necessaryExpensesMonthly: 1_000,
+    grossSalaryMonthly: 1_600,
+    necessaryExpensesMonthly: 900,
     statePensionMonthly: 600,
   },
-  inflationAnnual: EU_INFLATION_DEFAULT,
+  inflationAnnual: 0.026,
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryPt,
@@ -94,7 +94,7 @@ export const pt: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'Segurança Social',
-  livingStandardsMonthly: { modest: 800, middle: 1_200, comfortable: 1_800, ceiling: 2_800 },
+  livingStandardsMonthly: { modest: 900, middle: 1_300, comfortable: 1_750, ceiling: 2_400 },
   products: [
     {
       key: 'ppr',
