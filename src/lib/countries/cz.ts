@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import type { CountryProfile } from './types'
 
 // Simplified Czech payroll → net; not statutory-complete. Tuned for UI defaults.
@@ -65,7 +66,7 @@ function netOsvcPausalAuto(gross: number): number {
 function pausalBreakdownNote(grossMonthly: number): string {
   const info = pausalBandFor(grossMonthly)
   if (info.kind === 'overflow') {
-    return '⚠ revenue exceeds 2 000 000 Kč/yr — paušál not available; income tax 15% / 23% applied'
+    return `⚠ revenue exceeds 2 000 000 Kč/yr — ${gl('pausal')} not available; income tax 15% / 23% applied`
   }
   const capLabel =
     info.cap === PAUSAL_BAND_1_YEARLY_CAP
@@ -73,7 +74,7 @@ function pausalBreakdownNote(grossMonthly: number): string {
       : info.cap === PAUSAL_BAND_2_YEARLY_CAP
         ? '1.5M Kč/yr'
         : '2M Kč/yr'
-  return `paušální daň · band ${info.band} (revenue ≤ ${capLabel}) · flat ${info.flat.toLocaleString('cs-CZ')} Kč/mo`
+  return `${gl('pausal', 'paušální daň')} · band ${info.band} (revenue ≤ ${capLabel}) · flat ${info.flat.toLocaleString('cs-CZ')} Kč/mo`
 }
 
 /** DPS state bonus: kicks in at 1 700 Kč/mo, 20% of the excess, capped at 340 Kč/mo. */

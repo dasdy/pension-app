@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -95,7 +96,7 @@ export const es: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
-  payrollBreakdownNote: 'social security 6.35% · IRPF 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr',
+  payrollBreakdownNote: `social security 6.35% · ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr`,
   contractor: {
     checkboxLabel: 'Working as autónomo (self-employed)',
     modes: [
@@ -103,7 +104,7 @@ export const es: CountryProfile = {
         key: 'reta',
         label: 'RETA — autónomo (progressive cuota)',
         netSalary: netSalaryEsAutonomos,
-        breakdownNote: 'cuota €230–590/mo based on income band · 5% gastos · IRPF brackets',
+        breakdownNote: `${gl('cuota')} €230–590/mo based on income band · 5% gastos · ${gl('irpf')} brackets`,
       },
     ],
   },

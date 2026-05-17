@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -80,7 +81,7 @@ export const pt: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryPt,
-  payrollBreakdownNote: 'social security 11% · IRS 13.25%–48% (9 brackets) · stylised €100/mo credit',
+  payrollBreakdownNote: `social security 11% · ${gl('irs')} 13.25%–48% (9 brackets) · stylised €100/mo credit`,
   contractor: {
     checkboxLabel: 'Working as recibos verdes (self-employed)',
     modes: [
@@ -88,7 +89,7 @@ export const pt: CountryProfile = {
         key: 'simplificado',
         label: 'Regime simplificado — categoria B',
         netSalary: netSalaryPtSimplificado,
-        breakdownNote: '75% of revenue taxable · SS 21.4% on 70% of revenue · IRS brackets',
+        breakdownNote: `75% of revenue taxable · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
       },
     ],
   },

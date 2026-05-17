@@ -55,4 +55,5 @@ All projections funnel through the `calc` object. Key invariants:
 
 - All money is Czech Kč. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
 - Don't introduce new currency, locale, or i18n machinery without checking with the user — this is intentionally a single-locale app.
+- For locale-specific concepts (taxes, regimes, agencies), use the **original-script abbreviation** (e.g. `ЄСВ`, `ФОП`, `НПФ`, `OSVČ`, `DPS`) or, if that's impractical, a real English translation (e.g. `PIT`). **Never use a Latin transliteration** of the native abbreviation — `ESV` for `ЄСВ` is wrong; `ЄСВ` (or, distantly, "unified social contribution") is right. Labels live in `src/lib/glossary.ts`; the `title` tooltip can carry the long form in either language.
 - Educational-only disclaimer in README — keep tax/return numbers as user-editable assumptions, not hard-coded "advice".

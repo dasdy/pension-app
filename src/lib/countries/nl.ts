@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -92,7 +93,7 @@ export const nl: CountryProfile = {
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
   payrollBreakdownNote:
-    'IB + NI bundled 35.82% / 37.48% / 49.5% · heffingskorting + arbeidskorting ≈ €740/mo',
+    `${gl('ib')} + ${gl('ni')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} + ${gl('arbeidskorting')} ≈ €740/mo`,
   contractor: {
     checkboxLabel: 'Working as ZZP (self-employed)',
     modes: [
@@ -101,7 +102,7 @@ export const nl: CountryProfile = {
         label: 'ZZP — eenmanszaak (self-employed)',
         netSalary: netSalaryNlZzp,
         breakdownNote:
-          'zelfstandigenaftrek €2 470/yr · MKB-winstvrijstelling 12.7% · Zvw 5.32% · IB brackets',
+          `${gl('zelfstandigenaftrek')} €2 470/yr · ${gl('mkbWinstvrijstelling')} 12.7% · ${gl('zvw')} 5.32% · ${gl('ib')} brackets`,
       },
     ],
   },

@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -70,7 +71,7 @@ export const hr: CountryProfile = {
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryHr,
   payrollBreakdownNote:
-    'pension 20% (pillar I + II) · income tax 23%/35% · personal allowance €560/mo',
+    `pension 20% (${gl('croatianPensionPillars')}) · income tax 23%/35% · personal allowance €560/mo`,
   contractor: {
     checkboxLabel: 'Working as paušalni obrt (self-employed)',
     modes: [
@@ -78,7 +79,7 @@ export const hr: CountryProfile = {
         key: 'pausal',
         label: 'Paušalni obrt (flat-rate craft, ≤ €40k/yr)',
         netSalary: netSalaryHrPausal,
-        breakdownNote: 'paušalni porez ~8% · stylised SS ~€200/mo · revenue cap €40 000/yr',
+        breakdownNote: `${gl('pausalniPorez')} ~8% · ${gl('stylisedSs')} ~€200/mo · revenue cap €40 000/yr`,
       },
     ],
   },

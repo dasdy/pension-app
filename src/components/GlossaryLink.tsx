@@ -9,6 +9,13 @@ interface GlossaryLinkProps {
 /** Glossary link for JSX (Assumptions page, chart footnotes). */
 export function GlossaryLink({ term, children }: GlossaryLinkProps) {
   const entry = GLOSSARY[term]
+  if (!entry.href) {
+    return (
+      <span className="glossary-link" title={entry.title}>
+        {children ?? entry.label}
+      </span>
+    )
+  }
   return (
     <a
       className="glossary-link"

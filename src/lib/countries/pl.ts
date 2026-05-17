@@ -83,7 +83,7 @@ function netJdgRyczalt(gross: number): number {
 
 function ryczaltBreakdownNote(grossMonthly: number): string {
   const info = ryczaltHealthBandFor(grossMonthly)
-  return `ryczałt 12% · health band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
+  return `${gl('ryczalt')} 12% · health band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
 }
 
 function netJdgLiniowy(gross: number): number {
@@ -135,7 +135,7 @@ export const pl: CountryProfile = {
   retirementReturnAnnual: 0.035,
   netSalary: netSalaryPl,
   payrollBreakdownNote:
-    'ZUS 13.71% · NFZ 9% · PIT 12%/32% · kwota wolna 30 000 zł/yr',
+    `${gl('zus')} 13.71% · ${gl('nfz')} 9% · ${gl('pit')} 12%/32% · ${gl('kwotaWolna')} 30 000 zł/yr`,
   contractor: {
     checkboxLabel: 'Working as JDG (jednoosobowa działalność)',
     modes: [
@@ -149,13 +149,13 @@ export const pl: CountryProfile = {
         key: 'liniowy-19',
         label: 'JDG — podatek liniowy (19% on profit)',
         netSalary: netJdgLiniowy,
-        breakdownNote: 'liniowy 19% on profit · ZUS ~1 600 zł/mo · health 4.9% of profit (min 314 zł)',
+        breakdownNote: `${gl('liniowy', 'liniowy 19%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 4.9% of profit (min 314 zł)`,
       },
       {
         key: 'skala-12-32',
         label: 'JDG — zasady ogólne (12% / 32% scale)',
         netSalary: netJdgSkala,
-        breakdownNote: 'scale 12% / 32% on profit · ZUS ~1 600 zł/mo · health 9% of profit (min 314 zł)',
+        breakdownNote: `${gl('skalaPodatkowa', 'scale 12% / 32%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 9% of profit (min 314 zł)`,
       },
     ],
   },

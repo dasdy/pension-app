@@ -1,3 +1,4 @@
+import { gl } from '../glossary'
 import type { CountryProfile } from './types'
 
 // Simplified UK payroll → net (PAYE + NI). Not statutory-complete — covers the common bands only.
@@ -94,7 +95,7 @@ export const uk: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
-  payrollBreakdownNote: 'income tax 20%/40% · NI 8%/2% · personal allowance £12 570/yr',
+  payrollBreakdownNote: `income tax 20%/40% · ${gl('ni')} 8%/2% · personal allowance £12 570/yr`,
   contractor: {
     checkboxLabel: 'Working as a sole trader (self-employed)',
     modes: [
@@ -102,7 +103,7 @@ export const uk: CountryProfile = {
         key: 'sole-trader',
         label: 'Sole trader — income tax + Class 4 NI',
         netSalary: netSoleTrader,
-        breakdownNote: 'income tax 20%/40%/45% · Class 4 NI 6%/2% · personal allowance £12 570/yr',
+        breakdownNote: `income tax 20%/40%/45% · Class 4 ${gl('ni')} 6%/2% · personal allowance £12 570/yr`,
       },
     ],
   },

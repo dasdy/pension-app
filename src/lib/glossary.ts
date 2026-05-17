@@ -13,9 +13,52 @@ export type GlossaryTerm =
   | 'rho'
   | 'ceterisParibus'
   | 'annuity'
+  // Canada
+  | 'cpp'
+  | 'ei'
+  // USA
+  | 'fica'
+  | 'caStateTax'
+  // UK
+  | 'ni'
+  // Netherlands
+  | 'ib'
+  | 'heffingskorting'
+  | 'arbeidskorting'
+  | 'zzp'
+  | 'zelfstandigenaftrek'
+  | 'mkbWinstvrijstelling'
+  | 'zvw'
+  // Poland
+  | 'zus'
+  | 'nfz'
+  | 'kwotaWolna'
+  | 'jdg'
+  | 'ryczalt'
+  | 'liniowy'
+  | 'skalaPodatkowa'
+  // Portugal
+  | 'irs'
+  | 'recibosVerdes'
+  // Spain
+  | 'irpf'
+  | 'autonomo'
+  | 'cuota'
+  // Czech Republic
+  | 'osvc'
+  | 'pausal'
+  // Ukraine
+  | 'fop'
+  | 'esv'
+  | 'yedynyiPodatok'
+  // Croatia
+  | 'stylisedSs'
+  | 'pausalniPorez'
+  | 'croatianPensionPillars'
 
 export interface GlossaryEntry {
-  href: string
+  /** External reference; if omitted, the term renders as a tooltip-only span. */
+  href?: string
   /** Shown as the link tooltip and for screen-reader context */
   title: string
   /** Default visible label when none is passed */
@@ -77,6 +120,179 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Level payment amortisation — fixed monthly draw so the pot is spent down by life expectancy',
     href: 'https://en.wikipedia.org/wiki/Amortization_calculator',
   },
+
+  // Canada
+  cpp: {
+    label: 'CPP',
+    title: 'Canada Pension Plan — mandatory federal pension contribution on pensionable earnings',
+    href: 'https://en.wikipedia.org/wiki/Canada_Pension_Plan',
+  },
+  ei: {
+    label: 'EI',
+    title: 'Employment Insurance — federal contribution funding unemployment and parental benefits',
+    href: 'https://en.wikipedia.org/wiki/Employment_insurance_in_Canada',
+  },
+
+  // USA
+  fica: {
+    label: 'FICA',
+    title: 'Federal Insurance Contributions Act — payroll tax funding Social Security and Medicare',
+    href: 'https://en.wikipedia.org/wiki/Federal_Insurance_Contributions_Act',
+  },
+  caStateTax: {
+    label: 'CA state',
+    title: 'California state income tax — progressive personal income tax levied by California',
+    href: 'https://en.wikipedia.org/wiki/Taxation_in_California#Personal_income_tax',
+  },
+
+  // UK / NL share the abbreviation
+  ni: {
+    label: 'NI',
+    title: 'National Insurance — payroll contributions funding state pension and benefits (UK)',
+    href: 'https://en.wikipedia.org/wiki/National_Insurance',
+  },
+
+  // Netherlands
+  ib: {
+    label: 'IB',
+    title: 'Inkomstenbelasting — Dutch personal income tax (bracketed)',
+    href: 'https://en.wikipedia.org/wiki/Income_tax_in_the_Netherlands',
+  },
+  heffingskorting: {
+    label: 'heffingskorting',
+    title: 'General Dutch tax credit (algemene heffingskorting) reducing tax owed for all earners',
+    href: 'https://nl.wikipedia.org/wiki/Heffingskorting',
+  },
+  arbeidskorting: {
+    label: 'arbeidskorting',
+    title: 'Dutch labour tax credit — additional tax credit on earned income',
+    href: 'https://nl.wikipedia.org/wiki/Arbeidskorting',
+  },
+  zzp: {
+    label: 'ZZP',
+    title: 'Zelfstandige zonder personeel — Dutch self-employed without staff',
+    href: 'https://en.wikipedia.org/wiki/Zelfstandige_zonder_personeel',
+  },
+  zelfstandigenaftrek: {
+    label: 'zelfstandigenaftrek',
+    title: 'Self-employment income-tax deduction available to qualifying Dutch entrepreneurs',
+    href: 'https://nl.wikipedia.org/wiki/Zelfstandigenaftrek',
+  },
+  mkbWinstvrijstelling: {
+    label: 'MKB-winstvrijstelling',
+    title: 'Dutch SME profit exemption — 12.7% of profit is exempt from income tax for entrepreneurs',
+  },
+  zvw: {
+    label: 'Zvw',
+    title: 'Zorgverzekeringswet — Dutch health-insurance act contribution paid on income',
+    href: 'https://nl.wikipedia.org/wiki/Zorgverzekeringswet',
+  },
+
+  // Poland
+  zus: {
+    label: 'ZUS',
+    title: 'Zakład Ubezpieczeń Społecznych — Polish social-insurance institution (pension/disability/sickness)',
+    href: 'https://en.wikipedia.org/wiki/Zak%C5%82ad_Ubezpiecze%C5%84_Spo%C5%82ecznych',
+  },
+  nfz: {
+    label: 'NFZ',
+    title: 'Narodowy Fundusz Zdrowia — Polish national health-insurance contribution',
+    href: 'https://en.wikipedia.org/wiki/National_Health_Fund_(Poland)',
+  },
+  kwotaWolna: {
+    label: 'kwota wolna',
+    title: 'Polish tax-free allowance — annual income exempt from PIT (currently 30 000 zł/yr)',
+  },
+  jdg: {
+    label: 'JDG',
+    title: 'Jednoosobowa działalność gospodarcza — Polish single-person business / sole proprietorship',
+    href: 'https://pl.wikipedia.org/wiki/Jednoosobowa_dzia%C5%82alno%C5%9B%C4%87_gospodarcza',
+  },
+  ryczalt: {
+    label: 'ryczałt',
+    title: 'Polish flat-rate lump-sum tax on revenue (ryczałt ewidencjonowany) — alternative to scale tax',
+    href: 'https://pl.wikipedia.org/wiki/Rycza%C5%82t_od_przychod%C3%B3w_ewidencjonowanych',
+  },
+  liniowy: {
+    label: 'liniowy',
+    title: 'Polish flat 19% PIT on business profit (podatek liniowy) — alternative to the scale',
+  },
+  skalaPodatkowa: {
+    label: 'skala',
+    title: 'Polish progressive tax scale — 12% up to 120 000 zł/yr, 32% above (zasady ogólne)',
+  },
+
+  // Portugal
+  irs: {
+    label: 'IRS',
+    title: 'Imposto sobre o Rendimento das Pessoas Singulares — Portuguese personal income tax',
+    href: 'https://pt.wikipedia.org/wiki/Imposto_sobre_o_Rendimento_das_Pessoas_Singulares',
+  },
+  recibosVerdes: {
+    label: 'recibos verdes',
+    title: 'Portuguese self-employed billing regime — invoices issued by independent workers',
+    href: 'https://pt.wikipedia.org/wiki/Recibo_verde',
+  },
+
+  // Spain
+  irpf: {
+    label: 'IRPF',
+    title: 'Impuesto sobre la Renta de las Personas Físicas — Spanish personal income tax',
+    href: 'https://en.wikipedia.org/wiki/Personal_income_tax_in_Spain',
+  },
+  autonomo: {
+    label: 'autónomo',
+    title: 'Spanish self-employed worker — registered under the RETA social-security regime',
+    href: 'https://en.wikipedia.org/wiki/Self-employment#Spain',
+  },
+  cuota: {
+    label: 'cuota',
+    title: 'Monthly RETA flat fee paid by Spanish autónomos — banded by declared income',
+  },
+
+  // Czech Republic
+  osvc: {
+    label: 'OSVČ',
+    title: 'Osoba samostatně výdělečně činná — Czech individual contractor / sole trader',
+    href: 'https://cs.wikipedia.org/wiki/Osoba_samostatn%C4%9B_v%C3%BDd%C4%9Ble%C4%8Dn%C4%9B_%C4%8Dinn%C3%A1',
+  },
+  pausal: {
+    label: 'paušál',
+    title: 'Czech flat-rate tax regime for OSVČ — single monthly payment bundling income tax, social and health',
+    href: 'https://cs.wikipedia.org/wiki/Pau%C5%A1%C3%A1ln%C3%AD_da%C5%88',
+  },
+
+  // Ukraine
+  fop: {
+    label: 'ФОП',
+    title: 'Фізична особа-підприємець — Ukrainian individual entrepreneur (sole proprietor)',
+    href: 'https://uk.wikipedia.org/wiki/%D0%A4%D1%96%D0%B7%D0%B8%D1%87%D0%BD%D0%B0_%D0%BE%D1%81%D0%BE%D0%B1%D0%B0-%D0%BF%D1%96%D0%B4%D0%BF%D1%80%D0%B8%D1%94%D0%BC%D0%B5%D1%86%D1%8C',
+  },
+  esv: {
+    label: 'ЄСВ',
+    title: 'Єдиний соціальний внесок — Ukrainian unified social contribution (paid by employer or ФОП)',
+    href: 'https://uk.wikipedia.org/wiki/%D0%84%D0%B4%D0%B8%D0%BD%D0%B8%D0%B9_%D1%81%D0%BE%D1%86%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%B2%D0%BD%D0%B5%D1%81%D0%BE%D0%BA',
+  },
+  yedynyiPodatok: {
+    label: 'єдиний податок',
+    title: 'Ukrainian unified (single) tax — simplified regime for ФОП, fixed or 5% of revenue depending on group',
+  },
+
+  // Croatia / generic
+  stylisedSs: {
+    label: 'stylised SS',
+    title: 'Project-specific simplification: a flat monthly social-security stand-in rather than the full statutory rules',
+  },
+  pausalniPorez: {
+    label: 'paušalni porez',
+    title: 'Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue',
+    href: 'https://hr.wikipedia.org/wiki/Pau%C5%A1alni_obrt',
+  },
+  croatianPensionPillars: {
+    label: 'pillar I + II',
+    title: 'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
+    href: 'https://en.wikipedia.org/wiki/Pensions_in_Croatia',
+  },
 }
 
 function escapeAttr(s: string): string {
@@ -87,8 +303,12 @@ function escapeAttr(s: string): string {
 export function gl(term: GlossaryTerm, text?: string): string {
   const entry = GLOSSARY[term]
   const label = text ?? entry.label
-  return (
-    `<a class="glossary-link" href="${entry.href}" target="_blank" rel="noopener noreferrer" ` +
-    `title="${escapeAttr(entry.title)}">${label}</a>`
-  )
+  const title = escapeAttr(entry.title)
+  if (entry.href) {
+    return (
+      `<a class="glossary-link" href="${entry.href}" target="_blank" rel="noopener noreferrer" ` +
+      `title="${title}">${label}</a>`
+    )
+  }
+  return `<span class="glossary-link" title="${title}">${label}</span>`
 }
