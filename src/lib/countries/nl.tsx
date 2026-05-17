@@ -1,4 +1,4 @@
-import { gl } from '../glossary'
+import { GlossaryLink } from '../../components/GlossaryLink'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -119,8 +119,13 @@ export const nl: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
-  payrollBreakdownNote:
-    `${gl('ib')} + ${gl('ni')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} (max €280/mo) + ${gl('arbeidskorting')} (max €467/mo, both phase out)`,
+  payrollBreakdownNote: (
+    <>
+      <GlossaryLink term="ib" /> + <GlossaryLink term="ni" /> bundled 35.82% / 37.48% / 49.5% ·{' '}
+      <GlossaryLink term="heffingskorting" /> (max €280/mo) +{' '}
+      <GlossaryLink term="arbeidskorting" /> (max €467/mo, both phase out)
+    </>
+  ),
   contractor: {
     checkboxLabel: 'Working as ZZP (self-employed)',
     modes: [
@@ -128,8 +133,13 @@ export const nl: CountryProfile = {
         key: 'zzp',
         label: 'ZZP — eenmanszaak (self-employed)',
         netSalary: netSalaryNlZzp,
-        breakdownNote:
-          `${gl('zelfstandigenaftrek')} €2 470/yr · ${gl('mkbWinstvrijstelling')} 12.7% · ${gl('zvw')} 5.32% · ${gl('ib')} brackets`,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="zelfstandigenaftrek" /> €2 470/yr ·{' '}
+            <GlossaryLink term="mkbWinstvrijstelling" /> 12.7% · <GlossaryLink term="zvw" /> 5.32% ·{' '}
+            <GlossaryLink term="ib" /> brackets
+          </>
+        ),
       },
     ],
   },

@@ -83,10 +83,7 @@ export function AboutYouSection() {
                 <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>/mo</span>
               </div>
             </div>
-            <div
-              className="derived-breakdown"
-              dangerouslySetInnerHTML={{ __html: payrollNote }}
-            />
+            <div className="derived-breakdown">{payrollNote}</div>
             {contractor && (
               <div className="derived-contractor">
                 <label className="derived-contractor-toggle">

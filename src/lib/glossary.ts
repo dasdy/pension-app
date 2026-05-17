@@ -40,6 +40,8 @@ export type GlossaryTerm =
   // Portugal
   | 'irs'
   | 'recibosVerdes'
+  | 'irsJovem'
+  | 'ias'
   // Spain
   | 'irpf'
   | 'autonomo'
@@ -148,7 +150,9 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   // UK / NL share the abbreviation
   ni: {
     label: 'NI',
-    title: 'National Insurance — payroll contributions funding state pension and benefits (UK)',
+    title:
+      'National Insurance — payroll contributions funding state pension and benefits ' +
+      '(UK National Insurance / NL volksverzekeringen, bundled into the first IB brackets)',
     href: 'https://en.wikipedia.org/wiki/National_Insurance',
   },
 
@@ -232,6 +236,20 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'recibos verdes',
     title: 'Portuguese self-employed billing regime — invoices issued by independent workers',
     href: 'https://pt.wikipedia.org/wiki/Recibo_verde',
+  },
+  irsJovem: {
+    label: 'IRS-Jovem',
+    title:
+      'Portuguese tax relief for workers under 35 in their first 10 years of work — ' +
+      'tiered IRS exemption on category A/B labour income, capped at 55× IAS/yr',
+    href: 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Folheto_IRS_jovem_2025.pdf',
+  },
+  ias: {
+    label: 'IAS',
+    title:
+      'Indexante dos Apoios Sociais — Portuguese social-support reference value used as a ' +
+      'cap unit (€522.50/mo in 2025; 55× IAS ≈ €28 738/yr)',
+    href: 'https://www.seg-social.pt/indexante-dos-apoios-sociais',
   },
 
   // Spain

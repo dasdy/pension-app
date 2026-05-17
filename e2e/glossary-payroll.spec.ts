@@ -40,4 +40,25 @@ test.describe('payroll breakdown glossary links', () => {
     const note = page.locator('.derived-breakdown')
     await expect(note.locator('.glossary-link').first()).toBeVisible()
   })
+
+  test('assumptions tab renders payroll note as JSX, not raw HTML', async ({ page }) => {
+    await page.goto('/')
+    // Pick a country whose note has a glossary anchor — PT references IRS.
+    await page.getByLabel('Country').selectOption('pt')
+    await page
+      .getByRole('navigation', { name: 'Main views' })
+      .getByRole('button', { name: 'Assumptions' })
+      .click()
+
+    // The Assumptions sentence used to interpolate the HTML string as text,
+    // which would render literal <a> markup. After the fix it renders an
+    // actual anchor with the IRS title tooltip.
+    const li = page.getByText('Working-life net salary uses a simplified Portugal payroll')
+    const link = li.locator('a.glossary-link', { hasText: 'IRS' })
+    await expect(link).toBeVisible()
+    await expect(link).toHaveAttribute('title', /Imposto sobre o Rendimento/)
+
+    // And there's no literal `<a class=` markup leaking into the rendered text.
+    await expect(li).not.toContainText('<a class=')
+  })
 })

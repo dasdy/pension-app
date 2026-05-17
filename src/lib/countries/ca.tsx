@@ -1,4 +1,4 @@
-import { gl } from '../glossary'
+import { GlossaryLink } from '../../components/GlossaryLink'
 import type { CountryProfile } from './types'
 
 // Simplified Canadian payroll → net (Ontario resident, single, no dependants).
@@ -92,8 +92,12 @@ export const ca: CountryProfile = {
   inflationVolatility: { sigma: 0.013, persistence: 0.5 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCa,
-  payrollBreakdownNote:
-    `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited`,
+  payrollBreakdownNote: (
+    <>
+      <GlossaryLink term="cpp" /> 5.95% · <GlossaryLink term="ei" /> 1.66% · federal 15–33% · Ontario
+      5.05–13.16% · basic personal amounts credited
+    </>
+  ),
   statePensionLabel: 'CPP + OAS',
   statePensionProvider: 'Service Canada',
   livingStandardsMonthly: { modest: 2_200, middle: 4_150, comfortable: 5_600, ceiling: 7_700 },

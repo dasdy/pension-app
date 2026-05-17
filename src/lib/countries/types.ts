@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { InfoContent } from '../info'
 
 export interface CurrencyDef {
@@ -69,9 +70,10 @@ export interface ContractorMode {
   /**
    * Replaces `payrollBreakdownNote` under the Net widget when active. May be a
    * function of the current monthly gross — used by regimes whose effective
-   * tier depends on revenue (e.g. CZ paušál auto-banded).
+   * tier depends on revenue (e.g. CZ paušál auto-banded). Use `<GlossaryLink>`
+   * for jargon rather than embedding HTML.
    */
-  breakdownNote: string | ((grossMonthly: number) => string)
+  breakdownNote: ReactNode | ((grossMonthly: number) => ReactNode)
 }
 
 export interface CountryProfile {
@@ -112,8 +114,12 @@ export interface CountryProfile {
   retirementReturnAnnual: number
   /** Pure payroll function: gross monthly → net monthly */
   netSalary: (gross: number) => number
-  /** Short description of how `netSalary` works (rendered under the Net widget) */
-  payrollBreakdownNote: string
+  /**
+   * Short description of how `netSalary` works (rendered under the Net widget
+   * and in the Assumptions view). Use `<GlossaryLink>` for jargon rather than
+   * embedding HTML.
+   */
+  payrollBreakdownNote: ReactNode
   /**
    * Optional individual-contractor configuration. Countries without an IC
    * regime worth modelling leave this undefined — the checkbox is then

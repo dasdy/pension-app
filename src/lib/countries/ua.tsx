@@ -1,3 +1,4 @@
+import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { CountryProfile } from './types'
 
@@ -63,7 +64,12 @@ export const ua: CountryProfile = {
   inflationVolatility: { sigma: 0.07, persistence: 0.65 },
   retirementReturnAnnual: 0.04,
   netSalary: netSalaryUa,
-  payrollBreakdownNote: `${gl('pit')} 18% · military tax 5% (${gl('esv')} is paid by employer on top of gross)`,
+  payrollBreakdownNote: (
+    <>
+      <GlossaryLink term="pit" /> 18% · military tax 5% (<GlossaryLink term="esv" /> is paid by
+      employer on top of gross)
+    </>
+  ),
   contractor: {
     checkboxLabel: 'Working as ФОП (individual contractor)',
     modes: [
@@ -71,19 +77,34 @@ export const ua: CountryProfile = {
         key: 'fop-3',
         label: 'ФОП Group 3 (5% єдиний податок)',
         netSalary: netFopGroup3,
-        breakdownNote: `${gl('yedynyiPodatok')} 5% · military tax 5% · min ${gl('esv')} 1 760 ₴/mo`,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="yedynyiPodatok" /> 5% · military tax 5% · min{' '}
+            <GlossaryLink term="esv" /> 1 760 ₴/mo
+          </>
+        ),
       },
       {
         key: 'fop-2',
         label: 'ФОП Group 2 (fixed)',
         netSalary: netFopGroup2,
-        breakdownNote: `${gl('yedynyiPodatok')} ~1 600 ₴/mo · min ${gl('esv')} 1 760 ₴/mo · military tax 5%`,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="yedynyiPodatok" /> ~1 600 ₴/mo · min <GlossaryLink term="esv" /> 1
+            760 ₴/mo · military tax 5%
+          </>
+        ),
       },
       {
         key: 'fop-1',
         label: 'ФОП Group 1 (fixed, small retail/services)',
         netSalary: netFopGroup1,
-        breakdownNote: `${gl('yedynyiPodatok')} ~302 ₴/mo · military tax 5% (${gl('esv')} waived under wartime relief)`,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="yedynyiPodatok" /> ~302 ₴/mo · military tax 5% (
+            <GlossaryLink term="esv" /> waived under wartime relief)
+          </>
+        ),
       },
     ],
   },

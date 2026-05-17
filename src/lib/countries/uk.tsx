@@ -1,4 +1,4 @@
-import { gl } from '../glossary'
+import { GlossaryLink } from '../../components/GlossaryLink'
 import type { CountryProfile } from './types'
 
 // UK payroll → net (PAYE + NI). Covers all three income-tax bands plus the
@@ -106,7 +106,12 @@ export const uk: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
-  payrollBreakdownNote: `income tax 20%/40%/45% · ${gl('ni')} 8%/2% · personal allowance £12 570/yr (tapered above £100k)`,
+  payrollBreakdownNote: (
+    <>
+      income tax 20%/40%/45% · <GlossaryLink term="ni" /> 8%/2% · personal allowance £12 570/yr
+      (tapered above £100k)
+    </>
+  ),
   contractor: {
     checkboxLabel: 'Working as a sole trader (self-employed)',
     modes: [
@@ -114,7 +119,12 @@ export const uk: CountryProfile = {
         key: 'sole-trader',
         label: 'Sole trader — income tax + Class 4 NI',
         netSalary: netSoleTrader,
-        breakdownNote: `income tax 20%/40%/45% · Class 4 ${gl('ni')} 6%/2% · personal allowance £12 570/yr (tapered above £100k)`,
+        breakdownNote: (
+          <>
+            income tax 20%/40%/45% · Class 4 <GlossaryLink term="ni" /> 6%/2% · personal allowance
+            £12 570/yr (tapered above £100k)
+          </>
+        ),
       },
     ],
   },

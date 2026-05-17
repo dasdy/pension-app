@@ -1,4 +1,4 @@
-import { gl } from '../glossary'
+import { GlossaryLink } from '../../components/GlossaryLink'
 import type { CountryProfile } from './types'
 
 // Simplified US payroll → net (single filer, California resident). 2024 stylised:
@@ -93,8 +93,12 @@ export const us: CountryProfile = {
   inflationVolatility: { sigma: 0.015, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUs,
-  payrollBreakdownNote:
-    `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)`,
+  payrollBreakdownNote: (
+    <>
+      <GlossaryLink term="fica" /> 7.65% · federal 10–37% ·{' '}
+      <GlossaryLink term="caStateTax" /> 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)
+    </>
+  ),
   statePensionLabel: 'Social Security',
   statePensionProvider: 'SSA',
   livingStandardsMonthly: { modest: 2_800, middle: 3_900, comfortable: 5_300, ceiling: 7_200 },
