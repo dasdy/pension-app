@@ -209,7 +209,7 @@ export const cz: CountryProfile = {
       info: {
         title: 'DPS — Doplňkové penzijní spoření',
         body: 'State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full state contribution (up to 340 Kč/mo). Amounts above 1 700 Kč/mo are tax-deductible (shared 48k cap). Withdraw from age 60.',
-        link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření',
+        link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření_v_Česku',
         linkText: 'Wikipedia (CS)',
       },
       infoReturnRate: {

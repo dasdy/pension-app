@@ -98,7 +98,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'glidepath',
     title:
       'Glide path — gradually shifting portfolio mix (e.g. from equities toward bonds) as you age',
-    href: 'https://en.wikipedia.org/wiki/Lifecycle_investing',
+    href: 'https://en.wikipedia.org/wiki/Target_date_fund',
   },
   cap: {
     label: 'cap',
@@ -143,7 +143,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   ei: {
     label: 'EI',
     title: 'Employment Insurance — federal contribution funding unemployment and parental benefits',
-    href: 'https://en.wikipedia.org/wiki/Employment_insurance_in_Canada',
+    href: 'https://en.wikipedia.org/wiki/Unemployment_benefits#Canada',
   },
 
   // USA
@@ -186,7 +186,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   zzp: {
     label: 'ZZP',
     title: 'Zelfstandige zonder personeel — Dutch self-employed without staff',
-    href: 'https://en.wikipedia.org/wiki/Zelfstandige_zonder_personeel',
+    href: 'https://nl.wikipedia.org/wiki/Zelfstandige_zonder_personeel',
   },
   zelfstandigenaftrek: {
     label: 'zelfstandigenaftrek',
@@ -214,7 +214,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   nfz: {
     label: 'NFZ',
     title: 'Narodowy Fundusz Zdrowia — Polish national health-insurance contribution',
-    href: 'https://en.wikipedia.org/wiki/National_Health_Fund_(Poland)',
+    href: 'https://en.wikipedia.org/wiki/National_Health_Fund',
   },
   kwotaWolna: {
     label: 'kwota wolna',
@@ -245,7 +245,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   irs: {
     label: 'IRS',
     title: 'Imposto sobre o Rendimento das Pessoas Singulares — Portuguese personal income tax',
-    href: 'https://pt.wikipedia.org/wiki/Imposto_sobre_o_Rendimento_das_Pessoas_Singulares',
+    href: 'https://pt.wikipedia.org/wiki/Imposto_sobre_o_Rendimento_de_Pessoas_Singulares',
   },
   recibosVerdes: {
     label: 'recibos verdes',
@@ -271,7 +271,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   irpf: {
     label: 'IRPF',
     title: 'Impuesto sobre la Renta de las Personas Físicas — Spanish personal income tax',
-    href: 'https://en.wikipedia.org/wiki/Personal_income_tax_in_Spain',
+    href: 'https://es.wikipedia.org/wiki/Impuesto_sobre_la_renta_de_las_personas_f%C3%ADsicas_(Espa%C3%B1a)',
   },
   autonomo: {
     label: 'autónomo',
@@ -324,13 +324,13 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'paušalni porez',
     title:
       'Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue',
-    href: 'https://hr.wikipedia.org/wiki/Pau%C5%A1alni_obrt',
+    href: 'https://hr.wikipedia.org/wiki/Obrt',
   },
   croatianPensionPillars: {
     label: 'pillar I + II',
     title:
       'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
-    href: 'https://en.wikipedia.org/wiki/Pensions_in_Croatia',
+    href: 'https://www.mirovinsko.hr/en/how-is-your-pension-determined/188',
   },
 
   // Germany

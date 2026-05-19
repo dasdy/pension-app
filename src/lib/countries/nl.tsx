@@ -180,7 +180,7 @@ export const nl: CountryProfile = {
       info: {
         title: 'Lijfrente (private annuity / 3rd pillar)',
         body: 'Private retirement annuity used to top up the AOW and any workplace pension. Premiums are deductible up to your <strong>jaarruimte</strong> (a salary-based annual cap, ~13.3% of qualifying income minus existing pension build-up). Locked until retirement age and paid out as an annuity that is taxed as income.',
-        link: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/aftrek-en-kortingen/content/lijfrente',
+        link: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/lijfrente/',
         linkText: 'Belastingdienst: lijfrente',
       },
       infoWithdrawTax: {

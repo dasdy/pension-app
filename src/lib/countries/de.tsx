@@ -194,7 +194,7 @@ export const de: CountryProfile = {
       info: {
         title: 'Riester-Rente (state-subsidised private pension)',
         body: "Private pension contract with state subsidies aimed at employees with statutory-pension coverage. <strong>Grundzulage €175/yr</strong> + <strong>€300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (Sonderausgaben). Requires you to contribute at least 4% of the prior year's gross income (incl. Zulagen) to get the full subsidy. Payouts taxed as income (nachgelagerte Besteuerung); maximum 30% lump sum at retirement.",
-        link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/riester-rente.html',
+        link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/private-altersvorsorge-staatliche-foerderung-art.html',
         linkText: 'BMAS — Riester-Rente',
       },
       infoReturnRate: {

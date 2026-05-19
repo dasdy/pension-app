@@ -139,7 +139,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'ČSÚ — Average gross monthly wage',
-          url: 'https://www.czso.cz/csu/czso/ari/average-wages',
+          url: 'https://csu.gov.cz/employees-and-wages',
           note: 'Quarterly průměrná hrubá mzda by sector and region.',
         },
         {
@@ -217,7 +217,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'НБУ — Inflation report',
-          url: 'https://bank.gov.ua/en/monetary/about-monetary-policy',
+          url: 'https://bank.gov.ua/en/monetary/report',
         },
       ],
     },
@@ -281,7 +281,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'Bank of England — Inflation reports',
-          url: 'https://www.bankofengland.co.uk/monetary-policy-report',
+          url: 'https://www.bankofengland.co.uk/monetary-policy-report/monetary-policy-report',
         },
       ],
     },
@@ -458,7 +458,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'ESDC — Market Basket Measure',
-          url: 'https://www.canada.ca/en/employment-social-development/programs/poverty-reduction/market-basket-measure.html',
+          url: 'https://www.canada.ca/en/employment-social-development/programs/poverty-reduction.html',
           note: 'Official poverty line — cost of a modest, basic basket of goods and services by region.',
         },
       ],
@@ -489,7 +489,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'Bundesbank — Inflation outlook',
-          url: 'https://www.bundesbank.de/en/tasks/monetary-policy/inflation',
+          url: 'https://www.bundesbank.de/en/tasks/monetary-policy/how-is-inflation-measured--730140',
         },
       ],
     },
@@ -517,7 +517,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'GKV-Spitzenverband — Beitragssätze und Beitragsbemessungsgrenzen',
-          url: 'https://www.gkv-spitzenverband.de/krankenversicherung/kv_grundprinzipien/finanzierung/beitragssaetze_2/beitragssaetze.jsp',
+          url: 'https://www.gkv-spitzenverband.de/krankenversicherung/kv_grundprinzipien/finanzierung/finanzierung.jsp',
           note: 'Annual KV/PV/RV/AV rates and the BBG ceilings used in the bundled net-salary model.',
         },
       ],
@@ -550,7 +550,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'CBS — Life expectancy',
-          url: 'https://www.cbs.nl/en-gb/society/population/death-and-life-expectancy',
+          url: 'https://www.cbs.nl/en-gb/our-services/methods/statistical-methods/output/life-tables',
         },
         {
           label: 'SVB — AOW pension age',
@@ -563,7 +563,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'CBS — Consumer prices',
-          url: 'https://www.cbs.nl/en-gb/society/macro-economics/prices/consumer-prices',
+          url: 'https://www.cbs.nl/en-gb/economy/prices',
         },
         {
           label: 'DNB — Inflation outlook',
@@ -576,7 +576,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'CBS — Average wages',
-          url: 'https://www.cbs.nl/en-gb/society/labour-and-income/labour/wages',
+          url: 'https://www.cbs.nl/en-gb/labour-and-income',
         },
         {
           label: 'SVB — AOW pension amounts',
@@ -608,7 +608,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'CBS — Household consumption',
-          url: 'https://www.cbs.nl/en-gb/society/labour-and-income/consumption',
+          url: 'https://www.cbs.nl/en-gb/visualisations/household-consumption-radar',
           note: 'Household consumption expenditure by category.',
         },
       ],
@@ -625,7 +625,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'ZUS — Retirement age',
-          url: 'https://www.zus.pl/en/baza-wiedzy/swiadczenia/emerytury',
+          url: 'https://lang.zus.pl/benefits/old-age-pensions',
         },
       ],
     },
@@ -670,7 +670,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'GUS — Household budget surveys',
-          url: 'https://stat.gov.pl/en/topics/living-conditions/living-conditions/household-budget-surveys/',
+          url: 'https://stat.gov.pl/en/topics/living-conditions/living-conditions/',
           note: 'Annual household expenditure by category, household type, and income quintile.',
         },
       ],
@@ -755,7 +755,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'INE — Mortality tables',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177004',
+          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177004&menu=ultiDatos&idp=1254735573002',
         },
         {
           label: 'Seguridad Social — Edad de jubilación',
@@ -768,7 +768,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'INE — Consumer price index (IPC)',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176802',
+          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176802&menu=ultiDatos&idp=1254735976607',
         },
         {
           label: 'Banco de España — Macroeconomic projections',
@@ -781,7 +781,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'INE — Wage structure survey',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177025',
+          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177025&menu=ultiDatos&idp=1254735976596',
         },
         {
           label: 'Seguridad Social — Pension statistics',
@@ -803,7 +803,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'INE — Encuesta de Presupuestos Familiares',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176806',
+          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176806&menu=ultiDatos&idp=1254735976608',
           note: 'Household budget survey: annual spending by category and household type.',
         },
       ],
@@ -833,7 +833,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'HNB — Inflation projections',
-          url: 'https://www.hnb.hr/en/-/projekcije-makroekonomskih-pokazatelja',
+          url: 'https://www.hnb.hr/en/analyses-and-publications/macroeconomic-projections',
         },
       ],
     },
@@ -842,7 +842,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'DZS — Average monthly wage',
-          url: 'https://podaci.dzs.hr/en/statistics/labour-market/wages-and-labour-costs/',
+          url: 'https://podaci.dzs.hr/en/statistics/labour-market/wages/',
         },
         {
           label: 'HZMO — Pension payment statistics',
@@ -865,7 +865,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'DZS — Household Budget Survey',
-          url: 'https://podaci.dzs.hr/en/statistics/household-budget-survey/',
+          url: 'https://podaci.dzs.hr/en/archives/personal-consumption-and-poverty-indicators/results-of-household-budget-survey/',
           note: 'Annual household expenditure by category and household composition.',
         },
       ],
