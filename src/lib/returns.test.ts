@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getCountry } from './countries'
-import {
-  blendNominalReturn,
-  effectiveReturnRate,
-  fxDriftForRow,
-} from './returns'
+import { blendNominalReturn, effectiveReturnRate, fxDriftForRow } from './returns'
 import type { ProductConfig } from './types'
 
 function stocksRow(overrides: Partial<ProductConfig> = {}): ProductConfig {

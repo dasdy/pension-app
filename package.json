@@ -17,7 +17,13 @@
     "coverage": "rm -rf coverage && npm run coverage:unit && npm run coverage:e2e && npm run coverage:report",
     "coverage:unit": "vitest run --coverage",
     "coverage:e2e": "COVERAGE=1 playwright test",
-    "coverage:report": "cp coverage/unit/coverage-final.json coverage/.nyc_output/unit.json && nyc report"
+    "coverage:report": "cp coverage/unit/coverage-final.json coverage/.nyc_output/unit.json && nyc report",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs,json,css,md,html,yml,yaml}": "prettier --write"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.2.8",
@@ -43,9 +49,12 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
+    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
+    "lint-staged": "^17.0.4",
     "nyc": "^18.0.0",
     "playwright": "^1.52.0",
+    "prettier": "^3.8.3",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",

@@ -240,7 +240,12 @@ export function SensitivityTornado({
   const maxAbs = Math.max(1, ...allTests.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
   const fmtDelta = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
-    return sign + (tornadoMode === 'pension' ? fmt.money(Math.abs(v), currency) : fmt.moneyShort(Math.abs(v), currency))
+    return (
+      sign +
+      (tornadoMode === 'pension'
+        ? fmt.money(Math.abs(v), currency)
+        : fmt.moneyShort(Math.abs(v), currency))
+    )
   }
 
   return (
@@ -269,7 +274,9 @@ export function SensitivityTornado({
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
         Baseline:{' '}
         <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
-          {tornadoMode === 'pension' ? fmt.money(baseValue, currency) + '/mo' : fmt.moneyShort(baseValue, currency)}
+          {tornadoMode === 'pension'
+            ? fmt.money(baseValue, currency) + '/mo'
+            : fmt.moneyShort(baseValue, currency)}
         </span>
       </div>
       {allTests.map((t) => {
@@ -308,13 +315,14 @@ export function SensitivityTornado({
         )
       })}
       <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
-        The inflation-linked contribution row compares your current setting to the opposite assumption
-        (portfolio / monthly pension deltas). Salary path contrasts are in nominal mode below — those
-        change the replacement-rate benchmark, not the simulated pot.
+        The inflation-linked contribution row compares your current setting to the opposite
+        assumption (portfolio / monthly pension deltas). Salary path contrasts are in nominal mode
+        below — those change the replacement-rate benchmark, not the simulated pot.
         {showInflationVolRow && (
           <>
-            {' '}The last row uses the Monte Carlo 5th-percentile real outcome as its metric
-            (everything above is deterministic), so its bars compare downside risk under different
+            {' '}
+            The last row uses the Monte Carlo 5th-percentile real outcome as its metric (everything
+            above is deterministic), so its bars compare downside risk under different
             inflation-volatility assumptions for this country.
           </>
         )}

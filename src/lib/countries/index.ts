@@ -20,9 +20,7 @@ export type { ContractorMode, CountryProfile, CurrencyDef, ProductDef } from './
  */
 export const COUNTRIES: CountryProfile[] = [ca, hr, cz, nl, pl, pt, es, ua, uk, us]
 
-const BY_ID: Record<string, CountryProfile> = Object.fromEntries(
-  COUNTRIES.map((c) => [c.id, c]),
-)
+const BY_ID: Record<string, CountryProfile> = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]))
 
 export const DEFAULT_COUNTRY_ID = 'cz'
 

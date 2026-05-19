@@ -27,9 +27,7 @@ describe('PL JDG ryczałt 12%', () => {
     const net = mode.netSalary(20_000)
     // PIT 2400 + ZUS 1600 + health 626 = 4626 → 15 374
     expect(net).toBeCloseTo(15_374, 0)
-    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(20_000))).toContain(
-      'band 2',
-    )
+    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(20_000))).toContain('band 2')
   })
 
   it('band 3 above 300 000 zł/yr', () => {
@@ -37,9 +35,7 @@ describe('PL JDG ryczałt 12%', () => {
     const net = mode.netSalary(30_000)
     // PIT 3600 + ZUS 1600 + health 1128 = 6328 → 23 672
     expect(net).toBeCloseTo(23_672, 0)
-    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(30_000))).toContain(
-      'band 3',
-    )
+    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(30_000))).toContain('band 3')
   })
 
   it('returns 0 for zero revenue', () => {

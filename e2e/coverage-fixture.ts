@@ -12,10 +12,13 @@ if (collectCoverage) {
 
 export const test = base.extend({
   page: async ({ page }, use) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(page)
     if (!collectCoverage) return
     try {
-      const cov = await page.evaluate(() => (window as unknown as { __coverage__?: unknown }).__coverage__)
+      const cov = await page.evaluate(
+        () => (window as unknown as { __coverage__?: unknown }).__coverage__,
+      )
       if (cov && typeof cov === 'object') {
         const file = join(outDir, `e2e-${randomUUID()}.json`)
         writeFileSync(file, JSON.stringify(cov))

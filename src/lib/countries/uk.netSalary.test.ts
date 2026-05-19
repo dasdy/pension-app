@@ -16,7 +16,7 @@ describe('UK employee netSalary', () => {
 
   it('applies basic-rate tax + NI on the basic band', () => {
     // £2 000/mo: (2000−1047.5)×0.20 tax = 190.50; ×0.08 NI = 76.20
-    expect(net(2_000)).toBeCloseTo(1_733.30, 2)
+    expect(net(2_000)).toBeCloseTo(1_733.3, 2)
   })
 
   it('applies higher-rate tax above the UEL with full PA', () => {

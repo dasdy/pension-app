@@ -181,20 +181,17 @@ export const pt: CountryProfile = {
       note: 'Deductible up to €400/yr (€300 if 35–50, €200 if 50+)',
       info: {
         title: 'PPR — Plano Poupança Reforma',
-        body:
-          'Long-term retirement plan, the headline tax-advantaged product in Portugal. Contributions get an <strong>IRS credit of 20%</strong>, capped at <strong>€400/yr (under 35), €350/yr (35–50), or €300/yr (50+)</strong>. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.',
+        body: 'Long-term retirement plan, the headline tax-advantaged product in Portugal. Contributions get an <strong>IRS credit of 20%</strong>, capped at <strong>€400/yr (under 35), €350/yr (35–50), or €300/yr (50+)</strong>. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.',
         link: 'https://www.cmvm.pt/',
         linkText: 'CMVM',
       },
       infoReturnRate: {
         title: 'PPR — expected annual return',
-        body:
-          'PPR funds vary widely: conservative fixed-income PPRs <strong>2–4%</strong>, balanced PPRs <strong>4–6%</strong>, equity-heavy PPRs <strong>5–8%</strong>. Insurance-wrapped PPRs ("PPR-Seguros") often have higher fees than fund-based ones.',
+        body: 'PPR funds vary widely: conservative fixed-income PPRs <strong>2–4%</strong>, balanced PPRs <strong>4–6%</strong>, equity-heavy PPRs <strong>5–8%</strong>. Insurance-wrapped PPRs ("PPR-Seguros") often have higher fees than fund-based ones.',
       },
       infoWithdrawTax: {
         title: 'PPR — withdrawal tax',
-        body:
-          '<strong>8%</strong> on gains if withdrawn under qualifying conditions (age 60+, unemployment, severe illness, mortgage payment, or 5+ years to retirement). Non-qualifying early withdrawals taxed at the higher of <strong>21.5%</strong> or your marginal IRS rate, plus past credits must be repaid.',
+        body: '<strong>8%</strong> on gains if withdrawn under qualifying conditions (age 60+, unemployment, severe illness, mortgage payment, or 5+ years to retirement). Non-qualifying early withdrawals taxed at the higher of <strong>21.5%</strong> or your marginal IRS rate, plus past credits must be repaid.',
       },
     },
     {
@@ -209,13 +206,11 @@ export const pt: CountryProfile = {
       note: 'Insurance-wrapped PPR with capital guarantee',
       info: {
         title: 'PPR-Seguros (insurance-wrapped PPR)',
-        body:
-          'Insurance variant of the PPR, often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (IRS credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the TER before committing.',
+        body: 'Insurance variant of the PPR, often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (IRS credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the TER before committing.',
       },
       infoReturnRate: {
         title: 'PPR-Seguros — expected return',
-        body:
-          'Guaranteed-rate PPR-Seguros pay <strong>0.5–2%</strong> baseline, plus a profit-sharing bonus that historically adds up to <strong>3–4%</strong> total. Read the contract for the guarantee mechanics.',
+        body: 'Guaranteed-rate PPR-Seguros pay <strong>0.5–2%</strong> baseline, plus a profit-sharing bonus that historically adds up to <strong>3–4%</strong> total. Read the contract for the guarantee mechanics.',
       },
     },
     brokerageProduct({
@@ -228,8 +223,7 @@ export const pt: CountryProfile = {
       note: '28% on realised gains (or marginal IRS)',
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
-        body:
-          '<strong>28% flat</strong> on realised capital gains and dividends, or your marginal IRS rate if you opt for "englobamento". Positions held <strong>more than 1 year</strong> may benefit from englobamento at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you\'re in the top brackets — check current rules.',
+        body: '<strong>28% flat</strong> on realised capital gains and dividends, or your marginal IRS rate if you opt for "englobamento". Positions held <strong>more than 1 year</strong> may benefit from englobamento at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you\'re in the top brackets — check current rules.',
       },
     }),
     {
@@ -244,20 +238,17 @@ export const pt: CountryProfile = {
       note: 'State savings certificates, max €250k/holder',
       info: {
         title: 'Certificados de Aforro (state savings certificates)',
-        body:
-          'State-issued retail savings product (série E) with a base rate indexed to <strong>Euribor 3M</strong>, plus a permanence bonus. Capped at <strong>€250 000</strong> per holder. Capital-guaranteed and very liquid (3-month notice). Interest taxed at the standard 28% withholding.',
+        body: 'State-issued retail savings product (série E) with a base rate indexed to <strong>Euribor 3M</strong>, plus a permanence bonus. Capped at <strong>€250 000</strong> per holder. Capital-guaranteed and very liquid (3-month notice). Interest taxed at the standard 28% withholding.',
         link: 'https://www.igcp.pt/',
         linkText: 'IGCP — Treasury',
       },
       infoReturnRate: {
         title: 'Certificados de Aforro — expected return',
-        body:
-          'Base rate = Euribor 3M capped at 2.5% (série E), plus a permanence bonus of up to 1.75% from year 5 onwards. Recent yields: <strong>2.5–3.5%</strong>. Below pure brokerage but above bank deposits.',
+        body: 'Base rate = Euribor 3M capped at 2.5% (série E), plus a permanence bonus of up to 1.75% from year 5 onwards. Recent yields: <strong>2.5–3.5%</strong>. Below pure brokerage but above bank deposits.',
       },
       infoWithdrawTax: {
         title: 'Certificados — withdrawal tax',
-        body:
-          '<strong>28%</strong> withholding on interest. Principal is never taxed.',
+        body: '<strong>28%</strong> withholding on interest. Principal is never taxed.',
       },
     },
     bankDepositsProduct({
@@ -269,8 +260,7 @@ export const pt: CountryProfile = {
       note: '28% withholding on interest',
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body:
-          '<strong>28%</strong> withholding on interest, deducted automatically by the bank. Principal is never taxed.',
+        body: '<strong>28%</strong> withholding on interest, deducted automatically by the bank. Principal is never taxed.',
       },
     }),
     {
@@ -285,18 +275,15 @@ export const pt: CountryProfile = {
       note: 'Reduced tax if held 5+ / 8+ years',
       info: {
         title: 'Seguro de vida (life insurance with savings)',
-        body:
-          'Endowment / unit-linked life insurance. Tax on gains is reduced if held long enough: <strong>22.4%</strong> if 5+ years, <strong>11.2%</strong> if 8+ years (compared with 28% flat for shorter holding). Fees and surrender charges can be heavy — compare carefully with PPRs and brokerage.',
+        body: 'Endowment / unit-linked life insurance. Tax on gains is reduced if held long enough: <strong>22.4%</strong> if 5+ years, <strong>11.2%</strong> if 8+ years (compared with 28% flat for shorter holding). Fees and surrender charges can be heavy — compare carefully with PPRs and brokerage.',
       },
       infoReturnRate: {
         title: 'Seguro de vida — expected return',
-        body:
-          'Guaranteed portion <strong>1–3%</strong>; total return including bonuses rarely exceeds <strong>3–5%</strong> after fees.',
+        body: 'Guaranteed portion <strong>1–3%</strong>; total return including bonuses rarely exceeds <strong>3–5%</strong> after fees.',
       },
       infoWithdrawTax: {
         title: 'Seguro de vida — withdrawal tax',
-        body:
-          'Default <strong>22.4%</strong> (5+ year holding). Drops to <strong>11.2%</strong> if held 8+ years and the bulk of premiums are paid in the first half of the contract life.',
+        body: 'Default <strong>22.4%</strong> (5+ year holding). Drops to <strong>11.2%</strong> if held 8+ years and the bulk of premiums are paid in the first half of the contract life.',
       },
     },
   ],

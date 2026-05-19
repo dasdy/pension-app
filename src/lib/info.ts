@@ -23,45 +23,37 @@ export const INFO: Record<string, InfoContent> = {
   },
   lifeExp: {
     title: 'Life expectancy',
-    body:
-      'Your retirement plan ends here — withdrawals are sized so the portfolio is fully depleted by this age. Planning 3–5 years above the national average is a common buffer against living longer than expected.',
+    body: 'Your retirement plan ends here — withdrawals are sized so the portfolio is fully depleted by this age. Planning 3–5 years above the national average is a common buffer against living longer than expected.',
     link: 'https://en.wikipedia.org/wiki/List_of_countries_by_life_expectancy',
     linkText: 'Life-expectancy tables',
   },
   salary: {
     title: 'Gross salary',
-    body:
-      'Your pre-tax employer-side pay. Use the <strong>/mo</strong> · <strong>/yr</strong> toggle to switch between monthly and yearly input — the other figure is shown beneath the field. We derive net by applying the active country\'s payroll model (income tax, social/national insurance, credits); see the breakdown line under the Net widget.',
+    body: "Your pre-tax employer-side pay. Use the <strong>/mo</strong> · <strong>/yr</strong> toggle to switch between monthly and yearly input — the other figure is shown beneath the field. We derive net by applying the active country's payroll model (income tax, social/national insurance, credits); see the breakdown line under the Net widget.",
   },
   investRate: {
     title: 'Investment rate',
-    body:
-      'Share of your <strong>net</strong> salary going into all retirement products combined. Moving the slider scales every product proportionally to its current weight. Financial-independence guidance typically suggests 20%+.',
+    body: 'Share of your <strong>net</strong> salary going into all retirement products combined. Moving the slider scales every product proportionally to its current weight. Financial-independence guidance typically suggests 20%+.',
   },
   necessary: {
     title: 'Necessary expenses',
-    body:
-      'Non-negotiable monthly outflows: rent or mortgage, utilities, food, transport, basic insurance. Used here as a sanity check — investing + essentials should leave room for discretionary spending and an emergency buffer.',
+    body: 'Non-negotiable monthly outflows: rent or mortgage, utilities, food, transport, basic insurance. Used here as a sanity check — investing + essentials should leave room for discretionary spending and an emergency buffer.',
   },
   returnRate: {
     title: 'Expected annual return',
-    body:
-      'Long-run annualised return you expect from this product. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation. We compound monthly.',
+    body: 'Long-run annualised return you expect from this product. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation. We compound monthly.',
   },
   withdrawTax: {
     title: 'Withdrawal tax',
-    body:
-      'Tax applied to the gross monthly draw from this product at retirement. Country-specific — see each product\'s own info popover for the exact rule used.',
+    body: "Tax applied to the gross monthly draw from this product at retirement. Country-specific — see each product's own info popover for the exact rule used.",
   },
   statePension: {
     title: 'State pension',
-    body:
-      'Estimated monthly state pension in today\'s money for the active country. Indexed to inflation — we grow it with your inflation assumption to retirement.',
+    body: "Estimated monthly state pension in today's money for the active country. Indexed to inflation — we grow it with your inflation assumption to retirement.",
   },
   inflation: {
     title: 'Long-run inflation',
-    body:
-      `Annual consumer-price inflation you assume over your investment horizon (the ${gl('ar1')} mean when volatility is on). Used to (a) discount future amounts into today's money in "real" mode, and (b) escalate the state pension to retirement.`,
+    body: `Annual consumer-price inflation you assume over your investment horizon (the ${gl('ar1')} mean when volatility is on). Used to (a) discount future amounts into today's money in "real" mode, and (b) escalate the state pension to retirement.`,
   },
   modelInflationVolatility: {
     title: 'Inflation volatility (AR(1))',
@@ -74,17 +66,14 @@ export const INFO: Record<string, InfoContent> = {
   },
   scaleContributions: {
     title: 'Inflation-linked contributions',
-    body:
-      'When checked, monthly amounts you entered are treated as starting values in <strong>today\'s money</strong> and are scaled upward each simulated year by your inflation assumption (state bonuses ride along). When unchecked, nominal contributions stay flat until retirement.',
+    body: "When checked, monthly amounts you entered are treated as starting values in <strong>today's money</strong> and are scaled upward each simulated year by your inflation assumption (state bonuses ride along). When unchecked, nominal contributions stay flat until retirement.",
   },
   scaleSalary: {
     title: 'Inflation-linked salary path (display)',
-    body:
-      'When checked—only in effect in <strong>nominal mode</strong> for the replacement gauge—your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly.',
+    body: 'When checked—only in effect in <strong>nominal mode</strong> for the replacement gauge—your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly.',
   },
   retirementReturn: {
     title: 'Return during retirement',
-    body:
-      `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
+    body: `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
   },
 }

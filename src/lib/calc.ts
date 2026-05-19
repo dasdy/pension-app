@@ -316,7 +316,9 @@ export const calc = {
               Object.entries(pt.balances).map(([k, v]) => [k, (v as number) / d]),
             ) as Record<ProductKey, number>,
             ...(pt.annualInvested != null ? { annualInvested: pt.annualInvested / d } : {}),
-            ...(pt.salaryGrossMonthly != null ? { salaryGrossMonthly: pt.salaryGrossMonthly / d } : {}),
+            ...(pt.salaryGrossMonthly != null
+              ? { salaryGrossMonthly: pt.salaryGrossMonthly / d }
+              : {}),
           }
         }),
       }

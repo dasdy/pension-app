@@ -92,8 +92,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   cap: {
     label: 'cap',
-    title:
-      'Cap — legal maximum (contribution, bonus, or deduction) set by tax or product rules',
+    title: 'Cap — legal maximum (contribution, bonus, or deduction) set by tax or product rules',
     href: 'https://en.wikipedia.org/wiki/Contribution_limit',
   },
   monteCarlo: {
@@ -103,12 +102,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   sigma: {
     label: 'σ',
-    title: 'Sigma (σ) — standard deviation; how much yearly inflation typically swings around the mean',
+    title:
+      'Sigma (σ) — standard deviation; how much yearly inflation typically swings around the mean',
     href: 'https://en.wikipedia.org/wiki/Standard_deviation',
   },
   rho: {
     label: 'ρ',
-    title: 'Rho (ρ) — persistence; how strongly last year’s inflation shock affects this year (AR(1))',
+    title:
+      'Rho (ρ) — persistence; how strongly last year’s inflation shock affects this year (AR(1))',
     href: 'https://en.wikipedia.org/wiki/Autocorrelation',
   },
   ceterisParibus: {
@@ -184,7 +185,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   mkbWinstvrijstelling: {
     label: 'MKB-winstvrijstelling',
-    title: 'Dutch SME profit exemption — 12.7% of profit is exempt from income tax for entrepreneurs',
+    title:
+      'Dutch SME profit exemption — 12.7% of profit is exempt from income tax for entrepreneurs',
   },
   zvw: {
     label: 'Zvw',
@@ -195,7 +197,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   // Poland
   zus: {
     label: 'ZUS',
-    title: 'Zakład Ubezpieczeń Społecznych — Polish social-insurance institution (pension/disability/sickness)',
+    title:
+      'Zakład Ubezpieczeń Społecznych — Polish social-insurance institution (pension/disability/sickness)',
     href: 'https://en.wikipedia.org/wiki/Zak%C5%82ad_Ubezpiecze%C5%84_Spo%C5%82ecznych',
   },
   nfz: {
@@ -209,12 +212,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   jdg: {
     label: 'JDG',
-    title: 'Jednoosobowa działalność gospodarcza — Polish single-person business / sole proprietorship',
+    title:
+      'Jednoosobowa działalność gospodarcza — Polish single-person business / sole proprietorship',
     href: 'https://pl.wikipedia.org/wiki/Jednoosobowa_dzia%C5%82alno%C5%9B%C4%87_gospodarcza',
   },
   ryczalt: {
     label: 'ryczałt',
-    title: 'Polish flat-rate lump-sum tax on revenue (ryczałt ewidencjonowany) — alternative to scale tax',
+    title:
+      'Polish flat-rate lump-sum tax on revenue (ryczałt ewidencjonowany) — alternative to scale tax',
     href: 'https://pl.wikipedia.org/wiki/Rycza%C5%82t_od_przychod%C3%B3w_ewidencjonowanych',
   },
   liniowy: {
@@ -276,7 +281,8 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   pausal: {
     label: 'paušál',
-    title: 'Czech flat-rate tax regime for OSVČ — single monthly payment bundling income tax, social and health',
+    title:
+      'Czech flat-rate tax regime for OSVČ — single monthly payment bundling income tax, social and health',
     href: 'https://cs.wikipedia.org/wiki/Pau%C5%A1%C3%A1ln%C3%AD_da%C5%88',
   },
 
@@ -288,27 +294,32 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
   esv: {
     label: 'ЄСВ',
-    title: 'Єдиний соціальний внесок — Ukrainian unified social contribution (paid by employer or ФОП)',
+    title:
+      'Єдиний соціальний внесок — Ukrainian unified social contribution (paid by employer or ФОП)',
     href: 'https://uk.wikipedia.org/wiki/%D0%84%D0%B4%D0%B8%D0%BD%D0%B8%D0%B9_%D1%81%D0%BE%D1%86%D1%96%D0%B0%D0%BB%D1%8C%D0%BD%D0%B8%D0%B9_%D0%B2%D0%BD%D0%B5%D1%81%D0%BE%D0%BA',
   },
   yedynyiPodatok: {
     label: 'єдиний податок',
-    title: 'Ukrainian unified (single) tax — simplified regime for ФОП, fixed or 5% of revenue depending on group',
+    title:
+      'Ukrainian unified (single) tax — simplified regime for ФОП, fixed or 5% of revenue depending on group',
   },
 
   // Croatia / generic
   stylisedSs: {
     label: 'stylised SS',
-    title: 'Project-specific simplification: a flat monthly social-security stand-in rather than the full statutory rules',
+    title:
+      'Project-specific simplification: a flat monthly social-security stand-in rather than the full statutory rules',
   },
   pausalniPorez: {
     label: 'paušalni porez',
-    title: 'Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue',
+    title:
+      'Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue',
     href: 'https://hr.wikipedia.org/wiki/Pau%C5%A1alni_obrt',
   },
   croatianPensionPillars: {
     label: 'pillar I + II',
-    title: 'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
+    title:
+      'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
     href: 'https://en.wikipedia.org/wiki/Pensions_in_Croatia',
   },
 }

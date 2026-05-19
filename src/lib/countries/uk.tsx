@@ -144,15 +144,13 @@ export const uk: CountryProfile = {
       note: 'Tax-free wrapper, £20 000/yr limit',
       info: {
         title: 'Stocks & shares ISA',
-        body:
-          'Tax-free investment wrapper. Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the ISA are <strong>not taxable</strong>. Most flexible long-term bucket — no minimum hold, no withdrawal age.',
+        body: 'Tax-free investment wrapper. Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the ISA are <strong>not taxable</strong>. Most flexible long-term bucket — no minimum hold, no withdrawal age.',
         link: 'https://www.gov.uk/individual-savings-accounts',
         linkText: 'gov.uk: ISAs',
       },
       infoReturnRate: {
         title: 'ISA — expected annual return',
-        body:
-          'Driven by what you hold inside it. Global equity index funds historically deliver <strong>5–8% real</strong> over the long run; balanced funds 3–5%.',
+        body: 'Driven by what you hold inside it. Global equity index funds historically deliver <strong>5–8% real</strong> over the long run; balanced funds 3–5%.',
       },
     },
     {
@@ -167,15 +165,13 @@ export const uk: CountryProfile = {
       note: '25% tax-free lump sum; rest taxed as income',
       info: {
         title: 'SIPP — Self-Invested Personal Pension',
-        body:
-          'Personal pension you control. Contributions get <strong>tax relief at your marginal rate</strong> (basic-rate added automatically; higher-rate claimed via Self Assessment). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.',
+        body: 'Personal pension you control. Contributions get <strong>tax relief at your marginal rate</strong> (basic-rate added automatically; higher-rate claimed via Self Assessment). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.',
         link: 'https://www.gov.uk/personal-pensions-your-rights',
         linkText: 'gov.uk: personal pensions',
       },
       infoWithdrawTax: {
         title: 'SIPP — withdrawal tax',
-        body:
-          'Blended assumption: 25% of withdrawals tax-free, remaining 75% taxed at basic rate (20%) → roughly <strong>15%</strong> on the gross monthly draw. Edit if you expect a higher-rate retirement income.',
+        body: 'Blended assumption: 25% of withdrawals tax-free, remaining 75% taxed at basic rate (20%) → roughly <strong>15%</strong> on the gross monthly draw. Edit if you expect a higher-rate retirement income.',
       },
     },
     {
@@ -191,8 +187,7 @@ export const uk: CountryProfile = {
       bonus: lisaBonus,
       info: {
         title: 'Lifetime ISA',
-        body:
-          'For under-40s saving for a first home or retirement. Government adds a <strong>25% bonus</strong> on contributions up to <strong>£4 000/yr</strong> (max £1 000 bonus). Tax-free withdrawals from age 60; earlier non-house withdrawals incur a 25% penalty.',
+        body: 'For under-40s saving for a first home or retirement. Government adds a <strong>25% bonus</strong> on contributions up to <strong>£4 000/yr</strong> (max £1 000 bonus). Tax-free withdrawals from age 60; earlier non-house withdrawals incur a 25% penalty.',
         link: 'https://www.gov.uk/lifetime-isa',
         linkText: 'gov.uk: Lifetime ISA',
       },
@@ -210,15 +205,13 @@ export const uk: CountryProfile = {
       bonus: workplaceMatch,
       info: {
         title: 'Workplace pension (auto-enrolment)',
-        body:
-          'Auto-enrolment pension at your employer. Minimum legal contributions are <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here as a <strong>1:1 employer match capped at £200/mo</strong> for illustration — edit the cap in code if your scheme is different.',
+        body: 'Auto-enrolment pension at your employer. Minimum legal contributions are <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here as a <strong>1:1 employer match capped at £200/mo</strong> for illustration — edit the cap in code if your scheme is different.',
         link: 'https://www.gov.uk/workplace-pensions',
         linkText: 'gov.uk: workplace pensions',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
-        body:
-          'Same as SIPP: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>.',
+        body: 'Same as SIPP: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>.',
       },
     },
     {
@@ -233,13 +226,11 @@ export const uk: CountryProfile = {
       note: '20% tax above the personal savings allowance',
       info: {
         title: 'Cash savings',
-        body:
-          'Easy-access or fixed-term savings outside an ISA. First <strong>£1 000/yr</strong> of interest is tax-free under the Personal Savings Allowance (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades.',
+        body: 'Easy-access or fixed-term savings outside an ISA. First <strong>£1 000/yr</strong> of interest is tax-free under the Personal Savings Allowance (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades.',
       },
       infoWithdrawTax: {
         title: 'Cash savings — withdrawal tax',
-        body:
-          'Withdrawing principal is never taxed; <strong>interest</strong> is taxed at your marginal rate beyond the savings allowance. Default 20% (basic-rate) applied to the modelled draw.',
+        body: 'Withdrawing principal is never taxed; <strong>interest</strong> is taxed at your marginal rate beyond the savings allowance. Default 20% (basic-rate) applied to the modelled draw.',
       },
     },
     {
@@ -254,8 +245,7 @@ export const uk: CountryProfile = {
       note: 'NS&I prize draws, tax-free',
       info: {
         title: 'Premium Bonds (NS&I)',
-        body:
-          'UK government savings product where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it\'s an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.',
+        body: "UK government savings product where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.",
         link: 'https://www.nsandi.com/products/premium-bonds',
         linkText: 'NS&I: Premium Bonds',
       },

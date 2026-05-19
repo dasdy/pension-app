@@ -134,15 +134,13 @@ export const es: CountryProfile = {
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
         title: 'Plan de pensiones individual',
-        body:
-          'Individual pension plan. Contributions are <strong>deductible from the IRPF base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.',
+        body: 'Individual pension plan. Contributions are <strong>deductible from the IRPF base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.',
         link: 'https://www.agenciatributaria.es/',
         linkText: 'Agencia Tributaria',
       },
       infoWithdrawTax: {
         title: 'Plan de pensiones — withdrawal tax',
-        body:
-          'Withdrawals taxed as ordinary income (added to your IRPF base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.',
+        body: 'Withdrawals taxed as ordinary income (added to your IRPF base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.',
       },
     },
     {
@@ -157,18 +155,15 @@ export const es: CountryProfile = {
       note: 'Tax-free if held 5+ years & paid as annuity',
       info: {
         title: 'PIAS — Plan Individual de Ahorro Sistemático',
-        body:
-          'Long-term savings insurance product. If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>life annuity</strong>, the investment returns are exempt from IRPF. Annual contribution cap €8 000, cumulative cap €240 000. No upfront tax deduction — the benefit is at withdrawal.',
+        body: 'Long-term savings insurance product. If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>life annuity</strong>, the investment returns are exempt from IRPF. Annual contribution cap €8 000, cumulative cap €240 000. No upfront tax deduction — the benefit is at withdrawal.',
       },
       infoReturnRate: {
         title: 'PIAS — expected return',
-        body:
-          'Typically <strong>2–5%</strong> depending on the underlying fund (conservative or unit-linked). Insurance fees and entry loads can be heavy — compare TER carefully.',
+        body: 'Typically <strong>2–5%</strong> depending on the underlying fund (conservative or unit-linked). Insurance fees and entry loads can be heavy — compare TER carefully.',
       },
       infoWithdrawTax: {
         title: 'PIAS — withdrawal tax',
-        body:
-          '<strong>0%</strong> on returns if held 5+ years and converted to a life annuity. Lump-sum or early withdrawals taxed as savings income (19%/21%/23%/27%/28% brackets).',
+        body: '<strong>0%</strong> on returns if held 5+ years and converted to a life annuity. Lump-sum or early withdrawals taxed as savings income (19%/21%/23%/27%/28% brackets).',
       },
     },
     brokerageProduct({
@@ -182,8 +177,7 @@ export const es: CountryProfile = {
       note: 'Savings income: 19%/21%/23%/27%/28%',
       infoWithdrawTax: {
         title: 'Fondos / brokerage — savings-income tax',
-        body:
-          'Realised gains and dividends taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>28%</strong> above. Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> (traspasos) — useful for rebalancing without tax drag.',
+        body: 'Realised gains and dividends taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>28%</strong> above. Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> (traspasos) — useful for rebalancing without tax drag.',
       },
     }),
     {
@@ -198,13 +192,11 @@ export const es: CountryProfile = {
       note: 'Unit-linked / savings life insurance',
       info: {
         title: 'Seguro de vida ahorro',
-        body:
-          'Savings life-insurance products (unit-linked or guaranteed). Generally taxed as savings income on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with PIAS, which has a clearer tax benefit.',
+        body: 'Savings life-insurance products (unit-linked or guaranteed). Generally taxed as savings income on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with PIAS, which has a clearer tax benefit.',
       },
       infoReturnRate: {
         title: 'Seguro de vida — expected return',
-        body:
-          'Guaranteed-rate policies <strong>1–3%</strong>; unit-linked <strong>3–5%</strong> after fees. Quoted gross returns rarely match what reaches your account — read the TER.',
+        body: 'Guaranteed-rate policies <strong>1–3%</strong>; unit-linked <strong>3–5%</strong> after fees. Quoted gross returns rarely match what reaches your account — read the TER.',
       },
     },
     bankDepositsProduct({
@@ -216,8 +208,7 @@ export const es: CountryProfile = {
       note: 'Savings income: 19%/21%/23% on interest',
       infoWithdrawTax: {
         title: 'Bank deposits — savings-income tax',
-        body:
-          'Interest taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> above. Withheld at source by the bank. Principal is never taxed.',
+        body: 'Interest taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> above. Withheld at source by the bank. Principal is never taxed.',
       },
     }),
     {
@@ -232,15 +223,13 @@ export const es: CountryProfile = {
       note: 'Savings income on coupon',
       info: {
         title: 'Bonos del Estado / Letras del Tesoro',
-        body:
-          'Spanish government debt: Letras (≤ 12mo, zero-coupon), Bonos (3–5yr) and Obligaciones (10–30yr). Sold at primary auctions and on the secondary market. Investment-grade exposure to eurozone rates.',
+        body: 'Spanish government debt: Letras (≤ 12mo, zero-coupon), Bonos (3–5yr) and Obligaciones (10–30yr). Sold at primary auctions and on the secondary market. Investment-grade exposure to eurozone rates.',
         link: 'https://www.tesoro.es/',
         linkText: 'Tesoro Público',
       },
       infoReturnRate: {
         title: 'Bonos — expected return',
-        body:
-          '10-year Bono yields track ECB rates and the Bund-spread: <strong>2–4%</strong> in recent years. Shorter Letras pay slightly less.',
+        body: '10-year Bono yields track ECB rates and the Bund-spread: <strong>2–4%</strong> in recent years. Shorter Letras pay slightly less.',
       },
     },
   ],

@@ -54,8 +54,7 @@ export function monteCarloOption(
         const determ = params.find((p) => p.seriesName === 'Deterministic')
         if (determ) {
           const v = Number(determ.value)
-          if (Number.isFinite(v))
-            lines.push(row(determ.color ?? '#1f1d1a', 'Deterministic', m(v)))
+          if (Number.isFinite(v)) lines.push(row(determ.color ?? '#1f1d1a', 'Deterministic', m(v)))
         }
         return lines.join('')
       },

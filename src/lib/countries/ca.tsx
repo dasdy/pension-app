@@ -94,8 +94,8 @@ export const ca: CountryProfile = {
   netSalary: netSalaryCa,
   payrollBreakdownNote: (
     <>
-      <GlossaryLink term="cpp" /> 5.95% · <GlossaryLink term="ei" /> 1.66% · federal 15–33% · Ontario
-      5.05–13.16% · basic personal amounts credited
+      <GlossaryLink term="cpp" /> 5.95% · <GlossaryLink term="ei" /> 1.66% · federal 15–33% ·
+      Ontario 5.05–13.16% · basic personal amounts credited
     </>
   ),
   statePensionLabel: 'CPP + OAS',
@@ -114,15 +114,13 @@ export const ca: CountryProfile = {
       note: 'Pre-tax; 18% of earned income (cap $31 560/yr)',
       info: {
         title: 'RRSP — Registered Retirement Savings Plan',
-        body:
-          'Tax-deferred retirement account. Contributions are <strong>deductible from taxable income</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year\'s earned income</strong>, capped at $31 560/yr (plus carry-forward room). Must be converted to a RRIF by age 71.',
+        body: "Tax-deferred retirement account. Contributions are <strong>deductible from taxable income</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room). Must be converted to a RRIF by age 71.",
         link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html',
         linkText: 'CRA: RRSPs',
       },
       infoWithdrawTax: {
         title: 'RRSP — withdrawal tax',
-        body:
-          'Withdrawals taxed as ordinary income (federal + provincial). Blended assumption <strong>25%</strong> (typical mid-bracket retiree); higher if you draw large amounts in one year.',
+        body: 'Withdrawals taxed as ordinary income (federal + provincial). Blended assumption <strong>25%</strong> (typical mid-bracket retiree); higher if you draw large amounts in one year.',
       },
     },
     {
@@ -137,15 +135,13 @@ export const ca: CountryProfile = {
       note: 'After-tax; tax-free growth & withdrawals',
       info: {
         title: 'TFSA — Tax-Free Savings Account',
-        body:
-          'After-tax savings/investing account. Contributions are <strong>not deductible</strong> but growth and withdrawals are <strong>completely tax-free</strong>. 2024 annual room <strong>$7 000</strong>; cumulative room since 2009 is ~$95 000 for those eligible from the start. Withdrawals create new room the following year.',
+        body: 'After-tax savings/investing account. Contributions are <strong>not deductible</strong> but growth and withdrawals are <strong>completely tax-free</strong>. 2024 annual room <strong>$7 000</strong>; cumulative room since 2009 is ~$95 000 for those eligible from the start. Withdrawals create new room the following year.',
         link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html',
         linkText: 'CRA: TFSA',
       },
       infoWithdrawTax: {
         title: 'TFSA — withdrawal tax',
-        body:
-          '<strong>0%</strong> on all withdrawals — capital, growth, and dividends. No age restriction, no penalty.',
+        body: '<strong>0%</strong> on all withdrawals — capital, growth, and dividends. No age restriction, no penalty.',
       },
     },
     {
@@ -161,13 +157,11 @@ export const ca: CountryProfile = {
       bonus: employerMatchCa,
       info: {
         title: 'Workplace pension (DC plan / group RRSP)',
-        body:
-          'Employer-sponsored retirement plan: defined-contribution pension or group RRSP. Employer typically matches a portion of your contribution — modelled here as <strong>1:1 match capped at $250/mo</strong> for illustration. Money is locked in until retirement (DC pensions) or treated like personal RRSP (group RRSP). Withdrawals taxed as ordinary income.',
+        body: 'Employer-sponsored retirement plan: defined-contribution pension or group RRSP. Employer typically matches a portion of your contribution — modelled here as <strong>1:1 match capped at $250/mo</strong> for illustration. Money is locked in until retirement (DC pensions) or treated like personal RRSP (group RRSP). Withdrawals taxed as ordinary income.',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
-        body:
-          'Same treatment as RRSP — taxed as ordinary income on withdrawal. Blended assumption <strong>25%</strong>.',
+        body: 'Same treatment as RRSP — taxed as ordinary income on withdrawal. Blended assumption <strong>25%</strong>.',
       },
     },
     {
@@ -182,18 +176,15 @@ export const ca: CountryProfile = {
       note: '50% of capital gains taxable at marginal rate',
       info: {
         title: 'Non-registered brokerage account',
-        body:
-          'Self-directed account outside RRSP/TFSA (Questrade, Wealthsimple, IBKR, big-bank brokers). No contribution cap, no withdrawal age. Realised capital gains are <strong>50% taxable</strong> at your marginal rate. Eligible Canadian dividends benefit from the dividend tax credit; foreign dividends taxed as ordinary income.',
+        body: 'Self-directed account outside RRSP/TFSA (Questrade, Wealthsimple, IBKR, big-bank brokers). No contribution cap, no withdrawal age. Realised capital gains are <strong>50% taxable</strong> at your marginal rate. Eligible Canadian dividends benefit from the dividend tax credit; foreign dividends taxed as ordinary income.',
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',
-        body:
-          'Global equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal.',
+        body: 'Global equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal.',
       },
       infoWithdrawTax: {
         title: 'Brokerage — capital-gains tax',
-        body:
-          'Capital gains: <strong>50% of the gain is taxable</strong> at your marginal rate (federal + provincial). At a 26%+13% combined marginal rate, effective drag is ~<strong>19.5%</strong> of the realised gain; blended assumption here <strong>13%</strong> for a mid-bracket retiree. (Federal proposal to raise inclusion rate to 66.67% above $250 000 of gains is not modelled.)',
+        body: 'Capital gains: <strong>50% of the gain is taxable</strong> at your marginal rate (federal + provincial). At a 26%+13% combined marginal rate, effective drag is ~<strong>19.5%</strong> of the realised gain; blended assumption here <strong>13%</strong> for a mid-bracket retiree. (Federal proposal to raise inclusion rate to 66.67% above $250 000 of gains is not modelled.)',
       },
     },
     {
@@ -208,18 +199,15 @@ export const ca: CountryProfile = {
       note: 'Interest taxed at full marginal rate',
       info: {
         title: 'High-interest savings & GICs',
-        body:
-          'CDIC-insured savings accounts and Guaranteed Investment Certificates, covered up to <strong>$100 000</strong> per account category per institution. HISA rates track the Bank of Canada overnight rate; GICs lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.',
+        body: 'CDIC-insured savings accounts and Guaranteed Investment Certificates, covered up to <strong>$100 000</strong> per account category per institution. HISA rates track the Bank of Canada overnight rate; GICs lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.',
       },
       infoReturnRate: {
         title: 'HISA / GICs — expected return',
-        body:
-          'HISA: <strong>2–5%</strong> in recent years. GICs add a small term premium; non-redeemable GICs pay more than cashable.',
+        body: 'HISA: <strong>2–5%</strong> in recent years. GICs add a small term premium; non-redeemable GICs pay more than cashable.',
       },
       infoWithdrawTax: {
         title: 'HISA / GICs — withdrawal tax',
-        body:
-          'Interest taxed at your <strong>full marginal rate</strong> (federal + provincial). Blended assumption <strong>30%</strong> for a mid-bracket retiree.',
+        body: 'Interest taxed at your <strong>full marginal rate</strong> (federal + provincial). Blended assumption <strong>30%</strong> for a mid-bracket retiree.',
       },
     },
     {
@@ -234,18 +222,15 @@ export const ca: CountryProfile = {
       note: 'Federal / provincial bonds; interest fully taxable',
       info: {
         title: 'Government bonds',
-        body:
-          'Canadian federal (Government of Canada bonds, treasury bills) and provincial bonds. Buy via a broker or held inside fixed-income ETFs. Investment-grade CAD exposure; provincial bonds offer a small spread over GoC.',
+        body: 'Canadian federal (Government of Canada bonds, treasury bills) and provincial bonds. Buy via a broker or held inside fixed-income ETFs. Investment-grade CAD exposure; provincial bonds offer a small spread over GoC.',
       },
       infoReturnRate: {
         title: 'Government bonds — expected return',
-        body:
-          '10-year GoC yields track Bank of Canada policy: <strong>3–4%</strong> in recent years. Shorter T-bills move with the overnight rate.',
+        body: '10-year GoC yields track Bank of Canada policy: <strong>3–4%</strong> in recent years. Shorter T-bills move with the overnight rate.',
       },
       infoWithdrawTax: {
         title: 'Government bonds — withdrawal tax',
-        body:
-          'Coupon interest taxed as <strong>ordinary income</strong> at your marginal rate. Capital gains on secondary-market sales are 50% taxable. Blended assumption <strong>30%</strong>.',
+        body: 'Coupon interest taxed as <strong>ordinary income</strong> at your marginal rate. Capital gains on secondary-market sales are 50% taxable. Blended assumption <strong>30%</strong>.',
       },
     },
   ],

@@ -19,7 +19,10 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   const accumW = xScale(state.retireAge) - xScale(xMin)
   const drawW = xScale(xMax) - xScale(state.retireAge)
 
-  const portfolioStr = fmt.moneyShort(state.realMode ? summary.portfolioReal : summary.portfolioNom, currency)
+  const portfolioStr = fmt.moneyShort(
+    state.realMode ? summary.portfolioReal : summary.portfolioNom,
+    currency,
+  )
   const milestones: { age: number; label: string; sub: string; colorIx: number }[] = [
     { age: state.currentAge, label: 'today', sub: `age ${state.currentAge}`, colorIx: 0 },
     { age: state.retireAge, label: 'retirement', sub: `${portfolioStr} saved`, colorIx: 1 },
@@ -27,11 +30,12 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   ]
 
   const pickedSeries = calc.pick(state, summary).series
-  const accumPts = pickedSeries.filter((pt) => pt.phase === 'accumulation' && pt.annualInvested != null)
+  const accumPts = pickedSeries.filter(
+    (pt) => pt.phase === 'accumulation' && pt.annualInvested != null,
+  )
   const firstInvest = accumPts[0]?.annualInvested ?? 0
   const lastInvest = accumPts.length ? accumPts[accumPts.length - 1]!.annualInvested! : 0
-  let investCaption =
-    accumPts.length === 0 ? '—' : `~${fmt.moneyShort(firstInvest, currency)}/yr`
+  let investCaption = accumPts.length === 0 ? '—' : `~${fmt.moneyShort(firstInvest, currency)}/yr`
   if (
     accumPts.length > 0 &&
     state.scaleContributionsWithInflation &&
@@ -129,13 +133,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
         const xx = xScale(a)
         return (
           <g key={a}>
-            <line
-              x1={xx}
-              y1={trackY + 42}
-              x2={xx}
-              y2={trackY + 48}
-              stroke="var(--hair-2)"
-            />
+            <line x1={xx} y1={trackY + 42} x2={xx} y2={trackY + 48} stroke="var(--hair-2)" />
             <text
               x={xx}
               y={trackY + 62}
@@ -153,7 +151,8 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
       {milestones.map((m, i) => {
         const xx = xScale(m.age)
         const isRetire = i === 1
-        const color = m.colorIx === 0 ? 'var(--ink)' : m.colorIx === 1 ? 'var(--terracotta)' : 'var(--muted)'
+        const color =
+          m.colorIx === 0 ? 'var(--ink)' : m.colorIx === 1 ? 'var(--terracotta)' : 'var(--muted)'
         const labelY = trackY + 80
         const labelAnchor = i === 0 ? 'start' : i === 2 ? 'end' : 'middle'
         const dx = i === 0 ? -4 : i === 2 ? 4 : 0

@@ -8,18 +8,14 @@ import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
 function getContribTrack(state: AppState) {
   const country = getCountry(state.countryId)
-  let cumNominal = Object.values(state.products).reduce(
-    (a, p) => a + (p.initialBalance ?? 0),
-    0,
-  )
+  let cumNominal = Object.values(state.products).reduce((a, p) => a + (p.initialBalance ?? 0), 0)
   const out: { age: number; cum: number }[] = []
   /** In real mode, freeze displayed cumulative contributions after retirement (no new flows). */
   let realCumAtRetire: number | null = null
 
   for (let y = 0; y <= state.lifeExp - state.currentAge; y++) {
     const age = state.currentAge + y
-    let cum =
-      cumNominal / (state.realMode ? cumulativeInflationFactor(state, country, y) : 1)
+    let cum = cumNominal / (state.realMode ? cumulativeInflationFactor(state, country, y) : 1)
     if (age === state.retireAge && state.realMode) realCumAtRetire = cum
     if (age > state.retireAge && state.realMode && realCumAtRetire != null) {
       cum = realCumAtRetire

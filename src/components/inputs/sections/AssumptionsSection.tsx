@@ -14,9 +14,9 @@ export function AssumptionsSection() {
         <span className="sec-title">5. Assumptions</span>
         <span className="sec-caret">›</span>
       </summary>
-        <div className="sec-body">
-          <fieldset>
-            <legend className="sr-only">5. Assumptions</legend>
+      <div className="sec-body">
+        <fieldset>
+          <legend className="sr-only">5. Assumptions</legend>
           <div
             style={{
               display: 'flex',
@@ -32,10 +32,7 @@ export function AssumptionsSection() {
             <InfoBtn info={INFO.simulations} />
           </div>
           <InputRow label="Inflation" info={<InfoBtn info={INFO.inflation} />}>
-            <PctInput
-              value01={state.inflation}
-              onChange={(v) => state.setField('inflation', v)}
-            />
+            <PctInput value01={state.inflation} onChange={(v) => state.setField('inflation', v)} />
           </InputRow>
           <InputRow
             label={
@@ -51,14 +48,17 @@ export function AssumptionsSection() {
               onChange={(e) => state.setField('modelInflationVolatility', e.target.checked)}
             />
           </InputRow>
-          <InputRow label="Return during retirement" info={<InfoBtn info={INFO.retirementReturn} />}>
+          <InputRow
+            label="Return during retirement"
+            info={<InfoBtn info={INFO.retirementReturn} />}
+          >
             <PctInput
               value01={state.retirementReturn}
               onChange={(v) => state.setField('retirementReturn', v)}
             />
           </InputRow>
-          </fieldset>
-        </div>
+        </fieldset>
+      </div>
     </details>
   )
 }

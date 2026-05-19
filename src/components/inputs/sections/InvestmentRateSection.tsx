@@ -44,9 +44,9 @@ export function InvestmentRateSection({
         <span className="sec-title">2. Investment rate</span>
         <span className="sec-caret">›</span>
       </summary>
-        <div className="sec-body">
-          <fieldset>
-            <legend className="sr-only">2. Investment rate</legend>
+      <div className="sec-body">
+        <fieldset>
+          <legend className="sr-only">2. Investment rate</legend>
           <div className="sec-note">
             <span style={{ fontFamily: 'cursive', color: 'var(--ink-2)' }}>
               drag sliders — investment scales all pots together
@@ -64,12 +64,16 @@ export function InvestmentRateSection({
             <div className="rate-kpi rate-kpi-needs">
               <div className="rate-kpi-label">NECESSARY</div>
               <div className="rate-kpi-value num">{fmt.money(necessary, currency)}</div>
-              <div className="rate-kpi-pct num">{((necessary / net) * 100 || 0).toFixed(1)}% of net</div>
+              <div className="rate-kpi-pct num">
+                {((necessary / net) * 100 || 0).toFixed(1)}% of net
+              </div>
             </div>
             <div className="rate-kpi rate-kpi-spend">
               <div className="rate-kpi-label">DISCRETIONARY</div>
               <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
-              <div className="rate-kpi-pct num">{((discretionary / net) * 100 || 0).toFixed(1)}% of net</div>
+              <div className="rate-kpi-pct num">
+                {((discretionary / net) * 100 || 0).toFixed(1)}% of net
+              </div>
             </div>
           </div>
 
@@ -120,9 +124,7 @@ export function InvestmentRateSection({
                   parseFloat((e.target as HTMLInputElement).value) || 0,
                 )
               }
-              onChange={(e) =>
-                state.setField('necessaryExpenses', parseFloat(e.target.value) || 0)
-              }
+              onChange={(e) => state.setField('necessaryExpenses', parseFloat(e.target.value) || 0)}
               aria-label="Necessary monthly expenses"
             />
             <div className="rate-slider-axis" aria-hidden>
@@ -131,11 +133,12 @@ export function InvestmentRateSection({
               ))}
             </div>
             <div className="rate-slider-axis-caption">
-              % of net at each tick (slider is {currency.symbol}/mo; right end {fmt.money(maxExp, currency)})
+              % of net at each tick (slider is {currency.symbol}/mo; right end{' '}
+              {fmt.money(maxExp, currency)})
             </div>
           </div>
-          </fieldset>
-        </div>
+        </fieldset>
+      </div>
     </details>
   )
 }

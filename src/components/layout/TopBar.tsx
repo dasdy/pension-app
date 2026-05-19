@@ -1,13 +1,13 @@
-import { RealToggle } from "../inputs/RealToggle";
-import { COUNTRIES } from "../../lib/countries";
-import { useAppStore } from "../../store/useAppStore";
+import { RealToggle } from '../inputs/RealToggle'
+import { COUNTRIES } from '../../lib/countries'
+import { useAppStore } from '../../store/useAppStore'
 
 export function TopBar() {
-  const activeTab = useAppStore((s) => s.activeTab);
-  const setActiveTab = useAppStore((s) => s.setActiveTab);
-  const reset = useAppStore((s) => s.reset);
-  const countryId = useAppStore((s) => s.countryId);
-  const setCountry = useAppStore((s) => s.setCountry);
+  const activeTab = useAppStore((s) => s.activeTab)
+  const setActiveTab = useAppStore((s) => s.setActiveTab)
+  const reset = useAppStore((s) => s.reset)
+  const countryId = useAppStore((s) => s.countryId)
+  const setCountry = useAppStore((s) => s.setCountry)
 
   return (
     <header className="topbar">
@@ -22,13 +22,10 @@ export function TopBar() {
         </div>
         <div className="topbar-actions">
           <label className="country-picker" aria-label="Country">
-            <select
-              value={countryId}
-              onChange={(e) => setCountry(e.target.value)}
-            >
+            <select value={countryId} onChange={(e) => setCountry(e.target.value)}>
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.flag ? `${c.flag} ` : ""}
+                  {c.flag ? `${c.flag} ` : ''}
                   {c.name}
                 </option>
               ))}
@@ -43,37 +40,37 @@ export function TopBar() {
       <nav className="tab-bar" aria-label="Main views">
         <button
           type="button"
-          className={`tab ${activeTab === "dashboard" ? "active" : ""}`}
-          aria-current={activeTab === "dashboard" ? "page" : undefined}
-          onClick={() => setActiveTab("dashboard")}
+          className={`tab ${activeTab === 'dashboard' ? 'active' : ''}`}
+          aria-current={activeTab === 'dashboard' ? 'page' : undefined}
+          onClick={() => setActiveTab('dashboard')}
         >
           Dashboard
         </button>
         <button
           type="button"
-          className={`tab ${activeTab === "visuals" ? "active" : ""}`}
-          aria-current={activeTab === "visuals" ? "page" : undefined}
-          onClick={() => setActiveTab("visuals")}
+          className={`tab ${activeTab === 'visuals' ? 'active' : ''}`}
+          aria-current={activeTab === 'visuals' ? 'page' : undefined}
+          onClick={() => setActiveTab('visuals')}
         >
           Visuals
         </button>
         <button
           type="button"
-          className={`tab ${activeTab === "assumptions" ? "active" : ""}`}
-          aria-current={activeTab === "assumptions" ? "page" : undefined}
-          onClick={() => setActiveTab("assumptions")}
+          className={`tab ${activeTab === 'assumptions' ? 'active' : ''}`}
+          aria-current={activeTab === 'assumptions' ? 'page' : undefined}
+          onClick={() => setActiveTab('assumptions')}
         >
           Assumptions
         </button>
         <button
           type="button"
-          className={`tab ${activeTab === "faq" ? "active" : ""}`}
-          aria-current={activeTab === "faq" ? "page" : undefined}
-          onClick={() => setActiveTab("faq")}
+          className={`tab ${activeTab === 'faq' ? 'active' : ''}`}
+          aria-current={activeTab === 'faq' ? 'page' : undefined}
+          onClick={() => setActiveTab('faq')}
         >
           FAQ
         </button>
       </nav>
     </header>
-  );
+  )
 }

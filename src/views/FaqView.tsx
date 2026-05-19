@@ -22,9 +22,7 @@ export function FaqView() {
         </header>
 
         <section className="card card-pad-lg assumptions-section">
-          <h2 className="chart-card-title assumptions-section-title">
-            Is my data sent anywhere?
-          </h2>
+          <h2 className="chart-card-title assumptions-section-title">Is my data sent anywhere?</h2>
           <ul className="assumptions-list">
             <li>
               <strong>No.</strong> Everything you type — age, salary, contributions, product
@@ -39,9 +37,9 @@ export function FaqView() {
             <li>
               The site is served through <strong>Cloudflare</strong>, which may set a short-lived{' '}
               <code>__cf_bm</code> cookie. It is a bot-management cookie used to distinguish
-              automated traffic from real visitors and protect the site from abuse; it expires
-              after about 30 minutes of inactivity and does not identify you or track you across
-              other websites.
+              automated traffic from real visitors and protect the site from abuse; it expires after
+              about 30 minutes of inactivity and does not identify you or track you across other
+              websites.
             </li>
           </ul>
         </section>

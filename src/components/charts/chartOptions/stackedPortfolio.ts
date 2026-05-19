@@ -4,10 +4,7 @@ import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
 import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
-export function stackedPortfolioOption(
-  state: AppState,
-  picked: PickedSummary,
-): EChartsOption {
+export function stackedPortfolioOption(state: AppState, picked: PickedSummary): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const retire = state.retireAge

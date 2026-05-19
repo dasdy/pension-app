@@ -6,7 +6,11 @@ import type { AppState } from './types'
 
 export const CRISIS_PRESETS = {
   mild: { label: 'Mild recession', shocks: [-0.15], summary: 'one −15% year (1990-style)' },
-  severe: { label: 'Severe crisis', shocks: [-0.37, 0.25], summary: '2008-style: −37% then +25% rebound' },
+  severe: {
+    label: 'Severe crisis',
+    shocks: [-0.37, 0.25],
+    summary: '2008-style: −37% then +25% rebound',
+  },
   dotcom: {
     label: 'Dot-com / 3-yr slump',
     shocks: [-0.12, -0.21, -0.22],

@@ -9,8 +9,7 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
   const real = state.realMode
   const country = getCountry(state.countryId)
   const gross = real
-    ? summary.monthlyGrossNom /
-      cumulativeInflationFactor(state, country, summary.yearsToRetire)
+    ? summary.monthlyGrossNom / cumulativeInflationFactor(state, country, summary.yearsToRetire)
     : summary.monthlyGrossNom
   const net = real ? summary.afterTaxReal : summary.afterTaxNom
   const tax = Math.max(0, gross - net)
@@ -34,7 +33,12 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
           const sign = r.subtract ? '−' : r.add ? '+' : ''
           return (
             <div key={r.label} className="waterfall-row">
-              <div style={{ color: r.bold ? 'var(--ink)' : 'var(--ink-2)', fontWeight: r.bold ? 600 : 400 }}>
+              <div
+                style={{
+                  color: r.bold ? 'var(--ink)' : 'var(--ink-2)',
+                  fontWeight: r.bold ? 600 : 400,
+                }}
+              >
                 {r.label}
               </div>
               <div className="waterfall-bar-track">
@@ -62,7 +66,9 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
             flexWrap: 'wrap',
           }}
         >
-          <span>{real ? `in today's ${currency.symbol}` : `in future ${currency.symbol} at retirement`}</span>
+          <span>
+            {real ? `in today's ${currency.symbol}` : `in future ${currency.symbol} at retirement`}
+          </span>
           <span>{((statep / Math.max(total, 1)) * 100).toFixed(0)}% of income from the state</span>
         </div>
       </div>

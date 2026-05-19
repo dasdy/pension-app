@@ -85,8 +85,8 @@ export const hr: CountryProfile = {
         netSalary: netSalaryHrPausal,
         breakdownNote: (
           <>
-            <GlossaryLink term="pausalniPorez" /> ~8% · <GlossaryLink term="stylisedSs" /> ~€200/mo ·
-            revenue cap €40 000/yr
+            <GlossaryLink term="pausalniPorez" /> ~8% · <GlossaryLink term="stylisedSs" /> ~€200/mo
+            · revenue cap €40 000/yr
           </>
         ),
       },
@@ -109,20 +109,17 @@ export const hr: CountryProfile = {
       bonus: thirdPillarBonus,
       info: {
         title: 'Dobrovoljni mirovinski stup (3rd pillar)',
-        body:
-          'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
+        body: 'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
         link: 'https://hanfa.hr/',
         linkText: 'HANFA — financial supervision',
       },
       infoReturnRate: {
         title: '3rd pillar — expected return',
-        body:
-          'Conservative / balanced funds <strong>3–5%</strong>; dynamic <strong>5–7%</strong>. Fees are regulated and lower than insurance products.',
+        body: 'Conservative / balanced funds <strong>3–5%</strong>; dynamic <strong>5–7%</strong>. Fees are regulated and lower than insurance products.',
       },
       infoWithdrawTax: {
         title: '3rd pillar — withdrawal tax',
-        body:
-          'Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a personal-allowance threshold and taxed at the standard income rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.',
+        body: 'Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a personal-allowance threshold and taxed at the standard income rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.',
       },
     },
     {
@@ -137,13 +134,11 @@ export const hr: CountryProfile = {
       note: '12% + city surtax on gains <2yr; 0% after 2yr',
       info: {
         title: 'UCITS investment fund',
-        body:
-          'EU-passported investment fund offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ city surtax)</strong> applies if you sell within <strong>2 years</strong> of purchase. After 2 years gains are tax-free.',
+        body: 'EU-passported investment fund offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ city surtax)</strong> applies if you sell within <strong>2 years</strong> of purchase. After 2 years gains are tax-free.',
       },
       infoWithdrawTax: {
         title: 'UCITS fond — withdrawal tax',
-        body:
-          '<strong>12% (+ city surtax)</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Mirrors the equity-brokerage regime.',
+        body: '<strong>12% (+ city surtax)</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Mirrors the equity-brokerage regime.',
       },
     },
     brokerageProduct({
@@ -156,8 +151,7 @@ export const hr: CountryProfile = {
       note: '12% + city surtax on gains <2yr; 0% after 2yr',
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
-        body:
-          '<strong>12% (+ city surtax)</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Dividends taxed separately at 12% + surtax.',
+        body: '<strong>12% (+ city surtax)</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Dividends taxed separately at 12% + surtax.',
       },
     }),
     {
@@ -172,13 +166,11 @@ export const hr: CountryProfile = {
       note: 'Endowment life-insurance, fee-heavy',
       info: {
         title: 'Životno osiguranje (life insurance)',
-        body:
-          'Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the 3rd pillar or a UCITS fund.',
+        body: 'Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the 3rd pillar or a UCITS fund.',
       },
       infoReturnRate: {
         title: 'Životno osiguranje — expected return',
-        body:
-          'Guaranteed portion <strong>1.5–3%</strong>; total return including bonuses rarely exceeds <strong>3–4%</strong> after fees.',
+        body: 'Guaranteed portion <strong>1.5–3%</strong>; total return including bonuses rarely exceeds <strong>3–4%</strong> after fees.',
       },
     },
     bankDepositsProduct({
@@ -190,8 +182,7 @@ export const hr: CountryProfile = {
       note: '12% + city surtax on interest',
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body:
-          '<strong>12% (+ city surtax)</strong> on interest, withheld by the bank. Principal is never taxed.',
+        body: '<strong>12% (+ city surtax)</strong> on interest, withheld by the bank. Principal is never taxed.',
       },
     }),
     {
@@ -206,20 +197,17 @@ export const hr: CountryProfile = {
       note: '12% + city surtax on coupon',
       info: {
         title: 'Državne obveznice (Croatian government bonds)',
-        body:
-          'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
+        body: 'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
         link: 'https://www.mfin.gov.hr/',
         linkText: 'Ministry of Finance',
       },
       infoReturnRate: {
         title: 'Bonds — expected return',
-        body:
-          'Recent retail issuances paid <strong>3–4%</strong>. Yields track ECB policy and the HR–Bund spread.',
+        body: 'Recent retail issuances paid <strong>3–4%</strong>. Yields track ECB policy and the HR–Bund spread.',
       },
       infoWithdrawTax: {
         title: 'Bonds — withdrawal tax',
-        body:
-          '<strong>12% (+ city surtax)</strong> on coupon interest. Capital gains on secondary-market sales follow the 2-year rule.',
+        body: '<strong>12% (+ city surtax)</strong> on coupon interest. Capital gains on secondary-market sales follow the 2-year rule.',
       },
     },
   ],

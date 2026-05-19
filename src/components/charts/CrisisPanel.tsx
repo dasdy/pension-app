@@ -89,22 +89,22 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
             <li>
               {state.modelInflationVolatility && mc.inflationSigma > 0 ? (
                 <>
-                  Inflation follows an <GlossaryLink term="ar1">AR(1)</GlossaryLink> process around your{' '}
-                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (
+                  Inflation follows an <GlossaryLink term="ar1">AR(1)</GlossaryLink> process around
+                  your <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (
                   <GlossaryLink term="sigma">σ</GlossaryLink> ={' '}
                   <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence{' '}
                   <GlossaryLink term="rho">ρ</GlossaryLink> ={' '}
-                  <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path has
-                  its own price level. In “Real” mode bands are deflated by each path's own cumulative
-                  inflation, not a single deterministic deflator. Deterministic charts use a conservative
-                  rate (mean + 0.5σ) when volatility is enabled in Assumptions.
+                  <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path
+                  has its own price level. In “Real” mode bands are deflated by each path's own
+                  cumulative inflation, not a single deterministic deflator. Deterministic charts
+                  use a conservative rate (mean + 0.5σ) when volatility is enabled in Assumptions.
                 </>
               ) : (
                 <>
                   Inflation is fixed at your{' '}
-                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> assumption on every
-                  path (volatility off in Assumptions). In “Real” mode bands use that same cumulative
-                  deflator on all paths.
+                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> assumption on
+                  every path (volatility off in Assumptions). In “Real” mode bands use that same
+                  cumulative deflator on all paths.
                 </>
               )}
             </li>
@@ -125,13 +125,14 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
                   mean). Year 1{' '}
                   <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr;
                   mean-path final accumulation year{' '}
-                  <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>/yr.
+                  <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>
+                  /yr.
                 </>
               ) : (
                 <>
                   {' '}
-                  held at <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr (
-                  {fmt.moneyShort(mc.annualContrib / 12, currency)}/mo equivalent).
+                  held at <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>
+                  /yr ({fmt.moneyShort(mc.annualContrib / 12, currency)}/mo equivalent).
                 </>
               )}
             </li>

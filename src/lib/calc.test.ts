@@ -146,10 +146,10 @@ describe('calc', () => {
     const mid = acc[Math.floor(acc.length / 2)]!.annualInvested!
     expect(mid).toBeGreaterThan(first)
     const pickedRows = calc.pick(s, calc.summary(s)).series
-    const p0 =
-      pickedRows.find((pt) => pt.age === acc[0]!.age)!.annualInvested!
-    const pMid =
-      pickedRows.find((pt) => pt.age === acc[Math.floor(acc.length / 2)]!.age)!.annualInvested!
+    const p0 = pickedRows.find((pt) => pt.age === acc[0]!.age)!.annualInvested!
+    const pMid = pickedRows.find(
+      (pt) => pt.age === acc[Math.floor(acc.length / 2)]!.age,
+    )!.annualInvested!
     expect(pMid / p0).toBeCloseTo(1, 0)
   })
 
@@ -181,7 +181,9 @@ describe('calc', () => {
     const sum = calc.summary(s)
     expect(sum.portfolioNom).toBeGreaterThan(0)
     expect(Object.keys(sum.fvByProduct).sort()).toEqual(
-      getCountry('uk').products.map((p) => p.key).sort(),
+      getCountry('uk')
+        .products.map((p) => p.key)
+        .sort(),
     )
   })
 

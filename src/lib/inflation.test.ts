@@ -57,9 +57,6 @@ describe('inflation', () => {
     const country = getCountry('cz')
     const years = 25
     const rate = projectionInflationRate(s, country)
-    expect(cumulativeInflationFactor(s, country, years)).toBeCloseTo(
-      Math.pow(1 + rate, years),
-      8,
-    )
+    expect(cumulativeInflationFactor(s, country, years)).toBeCloseTo(Math.pow(1 + rate, years), 8)
   })
 })

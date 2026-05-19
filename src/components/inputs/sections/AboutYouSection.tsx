@@ -27,9 +27,9 @@ export function AboutYouSection() {
         <span className="sec-title">1. About you</span>
         <span className="sec-caret">›</span>
       </summary>
-        <div className="sec-body">
-          <fieldset>
-            <legend className="sr-only">1. About you</legend>
+      <div className="sec-body">
+        <fieldset>
+          <legend className="sr-only">1. About you</legend>
           <InputRow label="Current age" info={<InfoBtn info={INFO.lifeExp} />}>
             <NumInput
               value={state.currentAge}
@@ -117,7 +117,10 @@ export function AboutYouSection() {
               </div>
             )}
           </div>
-          <InputRow label="Grow contributions with inflation" info={<InfoBtn info={INFO.scaleContributions} />}>
+          <InputRow
+            label="Grow contributions with inflation"
+            info={<InfoBtn info={INFO.scaleContributions} />}
+          >
             <input
               type="checkbox"
               checked={state.scaleContributionsWithInflation}
@@ -134,8 +137,8 @@ export function AboutYouSection() {
               onChange={(e) => state.setField('scaleSalaryWithInflation', e.target.checked)}
             />
           </InputRow>
-          </fieldset>
-        </div>
+        </fieldset>
+      </div>
     </details>
   )
 }

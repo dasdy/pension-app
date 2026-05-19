@@ -74,7 +74,9 @@ export function VisualsView() {
           }}
         >
           <header style={{ marginBottom: 12 }}>
-            <p className="kpi-label" style={{ margin: 0 }}>Different ways to look at the same plan</p>
+            <p className="kpi-label" style={{ margin: 0 }}>
+              Different ways to look at the same plan
+            </p>
             <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>
               Eleven views, one plan.
             </h1>
@@ -96,13 +98,13 @@ export function VisualsView() {
             <strong style={{ color: 'var(--ink-2)' }}>What you'll find below</strong>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>The shape of your life</strong> — a roadmap of
-                the accumulation and drawdown phases on a single timeline.
+                <strong style={{ color: 'var(--ink)' }}>The shape of your life</strong> — a roadmap
+                of the accumulation and drawdown phases on a single timeline.
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Composition</strong> — two pies (where today's
-                contributions go vs. what each product is worth at retirement) and a Sankey that
-                follows {currency.symbol} from salary through products to retirement income.
+                <strong style={{ color: 'var(--ink)' }}>Composition</strong> — two pies (where
+                today's contributions go vs. what each product is worth at retirement) and a Sankey
+                that follows {currency.symbol} from salary through products to retirement income.
               </li>
               <li>
                 <strong style={{ color: 'var(--ink)' }}>Accumulation</strong> — a stacked portfolio
@@ -131,9 +133,9 @@ export function VisualsView() {
                   return until retirement; optional crisis years use fixed shocks instead.
                 </li>
                 <li>
-                  <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one lever
-                  per row with everything else at baseline, and can contrast your inflation-linked
-                  contribution vs salary assumptions where relevant.
+                  <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one
+                  lever per row with everything else at baseline, and can contrast your
+                  inflation-linked contribution vs salary assumptions where relevant.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--ink)' }}>Other charts</strong> are deterministic:
@@ -142,8 +144,17 @@ export function VisualsView() {
               </ul>
             </div>
           </div>
-          <div style={{ fontSize: 18, fontWeight: 700, fontFamily: 'Caveat, cursive', color: 'var(--ink)' }}>
-            {appState.realMode ? `shown in today's ${currency.symbol} →` : `shown in future ${currency.symbol} →`}
+          <div
+            style={{
+              fontSize: 18,
+              fontWeight: 700,
+              fontFamily: 'Caveat, cursive',
+              color: 'var(--ink)',
+            }}
+          >
+            {appState.realMode
+              ? `shown in today's ${currency.symbol} →`
+              : `shown in future ${currency.symbol} →`}
           </div>
         </section>
 
@@ -193,7 +204,11 @@ export function VisualsView() {
           title="How much of your retirement pot is just growth?"
           subtitle="Contributions sit at the bottom; everything above is compound interest doing its job."
         >
-          <EChart option={compoundWedgeOption(appState, picked)} height={340} ariaLabel="Compound wedge" />
+          <EChart
+            option={compoundWedgeOption(appState, picked)}
+            height={340}
+            ariaLabel="Compound wedge"
+          />
         </ChartCard>
 
         <ChartCard
@@ -225,11 +240,21 @@ export function VisualsView() {
                   : `Replacement rate: retirement income vs flat nominal salary (net unchanged in nominal ${currency.symbol}).`
             }
           >
-            <EChart option={replacementGaugeOption(ratio)} height={220} ariaLabel="Replacement gauge" />
+            <EChart
+              option={replacementGaugeOption(ratio)}
+              height={220}
+              ariaLabel="Replacement gauge"
+            />
             <div className="gauge-verdict">
               <span
                 className={`pill ${
-                  ratio < 0.4 ? 'pill-bad' : ratio < 0.65 ? 'pill-warn' : ratio < 0.85 ? 'pill-good' : 'pill-info'
+                  ratio < 0.4
+                    ? 'pill-bad'
+                    : ratio < 0.65
+                      ? 'pill-warn'
+                      : ratio < 0.85
+                        ? 'pill-good'
+                        : 'pill-info'
                 }`}
               >
                 {ratio < 0.4
@@ -328,8 +353,8 @@ export function VisualsView() {
         </ChartCard>
 
         <div className="note-callout">
-          The tornado chart is the most useful view when deciding which input to tweak first — it holds
-          everything else steady.
+          The tornado chart is the most useful view when deciding which input to tweak first — it
+          holds everything else steady.
         </div>
       </main>
     </div>

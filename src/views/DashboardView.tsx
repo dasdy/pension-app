@@ -15,9 +15,7 @@ export function DashboardView() {
   const country = getCountry(state.countryId)
   const currency = country.currency
 
-  const ttl = state.realMode
-    ? summary.afterTaxReal + summary.stateReal
-    : summary.totalMonthlyNom
+  const ttl = state.realMode ? summary.afterTaxReal + summary.stateReal : summary.totalMonthlyNom
   const fromInv = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
   const fromState = state.realMode ? summary.stateReal : summary.stateNom
   const portfolio = picked.portfolio
@@ -44,11 +42,16 @@ export function DashboardView() {
           }}
         >
           <header style={{ marginBottom: 16 }}>
-            <h1 className="kpi-label" style={{ fontSize: 'inherit', fontWeight: 'inherit', margin: 0 }}>
+            <h1
+              className="kpi-label"
+              style={{ fontSize: 'inherit', fontWeight: 'inherit', margin: 0 }}
+            >
               Your projected retirement income
             </h1>
             <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
-              {state.realMode ? `in today's ${currency.symbol}` : `at retirement, future ${currency.symbol}`}
+              {state.realMode
+                ? `in today's ${currency.symbol}`
+                : `at retirement, future ${currency.symbol}`}
             </p>
           </header>
           <dl
@@ -61,23 +64,39 @@ export function DashboardView() {
           >
             <div>
               <dt className="kpi-label">Total / month</dt>
-              <dd className="kpi-value big" style={{ margin: 0 }}>{fmt.money(ttl, currency)}</dd>
-              <dd className="kpi-sub" style={{ margin: 0 }}>after tax + state pension</dd>
+              <dd className="kpi-value big" style={{ margin: 0 }}>
+                {fmt.money(ttl, currency)}
+              </dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>
+                after tax + state pension
+              </dd>
             </div>
             <div>
               <dt className="kpi-label">From investments</dt>
-              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.money(fromInv, currency)}</dd>
-              <dd className="kpi-sub" style={{ margin: 0 }}>{((fromInv / ttl) * 100 || 0).toFixed(0)}% of total</dd>
+              <dd className="kpi-value" style={{ margin: 0 }}>
+                {fmt.money(fromInv, currency)}
+              </dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>
+                {((fromInv / ttl) * 100 || 0).toFixed(0)}% of total
+              </dd>
             </div>
             <div>
               <dt className="kpi-label">From state pension</dt>
-              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.money(fromState, currency)}</dd>
-              <dd className="kpi-sub" style={{ margin: 0 }}>{((fromState / ttl) * 100 || 0).toFixed(0)}% of total</dd>
+              <dd className="kpi-value" style={{ margin: 0 }}>
+                {fmt.money(fromState, currency)}
+              </dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>
+                {((fromState / ttl) * 100 || 0).toFixed(0)}% of total
+              </dd>
             </div>
             <div>
               <dt className="kpi-label">Portfolio at retirement</dt>
-              <dd className="kpi-value" style={{ margin: 0 }}>{fmt.moneyShort(portfolio, currency)}</dd>
-              <dd className="kpi-sub" style={{ margin: 0 }}>over {summary.yearsInRetirement} retirement years</dd>
+              <dd className="kpi-value" style={{ margin: 0 }}>
+                {fmt.moneyShort(portfolio, currency)}
+              </dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>
+                over {summary.yearsInRetirement} retirement years
+              </dd>
             </div>
           </dl>
         </section>
@@ -118,7 +137,10 @@ export function DashboardView() {
           })}
         </ChartCard>
 
-        <ChartCard title="Compare products" subtitle="edit monthly amounts — best efficiency highlighted">
+        <ChartCard
+          title="Compare products"
+          subtitle="edit monthly amounts — best efficiency highlighted"
+        >
           <div className="compare-grid">
             {country.products.map((p) => {
               const isBest = p.key === bestKey
@@ -133,7 +155,10 @@ export function DashboardView() {
                   <div className="compare-card-body">
                     {isBest && <div className="compare-badge">best value</div>}
                     <label style={{ fontSize: 11, color: 'var(--muted)' }}>Monthly</label>
-                    <div className="num-wrap" style={{ width: '100%', marginTop: 4, marginBottom: 8 }}>
+                    <div
+                      className="num-wrap"
+                      style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
+                    >
                       <input
                         type="number"
                         value={m}
@@ -166,20 +191,26 @@ export function DashboardView() {
               <tr>
                 <th scope="col">Age</th>
                 <th scope="col">Phase</th>
-                <th scope="col" style={{ textAlign: 'right' }}>Annual invest.</th>
-                <th scope="col" style={{ textAlign: 'right' }}>Avg mo. invest</th>
-                <th scope="col" style={{ textAlign: 'right' }}>Gross salary</th>
-                <th scope="col" style={{ textAlign: 'right' }}>Portfolio</th>
-                <th scope="col" style={{ textAlign: 'right' }}>Annual draw</th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  Annual invest.
+                </th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  Avg mo. invest
+                </th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  Gross salary
+                </th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  Portfolio
+                </th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  Annual draw
+                </th>
               </tr>
             </thead>
             <tbody>
               {picked.series.map((pt) => {
-                if (
-                  pt.age % 5 !== 0 &&
-                  pt.age !== state.retireAge &&
-                  pt.age !== state.lifeExp
-                )
+                if (pt.age % 5 !== 0 && pt.age !== state.retireAge && pt.age !== state.lifeExp)
                   return null
                 const isRet = pt.age >= state.retireAge
                 const draw =
@@ -187,17 +218,12 @@ export function DashboardView() {
                   fmt.moneyShort(
                     (summary.monthlyGrossNom * 12) /
                       (state.realMode
-                        ? cumulativeInflationFactor(
-                            state,
-                            country,
-                            pt.age - state.currentAge,
-                          )
+                        ? cumulativeInflationFactor(state, country, pt.age - state.currentAge)
                         : 1),
                     currency,
                   )
                 const investAnnual = pt.annualInvested
-                const investAvgMo =
-                  investAnnual != null ? investAnnual / 12 : undefined
+                const investAvgMo = investAnnual != null ? investAnnual / 12 : undefined
                 return (
                   <tr key={pt.age}>
                     <td className="num">{pt.age}</td>
@@ -207,13 +233,17 @@ export function DashboardView() {
                       </span>
                     </td>
                     <td className="num num-col">
-                      {!isRet && investAnnual != null ? fmt.moneyShort(investAnnual, currency) : '—'}
+                      {!isRet && investAnnual != null
+                        ? fmt.moneyShort(investAnnual, currency)
+                        : '—'}
                     </td>
                     <td className="num num-col">
                       {!isRet && investAvgMo != null ? fmt.moneyShort(investAvgMo, currency) : '—'}
                     </td>
                     <td className="num num-col">
-                      {!isRet && pt.salaryGrossMonthly != null ? fmt.moneyShort(pt.salaryGrossMonthly, currency) : '—'}
+                      {!isRet && pt.salaryGrossMonthly != null
+                        ? fmt.moneyShort(pt.salaryGrossMonthly, currency)
+                        : '—'}
                     </td>
                     <td className="num num-col">{fmt.moneyShort(pt.total, currency)}</td>
                     <td className="num num-col">{draw || '—'}</td>

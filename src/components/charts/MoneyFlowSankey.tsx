@@ -111,14 +111,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
       leftMidPaths.push(
         <path
           key={`${p.key}-sal`}
-          d={flowPath(
-            colSalaryX + nodeWidth,
-            salaryCursor,
-            fromH,
-            colProductsX,
-            mid.y,
-            salPortion,
-          )}
+          d={flowPath(colSalaryX + nodeWidth, salaryCursor, fromH, colProductsX, mid.y, salPortion)}
           fill={p.accent}
           fillOpacity={0.22}
           stroke={p.accent}
@@ -379,14 +372,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         return (
           <path
             key={`flow-mr-${p.key}`}
-            d={flowPath(
-              colProductsX + nodeWidth,
-              mid.y,
-              mid.h,
-              colIncomeX,
-              right.y,
-              right.h,
-            )}
+            d={flowPath(colProductsX + nodeWidth, mid.y, mid.h, colIncomeX, right.y, right.h)}
             fill={p.accent}
             fillOpacity={0.22}
             stroke={p.accent}

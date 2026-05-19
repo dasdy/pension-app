@@ -19,9 +19,9 @@ export function StatePensionSection() {
         <span className="sec-title">4. State pension</span>
         <span className="sec-caret">›</span>
       </summary>
-        <div className="sec-body">
-          <fieldset>
-            <legend className="sr-only">4. State pension</legend>
+      <div className="sec-body">
+        <fieldset>
+          <legend className="sr-only">4. State pension</legend>
           <InputRow
             label={`Estimated monthly ${country.statePensionLabel}`}
             hint="in today's money"
@@ -35,8 +35,8 @@ export function StatePensionSection() {
               suffix={currency.symbol}
             />
           </InputRow>
-          </fieldset>
-        </div>
+        </fieldset>
+      </div>
     </details>
   )
 }

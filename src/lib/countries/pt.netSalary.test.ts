@@ -30,13 +30,7 @@ describe('PT IRS-Jovem modes', () => {
 
   it('exposes 4 IRS-Jovem relief tiers alongside the simplificado mode', () => {
     const keys = pt.contractor!.modes.map((m) => m.key)
-    expect(keys).toEqual([
-      'simplificado',
-      'jovem-y1',
-      'jovem-y2-4',
-      'jovem-y5-7',
-      'jovem-y8-10',
-    ])
+    expect(keys).toEqual(['simplificado', 'jovem-y1', 'jovem-y2-4', 'jovem-y5-7', 'jovem-y8-10'])
   })
 
   it('100% relief eliminates IRS on labour income under the cap', () => {

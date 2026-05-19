@@ -197,15 +197,13 @@ export const pl: CountryProfile = {
       bonus: ppkBonus,
       info: {
         title: 'PPK — Pracownicze Plany Kapitałowe',
-        body:
-          'Workplace capital plan, auto-enrolled. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.',
+        body: 'Workplace capital plan, auto-enrolled. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.',
         link: 'https://www.mojeppk.pl/',
         linkText: 'MojePPK',
       },
       infoWithdrawTax: {
         title: 'PPK — withdrawal tax',
-        body:
-          '<strong>0%</strong> on qualifying withdrawals after age 60 (25% lump sum + 75% paid out over ≥120 monthly instalments). Earlier withdrawals lose the state bonus and pay 19% Belka on gains.',
+        body: '<strong>0%</strong> on qualifying withdrawals after age 60 (25% lump sum + 75% paid out over ≥120 monthly instalments). Earlier withdrawals lose the state bonus and pay 19% Belka on gains.',
       },
     },
     {
@@ -220,13 +218,11 @@ export const pl: CountryProfile = {
       note: 'Tax-free at 60 if held 5+ years; 23 472 zł/yr (2024)',
       info: {
         title: 'IKE — Indywidualne Konto Emerytalne',
-        body:
-          'Individual retirement account. Contributions <strong>not deductible</strong>, but qualifying withdrawals are <strong>completely free of Belka (capital-gains) tax</strong>. 2024 limit <strong>23 472 PLN/yr</strong> (3× average wage forecast). To qualify: age 60+ (or 55+ if retired) <strong>and</strong> contributed in at least 5 calendar years.',
+        body: 'Individual retirement account. Contributions <strong>not deductible</strong>, but qualifying withdrawals are <strong>completely free of Belka (capital-gains) tax</strong>. 2024 limit <strong>23 472 PLN/yr</strong> (3× average wage forecast). To qualify: age 60+ (or 55+ if retired) <strong>and</strong> contributed in at least 5 calendar years.',
       },
       infoWithdrawTax: {
         title: 'IKE — withdrawal tax',
-        body:
-          '<strong>0%</strong> on qualifying withdrawals. Early withdrawals taxed at the standard 19% Belka on gains.',
+        body: '<strong>0%</strong> on qualifying withdrawals. Early withdrawals taxed at the standard 19% Belka on gains.',
       },
     },
     {
@@ -241,13 +237,11 @@ export const pl: CountryProfile = {
       note: 'PIT-deductible; 9 388.80 zł/yr (2024); 10% flat at 65',
       info: {
         title: 'IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego',
-        body:
-          `Individual pension-protection account. Contributions are <strong>deductible from ${gl('pit')} taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% ${gl('pit')}</strong> — much lower than the marginal rate at retirement.`,
+        body: `Individual pension-protection account. Contributions are <strong>deductible from ${gl('pit')} taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% ${gl('pit')}</strong> — much lower than the marginal rate at retirement.`,
       },
       infoWithdrawTax: {
         title: 'IKZE — withdrawal tax',
-        body:
-          `<strong>10% flat ${gl('pit')}</strong> on the gross withdrawal at age 65+. No Belka tax on gains.`,
+        body: `<strong>10% flat ${gl('pit')}</strong> on the gross withdrawal at age 65+. No Belka tax on gains.`,
       },
     },
     {
@@ -262,18 +256,15 @@ export const pl: CountryProfile = {
       note: '19% Belka on realised gains',
       info: {
         title: 'Brokerage (akcje / ETF)',
-        body:
-          `Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% (Belka tax)</strong>, reported annually on ${gl('pit')}-38. No contribution ${gl('cap')}, no withdrawal age.`,
+        body: `Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% (Belka tax)</strong>, reported annually on ${gl('pit')}-38. No contribution ${gl('cap')}, no withdrawal age.`,
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',
-        body:
-          'Global equity index funds historically deliver <strong>6–9% nominal</strong> (~4–6% real) in PLN over the long run. WIG (Polish equities) carries higher volatility than developed markets.',
+        body: 'Global equity index funds historically deliver <strong>6–9% nominal</strong> (~4–6% real) in PLN over the long run. WIG (Polish equities) carries higher volatility than developed markets.',
       },
       infoWithdrawTax: {
         title: 'Brokerage — Belka tax',
-        body:
-          '<strong>19%</strong> on realised capital gains and dividends. Losses can offset gains within the same year and carry forward for 5 years. No tax-loss harvesting wrappers — keep contemporaneous records.',
+        body: '<strong>19%</strong> on realised capital gains and dividends. Losses can offset gains within the same year and carry forward for 5 years. No tax-loss harvesting wrappers — keep contemporaneous records.',
       },
     },
     {
@@ -288,18 +279,15 @@ export const pl: CountryProfile = {
       note: '19% Belka on interest',
       info: {
         title: 'Lokaty bankowe (bank deposits)',
-        body:
-          'Savings accounts and term deposits at a Polish bank, covered by the <strong>Bankowy Fundusz Gwarancyjny</strong> up to €100 000 per institution. Easy access and capital-safe. Interest withheld at source by the bank.',
+        body: 'Savings accounts and term deposits at a Polish bank, covered by the <strong>Bankowy Fundusz Gwarancyjny</strong> up to €100 000 per institution. Easy access and capital-safe. Interest withheld at source by the bank.',
       },
       infoReturnRate: {
         title: 'Lokaty — expected return',
-        body:
-          'Polish deposit rates track the NBP reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons.',
+        body: 'Polish deposit rates track the NBP reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons.',
       },
       infoWithdrawTax: {
         title: 'Lokaty — Belka tax',
-        body:
-          '<strong>19%</strong> on interest, withheld automatically by the bank. Principal is never taxed.',
+        body: '<strong>19%</strong> on interest, withheld automatically by the bank. Principal is never taxed.',
       },
     },
     {
@@ -314,20 +302,17 @@ export const pl: CountryProfile = {
       note: 'Retail treasuries: TOS, ROR, COI, EDO, ROS, ROD',
       info: {
         title: 'Obligacje skarbowe (Polish retail treasuries)',
-        body:
-          'State-issued retail bonds sold via PKO BP and Bank Pekao. Popular series: <strong>3M (TOS)</strong>, <strong>1Y (ROR)</strong>, <strong>4Y inflation-indexed (COI)</strong>, <strong>10Y inflation-indexed (EDO)</strong>, plus 6Y/12Y "family" bonds (ROS/ROD) for 800+ programme recipients. Inflation-indexed series offer real-rate protection over multi-year horizons.',
+        body: 'State-issued retail bonds sold via PKO BP and Bank Pekao. Popular series: <strong>3M (TOS)</strong>, <strong>1Y (ROR)</strong>, <strong>4Y inflation-indexed (COI)</strong>, <strong>10Y inflation-indexed (EDO)</strong>, plus 6Y/12Y "family" bonds (ROS/ROD) for 800+ programme recipients. Inflation-indexed series offer real-rate protection over multi-year horizons.',
         link: 'https://www.obligacjeskarbowe.pl/',
         linkText: 'obligacjeskarbowe.pl',
       },
       infoReturnRate: {
         title: 'Obligacje — expected return',
-        body:
-          'Recent issuances: TOS <strong>~3%</strong>, ROR <strong>~4.5%</strong>, COI/EDO inflation + <strong>1.0–2.0%</strong> margin. Inflation-indexed bonds beat short-term deposits during high-inflation periods.',
+        body: 'Recent issuances: TOS <strong>~3%</strong>, ROR <strong>~4.5%</strong>, COI/EDO inflation + <strong>1.0–2.0%</strong> margin. Inflation-indexed bonds beat short-term deposits during high-inflation periods.',
       },
       infoWithdrawTax: {
         title: 'Obligacje — Belka tax',
-        body:
-          '<strong>19%</strong> on coupon interest, withheld at payment. Can be held inside an <strong>IKE/IKZE</strong> wrapper to avoid Belka entirely.',
+        body: '<strong>19%</strong> on coupon interest, withheld at payment. Can be held inside an <strong>IKE/IKZE</strong> wrapper to avoid Belka entirely.',
       },
     },
   ],

@@ -127,18 +127,15 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on realised gains',
       info: {
         title: 'Stocks / foreign brokerage',
-        body:
-          `Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% ${gl('pit')} + 5% military tax = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default.`,
+        body: `Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% ${gl('pit')} + 5% military tax = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default.`,
       },
       infoReturnRate: {
         title: 'Stocks — expected annual return',
-        body:
-          `In <strong>${gl('fx', 'FX')}-adjusted</strong> mode, enter the expected return on the foreign asset (e.g. <strong>6–9% nominal</strong> for global equities in USD) and UAH/USD drift (linked to your inflation assumption by default). The app derives the effective nominal return in <strong>₴</strong>: (1 + asset) × (1 + ${gl('fx')}) − 1. Switch to <strong>simple</strong> mode to enter one blended ₴ rate directly.`,
+        body: `In <strong>${gl('fx', 'FX')}-adjusted</strong> mode, enter the expected return on the foreign asset (e.g. <strong>6–9% nominal</strong> for global equities in USD) and UAH/USD drift (linked to your inflation assumption by default). The app derives the effective nominal return in <strong>₴</strong>: (1 + asset) × (1 + ${gl('fx')}) − 1. Switch to <strong>simple</strong> mode to enter one blended ₴ rate directly.`,
       },
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
-        body:
-          `<strong>23%</strong> on realised gains and dividends (18% ${gl('pit')} + 5% military tax), declared annually. No equivalent of the Czech 3-year holding exemption.`,
+        body: `<strong>23%</strong> on realised gains and dividends (18% ${gl('pit')} + 5% military tax), declared annually. No equivalent of the Czech 3-year holding exemption.`,
       },
     },
     {
@@ -153,20 +150,17 @@ export const ua: CountryProfile = {
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
-        body:
-          `Voluntary private pension scheme regulated by the National Bank of Ukraine. Personal contributions qualify for a <strong>tax social benefit (ПСП)</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus military tax.`,
+        body: `Voluntary private pension scheme regulated by the National Bank of Ukraine. Personal contributions qualify for a <strong>tax social benefit (ПСП)</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus military tax.`,
         link: 'https://www.nssmc.gov.ua/',
         linkText: 'NSSMC: private pensions',
       },
       infoReturnRate: {
         title: 'НПФ — expected annual return',
-        body:
-          'Conservative or balanced NPF funds typically target <strong>4–8% nominal</strong>. Funds invest mostly in domestic government bonds and bank deposits, so returns track UAH interest rates.',
+        body: 'Conservative or balanced NPF funds typically target <strong>4–8% nominal</strong>. Funds invest mostly in domestic government bonds and bank deposits, so returns track UAH interest rates.',
       },
       infoWithdrawTax: {
         title: 'НПФ — withdrawal tax',
-        body:
-          `At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% ${gl('pit')}</strong> plus <strong>5% military tax</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%.`,
+        body: `At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% ${gl('pit')}</strong> plus <strong>5% military tax</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%.`,
       },
     },
     {
@@ -181,20 +175,17 @@ export const ua: CountryProfile = {
       note: 'Coupon exempt from PIT, only 5% military tax',
       info: {
         title: 'ОВДП — облігації внутрішньої державної позики',
-        body:
-          `Domestic government bonds issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% military tax</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
+        body: `Domestic government bonds issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% military tax</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
         link: 'https://mof.gov.ua/en',
         linkText: 'Ministry of Finance',
       },
       infoReturnRate: {
         title: 'ОВДП — expected annual return',
-        body:
-          'UAH OVDP yields move with the NBU policy rate — recently <strong>13–18%</strong> nominal. Foreign-currency OVDP yield <strong>3–5%</strong> in USD/EUR. Nominal hryvnia returns are high but largely offset by inflation over long horizons.',
+        body: 'UAH OVDP yields move with the NBU policy rate — recently <strong>13–18%</strong> nominal. Foreign-currency OVDP yield <strong>3–5%</strong> in USD/EUR. Nominal hryvnia returns are high but largely offset by inflation over long horizons.',
       },
       infoWithdrawTax: {
         title: 'ОВДП — withdrawal tax',
-        body:
-          `<strong>0% ${gl('pit')}</strong> on the coupon; only <strong>5% military tax</strong> applies. Capital gains from secondary-market sales are taxed at the standard 23%.`,
+        body: `<strong>0% ${gl('pit')}</strong> on the coupon; only <strong>5% military tax</strong> applies. Capital gains from secondary-market sales are taxed at the standard 23%.`,
       },
     },
     {
@@ -209,13 +200,11 @@ export const ua: CountryProfile = {
       note: 'Premiums deductible up to a salary-based cap',
       info: {
         title: 'Накопичувальне страхування життя (НСЖ)',
-        body:
-          `Endowment-style life insurance with a savings component. Premiums qualify for the same <strong>tax social benefit</strong> as NPF contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with NPF.`,
+        body: `Endowment-style life insurance with a savings component. Premiums qualify for the same <strong>tax social benefit</strong> as NPF contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with NPF.`,
       },
       infoReturnRate: {
         title: 'НСЖ — expected return',
-        body:
-          'Guaranteed portion typically <strong>3–4%</strong>; total return including bonuses rarely exceeds <strong>5–6%</strong> after fees. Often quoted on premiums net of commissions — read the contract carefully.',
+        body: 'Guaranteed portion typically <strong>3–4%</strong>; total return including bonuses rarely exceeds <strong>5–6%</strong> after fees. Often quoted on premiums net of commissions — read the contract carefully.',
       },
     },
     {
@@ -230,20 +219,17 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on interest',
       info: {
         title: 'Bank deposits',
-        body:
-          `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% military tax), withheld automatically by the bank.`,
+        body: `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% military tax), withheld automatically by the bank.`,
         link: 'https://www.fg.gov.ua/',
         linkText: 'DGF: deposit guarantee',
       },
       infoReturnRate: {
         title: 'Bank deposits — expected return',
-        body:
-          'UAH deposit rates follow the NBU policy rate: <strong>10–17%</strong> nominal in recent years. USD/EUR deposits at Ukrainian banks pay <strong>0.5–3%</strong>. Real returns are typically negative once inflation is taken into account.',
+        body: 'UAH deposit rates follow the NBU policy rate: <strong>10–17%</strong> nominal in recent years. USD/EUR deposits at Ukrainian banks pay <strong>0.5–3%</strong>. Real returns are typically negative once inflation is taken into account.',
       },
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body:
-          `<strong>23%</strong> on interest (18% ${gl('pit')} + 5% military tax), withheld by the bank. The principal is never taxed.`,
+        body: `<strong>23%</strong> on interest (18% ${gl('pit')} + 5% military tax), withheld by the bank. The principal is never taxed.`,
       },
     },
     {
@@ -258,18 +244,15 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on gains (proposed regime)',
       info: {
         title: 'Cryptocurrency',
-        body:
-          `Crypto holdings are widely used in Ukraine for cross-border savings. The 2022 "On Virtual Assets" law set the legal framework but the tax regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% military tax = 23%</strong>. Treat numbers here as a placeholder; verify before relying on them.`,
+        body: `Crypto holdings are widely used in Ukraine for cross-border savings. The 2022 "On Virtual Assets" law set the legal framework but the tax regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% military tax = 23%</strong>. Treat numbers here as a placeholder; verify before relying on them.`,
       },
       infoReturnRate: {
         title: 'Crypto — expected return',
-        body:
-          'No meaningful long-run "expected return" — historical realised returns have been very high but with drawdowns of 70–80%. Size positions for total loss.',
+        body: 'No meaningful long-run "expected return" — historical realised returns have been very high but with drawdowns of 70–80%. Size positions for total loss.',
       },
       infoWithdrawTax: {
         title: 'Crypto — withdrawal tax',
-        body:
-          'Most likely <strong>23%</strong> on realised gains once the regime is finalised. Until then, declared as ordinary "other income".',
+        body: 'Most likely <strong>23%</strong> on realised gains once the regime is finalised. Until then, declared as ordinary "other income".',
       },
     },
   ],

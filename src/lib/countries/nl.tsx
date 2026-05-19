@@ -42,7 +42,7 @@ const NL_AK_KNOT_2 = 26_288 // +30.030% ramp
 const NL_AK_KNOT_3 = 43_071 // +2.258% ramp to peak
 const NL_AK_TAPER_END = 129_078 // taper to zero
 const NL_AK_RAMP_1 = 0.08053
-const NL_AK_RAMP_2 = 0.30030
+const NL_AK_RAMP_2 = 0.3003
 const NL_AK_RAMP_3 = 0.02258
 const NL_AK_TAPER = 0.0651
 const NL_AK_VALUE_1 = NL_AK_KNOT_1 * NL_AK_RAMP_1
@@ -122,8 +122,8 @@ export const nl: CountryProfile = {
   payrollBreakdownNote: (
     <>
       <GlossaryLink term="ib" /> + <GlossaryLink term="ni" /> bundled 35.82% / 37.48% / 49.5% ·{' '}
-      <GlossaryLink term="heffingskorting" /> (max €280/mo) +{' '}
-      <GlossaryLink term="arbeidskorting" /> (max €467/mo, both phase out)
+      <GlossaryLink term="heffingskorting" /> (max €280/mo) + <GlossaryLink term="arbeidskorting" />{' '}
+      (max €467/mo, both phase out)
     </>
   ),
   contractor: {
@@ -160,13 +160,11 @@ export const nl: CountryProfile = {
       bonus: workplaceMatchNl,
       info: {
         title: 'Workplace pension (pensioenfonds, 2nd pillar)',
-        body:
-          'Mandatory or sector-collective pension scheme run by your employer. Contributions split between employee and employer; the employer share is the headline benefit. Payouts are taxed as income at retirement. Modelled here as a <strong>1:1 employer match capped at €250/mo</strong> for illustration — your real scheme may pay much more.',
+        body: 'Mandatory or sector-collective pension scheme run by your employer. Contributions split between employee and employer; the employer share is the headline benefit. Payouts are taxed as income at retirement. Modelled here as a <strong>1:1 employer match capped at €250/mo</strong> for illustration — your real scheme may pay much more.',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
-        body:
-          'Payouts taxed as income, but pensioners drop into a lower-rate bracket (AOW recipients skip the AOW-premium component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement.',
+        body: 'Payouts taxed as income, but pensioners drop into a lower-rate bracket (AOW recipients skip the AOW-premium component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement.',
       },
     },
     {
@@ -181,15 +179,13 @@ export const nl: CountryProfile = {
       note: 'Deductible up to your jaarruimte',
       info: {
         title: 'Lijfrente (private annuity / 3rd pillar)',
-        body:
-          'Private retirement annuity used to top up the AOW and any workplace pension. Premiums are deductible up to your <strong>jaarruimte</strong> (a salary-based annual cap, ~13.3% of qualifying income minus existing pension build-up). Locked until retirement age and paid out as an annuity that is taxed as income.',
+        body: 'Private retirement annuity used to top up the AOW and any workplace pension. Premiums are deductible up to your <strong>jaarruimte</strong> (a salary-based annual cap, ~13.3% of qualifying income minus existing pension build-up). Locked until retirement age and paid out as an annuity that is taxed as income.',
         link: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/aftrek-en-kortingen/content/lijfrente',
         linkText: 'Belastingdienst: lijfrente',
       },
       infoWithdrawTax: {
         title: 'Lijfrente — withdrawal tax',
-        body:
-          'Annuity payouts taxed as income at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension.',
+        body: 'Annuity payouts taxed as income at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension.',
       },
     },
     brokerageProduct({
@@ -201,15 +197,13 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return (~36%)',
       info: {
         title: 'Brokerage (Box 3)',
-        body:
-          'Self-directed ETF / stock portfolio. Held in <strong>Box 3</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> on your assets above the heffingsvrij vermogen (~€57 000 single). The "werkelijk rendement" reform may replace this with actual-gain taxation from 2027.',
+        body: 'Self-directed ETF / stock portfolio. Held in <strong>Box 3</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> on your assets above the heffingsvrij vermogen (~€57 000 single). The "werkelijk rendement" reform may replace this with actual-gain taxation from 2027.',
         link: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3',
         linkText: 'Belastingdienst: Box 3',
       },
       infoWithdrawTax: {
         title: 'Brokerage — Box 3 tax',
-        body:
-          '<strong>~36%</strong> on the assumed return (fictief rendement) of your net Box-3 assets above the threshold. Crude approximation of effective drag during accumulation.',
+        body: '<strong>~36%</strong> on the assumed return (fictief rendement) of your net Box-3 assets above the threshold. Crude approximation of effective drag during accumulation.',
       },
     }),
     {
@@ -224,13 +218,11 @@ export const nl: CountryProfile = {
       note: 'KEW / unit-linked, fee-heavy',
       info: {
         title: 'Levensverzekering (life insurance)',
-        body:
-          'Endowment / unit-linked life insurance with a savings component. Older "Kapitaalverzekering Eigen Woning" (KEW) policies have favourable tax treatment if held long enough; newer policies sit in Box 3 like brokerage. Fees and commissions tend to be high — compare carefully with lijfrente.',
+        body: 'Endowment / unit-linked life insurance with a savings component. Older "Kapitaalverzekering Eigen Woning" (KEW) policies have favourable tax treatment if held long enough; newer policies sit in Box 3 like brokerage. Fees and commissions tend to be high — compare carefully with lijfrente.',
       },
       infoReturnRate: {
         title: 'Levensverzekering — expected return',
-        body:
-          'Unit-linked funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don\'t match what lands in your account.',
+        body: "Unit-linked funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don't match what lands in your account.",
       },
     },
     bankDepositsProduct({
@@ -242,8 +234,7 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return',
       infoWithdrawTax: {
         title: 'Bank deposits — Box 3 tax',
-        body:
-          'Cash savings are also in Box 3 but at a lower assumed return than investments. Effective drag is typically a fraction of a percent of the balance per year; modelled here as the same <strong>~36%</strong> on assumed return for simplicity.',
+        body: 'Cash savings are also in Box 3 but at a lower assumed return than investments. Effective drag is typically a fraction of a percent of the balance per year; modelled here as the same <strong>~36%</strong> on assumed return for simplicity.',
       },
     }),
     {
@@ -258,15 +249,13 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return',
       info: {
         title: 'Staatsobligaties (Dutch government bonds)',
-        body:
-          'Dutch government bonds (DSL — Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in Box 3 like brokerage.',
+        body: 'Dutch government bonds (DSL — Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in Box 3 like brokerage.',
         link: 'https://english.dsta.nl/',
         linkText: 'Dutch State Treasury Agency',
       },
       infoReturnRate: {
         title: 'Staatsobligaties — expected return',
-        body:
-          '10-year DSL yields track core eurozone rates — <strong>2–4%</strong> in recent years. Sensitive to ECB policy; can drop sharply when rates fall.',
+        body: '10-year DSL yields track core eurozone rates — <strong>2–4%</strong> in recent years. Sensitive to ECB policy; can drop sharply when rates fall.',
       },
     },
   ],

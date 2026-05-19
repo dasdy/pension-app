@@ -37,13 +37,8 @@ export function resolveInflationParams(
 ): InflationParams {
   const defaults = countryVolatility(country)
   const volatilityEnabled =
-    opts.inflationSigma !== undefined
-      ? opts.inflationSigma > 0
-      : state.modelInflationVolatility
-  const sigma = Math.max(
-    0,
-    opts.inflationSigma ?? (volatilityEnabled ? defaults.sigma : 0),
-  )
+    opts.inflationSigma !== undefined ? opts.inflationSigma > 0 : state.modelInflationVolatility
+  const sigma = Math.max(0, opts.inflationSigma ?? (volatilityEnabled ? defaults.sigma : 0))
   const rho = Math.min(0.95, Math.max(0, opts.inflationPersistence ?? defaults.persistence))
   const shockSd = sigma * Math.sqrt(Math.max(0, 1 - rho * rho))
   return {
@@ -59,10 +54,7 @@ export function resolveInflationParams(
  * Annual inflation rate used in deterministic compounding.
  * When volatility is on: conservative `μ + 0.5σ`; otherwise the slider mean.
  */
-export function projectionInflationRate(
-  state: AppState,
-  country: CountryProfile,
-): number {
+export function projectionInflationRate(state: AppState, country: CountryProfile): number {
   const { mean, sigma, volatilityEnabled } = resolveInflationParams(state, country)
   if (!volatilityEnabled || sigma <= 0) return mean
   return Math.max(INFLATION_FLOOR, mean + CONSERVATIVE_SIGMA_MULT * sigma)

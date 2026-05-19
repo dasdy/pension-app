@@ -16,7 +16,8 @@ function netSalaryCz(gross: number): number {
   const hi = gross * HEALTH_RATE
   let tax: number
   if (gross <= INCOME_TAX_THRESHOLD) tax = gross * INCOME_TAX_LOW
-  else tax = INCOME_TAX_THRESHOLD * INCOME_TAX_LOW + (gross - INCOME_TAX_THRESHOLD) * INCOME_TAX_HIGH
+  else
+    tax = INCOME_TAX_THRESHOLD * INCOME_TAX_LOW + (gross - INCOME_TAX_THRESHOLD) * INCOME_TAX_HIGH
   tax = Math.max(0, tax - MONTHLY_TAX_CREDIT)
   return Math.max(0, gross - si - hi - tax)
 }
@@ -154,20 +155,17 @@ export const cz: CountryProfile = {
       note: '0% if held 3+ years',
       info: {
         title: 'Stocks / brokerage account',
-        body:
-          'Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (časový test) or if you realise ≤100 000 Kč/year. No tax deduction on contributions, but the most flexible and historically highest-returning bucket.',
+        body: 'Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (časový test) or if you realise ≤100 000 Kč/year. No tax deduction on contributions, but the most flexible and historically highest-returning bucket.',
         link: 'https://www.financnisprava.cz/',
         linkText: 'Finanční správa: time test',
       },
       infoReturnRate: {
         title: 'Stocks — expected annual return',
-        body:
-          'Long-run nominal returns of <strong>6–9%</strong> for global equity index funds (≈ 5–7% real). Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
+        body: 'Long-run nominal returns of <strong>6–9%</strong> for global equity index funds (≈ 5–7% real). Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
       },
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
-        body:
-          '<strong>0%</strong> if positions are held 3+ years (časový test) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.',
+        body: '<strong>0%</strong> if positions are held 3+ years (časový test) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.',
         link: 'https://www.financnisprava.cz/',
         linkText: 'Finanční správa: time test',
       },
@@ -184,20 +182,17 @@ export const cz: CountryProfile = {
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'DIP — Dlouhodobý investiční produkt',
-        body:
-          'Long-Term Investment Product introduced 2024. Contributions are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + life insurance). Employer can also contribute up to 50 000 Kč/yr tax-free. Locked until age 60 and held at least 10 years.',
+        body: 'Long-Term Investment Product introduced 2024. Contributions are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + life insurance). Employer can also contribute up to 50 000 Kč/yr tax-free. Locked until age 60 and held at least 10 years.',
         link: 'https://www.mfcr.cz/en/',
         linkText: 'About DIP',
       },
       infoReturnRate: {
         title: 'DIP — expected annual return',
-        body:
-          'Depends on the fund you pick — typically <strong>4–7%</strong> for balanced or equity-tilted DIP funds. Choose conservative funds in your last decade before 60 to lock in gains.',
+        body: 'Depends on the fund you pick — typically <strong>4–7%</strong> for balanced or equity-tilted DIP funds. Choose conservative funds in your last decade before 60 to lock in gains.',
       },
       infoWithdrawTax: {
         title: 'DIP — withdrawal tax',
-        body:
-          '<strong>0%</strong> if held to age 60 AND for at least 10 years from the first deposit. Withdrawing earlier → past tax deductions must be repaid; no extra income tax on the gains themselves.',
+        body: '<strong>0%</strong> if held to age 60 AND for at least 10 years from the first deposit. Withdrawing earlier → past tax deductions must be repaid; no extra income tax on the gains themselves.',
       },
     },
     {
@@ -213,20 +208,17 @@ export const cz: CountryProfile = {
       bonus: dpsBonus,
       info: {
         title: 'DPS — Doplňkové penzijní spoření',
-        body:
-          'State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full state contribution (up to 340 Kč/mo). Amounts above 1 700 Kč/mo are tax-deductible (shared 48k cap). Withdraw from age 60.',
+        body: 'State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full state contribution (up to 340 Kč/mo). Amounts above 1 700 Kč/mo are tax-deductible (shared 48k cap). Withdraw from age 60.',
         link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření',
         linkText: 'Wikipedia (CS)',
       },
       infoReturnRate: {
         title: 'DPS — expected annual return',
-        body:
-          'Conservative funds <strong>2–3%</strong>; balanced/dynamic DPS funds <strong>3–5%</strong>. Fees are regulated and lower than older "transformed" pension funds.',
+        body: 'Conservative funds <strong>2–3%</strong>; balanced/dynamic DPS funds <strong>3–5%</strong>. Fees are regulated and lower than older "transformed" pension funds.',
       },
       infoWithdrawTax: {
         title: 'DPS — withdrawal tax',
-        body:
-          '<strong>0%</strong> on the lump sum at age 60+ with 10+ years of contributions. Early termination → forfeit all state contributions accumulated.',
+        body: '<strong>0%</strong> on the lump sum at age 60+ with 10+ years of contributions. Early termination → forfeit all state contributions accumulated.',
       },
     },
     {
@@ -242,20 +234,17 @@ export const cz: CountryProfile = {
       bonus: savingsBonus,
       info: {
         title: 'Stavební spoření',
-        body:
-          'Building-savings account. Earn the <strong>10% state subsidy</strong> on annual deposits up to 20 000 Kč (max 2 000 Kč/yr). 6-year lock-in. Conservative product — typically 2–3% returns, used for housing or just stable growth.',
+        body: 'Building-savings account. Earn the <strong>10% state subsidy</strong> on annual deposits up to 20 000 Kč (max 2 000 Kč/yr). 6-year lock-in. Conservative product — typically 2–3% returns, used for housing or just stable growth.',
         link: 'https://cs.wikipedia.org/wiki/Stavební_spoření',
         linkText: 'Wikipedia (CS)',
       },
       infoReturnRate: {
         title: 'Stavební spoření — expected return',
-        body:
-          'Bank-set interest rate, typically <strong>2–3%</strong>. The 10% state subsidy on the first <span class="num">20 000 Kč</span>/yr effectively boosts the real return for small deposits.',
+        body: 'Bank-set interest rate, typically <strong>2–3%</strong>. The 10% state subsidy on the first <span class="num">20 000 Kč</span>/yr effectively boosts the real return for small deposits.',
       },
       infoWithdrawTax: {
         title: 'Stavební spoření — withdrawal tax',
-        body:
-          '<strong>0%</strong> after the 6-year lock-in. Pulling out earlier forfeits the state subsidies but the interest itself is still tax-free.',
+        body: '<strong>0%</strong> after the 6-year lock-in. Pulling out earlier forfeits the state subsidies but the interest itself is still tax-free.',
       },
     },
     {
@@ -270,18 +259,15 @@ export const cz: CountryProfile = {
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'Životní pojištění (investment life insurance)',
-        body:
-          'Life insurance with a savings/investment component. Premiums are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DIP + DPS). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with DIP.',
+        body: 'Life insurance with a savings/investment component. Premiums are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DIP + DPS). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with DIP.',
       },
       infoReturnRate: {
         title: 'Životní pojištění — expected return',
-        body:
-          'Investment-life-insurance funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don\'t match what lands in your account.',
+        body: "Investment-life-insurance funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don't match what lands in your account.",
       },
       infoWithdrawTax: {
         title: 'Životní pojištění — withdrawal tax',
-        body:
-          '<strong>0%</strong> if paid out at age 60+ AND the contract was active 5+ years. Cashing in early → past deductions must be repaid; gains may be taxed at 15%.',
+        body: '<strong>0%</strong> if paid out at age 60+ AND the contract was active 5+ years. Cashing in early → past deductions must be repaid; gains may be taxed at 15%.',
       },
     },
     {
@@ -296,18 +282,15 @@ export const cz: CountryProfile = {
       note: '15% tax on interest',
       info: {
         title: 'Bank deposits',
-        body:
-          'Plain savings or term-deposit accounts. Interest is taxed at <strong>15%</strong> withholding. Liquid and capital-safe but typically yields at or below inflation — useful for the emergency buffer, not as a long-term retirement engine.',
+        body: 'Plain savings or term-deposit accounts. Interest is taxed at <strong>15%</strong> withholding. Liquid and capital-safe but typically yields at or below inflation — useful for the emergency buffer, not as a long-term retirement engine.',
       },
       infoReturnRate: {
         title: 'Bank deposits — expected return',
-        body:
-          'Savings and term-deposit rates track the CNB base rate: <strong>0–4%</strong> nominal in normal times, almost always below inflation over long horizons.',
+        body: 'Savings and term-deposit rates track the CNB base rate: <strong>0–4%</strong> nominal in normal times, almost always below inflation over long horizons.',
       },
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body:
-          '<strong>15%</strong> withholding on interest, deducted automatically by the bank. The principal is never taxed — but inflation quietly chips away at it.',
+        body: '<strong>15%</strong> withholding on interest, deducted automatically by the bank. The principal is never taxed — but inflation quietly chips away at it.',
       },
     },
   ],

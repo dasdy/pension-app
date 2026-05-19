@@ -23,11 +23,7 @@ export function InputsPanel() {
   const maxExp = Math.max(60000, Math.ceil(net / 5000) * 5000)
 
   return (
-    <form
-      className="inputs-panel"
-      aria-label="Your inputs"
-      onSubmit={(e) => e.preventDefault()}
-    >
+    <form className="inputs-panel" aria-label="Your inputs" onSubmit={(e) => e.preventDefault()}>
       <AboutYouSection />
       <InvestmentRateSection
         net={net}

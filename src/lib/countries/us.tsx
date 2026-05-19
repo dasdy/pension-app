@@ -95,8 +95,8 @@ export const us: CountryProfile = {
   netSalary: netSalaryUs,
   payrollBreakdownNote: (
     <>
-      <GlossaryLink term="fica" /> 7.65% · federal 10–37% ·{' '}
-      <GlossaryLink term="caStateTax" /> 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)
+      <GlossaryLink term="fica" /> 7.65% · federal 10–37% · <GlossaryLink term="caStateTax" />{' '}
+      1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)
     </>
   ),
   statePensionLabel: 'Social Security',
@@ -116,15 +116,13 @@ export const us: CountryProfile = {
       bonus: employerMatch401k,
       info: {
         title: '401(k) — workplace retirement plan',
-        body:
-          'Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and reduce current taxable income. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers match a portion of your contribution — modelled here as a <strong>1:1 match capped at $300/mo</strong> for illustration. Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals.',
+        body: 'Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and reduce current taxable income. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers match a portion of your contribution — modelled here as a <strong>1:1 match capped at $300/mo</strong> for illustration. Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals.',
         link: 'https://www.irs.gov/retirement-plans/401k-plans',
         linkText: 'IRS: 401(k) plans',
       },
       infoWithdrawTax: {
         title: '401(k) — withdrawal tax',
-        body:
-          'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). Required Minimum Distributions begin at age 73.',
+        body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). Required Minimum Distributions begin at age 73.',
       },
     },
     {
@@ -139,15 +137,13 @@ export const us: CountryProfile = {
       note: 'Pre-tax; $7 000/yr limit',
       info: {
         title: 'Traditional IRA',
-        body:
-          'Individual retirement account with <strong>pre-tax contributions</strong> (deductibility phases out at higher incomes if you have a workplace plan). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+). Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.',
+        body: 'Individual retirement account with <strong>pre-tax contributions</strong> (deductibility phases out at higher incomes if you have a workplace plan). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+). Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.',
         link: 'https://www.irs.gov/retirement-plans/traditional-iras',
         linkText: 'IRS: Traditional IRA',
       },
       infoWithdrawTax: {
         title: 'Traditional IRA — withdrawal tax',
-        body:
-          'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong>.',
+        body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong>.',
       },
     },
     {
@@ -162,15 +158,13 @@ export const us: CountryProfile = {
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
         title: 'Roth IRA',
-        body:
-          'Individual retirement account with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+); contribution phase-out starts at $146 000 MAGI (single). No Required Minimum Distributions in your lifetime.',
+        body: 'Individual retirement account with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+); contribution phase-out starts at $146 000 MAGI (single). No Required Minimum Distributions in your lifetime.',
         link: 'https://www.irs.gov/retirement-plans/roth-iras',
         linkText: 'IRS: Roth IRA',
       },
       infoWithdrawTax: {
         title: 'Roth IRA — withdrawal tax',
-        body:
-          '<strong>0%</strong> on qualified withdrawals. Contributions (basis) can be withdrawn anytime tax- and penalty-free. Earnings withdrawn before 59½ or before the 5-year mark are taxed plus a 10% penalty.',
+        body: '<strong>0%</strong> on qualified withdrawals. Contributions (basis) can be withdrawn anytime tax- and penalty-free. Earnings withdrawn before 59½ or before the 5-year mark are taxed plus a 10% penalty.',
       },
     },
     {
@@ -185,18 +179,15 @@ export const us: CountryProfile = {
       note: '15% long-term capital gains (federal) + CA ordinary rate',
       info: {
         title: 'Taxable brokerage account',
-        body:
-          'Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the Roth IRA.',
+        body: 'Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the Roth IRA.',
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',
-        body:
-          'US equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
+        body: 'US equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
       },
       infoWithdrawTax: {
         title: 'Brokerage — capital-gains tax',
-        body:
-          'Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal LTCG</strong>; adjust upward if you expect to be in the top bracket or include CA state on top.',
+        body: 'Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal LTCG</strong>; adjust upward if you expect to be in the top bracket or include CA state on top.',
       },
     },
     {
@@ -211,18 +202,15 @@ export const us: CountryProfile = {
       note: 'Interest taxed as ordinary income',
       info: {
         title: 'High-yield savings & Certificates of Deposit',
-        body:
-          'FDIC-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.',
+        body: 'FDIC-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.',
       },
       infoReturnRate: {
         title: 'HYSA / CDs — expected return',
-        body:
-          'HYSA rates: <strong>3–5%</strong> in recent years (tracks Fed funds). CDs add a small term premium. Both fall sharply when the Fed cuts.',
+        body: 'HYSA rates: <strong>3–5%</strong> in recent years (tracks Fed funds). CDs add a small term premium. Both fall sharply when the Fed cuts.',
       },
       infoWithdrawTax: {
         title: 'HYSA / CDs — withdrawal tax',
-        body:
-          'Interest taxed as <strong>ordinary income</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers.',
+        body: 'Interest taxed as <strong>ordinary income</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers.',
       },
     },
     {
@@ -237,20 +225,17 @@ export const us: CountryProfile = {
       note: 'Federal tax only; state-tax exempt',
       info: {
         title: 'US Treasury securities',
-        body:
-          'US government debt: T-Bills (≤ 1yr, zero-coupon), T-Notes (2–10yr), T-Bonds (20–30yr), TIPS (inflation-indexed). Buy at <strong>TreasuryDirect.gov</strong> or via a broker. Considered the safest USD investment.',
+        body: 'US government debt: T-Bills (≤ 1yr, zero-coupon), T-Notes (2–10yr), T-Bonds (20–30yr), TIPS (inflation-indexed). Buy at <strong>TreasuryDirect.gov</strong> or via a broker. Considered the safest USD investment.',
         link: 'https://www.treasurydirect.gov/',
         linkText: 'TreasuryDirect',
       },
       infoReturnRate: {
         title: 'Treasuries — expected return',
-        body:
-          '10-year Treasury yields track Fed expectations and term premium: <strong>3–5%</strong> in recent years. Shorter bills pay slightly more or less than long bonds depending on the curve.',
+        body: '10-year Treasury yields track Fed expectations and term premium: <strong>3–5%</strong> in recent years. Shorter bills pay slightly more or less than long bonds depending on the curve.',
       },
       infoWithdrawTax: {
         title: 'Treasuries — withdrawal tax',
-        body:
-          'Interest taxed at <strong>federal ordinary-income rates</strong> (assumed 22%) but <strong>exempt from state & local tax</strong> — meaningful in high-tax states like California. Capital gains on secondary-market sales taxed normally.',
+        body: 'Interest taxed at <strong>federal ordinary-income rates</strong> (assumed 22%) but <strong>exempt from state & local tax</strong> — meaningful in high-tax states like California. Capital gains on secondary-market sales taxed normally.',
       },
     },
   ],

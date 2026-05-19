@@ -16,18 +16,14 @@ export function ContributionsSection() {
         <span className="sec-title">3. Monthly contributions</span>
         <span className="sec-caret">›</span>
       </summary>
-        <div className="sec-body">
-          <fieldset>
-            <legend className="sr-only">3. Monthly contributions</legend>
+      <div className="sec-body">
+        <fieldset>
+          <legend className="sr-only">3. Monthly contributions</legend>
           {country.products.map((p) => {
             const prod = state.products[p.key]
             if (!prod) return null
             return (
-              <div
-                key={p.key}
-                className="product-row"
-                style={{ ['--accent' as string]: p.accent }}
-              >
+              <div key={p.key} className="product-row" style={{ ['--accent' as string]: p.accent }}>
                 <div className="product-head">
                   <span className="dot" />
                   <span className="pname">{p.name}</span>
@@ -73,8 +69,8 @@ export function ContributionsSection() {
               </div>
             )
           })}
-          </fieldset>
-        </div>
+        </fieldset>
+      </div>
     </details>
   )
 }
