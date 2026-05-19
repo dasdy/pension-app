@@ -72,7 +72,7 @@ export function InfoBtn({ info }: InfoBtnProps) {
         <div className="info-pop-body" dangerouslySetInnerHTML={{ __html: info.body }} />
         {info.link && (
           <a className="info-pop-link" href={info.link} target="_blank" rel="noopener noreferrer">
-            {info.linkText || 'Learn more'} ↗
+            {info.linkText ?? 'Learn more'} ↗
           </a>
         )}
       </div>,

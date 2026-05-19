@@ -90,7 +90,7 @@ function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: 
         key,
         { ...baseRow, ...(persisted.products?.[key] ?? {}) },
       ]),
-    ) as AppState['products'],
+    ),
   }
   // Reset unknown contractorMode keys (e.g. legacy 'pausal-1' / 'pausal-2' /
   // 'pausal-3' from an earlier app version) so the UI never references a

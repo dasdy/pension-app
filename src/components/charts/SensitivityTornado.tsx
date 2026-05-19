@@ -189,7 +189,7 @@ export function SensitivityTornado({
         s.scaleContributionsWithInflation = !appState.scaleContributionsWithInflation
       }),
       hiLab: 'opposite',
-      lo: sim(() => {}),
+      lo: baseValue,
       loLab: 'baseline',
     },
   ].map((t) => {

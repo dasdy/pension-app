@@ -26,14 +26,14 @@ const EI_CAP_MONTHLY = 63_200 / 12
 const FED_BPA_CREDIT_MONTHLY = (15_705 / 12) * 0.15
 const ON_BPA_CREDIT_MONTHLY = (12_399 / 12) * 0.0505
 
-const FED_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 55_867 / 12, rate: 0.15 },
   { ceiling: 111_733 / 12, rate: 0.205 },
   { ceiling: 173_205 / 12, rate: 0.26 },
   { ceiling: 246_752 / 12, rate: 0.29 },
   { ceiling: Infinity, rate: 0.33 },
 ]
-const ON_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const ON_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 51_446 / 12, rate: 0.0505 },
   { ceiling: 102_894 / 12, rate: 0.0915 },
   { ceiling: 150_000 / 12, rate: 0.1116 },
@@ -43,7 +43,7 @@ const ON_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
 
 function bracketTax(
   taxable: number,
-  brackets: ReadonlyArray<{ ceiling: number; rate: number }>,
+  brackets: readonly { ceiling: number; rate: number }[],
 ): number {
   let tax = 0
   let prevCeil = 0

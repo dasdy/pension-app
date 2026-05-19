@@ -28,12 +28,12 @@ export function monteCarloOption(
     tooltip: {
       trigger: 'axis',
       formatter: (raw) => {
-        const params = (Array.isArray(raw) ? raw : [raw]) as Array<{
+        const params = (Array.isArray(raw) ? raw : [raw]) as {
           dataIndex: number
           seriesName?: string
           value?: unknown
           color?: string
-        }>
+        }[]
         if (!params.length) return ''
         const idx = params[0].dataIndex
         const b = bands[idx]

@@ -154,7 +154,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       inflPrev = rate
       cumInfl *= 1 + rate
 
-      const r = crisisOverride[y] !== undefined ? crisisOverride[y] : avgReturn + sd * gauss()
+      const r = crisisOverride[y] ?? avgReturn + sd * gauss()
       // Contributions for the year that *just ended* used last year's cumulative inflation —
       // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
       const add = calc.annualInvestedWithScale(state, dRow[y - 1])

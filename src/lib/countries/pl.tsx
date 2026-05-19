@@ -65,7 +65,11 @@ const PL_LINIOWY_RATE = 0.19
 const PL_LINIOWY_HEALTH_RATE = 0.049
 const PL_SKALA_HEALTH_RATE = 0.09
 
-type RyczaltBandInfo = { band: 1 | 2 | 3; flat: number; capLabel: string }
+interface RyczaltBandInfo {
+  band: 1 | 2 | 3
+  flat: number
+  capLabel: string
+}
 
 function ryczaltHealthBandFor(grossMonthly: number): RyczaltBandInfo {
   const yearly = Math.max(0, grossMonthly) * 12

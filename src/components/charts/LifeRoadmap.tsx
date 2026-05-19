@@ -34,7 +34,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
     (pt) => pt.phase === 'accumulation' && pt.annualInvested != null,
   )
   const firstInvest = accumPts[0]?.annualInvested ?? 0
-  const lastInvest = accumPts.length ? accumPts[accumPts.length - 1]!.annualInvested! : 0
+  const lastInvest = accumPts.length ? accumPts[accumPts.length - 1].annualInvested! : 0
   let investCaption = accumPts.length === 0 ? '—' : `~${fmt.moneyShort(firstInvest, currency)}/yr`
   if (
     accumPts.length > 0 &&

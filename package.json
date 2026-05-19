@@ -23,7 +23,12 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,mjs,cjs,json,css,md,html,yml,yaml}": "prettier --write"
+    "*.{ts,tsx}": [
+      "prettier --write",
+      "eslint --fix --max-warnings 0",
+      "bash -c 'tsc -b --noEmit'"
+    ],
+    "*.{js,mjs,cjs,json,css,md,html,yml,yaml}": "prettier --write"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.2.8",

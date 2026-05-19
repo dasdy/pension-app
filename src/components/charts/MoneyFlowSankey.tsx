@@ -145,7 +145,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
     }
   })
 
-  const stL = rightLayout['state']
+  const stL = rightLayout.state
 
   return (
     <svg

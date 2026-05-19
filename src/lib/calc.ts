@@ -230,7 +230,7 @@ export const calc = {
     const yearsInRetirement = Math.max(1, s.lifeExp - s.retireAge)
 
     const atRetire =
-      sim.series.find((r) => r.age === s.retireAge) || sim.series[sim.series.length - 1]
+      sim.series.find((r) => r.age === s.retireAge) ?? sim.series[sim.series.length - 1]
     const portfolioNom = atRetire.total
     const monthlyGrossNom = this.monthlyDraw(portfolioNom, s.retirementReturn, yearsInRetirement)
 
@@ -312,9 +312,7 @@ export const calc = {
           return {
             ...pt,
             total: pt.total / d,
-            balances: Object.fromEntries(
-              Object.entries(pt.balances).map(([k, v]) => [k, (v as number) / d]),
-            ) as Record<ProductKey, number>,
+            balances: Object.fromEntries(Object.entries(pt.balances).map(([k, v]) => [k, v / d])),
             ...(pt.annualInvested != null ? { annualInvested: pt.annualInvested / d } : {}),
             ...(pt.salaryGrossMonthly != null
               ? { salaryGrossMonthly: pt.salaryGrossMonthly / d }

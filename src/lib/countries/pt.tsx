@@ -18,7 +18,7 @@ import type { CountryProfile } from './types'
 //     (Statutory mínimo de existência is more complex.)
 const PT_SS_RATE = 0.11
 const PT_PERSONAL_CREDIT_MONTHLY = 100
-const PT_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const PT_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 8_059 / 12, rate: 0.13 },
   { ceiling: 12_160 / 12, rate: 0.165 },
   { ceiling: 17_233 / 12, rate: 0.22 },

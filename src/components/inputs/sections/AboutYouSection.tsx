@@ -93,7 +93,7 @@ export function AboutYouSection() {
                     onChange={(e) =>
                       state.setField(
                         'contractorMode',
-                        e.target.checked ? contractor.modes[0]!.key : null,
+                        e.target.checked ? contractor.modes[0].key : null,
                       )
                     }
                     aria-label={contractor.checkboxLabel}
@@ -103,7 +103,7 @@ export function AboutYouSection() {
                 {isContractor && contractor.modes.length > 1 && (
                   <select
                     className="derived-contractor-select"
-                    value={activeContractorMode!.key}
+                    value={activeContractorMode.key}
                     onChange={(e) => state.setField('contractorMode', e.target.value)}
                     aria-label="Individual contractor tax regime"
                   >

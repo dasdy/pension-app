@@ -18,7 +18,7 @@ import type { CountryProfile } from './types'
 //   - Personal allowance €5 550/yr (≈ €463/mo) modelled as a flat credit
 const ES_SS_RATE = 0.0635
 const ES_PERSONAL_CREDIT_MONTHLY = 463 // €5 550/yr × 19% → simplified as flat reduction below
-const ES_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const ES_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 12_450 / 12, rate: 0.19 },
   { ceiling: 20_200 / 12, rate: 0.24 },
   { ceiling: 35_200 / 12, rate: 0.3 },

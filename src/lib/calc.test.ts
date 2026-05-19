@@ -142,13 +142,13 @@ describe('calc', () => {
     const { series } = calc.simulate(s)
     const acc = series.filter((p) => p.phase === 'accumulation')
     expect(acc.length).toBeGreaterThan(3)
-    const first = acc[0]!.annualInvested!
-    const mid = acc[Math.floor(acc.length / 2)]!.annualInvested!
+    const first = acc[0].annualInvested!
+    const mid = acc[Math.floor(acc.length / 2)].annualInvested!
     expect(mid).toBeGreaterThan(first)
     const pickedRows = calc.pick(s, calc.summary(s)).series
-    const p0 = pickedRows.find((pt) => pt.age === acc[0]!.age)!.annualInvested!
+    const p0 = pickedRows.find((pt) => pt.age === acc[0].age)!.annualInvested!
     const pMid = pickedRows.find(
-      (pt) => pt.age === acc[Math.floor(acc.length / 2)]!.age,
+      (pt) => pt.age === acc[Math.floor(acc.length / 2)].age,
     )!.annualInvested!
     expect(pMid / p0).toBeCloseTo(1, 0)
   })
@@ -267,7 +267,7 @@ describe('calc', () => {
     withFx.products.stocks.fxDriftLinked = true
     withFx.inflation = 0.08
 
-    const noFx = structuredClone(withFx) as typeof withFx
+    const noFx = structuredClone(withFx)
     noFx.products.stocks.fxDriftLinked = false
     noFx.products.stocks.fxDrift = 0
 
@@ -283,11 +283,11 @@ describe('calc', () => {
     }
     base.products.stocks.monthly = 5000
 
-    const simple = structuredClone(base) as typeof base
+    const simple = structuredClone(base)
     simple.products.stocks.returnModel = 'simple'
     simple.products.stocks.returnRate = 0.05
 
-    const fx = structuredClone(base) as typeof base
+    const fx = structuredClone(base)
     fx.products.stocks.returnModel = 'fxBlended'
     fx.products.stocks.assetReturn = 0.05
     fx.products.stocks.fxDriftLinked = false

@@ -19,7 +19,7 @@ const US_SS_RATE = 0.062
 const US_SS_CAP_MONTHLY = 168_600 / 12
 const US_MEDICARE_RATE = 0.0145
 const US_FED_DEDUCTION_MONTHLY = 14_600 / 12
-const US_FED_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const US_FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 11_600 / 12, rate: 0.1 },
   { ceiling: 47_150 / 12, rate: 0.12 },
   { ceiling: 100_525 / 12, rate: 0.22 },
@@ -29,7 +29,7 @@ const US_FED_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
   { ceiling: Infinity, rate: 0.37 },
 ]
 const CA_STATE_DEDUCTION_MONTHLY = 5_363 / 12
-const CA_STATE_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
+const CA_STATE_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 10_412 / 12, rate: 0.01 },
   { ceiling: 24_684 / 12, rate: 0.02 },
   { ceiling: 38_959 / 12, rate: 0.04 },
@@ -43,7 +43,7 @@ const CA_STATE_BRACKETS: ReadonlyArray<{ ceiling: number; rate: number }> = [
 
 function bracketTax(
   taxable: number,
-  brackets: ReadonlyArray<{ ceiling: number; rate: number }>,
+  brackets: readonly { ceiling: number; rate: number }[],
 ): number {
   let tax = 0
   let prevCeil = 0

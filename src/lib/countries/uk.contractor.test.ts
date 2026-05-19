@@ -6,7 +6,7 @@ const soleTrader = uk.contractor!.modes.find((m) => m.key === 'sole-trader')!
 describe('UK sole trader', () => {
   it('exposes a single sole-trader mode', () => {
     expect(uk.contractor!.modes).toHaveLength(1)
-    expect(uk.contractor!.modes[0]!.key).toBe('sole-trader')
+    expect(uk.contractor!.modes[0].key).toBe('sole-trader')
   })
 
   it('returns 0 for zero profit', () => {
