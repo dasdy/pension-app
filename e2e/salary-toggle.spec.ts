@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 test.describe('Gross salary monthly/yearly toggle', () => {
   test('toggling /mo and /yr scales the value and updates the alt-unit hint', async ({ page }) => {

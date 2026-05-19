@@ -10,6 +10,7 @@ import type { ProductConfig } from './types'
 function stocksRow(overrides: Partial<ProductConfig> = {}): ProductConfig {
   return {
     monthly: 3000,
+    initialBalance: 0,
     returnRate: 0.08,
     returnModel: 'fxBlended',
     assetReturn: 0.07,

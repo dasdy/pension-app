@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 test('switches between Dashboard, Visuals, and Assumptions tabs', async ({ page }) => {
   await page.goto('/')

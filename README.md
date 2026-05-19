@@ -73,8 +73,11 @@ npm run build       # tsc -b && vite build
 npm run preview     # preview production build
 npm run test        # vitest unit tests (calc helpers)
 npm run test:e2e    # Playwright end-to-end suite (auto-starts Vite)
+npm run coverage    # combined unit + e2e coverage → coverage/combined/index.html
 npm run lint
 ```
+
+Coverage uses Istanbul end-to-end: Vitest's `@vitest/coverage-istanbul` provider for unit tests, and `vite-plugin-istanbul` (enabled when `COVERAGE=1`) to instrument the dev bundle so the Playwright suite contributes too. `e2e/coverage-fixture.ts` dumps `window.__coverage__` to `coverage/.nyc_output/` after each test; `nyc report` merges both into `coverage/combined/`.
 
 ## License
 

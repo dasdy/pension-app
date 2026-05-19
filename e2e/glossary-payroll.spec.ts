@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 /**
  * Each country's payroll breakdown note in the Net Salary widget should expose

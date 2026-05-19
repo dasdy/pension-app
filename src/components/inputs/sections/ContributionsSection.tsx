@@ -43,6 +43,15 @@ export function ContributionsSection() {
                       suffix={currency.symbol}
                     />
                   </InputRow>
+                  <InputRow label="Already invested">
+                    <NumInput
+                      value={prod.initialBalance}
+                      onChange={(v) => state.setProduct(p.key, 'initialBalance', v)}
+                      step={1000}
+                      min={0}
+                      suffix={currency.symbol}
+                    />
+                  </InputRow>
                   <ProductReturnFields
                     p={p}
                     prod={prod}

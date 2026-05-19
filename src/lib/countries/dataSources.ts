@@ -10,11 +10,11 @@
 
 export interface DataSourceLink {
   /** Anchor text, e.g. "ČSÚ — Average gross wage". */
-  label: string
+  label: string;
   /** Absolute URL. Opened in a new tab. */
-  url: string
+  url: string;
   /** Short muted-text clarifier shown beneath the link. */
-  note?: string
+  note?: string;
 }
 
 export interface DataSourceCategory {
@@ -25,167 +25,167 @@ export interface DataSourceCategory {
    *   "Income & state pension", "Tax & payroll",
    *   "Pension products" (only where regulator pages add real value).
    */
-  title: string
-  sources: DataSourceLink[]
+  title: string;
+  sources: DataSourceLink[];
 }
 
 /** Cross-country references — shown for every country below its own list. */
 export const GENERAL_DATA_SOURCES: DataSourceCategory[] = [
   {
-    title: 'Pensions & retirement systems',
+    title: "Pensions & retirement systems",
     sources: [
       {
-        label: 'OECD — Pensions at a Glance',
-        url: 'https://www.oecd.org/pensions/oecd-pensions-at-a-glance-19991363.htm',
-        note: 'Comparative report on pension policies and replacement rates across OECD countries.',
+        label: "OECD — Pensions at a Glance",
+        url: "https://www.oecd.org/pensions/oecd-pensions-at-a-glance-19991363.htm",
+        note: "Comparative report on pension policies and replacement rates across OECD countries.",
       },
       {
-        label: 'ILO — Social Security Inquiry',
-        url: 'https://www.social-protection.org/gimi/WSPDB.action?id=32',
-        note: 'Statutory retirement ages and pension parameters worldwide.',
+        label: "ILO — Social Security Inquiry",
+        url: "https://www.social-protection.org/gimi/WSPDB.action?id=32",
+        note: "Statutory retirement ages and pension parameters worldwide.",
       },
     ],
   },
   {
-    title: 'Inflation & macro',
+    title: "Inflation & macro",
     sources: [
       {
-        label: 'World Bank — Inflation, consumer prices (annual %)',
-        url: 'https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG',
-        note: 'Long-run CPI series by country; useful for picking realistic μ and σ.',
+        label: "World Bank — Inflation, consumer prices (annual %)",
+        url: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+        note: "Long-run CPI series by country; useful for picking realistic μ and σ.",
       },
       {
-        label: 'IMF — World Economic Outlook',
-        url: 'https://www.imf.org/en/Publications/WEO',
-        note: 'Inflation, GDP and unemployment forecasts updated twice yearly.',
+        label: "IMF — World Economic Outlook",
+        url: "https://www.imf.org/en/Publications/WEO",
+        note: "Inflation, GDP and unemployment forecasts updated twice yearly.",
       },
     ],
   },
   {
-    title: 'Demographics & life expectancy',
+    title: "Demographics & life expectancy",
     sources: [
       {
-        label: 'WHO — Global Health Observatory life tables',
-        url: 'https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates',
-        note: 'Life expectancy at birth and at age 60, by country and sex.',
+        label: "WHO — Global Health Observatory life tables",
+        url: "https://www.who.int/data/gho/data/themes/mortality-and-global-health-estimates",
+        note: "Life expectancy at birth and at age 60, by country and sex.",
       },
       {
-        label: 'World Bank — Life expectancy at birth',
-        url: 'https://data.worldbank.org/indicator/SP.DYN.LE00.IN',
+        label: "World Bank — Life expectancy at birth",
+        url: "https://data.worldbank.org/indicator/SP.DYN.LE00.IN",
       },
     ],
   },
   {
-    title: 'Tax policy',
+    title: "Tax policy",
     sources: [
       {
-        label: 'OECD — Tax Database',
-        url: 'https://www.oecd.org/tax/tax-policy/tax-database/',
-        note: 'Personal income tax brackets, social-contribution rates and effective tax wedges.',
+        label: "OECD — Tax Database",
+        url: "https://www.oecd.org/tax/tax-policy/tax-database/",
+        note: "Personal income tax brackets, social-contribution rates and effective tax wedges.",
       },
     ],
   },
   {
-    title: 'Cost of living & retirement budgets',
+    title: "Cost of living & retirement budgets",
     sources: [
       {
-        label: 'Numbeo — Cost of Living',
-        url: 'https://www.numbeo.com/cost-of-living/',
-        note: 'Crowdsourced consumer-price index by city/country (groceries, rent, utilities, transport).',
+        label: "Numbeo — Cost of Living",
+        url: "https://www.numbeo.com/cost-of-living/",
+        note: "Crowdsourced consumer-price index by city/country (groceries, rent, utilities, transport).",
       },
       {
-        label: 'Eurostat — Household budget surveys',
-        url: 'https://ec.europa.eu/eurostat/web/household-budget-surveys',
-        note: 'Harmonised household-budget surveys across EU countries; useful for comparing real consumption baskets.',
+        label: "Eurostat — Household budget surveys",
+        url: "https://ec.europa.eu/eurostat/web/household-budget-surveys",
+        note: "Harmonised household-budget surveys across EU countries; useful for comparing real consumption baskets.",
       },
     ],
   },
-]
+];
 
 /** Per-country sources keyed by `CountryProfile.id`. */
 export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
   cz: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'ČSÚ — Life expectancy and mortality tables',
-          url: 'https://www.czso.cz/csu/czso/life-tables',
-          note: 'Annual life tables (úmrtnostní tabulky) by sex and age.',
+          label: "ČSÚ — Life expectancy and mortality tables",
+          url: "https://www.czso.cz/csu/czso/life-tables",
+          note: "Annual life tables (úmrtnostní tabulky) by sex and age.",
         },
         {
-          label: 'MPSV — Statutory retirement age',
-          url: 'https://www.mpsv.cz/duchodove-pojisteni',
-          note: 'Důchodový věk by year of birth; current schedule under the pension-reform laws.',
+          label: "MPSV — Statutory retirement age",
+          url: "https://www.mpsv.cz/duchodove-pojisteni",
+          note: "Důchodový věk by year of birth; current schedule under the pension-reform laws.",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'ČSÚ — Consumer price indices (CPI)',
-          url: 'https://www.czso.cz/csu/czso/inflation_rate',
-          note: 'Monthly CPI plus historical series — basis for both μ and σ defaults.',
+          label: "ČSÚ — Consumer price indices (CPI)",
+          url: "https://www.czso.cz/csu/czso/inflation_rate",
+          note: "Monthly CPI plus historical series — basis for both μ and σ defaults.",
         },
         {
-          label: 'ČNB — Monetary policy & inflation forecast',
-          url: 'https://www.cnb.cz/en/monetary-policy/forecast/',
+          label: "ČNB — Monetary policy & inflation forecast",
+          url: "https://www.cnb.cz/en/monetary-policy/forecast/",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'ČSÚ — Average gross monthly wage',
-          url: 'https://www.czso.cz/csu/czso/ari/average-wages',
-          note: 'Quarterly průměrná hrubá mzda by sector and region.',
+          label: "ČSÚ — Average gross monthly wage",
+          url: "https://www.czso.cz/csu/czso/ari/average-wages",
+          note: "Quarterly průměrná hrubá mzda by sector and region.",
         },
         {
-          label: 'ČSSZ — Pension statistics',
-          url: 'https://www.cssz.cz/statistiky',
-          note: 'Average old-age pension paid (starobní důchod), updated quarterly.',
+          label: "ČSSZ — Pension statistics",
+          url: "https://www.cssz.cz/statistiky",
+          note: "Average old-age pension paid (starobní důchod), updated quarterly.",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'Finanční správa',
-          url: 'https://www.financnisprava.cz/',
-          note: 'Income-tax brackets, časový test for stocks, deduction caps for DIP/DPS/life insurance.',
+          label: "Finanční správa",
+          url: "https://www.financnisprava.cz/",
+          note: "Income-tax brackets, časový test for stocks, deduction caps for DIP/DPS/life insurance.",
         },
         {
-          label: 'MFČR — Ministry of Finance',
-          url: 'https://www.mfcr.cz/',
-          note: 'Legislative changes to pension products and tax policy.',
+          label: "MFČR — Ministry of Finance",
+          url: "https://www.mfcr.cz/",
+          note: "Legislative changes to pension products and tax policy.",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'ČSÚ — Rodinné účty (household budget survey)',
-          url: 'https://www.czso.cz/csu/czso/household-budget-statistics',
-          note: 'Annual spending by category for typical Czech households — food, housing, energy, transport.',
+          label: "ČSÚ — Rodinné účty (household budget survey)",
+          url: "https://csu.gov.cz/prijmy-vydaje-a-zivotni-podminky-domacnosti",
+          note: "Annual spending by category for typical Czech households — food, housing, energy, transport.",
         },
         {
-          label: 'MPSV — Životní a existenční minimum',
-          url: 'https://www.mpsv.cz/zivotni-a-existencni-minimum',
+          label: "MPSV — Životní a existenční minimum",
+          url: "https://www.mpsv.cz/zivotni-a-existencni-minimum",
           note: 'Statutory subsistence thresholds; a useful floor for "minimum acceptable" retirement income.',
         },
       ],
     },
     {
-      title: 'Pension products',
+      title: "Pension products",
       sources: [
         {
-          label: 'APS ČR — Association of Pension Companies',
-          url: 'https://www.apsCR.cz/',
-          note: 'Quarterly DPS / transformed-fund returns and fees across providers.',
+          label: "APS ČR — Association of Pension Companies",
+          url: "https://www.apsCR.cz/",
+          note: "Quarterly DPS / transformed-fund returns and fees across providers.",
         },
       ],
     },
@@ -193,66 +193,66 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   ua: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'Держстат — Demographic statistics',
-          url: 'https://www.ukrstat.gov.ua/',
-          note: 'Life expectancy tables and population by age.',
+          label: "Держстат — Demographic statistics",
+          url: "https://www.ukrstat.gov.ua/",
+          note: "Life expectancy tables and population by age.",
         },
         {
-          label: 'Пенсійний фонд України — Retirement age rules',
-          url: 'https://www.pfu.gov.ua/',
-          note: 'Statutory pension age and insured-service requirements.',
+          label: "Пенсійний фонд України — Retirement age rules",
+          url: "https://www.pfu.gov.ua/",
+          note: "Statutory pension age and insured-service requirements.",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'Держстат — Consumer price index',
-          url: 'https://www.ukrstat.gov.ua/',
-          note: 'Monthly CPI series; UA inflation is volatile (σ ≈ 5%+), check recent years.',
+          label: "Держстат — Consumer price index",
+          url: "https://www.ukrstat.gov.ua/",
+          note: "Monthly CPI series; UA inflation is volatile (σ ≈ 5%+), check recent years.",
         },
         {
-          label: 'НБУ — Inflation report',
-          url: 'https://bank.gov.ua/en/monetary/about-monetary-policy',
+          label: "НБУ — Inflation report",
+          url: "https://bank.gov.ua/en/monetary/about-monetary-policy",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'Держстат — Average wages',
-          url: 'https://www.ukrstat.gov.ua/',
-          note: 'Середньомісячна заробітна плата by sector and region.',
+          label: "Держстат — Average wages",
+          url: "https://www.ukrstat.gov.ua/",
+          note: "Середньомісячна заробітна плата by sector and region.",
         },
         {
-          label: 'Пенсійний фонд України — Pension payments',
-          url: 'https://www.pfu.gov.ua/',
-          note: 'Average state pension by category.',
-        },
-      ],
-    },
-    {
-      title: 'Tax & payroll',
-      sources: [
-        {
-          label: 'Державна податкова служба (ДПС)',
-          url: 'https://tax.gov.ua/',
-          note: 'PIT and military tax rates; ФОП (single-tax) Groups 1–4 rules.',
+          label: "Пенсійний фонд України — Pension payments",
+          url: "https://www.pfu.gov.ua/",
+          note: "Average state pension by category.",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'Держстат — Витрати і ресурси домогосподарств',
-          url: 'https://www.ukrstat.gov.ua/',
-          note: 'Household income and expenditure survey; structure of spending by quintile.',
+          label: "Державна податкова служба (ДПС)",
+          url: "https://tax.gov.ua/",
+          note: "PIT and military tax rates; ФОП (single-tax) Groups 1–4 rules.",
+        },
+      ],
+    },
+    {
+      title: "Cost of living & retirement budgets",
+      sources: [
+        {
+          label: "Держстат — Витрати і ресурси домогосподарств",
+          url: "https://www.ukrstat.gov.ua/",
+          note: "Household income and expenditure survey; structure of spending by quintile.",
         },
       ],
     },
@@ -260,69 +260,69 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   uk: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'ONS — National life tables',
-          url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies',
+          label: "ONS — National life tables",
+          url: "https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/lifeexpectancies",
         },
         {
-          label: 'GOV.UK — State Pension age',
-          url: 'https://www.gov.uk/state-pension-age',
+          label: "GOV.UK — State Pension age",
+          url: "https://www.gov.uk/state-pension-age",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'ONS — Consumer price inflation (CPI / CPIH)',
-          url: 'https://www.ons.gov.uk/economy/inflationandpriceindices',
+          label: "ONS — Consumer price inflation (CPI / CPIH)",
+          url: "https://www.ons.gov.uk/economy/inflationandpriceindices",
         },
         {
-          label: 'Bank of England — Inflation reports',
-          url: 'https://www.bankofengland.co.uk/monetary-policy-report',
+          label: "Bank of England — Inflation reports",
+          url: "https://www.bankofengland.co.uk/monetary-policy-report",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'ONS — Annual Survey of Hours and Earnings (ASHE)',
-          url: 'https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours',
+          label: "ONS — Annual Survey of Hours and Earnings (ASHE)",
+          url: "https://www.ons.gov.uk/employmentandlabourmarket/peopleinwork/earningsandworkinghours",
         },
         {
-          label: 'GOV.UK — The new State Pension rate',
-          url: 'https://www.gov.uk/new-state-pension/what-youll-get',
+          label: "GOV.UK — The new State Pension rate",
+          url: "https://www.gov.uk/new-state-pension/what-youll-get",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'HMRC — Income Tax rates and allowances',
-          url: 'https://www.gov.uk/income-tax-rates',
+          label: "HMRC — Income Tax rates and allowances",
+          url: "https://www.gov.uk/income-tax-rates",
         },
         {
-          label: 'GOV.UK — National Insurance contributions',
-          url: 'https://www.gov.uk/national-insurance',
+          label: "GOV.UK — National Insurance contributions",
+          url: "https://www.gov.uk/national-insurance",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'PLSA — Retirement Living Standards',
-          url: 'https://www.retirementlivingstandards.org.uk/',
-          note: 'Annual income targets for a Minimum / Moderate / Comfortable retirement (single and couple).',
+          label: "PLSA — Retirement Living Standards",
+          url: "https://www.retirementlivingstandards.org.uk/",
+          note: "Annual income targets for a Minimum / Moderate / Comfortable retirement (single and couple).",
         },
         {
-          label: 'ONS — Family spending in the UK',
-          url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/familyspendingintheuk/latest',
-          note: 'Average weekly household expenditure by category and age group.',
+          label: "ONS — Family spending in the UK",
+          url: "https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/familyspendingintheuk/latest",
+          note: "Average weekly household expenditure by category and age group.",
         },
       ],
     },
@@ -330,70 +330,70 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   us: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'SSA — Period life tables',
-          url: 'https://www.ssa.gov/oact/STATS/table4c6.html',
+          label: "SSA — Period life tables",
+          url: "https://www.ssa.gov/oact/STATS/table4c6.html",
         },
         {
-          label: 'SSA — Full retirement age',
-          url: 'https://www.ssa.gov/benefits/retirement/planner/ageincrease.html',
+          label: "SSA — Full retirement age",
+          url: "https://www.ssa.gov/benefits/retirement/planner/ageincrease.html",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'BLS — Consumer Price Index (CPI-U)',
-          url: 'https://www.bls.gov/cpi/',
+          label: "BLS — Consumer Price Index (CPI-U)",
+          url: "https://www.bls.gov/cpi/",
         },
         {
-          label: 'Federal Reserve — Economic projections',
-          url: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
+          label: "Federal Reserve — Economic projections",
+          url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'BLS — Employment, hours and earnings',
-          url: 'https://www.bls.gov/ces/',
+          label: "BLS — Employment, hours and earnings",
+          url: "https://www.bls.gov/ces/",
         },
         {
-          label: 'SSA — Average benefit statistics',
-          url: 'https://www.ssa.gov/policy/docs/quickfacts/stat_snapshot/',
+          label: "SSA — Average benefit statistics",
+          url: "https://www.ssa.gov/policy/docs/quickfacts/stat_snapshot/",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'IRS — Federal income tax brackets',
-          url: 'https://www.irs.gov/filing/federal-income-tax-rates-and-brackets',
+          label: "IRS — Federal income tax brackets",
+          url: "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets",
         },
         {
-          label: 'SSA — Contribution and benefit base',
-          url: 'https://www.ssa.gov/oact/cola/cbb.html',
-          note: 'OASDI/Medicare payroll rates and wage base.',
+          label: "SSA — Contribution and benefit base",
+          url: "https://www.ssa.gov/oact/cola/cbb.html",
+          note: "OASDI/Medicare payroll rates and wage base.",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'BLS — Consumer Expenditure Survey',
-          url: 'https://www.bls.gov/cex/',
-          note: 'Annual spending by category for households aged 65+ and other demographics.',
+          label: "BLS — Consumer Expenditure Survey",
+          url: "https://www.bls.gov/cex/",
+          note: "Annual spending by category for households aged 65+ and other demographics.",
         },
         {
-          label: 'EPI — Family Budget Calculator',
-          url: 'https://www.epi.org/resources/budget/',
-          note: 'County-level cost of a modest but adequate standard of living.',
+          label: "EPI — Family Budget Calculator",
+          url: "https://www.epi.org/resources/budget/",
+          note: "County-level cost of a modest but adequate standard of living.",
         },
       ],
     },
@@ -401,65 +401,65 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   ca: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'Statistics Canada — Life tables',
-          url: 'https://www150.statcan.gc.ca/n1/pub/84-537-x/84-537-x2021001-eng.htm',
+          label: "Statistics Canada — Life tables",
+          url: "https://www150.statcan.gc.ca/n1/pub/84-537-x/84-537-x2021001-eng.htm",
         },
         {
-          label: 'Service Canada — CPP & OAS eligibility',
-          url: 'https://www.canada.ca/en/services/benefits/publicpensions.html',
+          label: "Service Canada — CPP & OAS eligibility",
+          url: "https://www.canada.ca/en/services/benefits/publicpensions.html",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'Statistics Canada — Consumer Price Index',
-          url: 'https://www.statcan.gc.ca/en/subjects-start/prices_and_price_indexes/consumer_price_indexes',
+          label: "Statistics Canada — Consumer Price Index",
+          url: "https://www.statcan.gc.ca/en/subjects-start/prices_and_price_indexes/consumer_price_indexes",
         },
         {
-          label: 'Bank of Canada — Inflation',
-          url: 'https://www.bankofcanada.ca/rates/price-indexes/cpi/',
+          label: "Bank of Canada — Inflation",
+          url: "https://www.bankofcanada.ca/rates/price-indexes/cpi/",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'Statistics Canada — Average weekly earnings',
-          url: 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410020401',
+          label: "Statistics Canada — Average weekly earnings",
+          url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1410020401",
         },
         {
-          label: 'Service Canada — CPP / OAS amounts',
-          url: 'https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-benefit/amount.html',
+          label: "Service Canada — CPP / OAS amounts",
+          url: "https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-benefit/amount.html",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'CRA — Federal tax rates',
-          url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html',
+          label: "CRA — Federal tax rates",
+          url: "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'Statistics Canada — Household spending',
-          url: 'https://www150.statcan.gc.ca/n1/en/subjects/income_pensions_and_wealth/household_spending',
-          note: 'Survey of Household Spending: annual expenditure by category and province.',
+          label: "Statistics Canada — Household spending",
+          url: "https://www150.statcan.gc.ca/n1/en/subjects/income_pensions_and_wealth/household_spending",
+          note: "Survey of Household Spending: annual expenditure by category and province.",
         },
         {
-          label: 'ESDC — Market Basket Measure',
-          url: 'https://www.canada.ca/en/employment-social-development/programs/poverty-reduction/market-basket-measure.html',
-          note: 'Official poverty line — cost of a modest, basic basket of goods and services by region.',
+          label: "ESDC — Market Basket Measure",
+          url: "https://www.canada.ca/en/employment-social-development/programs/poverty-reduction/market-basket-measure.html",
+          note: "Official poverty line — cost of a modest, basic basket of goods and services by region.",
         },
       ],
     },
@@ -467,70 +467,71 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   nl: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'CBS — Life expectancy',
-          url: 'https://www.cbs.nl/en-gb/society/population/death-and-life-expectancy',
+          label: "CBS — Life expectancy",
+          url: "https://www.cbs.nl/en-gb/society/population/death-and-life-expectancy",
         },
         {
-          label: 'SVB — AOW pension age',
-          url: 'https://www.svb.nl/en/aow-pension/aow-age/your-aow-age',
+          label: "SVB — AOW pension age",
+          url: "https://www.svb.nl/en/aow-pension/aow-age/your-aow-age",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'CBS — Consumer prices',
-          url: 'https://www.cbs.nl/en-gb/society/macro-economics/prices/consumer-prices',
+          label: "CBS — Consumer prices",
+          url: "https://www.cbs.nl/en-gb/society/macro-economics/prices/consumer-prices",
         },
         {
-          label: 'DNB — Inflation outlook',
-          url: 'https://www.dnb.nl/en/general-news/',
+          label: "DNB — Inflation outlook",
+          url: "https://www.dnb.nl/en/general-news/",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'CBS — Average wages',
-          url: 'https://www.cbs.nl/en-gb/society/labour-and-income/labour/wages',
+          label: "CBS — Average wages",
+          url: "https://www.cbs.nl/en-gb/society/labour-and-income/labour/wages",
         },
         {
-          label: 'SVB — AOW pension amounts',
-          url: 'https://www.svb.nl/en/aow-pension/aow-amount',
+          label: "SVB — AOW pension amounts",
+          url: "https://www.svb.nl/en/aow-pension/aow-amount",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'Belastingdienst — Income tax brackets',
-          url: 'https://www.belastingdienst.nl/wps/wcm/connect/en/individuals',
+          label: "Belastingdienst — Income tax brackets",
+          url: "https://www.belastingdienst.nl/wps/wcm/connect/en/individuals",
         },
         {
-          label: 'Belastingdienst — Most important rates, amounts and percentages 2025',
-          url: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2025/most-important-rates-amounts-percentages-2025',
-          note: 'Canonical 2025 Box 1 brackets, algemene heffingskorting and arbeidskorting maxima plus their phase-out parameters — the source for the bundled NL net-salary model.',
+          label:
+            "Belastingdienst — Most important rates, amounts and percentages 2025",
+          url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontenten/belastingdienst/business/payroll_taxes/you_are_not_established_in_the_netherlands_are_you_required_to_withhold_payroll_taxes/when_you_are_going_to_withhold_payroll_taxes/calculating_payroll_taxes/rates/rates-2025/most-important-rates-amounts-percentages-2025",
+          note: "Canonical 2025 Box 1 brackets, algemene heffingskorting and arbeidskorting maxima plus their phase-out parameters — the source for the bundled NL net-salary model.",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'Nibud — Reference budgets',
-          url: 'https://www.nibud.nl/',
-          note: 'National budget institute; benchmark household budgets including retiree (AOW) examples.',
+          label: "Nibud — Reference budgets",
+          url: "https://www.nibud.nl/",
+          note: "National budget institute; benchmark household budgets including retiree (AOW) examples.",
         },
         {
-          label: 'CBS — Household consumption',
-          url: 'https://www.cbs.nl/en-gb/society/labour-and-income/consumption',
-          note: 'Household consumption expenditure by category.',
+          label: "CBS — Household consumption",
+          url: "https://www.cbs.nl/en-gb/society/labour-and-income/consumption",
+          note: "Household consumption expenditure by category.",
         },
       ],
     },
@@ -538,61 +539,61 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   pl: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'GUS — Life expectancy tables',
-          url: 'https://stat.gov.pl/en/topics/population/life-expectancy/',
+          label: "GUS — Life expectancy tables",
+          url: "https://stat.gov.pl/en/topics/population/life-expectancy/",
         },
         {
-          label: 'ZUS — Retirement age',
-          url: 'https://www.zus.pl/en/baza-wiedzy/swiadczenia/emerytury',
+          label: "ZUS — Retirement age",
+          url: "https://www.zus.pl/en/baza-wiedzy/swiadczenia/emerytury",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'GUS — Consumer price indices',
-          url: 'https://stat.gov.pl/en/topics/prices-trade/price-indices/',
+          label: "GUS — Consumer price indices",
+          url: "https://stat.gov.pl/en/topics/prices-trade/price-indices/",
         },
         {
-          label: 'NBP — Inflation report',
-          url: 'https://nbp.pl/en/publications/inflation-report/',
+          label: "NBP — Inflation report",
+          url: "https://nbp.pl/en/publications/inflation-report/",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'GUS — Average gross wages',
-          url: 'https://stat.gov.pl/en/topics/labour-market/working-employed-wages-and-salaries-cost-of-labour/',
+          label: "GUS — Average gross wages",
+          url: "https://stat.gov.pl/en/topics/labour-market/working-employed-wages-and-salaries-cost-of-labour/",
         },
         {
-          label: 'ZUS — Average pension benefits',
-          url: 'https://www.zus.pl/baza-wiedzy/statystyka',
-        },
-      ],
-    },
-    {
-      title: 'Tax & payroll',
-      sources: [
-        {
-          label: 'KAS — Tax portal',
-          url: 'https://www.podatki.gov.pl/pit/',
-          note: 'PIT brackets and IKE / IKZE limits.',
+          label: "ZUS — Average pension benefits",
+          url: "https://www.zus.pl/baza-wiedzy/statystyka",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'GUS — Household budget surveys',
-          url: 'https://stat.gov.pl/en/topics/living-conditions/living-conditions/household-budget-surveys/',
-          note: 'Annual household expenditure by category, household type, and income quintile.',
+          label: "KAS — Tax portal",
+          url: "https://www.podatki.gov.pl/pit/",
+          note: "PIT brackets and IKE / IKZE limits.",
+        },
+      ],
+    },
+    {
+      title: "Cost of living & retirement budgets",
+      sources: [
+        {
+          label: "GUS — Household budget surveys",
+          url: "https://stat.gov.pl/en/topics/living-conditions/living-conditions/household-budget-surveys/",
+          note: "Annual household expenditure by category, household type, and income quintile.",
         },
       ],
     },
@@ -600,71 +601,71 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   pt: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'INE — Mortality tables',
-          url: 'https://www.ine.pt/xportal/xmain?xpgid=ine_main&xpid=INE',
+          label: "INE — Mortality tables",
+          url: "https://www.ine.pt/xportal/xmain?xpgid=ine_main&xpid=INE",
         },
         {
-          label: 'Segurança Social — Idade normal de acesso',
-          url: 'https://www.seg-social.pt/idade-normal-de-acesso-a-pensao-por-velhice',
+          label: "Segurança Social — Idade normal de acesso",
+          url: "https://www.seg-social.pt/idade-normal-de-acesso-a-pensao-por-velhice",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'INE — Consumer price index',
-          url: 'https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_indicadores&indOcorrCod=0009630',
+          label: "INE — Consumer price index",
+          url: "https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_indicadores&indOcorrCod=0009630",
         },
         {
-          label: 'Banco de Portugal — Economic bulletin',
-          url: 'https://www.bportugal.pt/en/publicacoes/economic-bulletin',
+          label: "Banco de Portugal — Economic bulletin",
+          url: "https://www.bportugal.pt/en/publicacoes/economic-bulletin",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'INE — Average earnings',
-          url: 'https://www.ine.pt/',
+          label: "INE — Average earnings",
+          url: "https://www.ine.pt/",
         },
         {
-          label: 'Segurança Social — Pension amounts',
-          url: 'https://www.seg-social.pt/',
+          label: "Segurança Social — Pension amounts",
+          url: "https://www.seg-social.pt/",
         },
       ],
     },
     {
-      title: 'Tax & payroll',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'Autoridade Tributária e Aduaneira (AT)',
-          url: 'https://www.portaldasfinancas.gov.pt/',
-          note: 'IRS brackets and social-security contribution rates (TSU).',
+          label: "Autoridade Tributária e Aduaneira (AT)",
+          url: "https://www.portaldasfinancas.gov.pt/",
+          note: "IRS brackets and social-security contribution rates (TSU).",
         },
         {
-          label: 'Portal das Finanças — Artigo 68.º do CIRS (bracket table)',
-          url: 'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx',
-          note: 'Statutory IRS bracket schedule — source for the 2025 ceilings and rates (13% / 16.5% / 22% / 25% / 32% / 35.5% / 43.5% / 45% / 48%).',
+          label: "Portal das Finanças — Artigo 68.º do CIRS (bracket table)",
+          url: "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs68.aspx",
+          note: "Statutory IRS bracket schedule — source for the 2025 ceilings and rates (13% / 16.5% / 22% / 25% / 32% / 35.5% / 43.5% / 45% / 48%).",
         },
         {
-          label: 'Portal das Finanças — IRS-Jovem 2025 folheto',
-          url: 'https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Folheto_IRS_jovem_2025.pdf',
-          note: 'Official 2025 guide: relief tiers (100% year 1 → 25% years 8–10), 55× IAS annual cap, eligibility for under-35s on category A/B income.',
+          label: "Portal das Finanças — IRS-Jovem 2025 folheto",
+          url: "https://info.portaldasfinancas.gov.pt/pt/apoio_contribuinte/Folhetos_informativos/Documents/Folheto_IRS_jovem_2025.pdf",
+          note: "Official 2025 guide: relief tiers (100% year 1 → 25% years 8–10), 55× IAS annual cap, eligibility for under-35s on category A/B income.",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Cost of living & retirement budgets",
       sources: [
         {
-          label: 'INE — Inquérito às Despesas das Famílias',
-          url: 'https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_publicacoes&PUBLICACOESpub_boui=257795887&PUBLICACOESmodo=2',
-          note: 'Household expenditure survey by category, age group and region.',
+          label: "INE — Inquérito às Despesas das Famílias",
+          url: "https://www.ine.pt/xportal/xmain?xpid=INE&xpgid=ine_publicacoes&PUBLICACOESpub_boui=257795887&PUBLICACOESmodo=2",
+          note: "Household expenditure survey by category, age group and region.",
         },
       ],
     },
@@ -672,60 +673,60 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   es: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'INE — Mortality tables',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177004',
+          label: "INE — Mortality tables",
+          url: "https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177004",
         },
         {
-          label: 'Seguridad Social — Edad de jubilación',
-          url: 'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396',
+          label: "Seguridad Social — Edad de jubilación",
+          url: "https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'INE — Consumer price index (IPC)',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176802',
+          label: "INE — Consumer price index (IPC)",
+          url: "https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176802",
         },
         {
-          label: 'Banco de España — Macroeconomic projections',
-          url: 'https://www.bde.es/wbe/en/publicaciones/analisis-economico-investigacion/proyecciones-macro/',
+          label: "Banco de España — Macroeconomic projections",
+          url: "https://www.bde.es/wbe/en/publicaciones/analisis-economico-investigacion/proyecciones-macro/",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'INE — Wage structure survey',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177025',
+          label: "INE — Wage structure survey",
+          url: "https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177025",
         },
         {
-          label: 'Seguridad Social — Pension statistics',
-          url: 'https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios',
-        },
-      ],
-    },
-    {
-      title: 'Tax & payroll',
-      sources: [
-        {
-          label: 'Agencia Tributaria — IRPF brackets',
-          url: 'https://sede.agenciatributaria.gob.es/',
+          label: "Seguridad Social — Pension statistics",
+          url: "https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'INE — Encuesta de Presupuestos Familiares',
-          url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176806',
-          note: 'Household budget survey: annual spending by category and household type.',
+          label: "Agencia Tributaria — IRPF brackets",
+          url: "https://sede.agenciatributaria.gob.es/",
+        },
+      ],
+    },
+    {
+      title: "Cost of living & retirement budgets",
+      sources: [
+        {
+          label: "INE — Encuesta de Presupuestos Familiares",
+          url: "https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736176806",
+          note: "Household budget survey: annual spending by category and household type.",
         },
       ],
     },
@@ -733,68 +734,68 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
 
   hr: [
     {
-      title: 'Demographics & retirement age',
+      title: "Demographics & retirement age",
       sources: [
         {
-          label: 'DZS — Life tables',
-          url: 'https://podaci.dzs.hr/en/',
+          label: "DZS — Life tables",
+          url: "https://podaci.dzs.hr/en/",
         },
         {
-          label: 'HZMO — Statutory pension age',
-          url: 'https://www.mirovinsko.hr/',
+          label: "HZMO — Statutory pension age",
+          url: "https://www.mirovinsko.hr/",
         },
       ],
     },
     {
-      title: 'Inflation',
+      title: "Inflation",
       sources: [
         {
-          label: 'DZS — Consumer price indices',
-          url: 'https://podaci.dzs.hr/en/statistics/prices/',
+          label: "DZS — Consumer price indices",
+          url: "https://podaci.dzs.hr/en/statistics/prices/",
         },
         {
-          label: 'HNB — Inflation projections',
-          url: 'https://www.hnb.hr/en/-/projekcije-makroekonomskih-pokazatelja',
+          label: "HNB — Inflation projections",
+          url: "https://www.hnb.hr/en/-/projekcije-makroekonomskih-pokazatelja",
         },
       ],
     },
     {
-      title: 'Income & state pension',
+      title: "Income & state pension",
       sources: [
         {
-          label: 'DZS — Average monthly wage',
-          url: 'https://podaci.dzs.hr/en/statistics/labour-market/wages-and-labour-costs/',
+          label: "DZS — Average monthly wage",
+          url: "https://podaci.dzs.hr/en/statistics/labour-market/wages-and-labour-costs/",
         },
         {
-          label: 'HZMO — Pension payment statistics',
-          url: 'https://www.mirovinsko.hr/',
-        },
-      ],
-    },
-    {
-      title: 'Tax & payroll',
-      sources: [
-        {
-          label: 'Porezna uprava — Income tax (general rules and rates)',
-          url: 'https://porezna-uprava.gov.hr/en/income-t-ax-information-on-the-general-rules-rates-taxpayer-and-submitting-annual-income-tax-return/7322',
-          note: 'Bracket schedule (lower / higher rate up to and above €60 000/yr), €600/mo personal allowance, mandatory pension 20%, and the municipal-surtax rates that vary the headline lower-band figure (Zagreb 23%, smaller towns lower).',
+          label: "HZMO — Pension payment statistics",
+          url: "https://www.mirovinsko.hr/",
         },
       ],
     },
     {
-      title: 'Cost of living & retirement budgets',
+      title: "Tax & payroll",
       sources: [
         {
-          label: 'DZS — Household Budget Survey',
-          url: 'https://podaci.dzs.hr/en/statistics/household-budget-survey/',
-          note: 'Annual household expenditure by category and household composition.',
+          label: "Porezna uprava — Income tax (general rules and rates)",
+          url: "https://porezna-uprava.gov.hr/en/income-t-ax-information-on-the-general-rules-rates-taxpayer-and-submitting-annual-income-tax-return/7322",
+          note: "Bracket schedule (lower / higher rate up to and above €60 000/yr), €600/mo personal allowance, mandatory pension 20%, and the municipal-surtax rates that vary the headline lower-band figure (Zagreb 23%, smaller towns lower).",
+        },
+      ],
+    },
+    {
+      title: "Cost of living & retirement budgets",
+      sources: [
+        {
+          label: "DZS — Household Budget Survey",
+          url: "https://podaci.dzs.hr/en/statistics/household-budget-survey/",
+          note: "Annual household expenditure by category and household composition.",
         },
       ],
     },
   ],
-}
+};
 
 /** Return per-country sources for the active country (empty array if none). */
 export function getDataSourcesFor(countryId: string): DataSourceCategory[] {
-  return DATA_SOURCES_BY_COUNTRY[countryId] ?? []
+  return DATA_SOURCES_BY_COUNTRY[countryId] ?? [];
 }

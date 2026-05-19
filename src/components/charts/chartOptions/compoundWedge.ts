@@ -8,7 +8,10 @@ import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
 function getContribTrack(state: AppState) {
   const country = getCountry(state.countryId)
-  let cumNominal = 0
+  let cumNominal = Object.values(state.products).reduce(
+    (a, p) => a + (p.initialBalance ?? 0),
+    0,
+  )
   const out: { age: number; cum: number }[] = []
   /** In real mode, freeze displayed cumulative contributions after retirement (no new flows). */
   let realCumAtRetire: number | null = null

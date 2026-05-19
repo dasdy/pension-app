@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run test` — Vitest one-shot. `npm run test:watch` for TDD. Single test: `npx vitest run src/lib/calc.test.ts -t "name"`.
 - `npm run test:e2e` — Playwright end-to-end suite under `e2e/`. Auto-starts Vite via `webServer` in `playwright.config.ts` (uses `localhost:5173`; reuses an already-running dev server outside CI). `test:e2e:ui` opens the Playwright UI runner; `test:e2e:headed` shows the browser. Single spec: `npx playwright test e2e/tabs.spec.ts`.
 - `npm run screenshots:chrome` — Playwright (`channel: 'chrome'`) captures `docs/screenshots/chrome-*.png`. Requires the dev server running on `http://127.0.0.1:5173/` (override via `BASE_URL=...`).
+- `npm run coverage` — combined unit + e2e coverage report. Runs vitest with the istanbul provider, then Playwright with `COVERAGE=1` (which makes `vite-plugin-istanbul` in `vite.config.ts` instrument the served bundle and forces a fresh dev server so a stale `npm run dev` can't poison the run), then `nyc report` merges both into `coverage/combined/index.html`. Sub-targets: `coverage:unit`, `coverage:e2e`, `coverage:report`. The e2e dump relies on `e2e/coverage-fixture.ts` — new specs must import `{ test, expect }` from `./coverage-fixture`, not `@playwright/test`, or their lines won't be counted.
 
 Vitest is configured in `vite.config.ts` with `environment: 'node'` and only picks up `src/**/*.test.ts` — component/JSX tests are not wired up despite `@testing-library/react` and `jsdom` being installed. UI behavior is covered by Playwright in `e2e/` instead (real Chrome via `channel: 'chrome'`, so no chromium download is needed).
 
@@ -19,7 +20,7 @@ Vitest is configured in `vite.config.ts` with `environment: 'node'` and only pic
 
 ## Architecture
 
-Single-page React 19 + TypeScript app (Vite). Three tabs (`dashboard`, `visuals`, `assumptions`) selected by a single Zustand store; `App.tsx` is just a switch on `activeTab`.
+Single-page React 19 + TypeScript app (Vite). Four tabs (`dashboard`, `visuals`, `assumptions`, `faq`) selected by a single Zustand store; `App.tsx` is a switch on `activeTab`. `DashboardView` is eager; the other three are `React.lazy` (so don't import them statically without a reason).
 
 ### State flow
 
@@ -34,26 +35,31 @@ All projections funnel through the `calc` object. Key invariants:
 - `simulate(state)` produces a year-by-year `series` from `currentAge` → `lifeExp`, switching from accumulation to drawdown at `retireAge`. Drawdown compounds **monthly** (12 inner steps per year) because `monthlyDraw` returns a monthly annuity — annual one-step compounding would systematically undervalue withdrawals. Don't "simplify" this loop.
 - `annualInvestedForYear(state, yearOffset)` applies `contribScaleFactor` (inflation-scaled contributions if `scaleContributionsWithInflation`) and adds DPS / stavební spoření state bonuses via `effectiveMonthly`.
 - `summary(state)` returns both nominal and real-terms figures. The Real toggle never re-runs the simulation; it picks fields via `calc.pick(state, summary)`, which deflates the nominal series in place. UI components should consume `pick()` rather than computing real values themselves.
-- `netSalary` uses a *simplified* Czech payroll model from `ASSUMPTION_DEFAULTS.payroll` (not statutory-complete) — see comment in `assumptionDefaults.ts`.
+- `calc.netSalary(state, gross)` delegates to the active country's `country.netSalary(gross)`. Each country's payroll is intentionally *simplified* (not statutory-complete) — see the comment in that country's file (e.g. `countries/cz.tsx`).
 - `calc.netSalary(state, gross)` routes through an individual-contractor regime when `state.contractorMode` is set AND the active country defines `CountryProfile.contractor`. The IC formula interprets the salary input as monthly revenue. To add an IC regime for a new country, set `country.contractor = { checkboxLabel, modes: [...] }` — the InputsPanel checkbox + selector appear automatically. `state.contractorMode` is stored per-country (it's in `COUNTRY_SLICE_KEYS`), so a UA `fop-3` selection doesn't leak into CZ.
 
-`src/lib/assumptionDefaults.ts` is the single source of truth for baseline numbers (defaults shown on first load and after `reset()`). Edit assumptions there, not in components.
+### Country profiles (`src/lib/countries/`)
 
-`src/lib/products.ts` defines the canonical six-product list (`PRODUCTS` array, ordered for display, with accent colors). Every loop over products in calc / charts should iterate `PRODUCTS` to keep ordering consistent.
+The app is multi-country. `src/lib/countries/index.ts` exports `COUNTRIES` (registry), `DEFAULT_COUNTRY_ID = 'cz'`, and `getCountry(id)` / `getCountryFromState(state)`. Each country is one file (`cz.tsx`, `uk.tsx`, `ua.tsx`, …) that exports a `CountryProfile` (see `countries/types.ts`).
+
+A `CountryProfile` is the single source of truth for: default demographics, salary, inflation (incl. optional `inflationVolatility` AR(1) params used by Monte Carlo), `netSalary(gross)` payroll function, `payrollBreakdownNote`, optional `contractor` regime, the country's `products: ProductDef[]` (ordered, with accent colours and `bonus()` for state subsidies), `livingStandardsMonthly` bands, and `currency: CurrencyDef` (code/symbol/symbolPosition/locale). Edit defaults in the country file, not in components or calc.
+
+Product iteration goes through `getCountry(state.countryId).products` — there is no global `PRODUCTS` list. Per-country payroll has dedicated tests (`hr.netSalary.test.ts`, `nl.netSalary.test.ts`, `pt.netSalary.test.ts`, `uk.netSalary.test.ts`, `pl.contractor.test.ts`, `uk.contractor.test.ts`).
 
 `src/lib/monteCarlo.ts` is independent of `simulate`. It uses a deterministic LCG seeded from inputs (so identical inputs produce identical bands across renders), 200 paths, σ scaled by stocks share, with optional crisis-window overrides from `CRISIS_PRESETS`. Real-mode deflation is applied to the bands at the end.
 
 ### Views and components
 
 - `views/DashboardView.tsx` — KPI summary, breakdown, product comparison.
-- `views/VisualsView.tsx` (~750 lines) — all charts (trajectory, gauges, waterfall, life roadmap, Monte Carlo, tornado sensitivities).
+- `views/VisualsView.tsx` — all charts (trajectory, gauges, waterfall, life roadmap, Monte Carlo, tornado sensitivities).
+- `views/FaqView.tsx` — static FAQ; lazy-loaded.
 - `views/AssumptionsView.tsx` — narrative + the `ASSUMPTION_DEFAULTS` table.
 - `components/inputs/InputsPanel.tsx` is the sidebar shared by Dashboard/Visuals; mutations go through store actions (`setField`, `setProduct`, `setInvestmentRate`).
 - `components/charts/EChart.tsx` is a thin `echarts-for-react` wrapper. Use it for new charts; raw ECharts imports elsewhere are unusual.
 
 ### Conventions worth knowing
 
-- All money is Czech Kč. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
-- Don't introduce new currency, locale, or i18n machinery without checking with the user — this is intentionally a single-locale app.
+- Currency is per-country (`country.currency`: code/symbol/position/locale); `src/lib/format.ts` reads symbol and position from the active profile. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
+- The app is multi-country but single-locale per session — don't introduce i18n machinery (string-table libraries, locale switchers) without checking with the user. Adding a new country means a new file under `src/lib/countries/` + an entry in `COUNTRIES`; no other code should need to change.
 - For locale-specific concepts (taxes, regimes, agencies), use the **original-script abbreviation** (e.g. `ЄСВ`, `ФОП`, `НПФ`, `OSVČ`, `DPS`) or, if that's impractical, a real English translation (e.g. `PIT`). **Never use a Latin transliteration** of the native abbreviation — `ESV` for `ЄСВ` is wrong; `ЄСВ` (or, distantly, "unified social contribution") is right. Labels live in `src/lib/glossary.ts`; the `title` tooltip can carry the long form in either language.
 - Educational-only disclaimer in README — keep tax/return numbers as user-editable assumptions, not hard-coded "advice".

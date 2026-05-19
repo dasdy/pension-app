@@ -9,6 +9,8 @@ export type ReturnModel = 'simple' | 'fxBlended'
 
 export interface ProductConfig {
   monthly: number
+  /** Money already in this product today (nominal, seeded at y=0). */
+  initialBalance: number
   /** Used when returnModel is 'simple'; also kept as fallback when switching modes. */
   returnRate: number
   returnModel: ReturnModel

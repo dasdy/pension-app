@@ -1,0 +1,8 @@
+{
+  "all": false,
+  "include": ["src/**/*.{ts,tsx}"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.d.ts"],
+  "reporter": ["text", "html", "json-summary"],
+  "report-dir": "coverage/combined",
+  "temp-dir": "coverage/.nyc_output"
+}

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 test("Real toggle flips between today's and future money", async ({ page }) => {
   await page.goto('/')

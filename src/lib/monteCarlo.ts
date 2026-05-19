@@ -99,6 +99,10 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   const annualContribYear0 = calc.annualInvestedForYear(state, 0)
   const annualContribLastYear =
     years > 0 ? calc.annualInvestedForYear(state, Math.max(0, years - 1)) : annualContribYear0
+  const startingBalanceTotal = Object.values(state.products).reduce(
+    (a, p) => a + (p.initialBalance ?? 0),
+    0,
+  )
 
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type] || CRISIS_PRESETS.severe
@@ -117,6 +121,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     (years * 1009 +
       Math.round(avgReturn * 10000) +
       Math.round(annualContribYear0) +
+      Math.round(startingBalanceTotal) * 23 +
       Math.round(inflSigma * 100000) * 13 +
       Math.round(inflRho * 1000) * 17 +
       (state.modelInflationVolatility ? 1 : 0) * 19 +
@@ -135,10 +140,10 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   // to deflate nominal balances to real terms in `realMode`.
   const deflators: number[][] = []
   for (let s = 0; s < N; s++) {
-    let bal = 0
+    let bal = startingBalanceTotal
     let inflPrev = inflMean
     let cumInfl = 1
-    const row = [0]
+    const row = [bal]
     const dRow = [1]
     for (let y = 1; y <= years; y++) {
       const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)

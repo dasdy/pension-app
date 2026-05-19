@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 test.describe('PL JDG contractor regimes', () => {
   test('checkbox exposes all three modes; ryczałt health band tracks yearly revenue', async ({

@@ -294,6 +294,40 @@ describe('calc', () => {
     expect(calc.summary(simple).portfolioNom).toBeCloseTo(calc.summary(fx).portfolioNom, 0)
   })
 
+  it('initialBalance seeds y=0 and grows by return only when monthly is zero', () => {
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+      s.products[k].initialBalance = 0
+      s.products[k].returnRate = 0
+      s.products[k].returnModel = 'simple'
+    }
+    s.products.stocks.initialBalance = 1_000_000
+    const { series } = calc.simulate(s)
+    expect(series[0].total).toBe(1_000_000)
+    const atRetire = series.find((r) => r.age === s.retireAge)!
+    expect(atRetire.total).toBe(1_000_000)
+  })
+
+  it('initialBalance compounds at the product return rate', () => {
+    const s = defaultState('cz')
+    s.currentAge = 40
+    s.retireAge = 50
+    s.lifeExp = 51
+    s.scaleContributionsWithInflation = false
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+      s.products[k].initialBalance = 0
+      s.products[k].returnRate = 0
+      s.products[k].returnModel = 'simple'
+    }
+    s.products.stocks.initialBalance = 1_000_000
+    s.products.stocks.returnRate = 0.05
+    const { series } = calc.simulate(s)
+    const atRetire = series.find((r) => r.age === s.retireAge)!
+    expect(atRetire.total).toBeCloseTo(1_000_000 * Math.pow(1.05, 10), -1)
+  })
+
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {
     const on = defaultState('ua')
     on.modelInflationVolatility = true

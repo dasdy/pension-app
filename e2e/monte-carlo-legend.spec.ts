@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 // Regression: toggling "P05–P95" in the Monte Carlo legend used to hide only
 // the stack base. The delta series stayed visible and re-stacked from 0, so the

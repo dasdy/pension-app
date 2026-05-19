@@ -16,6 +16,7 @@ function productsFromCountry(country: CountryProfile): Record<ProductKey, Produc
     const fx = p.returnModel === 'fxBlended'
     out[p.key] = {
       monthly: p.defaultMonthly,
+      initialBalance: 0,
       returnRate: p.defaultReturnRate,
       returnModel: p.returnModel ?? 'simple',
       assetReturn: p.defaultAssetReturn ?? p.defaultReturnRate,
@@ -164,7 +165,7 @@ export const calc = {
     const yearsTotal = Math.max(1, s.lifeExp - s.currentAge)
     const series: Summary['series'] = []
     const balances: Record<ProductKey, number> = {}
-    country.products.forEach((p) => (balances[p.key] = 0))
+    country.products.forEach((p) => (balances[p.key] = s.products[p.key]?.initialBalance ?? 0))
     let stateContribCum = 0
     let plannedMonthlyDraw = 0
 

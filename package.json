@@ -13,7 +13,11 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
-    "screenshots:chrome": "node scripts/capture-chrome-screenshots.mjs"
+    "screenshots:chrome": "node scripts/capture-chrome-screenshots.mjs",
+    "coverage": "rm -rf coverage && npm run coverage:unit && npm run coverage:e2e && npm run coverage:report",
+    "coverage:unit": "vitest run --coverage",
+    "coverage:e2e": "COVERAGE=1 playwright test",
+    "coverage:report": "cp coverage/unit/coverage-final.json coverage/.nyc_output/unit.json && nyc report"
   },
   "dependencies": {
     "@fontsource/caveat": "^5.2.8",
@@ -34,15 +38,18 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-istanbul": "^4.1.6",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
+    "nyc": "^18.0.0",
     "playwright": "^1.52.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
     "vite": "^8.0.12",
+    "vite-plugin-istanbul": "^8.0.0",
     "vitest": "^4.1.6"
   }
 }

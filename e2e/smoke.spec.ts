@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './coverage-fixture'
 
 test('app boots with all three tabs and renders dashboard KPIs', async ({ page }) => {
   await page.goto('/')
