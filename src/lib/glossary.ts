@@ -20,8 +20,9 @@ export type GlossaryTerm =
   | 'fica'
   | 'caStateTax'
   // UK
-  | 'ni'
+  | 'niUk'
   // Netherlands
+  | 'niNl'
   | 'ib'
   | 'heffingskorting'
   | 'arbeidskorting'
@@ -103,12 +104,11 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   cap: {
     label: 'cap',
     title: 'Cap — legal maximum (contribution, bonus, or deduction) set by tax or product rules',
-    href: 'https://en.wikipedia.org/wiki/Individual_retirement_account#Funding',
   },
   monteCarlo: {
     label: 'Monte Carlo',
     title: 'Monte Carlo simulation — many random scenarios to show a range of outcomes',
-    href: 'https://en.wikipedia.org/wiki/Monte_Carlo_method#Finance',
+    href: 'https://en.wikipedia.org/wiki/Monte_Carlo_methods_in_finance',
   },
   sigma: {
     label: 'σ',
@@ -131,7 +131,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'annuity-style',
     title:
       'Level payment amortisation — fixed monthly draw so the pot is spent down by life expectancy',
-    href: 'https://en.wikipedia.org/wiki/Amortization_calculator',
+    href: 'https://en.wikipedia.org/wiki/Annuity_(finance_theory)',
   },
 
   // Canada
@@ -158,16 +158,20 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     href: 'https://en.wikipedia.org/wiki/Taxation_in_California#Personal_income_tax',
   },
 
-  // UK / NL share the abbreviation
-  ni: {
+  // UK
+  niUk: {
     label: 'NI',
-    title:
-      'National Insurance — payroll contributions funding state pension and benefits ' +
-      '(UK National Insurance / NL volksverzekeringen, bundled into the first IB brackets)',
+    title: 'National Insurance — UK payroll contributions funding state pension and benefits',
     href: 'https://en.wikipedia.org/wiki/National_Insurance',
   },
 
   // Netherlands
+  niNl: {
+    label: 'NI',
+    title:
+      'Volksverzekeringen — Dutch national social insurance bundled into the first IB brackets',
+    href: 'https://nl.wikipedia.org/wiki/Volksverzekeringen',
+  },
   ib: {
     label: 'IB',
     title: 'Inkomstenbelasting — Dutch personal income tax (bracketed)',
@@ -197,6 +201,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'MKB-winstvrijstelling',
     title:
       'Dutch SME profit exemption — 12.7% of profit is exempt from income tax for entrepreneurs',
+    href: 'https://nl.wikipedia.org/wiki/MKB-winstvrijstelling',
   },
   zvw: {
     label: 'Zvw',
@@ -209,7 +214,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'ZUS',
     title:
       'Zakład Ubezpieczeń Społecznych — Polish social-insurance institution (pension/disability/sickness)',
-    href: 'https://en.wikipedia.org/wiki/Zak%C5%82ad_Ubezpiecze%C5%84_Spo%C5%82ecznych',
+    href: 'https://en.wikipedia.org/wiki/Social_Insurance_Institution_(Poland)',
   },
   nfz: {
     label: 'NFZ',
@@ -219,6 +224,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   kwotaWolna: {
     label: 'kwota wolna',
     title: 'Polish tax-free allowance — annual income exempt from PIT (currently 30 000 zł/yr)',
+    href: 'https://pl.wikipedia.org/wiki/Kwota_wolna_od_podatku',
   },
   jdg: {
     label: 'JDG',
@@ -235,10 +241,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   liniowy: {
     label: 'liniowy',
     title: 'Polish flat 19% PIT on business profit (podatek liniowy) — alternative to the scale',
+    href: 'https://pl.wikipedia.org/wiki/Podatek_liniowy',
   },
   skalaPodatkowa: {
     label: 'skala',
     title: 'Polish progressive tax scale — 12% up to 120 000 zł/yr, 32% above (zasady ogólne)',
+    href: 'https://pl.wikipedia.org/wiki/Skala_podatkowa',
   },
 
   // Portugal
@@ -264,7 +272,9 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Indexante dos Apoios Sociais — Portuguese social-support reference value used as a ' +
       'cap unit (€522.50/mo in 2025; 55× IAS ≈ €28 738/yr)',
-    href: 'https://www.seg-social.pt/indexante-dos-apoios-sociais',
+    href:
+      'https://portal.oa.pt/publicacoes/informacao-juridica/direito-nacional/' +
+      '%C3%A1reas-de-referencia/trabalho-solidariedade-e-seguranca-social/indexante-dos-apoios-sociais/',
   },
 
   // Spain
@@ -276,11 +286,14 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   autonomo: {
     label: 'autónomo',
     title: 'Spanish self-employed worker — registered under the RETA social-security regime',
-    href: 'https://en.wikipedia.org/wiki/Self-employment#Spain',
+    href: 'https://es.wikipedia.org/wiki/Trabajador_aut%C3%B3nomo_(Espa%C3%B1a)',
   },
   cuota: {
     label: 'cuota',
     title: 'Monthly RETA flat fee paid by Spanish autónomos — banded by declared income',
+    href:
+      'https://es.wikipedia.org/wiki/Trabajador_aut%C3%B3nomo_(Espa%C3%B1a)' +
+      '#Cuota_trabajador_aut%C3%B3nomo_en_Espa%C3%B1a',
   },
 
   // Czech Republic
@@ -312,6 +325,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'єдиний податок',
     title:
       'Ukrainian unified (single) tax — simplified regime for ФОП, fixed or 5% of revenue depending on group',
+    href: 'https://uk.wikipedia.org/wiki/%D0%A1%D0%BF%D1%80%D0%BE%D1%89%D0%B5%D0%BD%D0%B0_%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0_%D0%BE%D0%BF%D0%BE%D0%B4%D0%B0%D1%82%D0%BA%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F',
   },
 
   // Croatia / generic
@@ -324,13 +338,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'paušalni porez',
     title:
       'Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue',
-    href: 'https://hr.wikipedia.org/wiki/Obrt',
   },
   croatianPensionPillars: {
     label: 'pillar I + II',
     title:
       'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
-    href: 'https://www.mirovinsko.hr/en/how-is-your-pension-determined/188',
+    href: 'https://gov.hr/en/pension-insurance-system/846',
   },
 
   // Germany
@@ -385,7 +398,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'Freiberufler',
     title:
       'German liberal-profession self-employed worker — exempt from Gewerbesteuer, no mandatory public pension contribution',
-    href: 'https://de.wikipedia.org/wiki/Freier_Beruf',
+    href: 'https://de.wikipedia.org/wiki/Freier_Beruf_(Deutschland)',
   },
 }
 

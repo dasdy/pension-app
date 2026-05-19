@@ -110,8 +110,8 @@ export const hr: CountryProfile = {
       info: {
         title: 'Dobrovoljni mirovinski stup (3rd pillar)',
         body: 'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
-        link: 'https://hanfa.hr/',
-        linkText: 'HANFA — financial supervision',
+        link: 'https://www.hanfa.hr/potrosaci/financijske-usluge/mirovinski-sustav/dobrovoljno-mirovinsko-osiguranje/',
+        linkText: 'HANFA — voluntary pension (3rd pillar)',
       },
       infoReturnRate: {
         title: '3rd pillar — expected return',
@@ -198,8 +198,8 @@ export const hr: CountryProfile = {
       info: {
         title: 'Državne obveznice (Croatian government bonds)',
         body: 'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
-        link: 'https://mfin.gov.hr/',
-        linkText: 'Ministry of Finance',
+        link: 'https://mfin.gov.hr/istaknute-teme/javni-dug/ponuda-obveznica-republike-hrvatske/3705',
+        linkText: 'MFIN — retail government bond offers',
       },
       infoReturnRate: {
         title: 'Bonds — expected return',

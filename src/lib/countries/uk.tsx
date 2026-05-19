@@ -108,7 +108,7 @@ export const uk: CountryProfile = {
   netSalary: netSalaryUk,
   payrollBreakdownNote: (
     <>
-      income tax 20%/40%/45% · <GlossaryLink term="ni" /> 8%/2% · personal allowance £12 570/yr
+      income tax 20%/40%/45% · <GlossaryLink term="niUk" /> 8%/2% · personal allowance £12 570/yr
       (tapered above £100k)
     </>
   ),
@@ -121,7 +121,7 @@ export const uk: CountryProfile = {
         netSalary: netSoleTrader,
         breakdownNote: (
           <>
-            income tax 20%/40%/45% · Class 4 <GlossaryLink term="ni" /> 6%/2% · personal allowance
+            income tax 20%/40%/45% · Class 4 <GlossaryLink term="niUk" /> 6%/2% · personal allowance
             £12 570/yr (tapered above £100k)
           </>
         ),

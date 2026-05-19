@@ -150,9 +150,9 @@ export const ua: CountryProfile = {
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
-        body: `Voluntary private pension scheme regulated by the National Bank of Ukraine. Personal contributions qualify for a <strong>tax social benefit (ПСП)</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus military tax.`,
-        link: 'https://www.nssmc.gov.ua/',
-        linkText: 'NSSMC: private pensions',
+        body: `Voluntary private pension scheme regulated by the National Securities and Stock Market Commission (NSSMC / НКЦПФР). Personal contributions qualify for a <strong>tax social benefit (ПСП)</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus military tax.`,
+        link: 'https://www.nssmc.gov.ua/en/for-market-participants/profuchasnykam/1177147-2/',
+        linkText: 'NSSMC: NPF administrators',
       },
       infoReturnRate: {
         title: 'НПФ — expected annual return',
@@ -176,8 +176,8 @@ export const ua: CountryProfile = {
       info: {
         title: 'ОВДП — облігації внутрішньої державної позики',
         body: `Domestic government bonds issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% military tax</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
-        link: 'https://mof.gov.ua/en',
-        linkText: 'Ministry of Finance',
+        link: 'https://mof.gov.ua/en/ovdp',
+        linkText: 'Ministry of Finance: domestic bonds',
       },
       infoReturnRate: {
         title: 'ОВДП — expected annual return',
@@ -220,8 +220,8 @@ export const ua: CountryProfile = {
       info: {
         title: 'Bank deposits',
         body: `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% military tax), withheld automatically by the bank.`,
-        link: 'https://www.fg.gov.ua/',
-        linkText: 'DGF: deposit guarantee',
+        link: 'https://www.fg.gov.ua/zakhist-prav-vkladnikiv',
+        linkText: 'DGF: depositor protection',
       },
       infoReturnRate: {
         title: 'Bank deposits — expected return',

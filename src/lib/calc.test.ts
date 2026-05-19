@@ -37,8 +37,8 @@ describe('calc', () => {
 
   it('CZ stavební spoření bonus is capped', () => {
     const savings = productDef('cz', 'savings')
-    expect(savings.bonus!(1000)).toBe(100)
-    expect(savings.bonus!(2000)).toBe(167)
+    expect(savings.bonus!(1000)).toBe(50)
+    expect(savings.bonus!(2000)).toBe(83)
   })
 
   it('UK LISA bonus is 25% capped', () => {

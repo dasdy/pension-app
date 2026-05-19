@@ -95,9 +95,9 @@ function dpsBonus(monthly: number): number {
   return Math.min(340, 0.2 * Math.min(1700, monthly - 1700))
 }
 
-/** Stavební spoření 10% state subsidy, capped at 167 Kč/mo (≈ 2 000 Kč/yr). */
+/** Stavební spoření 5% state subsidy (since 2024), capped at 83 Kč/mo (≈ 1 000 Kč/yr). */
 function savingsBonus(monthly: number): number {
-  return Math.min(167, monthly * 0.1)
+  return Math.min(83, monthly * 0.05)
 }
 
 export const cz: CountryProfile = {
@@ -156,8 +156,8 @@ export const cz: CountryProfile = {
       info: {
         title: 'Stocks / brokerage account',
         body: 'Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (časový test) or if you realise ≤100 000 Kč/year. No tax deduction on contributions, but the most flexible and historically highest-returning bucket.',
-        link: 'https://financnisprava.gov.cz/',
-        linkText: 'Finanční správa: time test',
+        link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
+        linkText: 'Finanční správa: 2026 tax changes',
       },
       infoReturnRate: {
         title: 'Stocks — expected annual return',
@@ -166,8 +166,8 @@ export const cz: CountryProfile = {
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
         body: '<strong>0%</strong> if positions are held 3+ years (časový test) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.',
-        link: 'https://financnisprava.gov.cz/',
-        linkText: 'Finanční správa: time test',
+        link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
+        linkText: 'Finanční správa: 2026 tax changes',
       },
     },
     {
@@ -183,8 +183,8 @@ export const cz: CountryProfile = {
       info: {
         title: 'DIP — Dlouhodobý investiční produkt',
         body: 'Long-Term Investment Product introduced 2024. Contributions are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + life insurance). Employer can also contribute up to 50 000 Kč/yr tax-free. Locked until age 60 and held at least 10 years.',
-        link: 'https://www.mfcr.cz/en/',
-        linkText: 'About DIP',
+        link: 'https://cs.wikipedia.org/wiki/Dlouhodobý_investiční_produkt',
+        linkText: 'Wikipedia (CS)',
       },
       infoReturnRate: {
         title: 'DIP — expected annual return',
@@ -230,17 +230,17 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
-      note: '10% state subsidy, max 2 000 Kč/yr',
+      note: '5% state subsidy, max 1 000 Kč/yr',
       bonus: savingsBonus,
       info: {
         title: 'Stavební spoření',
-        body: 'Building-savings account. Earn the <strong>10% state subsidy</strong> on annual deposits up to 20 000 Kč (max 2 000 Kč/yr). 6-year lock-in. Conservative product — typically 2–3% returns, used for housing or just stable growth.',
-        link: 'https://cs.wikipedia.org/wiki/Stavební_spoření',
-        linkText: 'Wikipedia (CS)',
+        body: 'Building-savings account. Earn the <strong>5% state subsidy</strong> (reduced from 10% in 2024) on annual deposits up to 20 000 Kč (max 1 000 Kč/yr). 6-year lock-in. Conservative product — typically 2–3% returns, used for housing or just stable growth.',
+        link: 'https://www.stavebky.cz/statni-podpora-historie-vyvoje-podminek/',
+        linkText: 'Stavebky.cz: historie podpory',
       },
       infoReturnRate: {
         title: 'Stavební spoření — expected return',
-        body: 'Bank-set interest rate, typically <strong>2–3%</strong>. The 10% state subsidy on the first <span class="num">20 000 Kč</span>/yr effectively boosts the real return for small deposits.',
+        body: 'Bank-set interest rate, typically <strong>2–3%</strong>. The 5% state subsidy on the first <span class="num">20 000 Kč</span>/yr effectively boosts the real return for small deposits.',
       },
       infoWithdrawTax: {
         title: 'Stavební spoření — withdrawal tax',

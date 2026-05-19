@@ -121,7 +121,7 @@ export const nl: CountryProfile = {
   netSalary: netSalaryNl,
   payrollBreakdownNote: (
     <>
-      <GlossaryLink term="ib" /> + <GlossaryLink term="ni" /> bundled 35.82% / 37.48% / 49.5% ·{' '}
+      <GlossaryLink term="ib" /> + <GlossaryLink term="niNl" /> bundled 35.82% / 37.48% / 49.5% ·{' '}
       <GlossaryLink term="heffingskorting" /> (max €280/mo) + <GlossaryLink term="arbeidskorting" />{' '}
       (max €467/mo, both phase out)
     </>
