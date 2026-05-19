@@ -465,6 +465,85 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
     },
   ],
 
+  de: [
+    {
+      title: 'Demographics & retirement age',
+      sources: [
+        {
+          label: 'Destatis — Life expectancy (Sterbetafeln)',
+          url: 'https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Sterbefaelle-Lebenserwartung/_inhalt.html',
+        },
+        {
+          label: 'Deutsche Rentenversicherung — Regelaltersgrenze',
+          url: 'https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Allgemeine-Informationen/Renteneintrittsalter/renteneintrittsalter.html',
+          note: 'Statutory retirement age, currently rising to 67 by 2031.',
+        },
+      ],
+    },
+    {
+      title: 'Inflation',
+      sources: [
+        {
+          label: 'Destatis — Verbraucherpreisindex (CPI)',
+          url: 'https://www.destatis.de/DE/Themen/Wirtschaft/Preise/Verbraucherpreisindex/_inhalt.html',
+        },
+        {
+          label: 'Bundesbank — Inflation outlook',
+          url: 'https://www.bundesbank.de/en/tasks/monetary-policy/inflation',
+        },
+      ],
+    },
+    {
+      title: 'Income & state pension',
+      sources: [
+        {
+          label: 'Destatis — Verdienste (average gross earnings)',
+          url: 'https://www.destatis.de/DE/Themen/Arbeit/Verdienste/_inhalt.html',
+        },
+        {
+          label: 'Deutsche Rentenversicherung — Rentenbestand & -höhe',
+          url: 'https://www.deutsche-rentenversicherung.de/DRV/DE/Experten/Zahlen-und-Fakten/Statistiken-und-Berichte/statistiken-und-berichte_node.html',
+          note: 'Average gross old-age pension (Altersrente) by sex and Bundesland.',
+        },
+      ],
+    },
+    {
+      title: 'Tax & payroll',
+      sources: [
+        {
+          label: 'BMF — Einkommensteuertarif',
+          url: 'https://www.bmf-steuerrechner.de/',
+          note: 'Official tax calculator and the 2025 progressive ESt formula (Grundfreibetrag, Knotenpunkte, Spitzensteuersatz).',
+        },
+        {
+          label: 'GKV-Spitzenverband — Beitragssätze und Beitragsbemessungsgrenzen',
+          url: 'https://www.gkv-spitzenverband.de/krankenversicherung/kv_grundprinzipien/finanzierung/beitragssaetze_2/beitragssaetze.jsp',
+          note: 'Annual KV/PV/RV/AV rates and the BBG ceilings used in the bundled net-salary model.',
+        },
+      ],
+    },
+    {
+      title: 'Cost of living & retirement budgets',
+      sources: [
+        {
+          label: 'Destatis — Einkommens- und Verbrauchsstichprobe (EVS)',
+          url: 'https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Einkommen-Konsum-Lebensbedingungen/_inhalt.html',
+          note: 'Five-yearly household consumption survey by category, household type, and income quintile.',
+        },
+      ],
+    },
+    {
+      title: 'Pension products',
+      sources: [
+        {
+          label: 'BMAS — Zusätzliche Altersvorsorge',
+          url: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/zusaetzliche-altersvorsorge.html',
+          note: 'Authoritative overview of bAV, Riester-Rente and Basisrente (Rürup), incl. Zulagen and tax treatment.',
+        },
+      ],
+    },
+  ],
+
   nl: [
     {
       title: 'Demographics & retirement age',

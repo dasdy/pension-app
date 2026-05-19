@@ -57,6 +57,16 @@ export type GlossaryTerm =
   | 'stylisedSs'
   | 'pausalniPorez'
   | 'croatianPensionPillars'
+  // Germany
+  | 'est'
+  | 'soli'
+  | 'gkv'
+  | 'pflegeversicherung'
+  | 'bav'
+  | 'riester'
+  | 'ruerup'
+  | 'abgeltungsteuer'
+  | 'freiberufler'
 
 export interface GlossaryEntry {
   /** External reference; if omitted, the term renders as a tooltip-only span. */
@@ -321,6 +331,61 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
     href: 'https://en.wikipedia.org/wiki/Pensions_in_Croatia',
+  },
+
+  // Germany
+  est: {
+    label: 'ESt',
+    title: 'Einkommensteuer — German personal income tax (progressive formula, not flat brackets)',
+    href: 'https://de.wikipedia.org/wiki/Einkommensteuer_(Deutschland)',
+  },
+  soli: {
+    label: 'Soli',
+    title:
+      'Solidaritätszuschlag — 5.5% surcharge on the income tax of high earners (mostly abolished for low/middle incomes since 2021)',
+    href: 'https://de.wikipedia.org/wiki/Solidarit%C3%A4tszuschlag',
+  },
+  gkv: {
+    label: 'KV',
+    title:
+      'Gesetzliche Krankenversicherung — German statutory health insurance; employee pays ~8.5% of gross up to the contribution ceiling',
+    href: 'https://de.wikipedia.org/wiki/Gesetzliche_Krankenversicherung',
+  },
+  pflegeversicherung: {
+    label: 'PV',
+    title:
+      'Pflegeversicherung — German long-term-care insurance; ~1.8% employee (parents), ~2.4% (childless), capped at the KV ceiling',
+    href: 'https://de.wikipedia.org/wiki/Soziale_Pflegeversicherung',
+  },
+  bav: {
+    label: 'bAV',
+    title:
+      'Betriebliche Altersvorsorge — German occupational pension (Entgeltumwandlung, Direktversicherung, Pensionskasse) with mandatory employer top-up',
+    href: 'https://de.wikipedia.org/wiki/Betriebliche_Altersversorgung',
+  },
+  riester: {
+    label: 'Riester',
+    title:
+      'Riester-Rente — state-subsidised private pension: €175/yr Grundzulage + €300/yr per child, contributions deductible up to €2 100/yr',
+    href: 'https://de.wikipedia.org/wiki/Riester-Rente',
+  },
+  ruerup: {
+    label: 'Rürup',
+    title:
+      'Basisrente (Rürup) — tax-deductible private annuity aimed at the self-employed; up to ~€29 344/yr deductible in 2025, payouts taxed',
+    href: 'https://de.wikipedia.org/wiki/Basisrente',
+  },
+  abgeltungsteuer: {
+    label: 'Abgeltungsteuer',
+    title:
+      'German flat 25% withholding tax on capital income (+ Soli ≈ 26.375% effective); equity ETFs get a 30% Teilfreistellung',
+    href: 'https://de.wikipedia.org/wiki/Abgeltungsteuer_(Deutschland)',
+  },
+  freiberufler: {
+    label: 'Freiberufler',
+    title:
+      'German liberal-profession self-employed worker — exempt from Gewerbesteuer, no mandatory public pension contribution',
+    href: 'https://de.wikipedia.org/wiki/Freier_Beruf',
   },
 }
 

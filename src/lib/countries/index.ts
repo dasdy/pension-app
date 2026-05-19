@@ -1,6 +1,7 @@
 import type { AppState } from '../types'
 import { ca } from './ca'
 import { cz } from './cz'
+import { de } from './de'
 import { es } from './es'
 import { hr } from './hr'
 import { nl } from './nl'
@@ -18,7 +19,7 @@ export type { ContractorMode, CountryProfile, CurrencyDef, ProductDef } from './
  * is pinned to 'cz' independently so fresh installs still land on Czech Republic
  * — the dropdown order is purely UX.
  */
-export const COUNTRIES: CountryProfile[] = [ca, hr, cz, nl, pl, pt, es, ua, uk, us]
+export const COUNTRIES: CountryProfile[] = [ca, hr, cz, de, nl, pl, pt, es, ua, uk, us]
 
 const BY_ID: Record<string, CountryProfile> = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]))
 
