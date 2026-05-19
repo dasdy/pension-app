@@ -40,8 +40,8 @@ export const GENERAL_DATA_SOURCES: DataSourceCategory[] = [
         note: 'Comparative report on pension policies and replacement rates across OECD countries.',
       },
       {
-        label: 'ILO — Social Security Inquiry',
-        url: 'https://www.social-protection.org/gimi/WSPDB.action?id=32',
+        label: 'ILO — World Social Protection Report',
+        url: 'https://www.ilo.org/publications/world-social-protection-report-2020-22-social-protection-crossroads-pursuit',
         note: 'Statutory retirement ages and pension parameters worldwide.',
       },
     ],
@@ -110,12 +110,12 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'ČSÚ — Life expectancy and mortality tables',
-          url: 'https://www.czso.cz/csu/czso/life-tables',
+          url: 'https://csu.gov.cz/produkty/life-tables',
           note: 'Annual life tables (úmrtnostní tabulky) by sex and age.',
         },
         {
           label: 'MPSV — Statutory retirement age',
-          url: 'https://www.mpsv.cz/duchodove-pojisteni',
+          url: 'https://mpsv.gov.cz/duchodove-pojisteni',
           note: 'Důchodový věk by year of birth; current schedule under the pension-reform laws.',
         },
       ],
@@ -125,7 +125,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'ČSÚ — Consumer price indices (CPI)',
-          url: 'https://www.czso.cz/csu/czso/inflation_rate',
+          url: 'https://csu.gov.cz/inflation_rate',
           note: 'Monthly CPI plus historical series — basis for both μ and σ defaults.',
         },
         {
@@ -144,7 +144,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'ČSSZ — Pension statistics',
-          url: 'https://www.cssz.cz/statistiky',
+          url: 'https://www.cssz.cz/web/cz/statistiky',
           note: 'Average old-age pension paid (starobní důchod), updated quarterly.',
         },
       ],
@@ -154,7 +154,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       sources: [
         {
           label: 'Finanční správa',
-          url: 'https://www.financnisprava.cz/',
+          url: 'https://financnisprava.gov.cz/',
           note: 'Income-tax brackets, časový test for stocks, deduction caps for DIP/DPS/life insurance.',
         },
         {
@@ -174,7 +174,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'MPSV — Životní a existenční minimum',
-          url: 'https://www.mpsv.cz/zivotni-a-existencni-minimum',
+          url: 'https://mpsv.gov.cz/zivotni-a-existencni-minimum',
           note: 'Statutory subsistence thresholds; a useful floor for "minimum acceptable" retirement income.',
         },
       ],
@@ -321,7 +321,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'ONS — Family spending in the UK',
-          url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/bulletins/familyspendingintheuk/latest',
+          url: 'https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/expenditure/bulletins/familyspendingintheuk/latest',
           note: 'Average weekly household expenditure by category and age group.',
         },
       ],
@@ -608,7 +608,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'CBS — Household consumption',
-          url: 'https://www.cbs.nl/en-gb/visualisations/household-consumption-radar',
+          url: 'https://www.cbs.nl/en-gb/labour-and-income/income-and-spending',
           note: 'Household consumption expenditure by category.',
         },
       ],
@@ -700,7 +700,7 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         },
         {
           label: 'Banco de Portugal — Economic bulletin',
-          url: 'https://www.bportugal.pt/en/publicacoes/economic-bulletin',
+          url: 'https://www.bportugal.pt/en/publicacao/economic-bulletin-october-2023',
         },
       ],
     },

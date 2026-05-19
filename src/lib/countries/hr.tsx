@@ -198,7 +198,7 @@ export const hr: CountryProfile = {
       info: {
         title: 'Državne obveznice (Croatian government bonds)',
         body: 'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
-        link: 'https://www.mfin.gov.hr/',
+        link: 'https://mfin.gov.hr/',
         linkText: 'Ministry of Finance',
       },
       infoReturnRate: {

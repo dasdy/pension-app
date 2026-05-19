@@ -156,7 +156,7 @@ export const cz: CountryProfile = {
       info: {
         title: 'Stocks / brokerage account',
         body: 'Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (časový test) or if you realise ≤100 000 Kč/year. No tax deduction on contributions, but the most flexible and historically highest-returning bucket.',
-        link: 'https://www.financnisprava.cz/',
+        link: 'https://financnisprava.gov.cz/',
         linkText: 'Finanční správa: time test',
       },
       infoReturnRate: {
@@ -166,7 +166,7 @@ export const cz: CountryProfile = {
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
         body: '<strong>0%</strong> if positions are held 3+ years (časový test) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.',
-        link: 'https://www.financnisprava.cz/',
+        link: 'https://financnisprava.gov.cz/',
         linkText: 'Finanční správa: time test',
       },
     },

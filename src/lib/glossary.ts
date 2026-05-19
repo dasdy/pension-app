@@ -103,7 +103,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   cap: {
     label: 'cap',
     title: 'Cap — legal maximum (contribution, bonus, or deduction) set by tax or product rules',
-    href: 'https://en.wikipedia.org/wiki/Contribution_limit',
+    href: 'https://en.wikipedia.org/wiki/Individual_retirement_account#Funding',
   },
   monteCarlo: {
     label: 'Monte Carlo',
@@ -293,7 +293,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'paušál',
     title:
       'Czech flat-rate tax regime for OSVČ — single monthly payment bundling income tax, social and health',
-    href: 'https://cs.wikipedia.org/wiki/Pau%C5%A1%C3%A1ln%C3%AD_da%C5%88',
+    href: 'https://cs.wikipedia.org/wiki/Da%C5%88_z_p%C5%99%C3%ADjm%C5%AF_ze_samostatn%C3%A9_%C4%8Dinnosti_v_%C4%8Cesku#Pau%C5%A1%C3%A1ln%C3%AD_da%C5%88_(pau%C5%A1%C3%A1ln%C3%AD_re%C5%BEim)',
   },
 
   // Ukraine

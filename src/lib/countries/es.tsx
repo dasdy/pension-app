@@ -135,7 +135,7 @@ export const es: CountryProfile = {
       info: {
         title: 'Plan de pensiones individual',
         body: 'Individual pension plan. Contributions are <strong>deductible from the IRPF base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.',
-        link: 'https://www.agenciatributaria.es/',
+        link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
       infoWithdrawTax: {
