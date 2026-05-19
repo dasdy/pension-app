@@ -3,8 +3,8 @@ import { gl, GLOSSARY } from './glossary'
 export interface InfoContent {
   title: string
   body: string
-  link?: string
-  linkText?: string
+  link?: string | undefined
+  linkText?: string | undefined
 }
 
 /**
@@ -13,7 +13,7 @@ export interface InfoContent {
  * `ProductDef` in `lib/countries/<country>.ts` — that's where contributors
  * should add or edit them when introducing new products.
  */
-export const INFO: Record<string, InfoContent> = {
+export const INFO = {
   simulations: {
     title: 'How simulations work here',
     body:
@@ -76,4 +76,4 @@ export const INFO: Record<string, InfoContent> = {
     title: 'Return during retirement',
     body: `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
   },
-}
+} satisfies Record<string, InfoContent>

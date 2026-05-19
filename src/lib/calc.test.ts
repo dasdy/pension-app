@@ -59,11 +59,11 @@ describe('calc', () => {
 
   it('setInvestmentRate scales proportionally', () => {
     const s = defaultState('cz')
-    const before = s.products.stocks.monthly
-    const ratioBefore = s.products.dip.monthly / s.products.stocks.monthly
+    const before = s.products['stocks'].monthly
+    const ratioBefore = s.products['dip'].monthly / s.products['stocks'].monthly
     calc.setInvestmentRate(s, 0.3)
-    const ratioAfter = s.products.dip.monthly / s.products.stocks.monthly
-    expect(s.products.stocks.monthly).not.toBe(before)
+    const ratioAfter = s.products['dip'].monthly / s.products['stocks'].monthly
+    expect(s.products['stocks'].monthly).not.toBe(before)
     expect(ratioAfter).toBeCloseTo(ratioBefore, 1)
   })
 
@@ -262,14 +262,14 @@ describe('calc', () => {
     for (const p of getCountry('ua').products) {
       if (p.key !== 'stocks') withFx.products[p.key].monthly = 0
     }
-    withFx.products.stocks.returnModel = 'fxBlended'
-    withFx.products.stocks.assetReturn = 0.07
-    withFx.products.stocks.fxDriftLinked = true
+    withFx.products['stocks'].returnModel = 'fxBlended'
+    withFx.products['stocks'].assetReturn = 0.07
+    withFx.products['stocks'].fxDriftLinked = true
     withFx.inflation = 0.08
 
     const noFx = structuredClone(withFx)
-    noFx.products.stocks.fxDriftLinked = false
-    noFx.products.stocks.fxDrift = 0
+    noFx.products['stocks'].fxDriftLinked = false
+    noFx.products['stocks'].fxDrift = 0
 
     const sumFx = calc.summary(withFx)
     const sumNoFx = calc.summary(noFx)
@@ -281,17 +281,17 @@ describe('calc', () => {
     for (const p of getCountry('ua').products) {
       if (p.key !== 'stocks') base.products[p.key].monthly = 0
     }
-    base.products.stocks.monthly = 5000
+    base.products['stocks'].monthly = 5000
 
     const simple = structuredClone(base)
-    simple.products.stocks.returnModel = 'simple'
-    simple.products.stocks.returnRate = 0.05
+    simple.products['stocks'].returnModel = 'simple'
+    simple.products['stocks'].returnRate = 0.05
 
     const fx = structuredClone(base)
-    fx.products.stocks.returnModel = 'fxBlended'
-    fx.products.stocks.assetReturn = 0.05
-    fx.products.stocks.fxDriftLinked = false
-    fx.products.stocks.fxDrift = 0
+    fx.products['stocks'].returnModel = 'fxBlended'
+    fx.products['stocks'].assetReturn = 0.05
+    fx.products['stocks'].fxDriftLinked = false
+    fx.products['stocks'].fxDrift = 0
 
     expect(calc.summary(simple).portfolioNom).toBeCloseTo(calc.summary(fx).portfolioNom, 0)
   })
@@ -304,7 +304,7 @@ describe('calc', () => {
       s.products[k].returnRate = 0
       s.products[k].returnModel = 'simple'
     }
-    s.products.stocks.initialBalance = 1_000_000
+    s.products['stocks'].initialBalance = 1_000_000
     const { series } = calc.simulate(s)
     expect(series[0].total).toBe(1_000_000)
     const atRetire = series.find((r) => r.age === s.retireAge)!
@@ -323,8 +323,8 @@ describe('calc', () => {
       s.products[k].returnRate = 0
       s.products[k].returnModel = 'simple'
     }
-    s.products.stocks.initialBalance = 1_000_000
-    s.products.stocks.returnRate = 0.05
+    s.products['stocks'].initialBalance = 1_000_000
+    s.products['stocks'].returnRate = 0.05
     const { series } = calc.simulate(s)
     const atRetire = series.find((r) => r.age === s.retireAge)!
     expect(atRetire.total).toBeCloseTo(1_000_000 * Math.pow(1.05, 10), -1)

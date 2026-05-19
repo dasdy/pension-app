@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, useId } from 'react'
 
 interface NumInputProps {
-  id?: string
+  id?: string | undefined
   value: number
   onChange: (v: number) => void
   step?: number
