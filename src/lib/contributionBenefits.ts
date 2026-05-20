@@ -61,6 +61,7 @@ function stateSubsidyMonthly(
   def: StateSubsidyDef,
   monthlyScaled: number,
   capScale: number,
+  marginalRate: number,
 ): number {
   switch (def.kind.type) {
     case 'dpsBand': {
@@ -79,6 +80,16 @@ function stateSubsidyMonthly(
       const eligibleAnnual = Math.min(monthlyScaled * 12, maxDep)
       const subsidyAnnual = Math.min(maxSub, eligibleAnnual * k.rate)
       return subsidyAnnual / 12
+    }
+    case 'pensionRelief': {
+      const k = def.kind
+      if (marginalRate <= 0 || marginalRate >= 1) return 0
+      const capMult = k.inflationLinkedCap ? capScale : 1
+      const maxAnnual =
+        k.maxAnnualContribution != null ? k.maxAnnualContribution * capMult : Infinity
+      const eligibleAnnual = Math.min(monthlyScaled * 12, maxAnnual)
+      const reliefAnnual = (eligibleAnnual * marginalRate) / (1 - marginalRate)
+      return reliefAnnual / 12
     }
   }
 }
@@ -134,11 +145,12 @@ export function productStateBonus(
   productKey: ProductKey,
   monthlyScaled: number,
   capScale: number,
+  marginalRate = 0,
 ): number {
   const profile = benefitsProfile(country)
   if (profile?.stateSubsidies) {
     const def = profile.stateSubsidies.find((s) => s.productKey === productKey)
-    if (def) return stateSubsidyMonthly(def, monthlyScaled, capScale)
+    if (def) return stateSubsidyMonthly(def, monthlyScaled, capScale, marginalRate)
   }
   const p = country.products.find((x) => x.key === productKey)
   return p?.bonus ? p.bonus(monthlyScaled) : 0
@@ -175,7 +187,7 @@ export function resolveYearBenefits(state: AppState, yearOffset: number): YearBe
     const row = state.products[p.key]
     const ownMonthly = (row?.monthly ?? 0) * capScale
     ownAnnualByKey[p.key] = ownMonthly * 12
-    const stateBonusMonthly = productStateBonus(country, p.key, ownMonthly, capScale)
+    const stateBonusMonthly = productStateBonus(country, p.key, ownMonthly, capScale, marginalRate)
     const employerMatchMonthlyVal = productEmployerMatch(country, state, p.key, age, capScale)
     byProduct[p.key] = {
       ownMonthly,

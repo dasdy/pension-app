@@ -1,5 +1,6 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
+import type { AppState } from '../types'
 import type { CountryProfile } from './types'
 
 // Simplified Ukrainian payroll → net. Employee pays personal income tax (PIT) 18% and
@@ -40,6 +41,13 @@ function netFopGroup3(gross: number): number {
   const unified = gross * FOP_GROUP_3_UNIFIED_TAX_RATE
   const military = gross * MILITARY_TAX_RATE
   return Math.max(0, gross - unified - military - ESV_MIN_MONTHLY)
+}
+
+/** Marginal PIT on the next ₴ of deductible NPF/НСЖ contributions. Military tax is not refunded. */
+export function pitMarginalRateUa(grossMonthly: number, state: AppState): number {
+  void grossMonthly
+  void state
+  return PIT_RATE
 }
 
 export const ua: CountryProfile = {
@@ -164,6 +172,10 @@ export const ua: CountryProfile = {
         title: 'НПФ — withdrawal tax',
         body: `At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% ${gl('pit')}</strong> plus <strong>5% military tax</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%.`,
       },
+      infoContributionBenefits: {
+        title: 'НПФ — tax social benefit & optional employer match',
+        body: `Personal NPF premiums qualify for a tax credit (податкова знижка) that refunds <strong>18% ${gl('pit')}</strong> on contributions, up to a shared annual ${gl('cap')} of roughly <strong>50 400 ₴/yr</strong> with НСЖ (≈ subsistence × 1.4 × 12, inflation-linked). The military tax 5% is not refunded. Some employers add an optional ${gl('employerMatch', 'employer match')} — enable it under this row.`,
+      },
     },
     {
       key: 'ovdp',
@@ -209,6 +221,10 @@ export const ua: CountryProfile = {
       infoReturnRate: {
         title: 'НСЖ — expected return',
         body: 'Guaranteed portion typically <strong>3–4%</strong>; total return including bonuses rarely exceeds <strong>5–6%</strong> after fees. Often quoted on premiums net of commissions — read the contract carefully.',
+      },
+      infoContributionBenefits: {
+        title: 'НСЖ — tax social benefit',
+        body: `НСЖ premiums share the same <strong>50 400 ₴/yr</strong> annual ${gl('cap')} with НПФ for the tax credit, refunding <strong>18% ${gl('pit')}</strong>. The cap is inflation-linked. If you also pay into НПФ, the model splits the cap pro-rata between the two.`,
       },
     },
     {
@@ -262,4 +278,26 @@ export const ua: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalRateUa,
+    taxDeductionPools: [
+      {
+        // Stylised: tracks the PSP limit (subsistence × 1.4 ≈ 4 200 ₴/mo) × 12.
+        // The statutory rule is more nuanced (per-month eligibility, family-member share),
+        // but a single inflation-linked annual cap captures the headline benefit.
+        id: 'ua-pension-credit',
+        annualCap: 50_400,
+        eligibleKeys: ['npf', 'insurance'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'npf',
+        defaultPctOfGross: 0.03,
+        enabledByDefault: false,
+      },
+    ],
+  },
 }

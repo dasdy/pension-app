@@ -101,6 +101,19 @@ export type StateSubsidyKind =
       maxAnnualSubsidy: number
       inflationLinkedCaps?: boolean
     }
+  | {
+      /**
+       * Marginal-rate gross-up modelling pension tax relief paid at source
+       * (e.g. UK SIPP: £80 net → £100 in pot at basic rate). The bonus is
+       * `monthly × marginal / (1 − marginal)`, using the country's
+       * `marginalTaxRate(grossMonthly)` resolved at the user's salary.
+       */
+      type: 'pensionRelief'
+      /** Optional annual contribution cap (e.g. UK annual allowance). */
+      maxAnnualContribution?: number
+      /** Whether the cap is inflation-linked. */
+      inflationLinkedCap?: boolean
+    }
 
 export interface StateSubsidyDef {
   productKey: string

@@ -10,10 +10,6 @@ import { productStateBonus } from './contributionBenefits'
 import { COUNTRIES, getCountry } from './countries'
 import { cumulativeInflationFactor } from './inflation'
 
-function productDef(countryId: string, key: string) {
-  return getCountry(countryId).products.find((p) => p.key === key)!
-}
-
 describe('calc', () => {
   it('computes net salary for typical CZ gross', () => {
     const s = defaultState('cz')
@@ -49,9 +45,9 @@ describe('calc', () => {
   })
 
   it('UK LISA bonus is 25% capped', () => {
-    const lisa = productDef('uk', 'lisa')
-    expect(lisa.bonus!(200)).toBeCloseTo(50, 5)
-    expect(lisa.bonus!(500)).toBeCloseTo(83.33, 2)
+    const country = getCountry('uk')
+    expect(productStateBonus(country, 'lisa', 200, 1)).toBeCloseTo(50, 5)
+    expect(productStateBonus(country, 'lisa', 500, 1) * 12).toBeCloseTo(1_000, 2)
   })
 
   it('setInvestmentRate applies default mix when zero', () => {

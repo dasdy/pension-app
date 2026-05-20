@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import type { CountryProfile } from './types'
 
 // UK payroll → net (PAYE + NI). Covers all three income-tax bands plus the
@@ -75,14 +76,23 @@ function netSoleTrader(gross: number): number {
   return Math.max(0, gross - tax - ni)
 }
 
-/** LISA: 25% government bonus on contributions up to £4 000/yr (≈ £333/mo) → bonus capped at £83.33/mo. */
-function lisaBonus(monthly: number): number {
-  return Math.min(83.33, monthly * 0.25)
+/**
+ * Marginal income-tax rate on the next £ of deductible pension contribution.
+ * Captures the "60% trap" between £100 000 and £125 140/yr where the personal
+ * allowance taper doubles the effective rate. NI savings are out of scope
+ * (assumes relief-at-source, not salary sacrifice).
+ */
+export function pitMarginalRateUk(grossMonthly: number): number {
+  if (grossMonthly <= PA_MONTHLY) return 0
+  if (grossMonthly <= UEL_MONTHLY) return TAX_BASIC
+  if (grossMonthly <= PA_TAPER_START_MONTHLY) return TAX_HIGHER
+  if (grossMonthly <= ADDITIONAL_RATE_MONTHLY) return 0.6 // 40% + £1-PA-lost per £2-earned
+  return TAX_ADDITIONAL
 }
 
-/** Workplace pension: stylised employer match — 100% of your contribution up to £200/mo. */
-function workplaceMatch(monthly: number): number {
-  return Math.min(200, monthly)
+function pitMarginalForState(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateUk(grossMonthly)
 }
 
 export const uk: CountryProfile = {
@@ -175,6 +185,10 @@ export const uk: CountryProfile = {
         title: 'SIPP — withdrawal tax',
         body: 'Blended assumption: 25% of withdrawals tax-free, remaining 75% taxed at basic rate (20%) → roughly <strong>15%</strong> on the gross monthly draw. Edit if you expect a higher-rate retirement income.',
       },
+      infoContributionBenefits: {
+        title: 'SIPP — tax relief at source',
+        body: 'Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr annual allowance</strong>. Higher-rate relief above basic is automatically included.',
+      },
     },
     {
       key: 'lisa',
@@ -187,7 +201,6 @@ export const uk: CountryProfile = {
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: '25% gov. bonus, max £4 000/yr',
-      bonus: lisaBonus,
       info: {
         title: 'Lifetime ISA',
         body: 'For under-40s saving for a first home or retirement. Government adds a <strong>25% bonus</strong> on contributions up to <strong>£4 000/yr</strong> (max £1 000 bonus). Tax-free withdrawals from age 60; earlier non-house withdrawals incur a 25% penalty.',
@@ -205,17 +218,20 @@ export const uk: CountryProfile = {
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
-      note: 'Employer match (modelled 1:1 up to £200/mo)',
-      bonus: workplaceMatch,
+      note: 'Employer match (3% of gross, cap £400/mo)',
       info: {
         title: 'Workplace pension (auto-enrolment)',
-        body: 'Auto-enrolment pension at your employer. Minimum legal contributions are <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here as a <strong>1:1 employer match capped at £200/mo</strong> for illustration — edit the cap in code if your scheme is different.',
+        body: 'Auto-enrolment pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross employer match capped at £400/mo</strong> — toggle and edit on the row.',
         link: 'https://www.gov.uk/workplace-pensions',
         linkText: 'gov.uk: workplace pensions',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
         body: 'Same as SIPP: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Workplace pension — employer match',
+        body: 'Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via net-pay arrangement or already grossed up). If your scheme is relief-at-source instead, prefer SIPP for the explicit gross-up.',
       },
     },
     {
@@ -257,4 +273,33 @@ export const uk: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForState,
+    employerMatches: [
+      {
+        productKey: 'workplace',
+        defaultPctOfGross: 0.03,
+        maxMonthly: 400,
+        enabledByDefault: true,
+      },
+    ],
+    stateSubsidies: [
+      {
+        productKey: 'lisa',
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: 4_000,
+          rate: 0.25,
+          maxAnnualSubsidy: 1_000,
+        },
+      },
+      {
+        productKey: 'sipp',
+        kind: {
+          type: 'pensionRelief',
+          maxAnnualContribution: 60_000,
+        },
+      },
+    ],
+  },
 }
