@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
+import type { AppState } from '../types'
 import type { CountryProfile } from './types'
 
 // Simplified Czech payroll → net; not statutory-complete. Tuned for UI defaults.
@@ -89,15 +91,14 @@ function pausalBreakdownNote(grossMonthly: number): ReactNode {
   )
 }
 
-/** DPS state bonus: kicks in at 1 700 Kč/mo, 20% of the excess, capped at 340 Kč/mo. */
-function dpsBonus(monthly: number): number {
-  if (monthly < 1700) return 0
-  return Math.min(340, 0.2 * Math.min(1700, monthly - 1700))
+/** Marginal PIT rate on the next Kč of deductible pension contributions. */
+export function pitMarginalRateCz(grossMonthly: number): number {
+  return grossMonthly <= INCOME_TAX_THRESHOLD ? INCOME_TAX_LOW : INCOME_TAX_HIGH
 }
 
-/** Stavební spoření 5% state subsidy (since 2024), capped at 83 Kč/mo (≈ 1 000 Kč/yr). */
-function savingsBonus(monthly: number): number {
-  return Math.min(83, monthly * 0.05)
+function pitMarginalForState(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateCz(grossMonthly)
 }
 
 export const cz: CountryProfile = {
@@ -152,6 +153,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.4,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '0% if held 3+ years',
       info: {
         title: 'Stocks / brokerage account',
@@ -179,10 +181,11 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'DIP — Dlouhodobý investiční produkt',
-        body: 'Long-Term Investment Product introduced 2024. Contributions are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + life insurance). Employer can also contribute up to 50 000 Kč/yr tax-free. Locked until age 60 and held at least 10 years.',
+        body: `Long-Term Investment Product introduced 2024. Contributions are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + životní pojištění — the model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.`,
         link: 'https://cs.wikipedia.org/wiki/Dlouhodobý_investiční_produkt',
         linkText: 'Wikipedia (CS)',
       },
@@ -204,11 +207,11 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
-      note: 'State contrib. up to 340 Kč/mo',
-      bonus: dpsBonus,
+      factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
+      note: 'State contrib. up to 340 Kč/mo · employer match optional',
       info: {
         title: 'DPS — Doplňkové penzijní spoření',
-        body: 'State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full state contribution (up to 340 Kč/mo). Amounts above 1 700 Kč/mo are tax-deductible (shared 48k cap). Withdraw from age 60.',
+        body: `State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full ${gl('stateBonus', 'state bonus')} (up to 340 Kč/mo) — contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are ${gl('taxDeduction', 'tax-deductible')} up to the shared <strong>48 000 Kč/yr</strong> cap with DIP and životní pojištění. Many employers add an ${gl('employerMatch', 'employer match')} (often 3–5% of gross salary) — enable it under this row. Withdraw from age 60.`,
         link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření_v_Česku',
         linkText: 'Wikipedia (CS)',
       },
@@ -220,6 +223,10 @@ export const cz: CountryProfile = {
         title: 'DPS — withdrawal tax',
         body: '<strong>0%</strong> on the lump sum at age 60+ with 10+ years of contributions. Early termination → forfeit all state contributions accumulated.',
       },
+      infoContributionBenefits: {
+        title: 'DPS — state bonus & employer match',
+        body: `The ${gl('stateBonus', 'state bonus')} is <strong>20% of contributions between 1 700 and 3 400 Kč/mo</strong>, capped at 340 Kč/mo. Above 3 400 Kč/mo your own payment still counts toward the shared 48k ${gl('taxDeduction', 'deduction')} but the state co-pay stops increasing. Optional ${gl('employerMatch', 'employer match')} is modelled as a % of gross salary added to the pot.`,
+      },
     },
     {
       key: 'savings',
@@ -230,11 +237,11 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
-      note: '5% state subsidy, max 1 000 Kč/yr',
-      bonus: savingsBonus,
+      factorMix: { equity: 0.0, bonds: 0.3, cash: 0.7 },
+      note: '5% subsidy on deposits up to 20 000 Kč/yr',
       info: {
         title: 'Stavební spoření',
-        body: 'Building-savings account. Earn the <strong>5% state subsidy</strong> (reduced from 10% in 2024) on annual deposits up to 20 000 Kč (max 1 000 Kč/yr). 6-year lock-in. Conservative product — typically 2–3% returns, used for housing or just stable growth.',
+        body: `Building-savings account. Earn a <strong>5% ${gl('stateBonus', 'state subsidy')}</strong> on ${gl('eligibleDeposit', 'eligible deposits')} up to <strong>20 000 Kč/yr</strong> (max <strong>1 000 Kč/yr</strong> subsidy). Deposits above that cap still earn interest but get no extra state top-up. 6-year lock-in.`,
         link: 'https://www.stavebky.cz/statni-podpora-historie-vyvoje-podminek/',
         linkText: 'Stavebky.cz: historie podpory',
       },
@@ -256,10 +263,11 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'Životní pojištění (investment life insurance)',
-        body: 'Life insurance with a savings/investment component. Premiums are tax-deductible up to <strong>48 000 Kč/yr</strong> (shared cap with DIP + DPS). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with DIP.',
+        body: `Life insurance with a savings/investment component. Premiums are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared cap with DIP + DPS). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with DIP.`,
       },
       infoReturnRate: {
         title: 'Životní pojištění — expected return',
@@ -279,6 +287,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.02,
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '15% tax on interest',
       info: {
         title: 'Bank deposits',
@@ -294,4 +303,45 @@ export const cz: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForState,
+    taxDeductionPools: [
+      {
+        id: 'cz-pension-deduction',
+        annualCap: 48_000,
+        eligibleKeys: ['dip', 'dps', 'insurance'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'dps',
+        defaultPctOfGross: 0.03,
+        enabledByDefault: false,
+      },
+    ],
+    stateSubsidies: [
+      {
+        productKey: 'dps',
+        kind: {
+          type: 'dpsBand',
+          minMonthly: 1700,
+          maxBandMonthly: 1700,
+          rate: 0.2,
+          maxMonthlyBonus: 340,
+        },
+      },
+      {
+        productKey: 'savings',
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: 20_000,
+          rate: 0.05,
+          maxAnnualSubsidy: 1_000,
+          inflationLinkedCaps: true,
+        },
+      },
+    ],
+  },
 }

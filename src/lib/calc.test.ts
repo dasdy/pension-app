@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { calc, defaultState } from './calc'
+import {
+  afterTaxMonthlyFromPlannedReal,
+  calc,
+  defaultState,
+  statePensionMonthlyNominalAtRetire,
+  statePensionMonthlyReal,
+} from './calc'
+import { productStateBonus } from './contributionBenefits'
 import { COUNTRIES, getCountry } from './countries'
 import { cumulativeInflationFactor } from './inflation'
 
@@ -28,17 +35,17 @@ describe('calc', () => {
   })
 
   it('CZ DPS bonus applies above 1700 only', () => {
-    const dps = productDef('cz', 'dps')
-    expect(dps.bonus!(1600)).toBe(0)
-    expect(dps.bonus!(1700)).toBe(0)
-    expect(dps.bonus!(2000)).toBeGreaterThan(0)
-    expect(dps.bonus!(2000)).toBeLessThanOrEqual(340)
+    const country = getCountry('cz')
+    expect(productStateBonus(country, 'dps', 1600, 1)).toBe(0)
+    expect(productStateBonus(country, 'dps', 1700, 1)).toBe(0)
+    expect(productStateBonus(country, 'dps', 2000, 1)).toBeGreaterThan(0)
+    expect(productStateBonus(country, 'dps', 2000, 1)).toBeLessThanOrEqual(340)
   })
 
-  it('CZ stavební spoření bonus is capped', () => {
-    const savings = productDef('cz', 'savings')
-    expect(savings.bonus!(1000)).toBe(50)
-    expect(savings.bonus!(2000)).toBe(83)
+  it('CZ stavební spoření bonus is capped by annual eligible deposit', () => {
+    const country = getCountry('cz')
+    expect(productStateBonus(country, 'savings', 1000, 1)).toBeCloseTo(50, 5)
+    expect(productStateBonus(country, 'savings', 2000, 1) * 12).toBeCloseTo(1000, 5)
   })
 
   it('UK LISA bonus is 25% capped', () => {
@@ -123,6 +130,39 @@ describe('calc', () => {
     const picked = calc.pick(s, sum)
     expect(picked.portfolio).toBeLessThan(sum.portfolioNom)
     expect(picked.state).toBe(s.statePension)
+  })
+
+  it('real-mode retirement income uses a single today’s-money base', () => {
+    const s = defaultState('cz')
+    s.realMode = true
+    const sum = calc.summary(s)
+    const sim = calc.simulate(s)
+    expect(sum.stateReal).toBe(statePensionMonthlyReal(s))
+    expect(sum.totalMonthlyReal).toBeCloseTo(sum.afterTaxReal + sum.stateReal, 6)
+    expect(calc.retirementIncomeForRatio(s, sum)).toBe(sum.totalMonthlyReal)
+    expect(calc.pick(s, sum).total).toBe(sum.totalMonthlyReal)
+    expect(sum.afterTaxReal).toBeCloseTo(
+      afterTaxMonthlyFromPlannedReal(
+        s,
+        sim.plannedMonthlyReal,
+        sum.portfolioNom,
+        sim.series.find((r) => r.age === s.retireAge)!.balances,
+      ),
+      4,
+    )
+  })
+
+  it('nominal-mode retirement income escalates state pension to retirement', () => {
+    const s = defaultState('cz')
+    s.realMode = false
+    const sum = calc.summary(s)
+    expect(sum.stateNom).toBeCloseTo(statePensionMonthlyNominalAtRetire(s, sum.yearsToRetire), 4)
+    expect(sum.totalMonthlyNom).toBeCloseTo(sum.afterTaxNom + sum.stateNom, 6)
+    expect(sum.afterTaxNom).toBeCloseTo(
+      sum.afterTaxReal * cumulativeInflationFactor(s, getCountry('cz'), sum.yearsToRetire),
+      4,
+    )
+    expect(calc.retirementIncomeForRatio(s, sum)).toBe(sum.totalMonthlyNom)
   })
 
   it('pick uses nominal in future mode', () => {
@@ -426,6 +466,19 @@ describe('calc', () => {
     const country = getCountry(s.countryId)
     const inflMult = cumulativeInflationFactor(s, country, sum.yearsToRetire)
     expect(sum.monthlyGrossNom).toBeCloseTo(sim.plannedMonthlyReal * inflMult, 4)
+  })
+
+  it('annualInvestedPerProductWithScale sums to the pooled annualInvestedWithScale', () => {
+    const s = defaultState('cz')
+    for (const scale of [1, 1.5, 2.7]) {
+      const perProduct = calc.annualInvestedPerProductWithScale(s, scale)
+      const pooled = calc.annualInvestedWithScale(s, scale)
+      const sum = Object.values(perProduct).reduce((a, b) => a + b, 0)
+      expect(sum).toBeCloseTo(pooled, 6)
+    }
+    // Also exercise per-product values include state bonuses (DPS row should exceed user monthly·12).
+    const perProduct = calc.annualInvestedPerProductWithScale(s, 1)
+    expect(perProduct['dps']).toBeGreaterThan(0)
   })
 
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {

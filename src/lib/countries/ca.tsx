@@ -111,6 +111,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.25,
       defaultAllocationShare: 0.25,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; 18% of earned income (cap $31 560/yr)',
       info: {
         title: 'RRSP — Registered Retirement Savings Plan',
@@ -132,6 +133,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'After-tax; tax-free growth & withdrawals',
       info: {
         title: 'TFSA — Tax-Free Savings Account',
@@ -153,6 +155,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.25,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'DC plan / group RRSP; modelled 1:1 match up to $250/mo',
       bonus: employerMatchCa,
       info: {
@@ -173,6 +176,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.13,
       defaultAllocationShare: 0.25,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '50% of capital gains taxable at marginal rate',
       info: {
         title: 'Non-registered brokerage account',
@@ -196,6 +200,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: 'Interest taxed at full marginal rate',
       info: {
         title: 'High-interest savings & GICs',
@@ -219,6 +224,7 @@ export const ca: CountryProfile = {
       defaultReturnRate: 0.035,
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Federal / provincial bonds; interest fully taxable',
       info: {
         title: 'Government bonds',

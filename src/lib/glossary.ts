@@ -50,6 +50,10 @@ export type GlossaryTerm =
   // Czech Republic
   | 'osvc'
   | 'pausal'
+  | 'taxDeduction'
+  | 'employerMatch'
+  | 'stateBonus'
+  | 'eligibleDeposit'
   // Ukraine
   | 'fop'
   | 'esv'
@@ -307,6 +311,27 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Czech flat-rate tax regime for OSVČ — single monthly payment bundling income tax, social and health',
     href: 'https://cs.wikipedia.org/wiki/Da%C5%88_z_p%C5%99%C3%ADjm%C5%AF_ze_samostatn%C3%A9_%C4%8Dinnosti_v_%C4%8Cesku#Pau%C5%A1%C3%A1ln%C3%AD_da%C5%88_(pau%C5%A1%C3%A1ln%C3%AD_re%C5%BEim)',
+  },
+  taxDeduction: {
+    label: 'tax deduction',
+    title:
+      'Amount subtracted from taxable income — reduces personal income tax on qualifying pension premiums',
+    href: 'https://en.wikipedia.org/wiki/Tax_deduction',
+  },
+  employerMatch: {
+    label: 'employer match',
+    title:
+      'Extra money your employer pays into a pension product when you contribute — often a % of gross salary',
+  },
+  stateBonus: {
+    label: 'state bonus',
+    title:
+      'Government top-up on qualifying pension or building-savings contributions — subject to legal caps and bands',
+  },
+  eligibleDeposit: {
+    label: 'eligible deposit',
+    title:
+      'Deposits that count toward a state subsidy cap — excess deposits above the annual limit do not earn extra subsidy',
   },
 
   // Ukraine

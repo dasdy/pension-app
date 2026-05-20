@@ -112,6 +112,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.3,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; employer match (modelled 1:1 up to $300/mo)',
       bonus: employerMatch401k,
       info: {
@@ -134,6 +135,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; $7 000/yr limit',
       info: {
         title: 'Traditional IRA',
@@ -155,6 +157,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
         title: 'Roth IRA',
@@ -176,6 +179,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.3,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '15% long-term capital gains (federal) + CA ordinary rate',
       info: {
         title: 'Taxable brokerage account',
@@ -199,6 +203,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: 'Interest taxed as ordinary income',
       info: {
         title: 'High-yield savings & Certificates of Deposit',
@@ -222,6 +227,7 @@ export const us: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Federal tax only; state-tax exempt',
       info: {
         title: 'US Treasury securities',

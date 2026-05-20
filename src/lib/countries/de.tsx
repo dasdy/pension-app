@@ -167,6 +167,7 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.045,
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.25,
+      factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
       note: 'Employer top-up 15% (mandatory on Entgeltumwandlung)',
       bonus: bavEmployerTopUp,
       info: {
@@ -189,6 +190,7 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.035,
       defaultTaxRate: 0.25,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
       note: 'Grundzulage €175/yr + €300/yr per child',
       bonus: riesterZulage,
       info: {
@@ -215,6 +217,7 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Deductible up to ~€29 344/yr (2025)',
       info: {
         title: 'Basisrente / Rürup-Rente',
@@ -262,6 +265,7 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.26,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Abgeltungsteuer 25% + Soli on coupon',
       info: {
         title: 'Bundesanleihen (German government bonds)',

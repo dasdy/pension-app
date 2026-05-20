@@ -141,6 +141,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.35,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: 'Tax-free wrapper, £20 000/yr limit',
       info: {
         title: 'Stocks & shares ISA',
@@ -162,6 +163,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.25,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: '25% tax-free lump sum; rest taxed as income',
       info: {
         title: 'SIPP — Self-Invested Personal Pension',
@@ -183,6 +185,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: '25% gov. bonus, max £4 000/yr',
       bonus: lisaBonus,
       info: {
@@ -201,6 +204,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Employer match (modelled 1:1 up to £200/mo)',
       bonus: workplaceMatch,
       info: {
@@ -223,6 +227,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.2,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '20% tax above the personal savings allowance',
       info: {
         title: 'Cash savings',
@@ -242,6 +247,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: 'NS&I prize draws, tax-free',
       info: {
         title: 'Premium Bonds (NS&I)',

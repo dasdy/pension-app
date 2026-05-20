@@ -32,6 +32,7 @@ const COUNTRY_SLICE_KEYS = [
   'tornadoMode',
   'fiTargetMode',
   'products',
+  'employerMatches',
 ] as const satisfies readonly (keyof AppState)[]
 
 /** Serializable slice of the store — safe to structuredClone for what-if sims. */
@@ -56,6 +57,7 @@ export function pickAppState(s: AppStore): AppState {
     tornadoMode: s.tornadoMode,
     fiTargetMode: s.fiTargetMode,
     products: structuredClone(s.products),
+    employerMatches: structuredClone(s.employerMatches),
   }
 }
 
@@ -93,6 +95,10 @@ function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: 
         { ...baseRow, ...(persisted.products?.[key] ?? {}) },
       ]),
     ),
+    employerMatches: {
+      ...base.employerMatches,
+      ...(persisted.employerMatches ?? {}),
+    },
   }
   // Reset unknown contractorMode keys (e.g. legacy 'pausal-1' / 'pausal-2' /
   // 'pausal-3' from an earlier app version) so the UI never references a

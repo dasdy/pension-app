@@ -124,6 +124,7 @@ export const ua: CountryProfile = {
       foreignCurrencyCode: 'USD',
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.35,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '18% PIT + 5% military tax on realised gains',
       info: {
         title: 'Stocks / foreign brokerage',
@@ -147,6 +148,7 @@ export const ua: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.18,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.2, bonds: 0.6, cash: 0.2 },
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
@@ -172,6 +174,7 @@ export const ua: CountryProfile = {
       defaultReturnRate: 0.14,
       defaultTaxRate: 0.05,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Coupon exempt from PIT, only 5% military tax',
       info: {
         title: 'ОВДП — облігації внутрішньої державної позики',
@@ -197,6 +200,7 @@ export const ua: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Premiums deductible up to a salary-based cap',
       info: {
         title: 'Накопичувальне страхування життя (НСЖ)',
@@ -216,6 +220,7 @@ export const ua: CountryProfile = {
       defaultReturnRate: 0.12,
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '18% PIT + 5% military tax on interest',
       info: {
         title: 'Bank deposits',
@@ -241,6 +246,7 @@ export const ua: CountryProfile = {
       defaultReturnRate: 0.1,
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '18% PIT + 5% military tax on gains (proposed regime)',
       info: {
         title: 'Cryptocurrency',

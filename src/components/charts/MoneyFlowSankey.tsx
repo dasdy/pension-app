@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
+import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
@@ -23,9 +24,19 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   const colIncomeX = 920
   const nodeWidth = 18
 
+  const yearBenefits = resolveYearBenefits(state, 0)
   const bonusByProduct: Record<string, number> = {}
+  const taxRefundByProduct: Record<string, number> = {}
   for (const p of country.products) {
-    bonusByProduct[p.key] = calc.productBonus(p, state.products[p.key]?.monthly ?? 0)
+    const monthly = state.products[p.key]?.monthly ?? 0
+    if (yearBenefits?.byProduct[p.key]) {
+      const b = yearBenefits.byProduct[p.key]
+      bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
+      taxRefundByProduct[p.key] = b.taxRefundMonthly
+    } else {
+      bonusByProduct[p.key] = calc.productBonus(p, monthly, state, 0)
+      taxRefundByProduct[p.key] = 0
+    }
   }
   const totalOwnContrib = country.products.reduce(
     (a, p) => a + (state.products[p.key]?.monthly ?? 0),
@@ -56,7 +67,8 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
 
   const productInflow: Record<string, number> = {}
   country.products.forEach((p) => {
-    productInflow[p.key] = (state.products[p.key]?.monthly ?? 0) + bonusByProduct[p.key]
+    productInflow[p.key] =
+      (state.products[p.key]?.monthly ?? 0) + bonusByProduct[p.key] + taxRefundByProduct[p.key]
   })
   const visibleProducts = country.products.filter((p) => productInflow[p.key] > 0)
   const totalMid = Object.values(productInflow).reduce((a, b) => a + b, 0)

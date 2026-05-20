@@ -86,6 +86,17 @@ export const GENERAL_DATA_SOURCES: DataSourceCategory[] = [
     ],
   },
   {
+    title: 'Asset-class returns & volatility',
+    sources: [
+      {
+        label:
+          'Damodaran (NYU Stern) — Historical Returns: Stocks, T.Bonds & T.Bills (1928–present)',
+        url: 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html',
+        note: 'Annual S&P 500 / 10-year Treasury / 3-month T-Bill returns. Used to derive the long-run σ and cross-asset correlations behind the Monte Carlo 3-factor model (equity ≈17%, bonds ≈6%, cash ≈1%; equity↔bonds ≈0.15).',
+      },
+    ],
+  },
+  {
     title: 'Cost of living & retirement budgets',
     sources: [
       {

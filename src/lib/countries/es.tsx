@@ -131,6 +131,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
         title: 'Plan de pensiones individual',
@@ -152,6 +153,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.4, bonds: 0.5, cash: 0.1 },
       note: 'Tax-free if held 5+ years & paid as annuity',
       info: {
         title: 'PIAS — Plan Individual de Ahorro Sistemático',
@@ -189,6 +191,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.21,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Unit-linked / savings life insurance',
       info: {
         title: 'Seguro de vida ahorro',
@@ -220,6 +223,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Savings income on coupon',
       info: {
         title: 'Bonos del Estado / Letras del Tesoro',

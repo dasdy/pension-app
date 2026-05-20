@@ -1,3 +1,8 @@
+import {
+  defaultEmployerMatches,
+  effectiveMonthlyInPot,
+  externalBonusMonthly,
+} from './contributionBenefits'
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef } from './countries/types'
@@ -69,6 +74,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     tornadoMode: 'portfolio',
     fiTargetMode: 'lean',
     products: productsFromCountry(c),
+    employerMatches: defaultEmployerMatches(c),
   }
   applyInvestmentRate(state, DEFAULT_INVESTMENT_RATE)
   return state
@@ -86,6 +92,37 @@ export function salaryNominalAtAge(state: AppState, age: number): number {
   const country = getCountry(state.countryId)
   const f = state.scaleSalaryWithInflation ? cumulativeInflationFactor(state, country, y) : 1
   return state.salary * f
+}
+
+/**
+ * State pension in today's purchasing power (real-mode convention).
+ * Treated as CPI-indexed: constant in real terms, escalates in nominal projections.
+ */
+export function statePensionMonthlyReal(state: AppState): number {
+  return state.statePension
+}
+
+/** State pension as a nominal monthly amount at the start of retirement. */
+export function statePensionMonthlyNominalAtRetire(state: AppState, yearsToRetire: number): number {
+  const country = getCountry(state.countryId)
+  return state.statePension * cumulativeInflationFactor(state, country, yearsToRetire)
+}
+
+/** Share-weighted after-tax monthly draw from a planned real gross draw. */
+export function afterTaxMonthlyFromPlannedReal(
+  state: AppState,
+  plannedMonthlyRealGross: number,
+  portfolioNom: number,
+  balancesAtRetire: Record<ProductKey, number>,
+): number {
+  const country = getCountry(state.countryId)
+  let afterTax = 0
+  for (const p of country.products) {
+    const row = state.products[p.key]
+    const share = portfolioNom > 0 ? balancesAtRetire[p.key] / portfolioNom : 0
+    afterTax += share * plannedMonthlyRealGross * (1 - row.taxRate)
+  }
+  return afterTax
 }
 
 export const calc = {
@@ -112,20 +149,34 @@ export const calc = {
     applyInvestmentRate(state, fractionOfNet)
   },
 
-  /** Monthly bonus (state subsidy / employer match) for one product, given the user's monthly. */
-  productBonus(productDef: ProductDef, monthly: number): number {
+  /** Monthly bonus (state subsidy / employer match) for one product, excluding tax reinvest. */
+  productBonus(productDef: ProductDef, monthly: number, state?: AppState, yearOffset = 0): number {
+    if (state) {
+      const country = getCountry(state.countryId)
+      if (country.contributionBenefits) {
+        return externalBonusMonthly(state, productDef.key, monthly, yearOffset)
+      }
+    }
     return productDef.bonus ? productDef.bonus(monthly) : 0
   },
 
-  /** User's monthly + any bonus for this product — what actually goes into the pot each month. */
-  effectiveMonthly(productDef: ProductDef, monthly: number): number {
+  /** Total monthly inflow to the pot (own + subsidies + match + tax reinvest). */
+  effectiveMonthly(
+    productDef: ProductDef,
+    monthly: number,
+    state?: AppState,
+    yearOffset = 0,
+  ): number {
+    if (state) {
+      return effectiveMonthlyInPot(state, productDef.key, monthly, yearOffset)
+    }
     return monthly + this.productBonus(productDef, monthly)
   },
 
   /** Total own + state bonus invested in one full year at `yearOffset` from current age. */
   annualInvestedForYear(state: AppState, yearOffset: number): number {
     const f = contribScaleFactor(state, yearOffset)
-    return this.annualInvestedWithScale(state, f)
+    return this.annualInvestedWithScale(state, f, yearOffset)
   },
 
   /**
@@ -135,14 +186,34 @@ export const calc = {
    * `(1 + inflation)^yearOffset`. If `scaleContributionsWithInflation` is off,
    * the supplied factor is ignored (always 1).
    */
-  annualInvestedWithScale(state: AppState, scale: number): number {
+  annualInvestedWithScale(state: AppState, scale: number, yearOffset = 0): number {
     const f = state.scaleContributionsWithInflation ? scale : 1
     let t = 0
     for (const p of getCountry(state.countryId).products) {
       const mScaled = state.products[p.key].monthly * f
-      t += this.effectiveMonthly(p, mScaled) * 12
+      t += this.effectiveMonthly(p, mScaled, state, yearOffset) * 12
     }
     return t
+  },
+
+  /**
+   * Per-product version of `annualInvestedWithScale`. Returns the yearly
+   * contribution (own + bonus) broken out by product key — sum across keys
+   * equals `annualInvestedWithScale(state, scale)` exactly. Used by Monte
+   * Carlo to evolve each product's balance with its own factor-driven return.
+   */
+  annualInvestedPerProductWithScale(
+    state: AppState,
+    scale: number,
+    yearOffset = 0,
+  ): Record<ProductKey, number> {
+    const f = state.scaleContributionsWithInflation ? scale : 1
+    const out: Record<ProductKey, number> = {}
+    for (const p of getCountry(state.countryId).products) {
+      const mScaled = state.products[p.key].monthly * f
+      out[p.key] = this.effectiveMonthly(p, mScaled, state, yearOffset) * 12
+    }
+    return out
   },
 
   fvAnnuity(monthly: number, annualRate: number, years: number): number {
@@ -211,7 +282,7 @@ export const calc = {
       let annualInvested: number | undefined
       let salaryGrossMonthly: number | undefined
       if (inAccum) {
-        annualInvested = this.annualInvestedForYear(s, y)
+        annualInvested = this.annualInvestedWithScale(s, contribScaleFactor(s, y), y)
         salaryGrossMonthly = salaryNominalAtAge(s, age)
       }
 
@@ -230,10 +301,10 @@ export const calc = {
         for (const p of country.products) {
           const row = s.products[p.key]
           const mScaled = row.monthly * fContrib
-          const eff = this.effectiveMonthly(p, mScaled)
+          const eff = this.effectiveMonthly(p, mScaled, s, y)
           const rate = effectiveReturnRate(row, p, s.inflation)
           balances[p.key] = balances[p.key] * (1 + rate) + eff * 12
-          stateContribCum += this.productBonus(p, mScaled) * 12
+          stateContribCum += this.productBonus(p, mScaled, s, y) * 12
         }
       } else {
         if (age === s.retireAge) {
@@ -287,28 +358,34 @@ export const calc = {
     // (= planned real monthly × inflation factor to retirement). In subsequent years the nominal
     // payment grows with inflation so real spending stays constant — see calc.simulate.
     const monthlyGrossNom = sim.plannedAnnualDrawFirstYear / 12
+    const inflMult = cumulativeInflationFactor(s, country, yearsToRetire)
 
-    let afterTaxNom = 0
+    // Real-mode income: today's purchasing power throughout retirement (real-constant draw policy).
+    const afterTaxReal = afterTaxMonthlyFromPlannedReal(
+      s,
+      sim.plannedMonthlyReal,
+      portfolioNom,
+      atRetire.balances,
+    )
+    const stateReal = statePensionMonthlyReal(s)
+    const totalMonthlyReal = afterTaxReal + stateReal
+
+    // Nominal-mode income: amounts at the start of retirement (first-year private draw + escalated state).
+    const afterTaxNom = afterTaxReal * inflMult
+    const stateNom = statePensionMonthlyNominalAtRetire(s, yearsToRetire)
+    const totalMonthlyNom = afterTaxNom + stateNom
+
     let totalContribMonthly = 0
     const fvByProduct: Record<ProductKey, number> = {}
     for (const p of country.products) {
       const row = s.products[p.key]
-      const share = portfolioNom > 0 ? atRetire.balances[p.key] / portfolioNom : 0
-      afterTaxNom += share * monthlyGrossNom * (1 - row.taxRate)
       fvByProduct[p.key] = atRetire.balances[p.key]
       totalContribMonthly += row.monthly
     }
 
-    const inflMult = cumulativeInflationFactor(s, country, yearsToRetire)
-    const stateNom = s.statePension * inflMult
-    const totalMonthlyNom = afterTaxNom + stateNom
-
-    const defl = inflMult
-    const portfolioReal = portfolioNom / defl
-    const afterTaxReal = afterTaxNom / defl
-    const totalMonthlyReal = afterTaxReal + s.statePension
+    const portfolioReal = portfolioNom / inflMult
     const fvByProductReal: Record<ProductKey, number> = {}
-    for (const k of Object.keys(fvByProduct)) fvByProductReal[k] = fvByProduct[k] / defl
+    for (const k of Object.keys(fvByProduct)) fvByProductReal[k] = fvByProduct[k] / inflMult
 
     return {
       yearsToRetire,
@@ -331,7 +408,7 @@ export const calc = {
   },
 
   retirementIncomeForRatio(state: AppState, summary: Summary): number {
-    return state.realMode ? summary.afterTaxReal + summary.stateReal : summary.totalMonthlyNom
+    return state.realMode ? summary.totalMonthlyReal : summary.totalMonthlyNom
   },
 
   baselineNetForReplacement(state: AppState, summary: Summary): number {
@@ -382,7 +459,7 @@ export const calc = {
         portfolio: summary.portfolioReal,
         afterTax: summary.afterTaxReal,
         state: summary.stateReal,
-        total: summary.afterTaxReal + summary.stateReal,
+        total: summary.totalMonthlyReal,
         fvByProduct: summary.fvByProductReal,
         series: summary.series.map((pt) => {
           const country = getCountry(s.countryId)
@@ -408,4 +485,8 @@ export const calc = {
       series: summary.series,
     }
   },
+
+  statePensionMonthlyReal,
+  statePensionMonthlyNominalAtRetire,
+  afterTaxMonthlyFromPlannedReal,
 }

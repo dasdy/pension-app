@@ -55,9 +55,23 @@ export function AssumptionsView() {
               inputs panel for the exact rule.
             </li>
             <li>
-              Product-level deduction <GlossaryLink term="cap">caps</GlossaryLink> and tax rules are
-              explained in the UI notes. They are <strong>not</strong> enforced in the projection
-              math — you remain responsible for staying within real limits.
+              {country.contributionBenefits ? (
+                <>
+                  Product <GlossaryLink term="taxDeduction">tax deductions</GlossaryLink>,{' '}
+                  <GlossaryLink term="stateBonus">state bonuses</GlossaryLink>, and optional{' '}
+                  <GlossaryLink term="employerMatch">employer matches</GlossaryLink> are{' '}
+                  <strong>enforced in the projection</strong> when this country defines{' '}
+                  <code>contributionBenefits</code> rules (shared caps, marginal-rate refunds
+                  reinvested into pots). Early-exit clawback of deductions, employer DIP
+                  contributions, and full progressive PIT on draws are still simplified.
+                </>
+              ) : (
+                <>
+                  Product-level deduction <GlossaryLink term="cap">caps</GlossaryLink> and tax rules
+                  are explained in the UI notes. They are <strong>not</strong> enforced in the
+                  projection math — you remain responsible for staying within real limits.
+                </>
+              )}
             </li>
           </ul>
         </section>
@@ -95,9 +109,33 @@ export function AssumptionsView() {
               <strong>
                 <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
               </strong>{' '}
-              exercise on a simplified combined balance with random yearly returns (see the
-              simulations info popover) — that still does not capture every real-world path
-              dependency or sequence-of-returns detail in the headline numbers.
+              exercise that adds random yearly shocks on top of those means — that still does not
+              capture every real-world path dependency or sequence-of-returns detail in the headline
+              numbers.
+            </li>
+            <li>
+              <strong>
+                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> volatility
+              </strong>{' '}
+              uses a 3-factor model — equity, bonds, cash — with long-run realized annual{' '}
+              <GlossaryLink term="sigma">σ</GlossaryLink> of ≈17% / 6% / 1% and cross-factor
+              correlations of 0.15 (equity↔bonds), 0.00 (equity↔cash) and 0.40 (bonds↔cash). Those
+              figures are derived from{' '}
+              <a
+                className="assumptions-source-link"
+                href="https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Damodaran&apos;s NYU Stern annual returns dataset
+              </a>{' '}
+              (S&amp;P 500, 10-year US Treasury, 3-month T-Bill since 1928). Each product is mapped
+              to a factor mix (explicit per product, or inferred from its return slider), and yearly
+              noise is drawn from those correlated factors. Product <em>means</em> stay anchored to
+              your return sliders; only the variance and the diversification benefit are
+              factor-driven. The figures are long-run averages, not regime-specific estimates — the
+              equity↔bonds correlation in particular has swung between negative and ~+0.5 in recent
+              decades.
             </li>
             <li>
               After retirement, <strong>return during retirement</strong> is one annual rate applied
@@ -177,9 +215,10 @@ export function AssumptionsView() {
             </li>
             <li>
               Product state subsidies and employer matches (where the active country profile defines
-              them) are added on top of your monthly figure. Any{' '}
-              <GlossaryLink term="cap">caps</GlossaryLink> or thresholds are encoded in the
-              product's bonus formula — see the product's info popover for the rule.
+              them) are added on top of your monthly figure. For countries with contribution-benefit
+              rules, caps and thresholds are enforced in the engine; others use stylised{' '}
+              <GlossaryLink term="cap">caps</GlossaryLink> in bonus formulas — see each product's
+              info popover.
             </li>
             <li>
               All product pots belong to one plan. They grow at the return you assign per product,

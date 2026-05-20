@@ -178,6 +178,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.08,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Deductible up to €400/yr (€300 if 35–50, €200 if 50+)',
       info: {
         title: 'PPR — Plano Poupança Reforma',
@@ -203,6 +204,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.08,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.2, bonds: 0.65, cash: 0.15 },
       note: 'Insurance-wrapped PPR with capital guarantee',
       info: {
         title: 'PPR-Seguros (insurance-wrapped PPR)',
@@ -235,6 +237,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.28,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.2, cash: 0.8 },
       note: 'State savings certificates, max €250k/holder',
       info: {
         title: 'Certificados de Aforro (state savings certificates)',
@@ -272,6 +275,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Reduced tax if held 5+ / 8+ years',
       info: {
         title: 'Seguro de vida (life insurance with savings)',

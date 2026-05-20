@@ -197,6 +197,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Employer 1.5% + state bonus (250 zł welcome + 240 zł/yr)',
       bonus: ppkBonus,
       info: {
@@ -219,6 +220,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Tax-free at 60 if held 5+ years; 23 472 zł/yr (2024)',
       info: {
         title: 'IKE — Indywidualne Konto Emerytalne',
@@ -238,6 +240,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.1,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'PIT-deductible; 9 388.80 zł/yr (2024); 10% flat at 65',
       info: {
         title: 'IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego',
@@ -257,6 +260,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.3,
+      factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '19% Belka on realised gains',
       info: {
         title: 'Brokerage (akcje / ETF)',
@@ -280,6 +284,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '19% Belka on interest',
       info: {
         title: 'Lokaty bankowe (bank deposits)',
@@ -303,6 +308,7 @@ export const pl: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Retail treasuries: TOS, ROR, COI, EDO, ROS, ROD',
       info: {
         title: 'Obligacje skarbowe (Polish retail treasuries)',

@@ -17,9 +17,9 @@ export function DashboardView() {
   const country = getCountry(state.countryId)
   const currency = country.currency
 
-  const ttl = state.realMode ? summary.afterTaxReal + summary.stateReal : summary.totalMonthlyNom
-  const fromInv = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
-  const fromState = state.realMode ? summary.stateReal : summary.stateNom
+  const ttl = picked.total
+  const fromInv = picked.afterTax
+  const fromState = picked.state
   const portfolio = picked.portfolio
   const bestKey = findBestProductKey(state, summary)
   const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])

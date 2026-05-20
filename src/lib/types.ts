@@ -36,6 +36,12 @@ export type TornadoMode = 'portfolio' | 'pension'
 
 export type FiTargetMode = 'lifestyle' | 'lean'
 
+export interface EmployerMatchConfig {
+  enabled: boolean
+  /** Share of gross monthly salary (e.g. 0.03 = 3%) */
+  pctOfGross: number
+}
+
 export interface AppState {
   /** Active country profile (see `lib/countries/`). Drives products, payroll, currency, copy. */
   countryId: string
@@ -67,6 +73,11 @@ export interface AppState {
   tornadoMode: TornadoMode
   fiTargetMode: FiTargetMode
   products: Record<ProductKey, ProductConfig>
+  /**
+   * Per-product employer match settings (countries with `contributionBenefits`
+   * define which keys are available).
+   */
+  employerMatches: Record<ProductKey, EmployerMatchConfig>
 }
 
 export interface SeriesPoint {

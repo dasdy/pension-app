@@ -1,8 +1,17 @@
 import { calc } from './calc'
 import { getCountry } from './countries'
+import {
+  applyCholesky,
+  contributionWeightedMix,
+  FACTOR_CHOLESKY,
+  FACTOR_SIGMAS,
+  productSigmaFromMix,
+  resolveFactorMix,
+  type FactorMix,
+} from './factorModel'
 import { nextAr1InflationRate, resolveInflationParams } from './inflation'
 import { effectiveReturnRate } from './returns'
-import type { AppState } from './types'
+import type { AppState, ProductKey } from './types'
 
 export const CRISIS_PRESETS = {
   mild: { label: 'Mild recession', shocks: [-0.15], summary: 'one −15% year (1990-style)' },
@@ -39,7 +48,9 @@ export interface McBand {
 
 export interface MonteCarloResult {
   bands: McBand[]
+  /** Contribution-weighted product-mean return — informational, drives the median path. */
   avgReturn: number
+  /** Portfolio σ derived from the contribution-weighted factor mix (equity/bonds/cash). */
   sd: number
   /** AR(1) inflation noise used for this run (`sigma` = unconditional annual σ; ρ = persistence). */
   inflationSigma: number
@@ -60,6 +71,8 @@ export interface MonteCarloResult {
   medianDepletionAge: number | null
   /** Per-path depletion age (null = survived to lifeExp). Length = N. */
   depletionAges: (number | null)[]
+  /** Contribution-weighted portfolio factor mix (equity/bonds/cash) used for σ derivation. */
+  portfolioMix: FactorMix
 }
 
 /** Overrides for tornado-style what-ifs. Empty object = use country defaults. */
@@ -68,42 +81,34 @@ export interface RunMonteCarloOptions {
   inflationPersistence?: number
 }
 
-/**
- * Volatility model: every country has roughly one "stocks-like" product (highest expected return)
- * which we use as a proxy for equity exposure. σ scales with that product's share of contributions.
- */
-function equityShareProxy(state: AppState): number {
-  const country = getCountry(state.countryId)
-  const total = calc.totalMonthlyContrib(state)
-  if (total <= 0) return 0.4
-  let bestKey: string | null = null
-  let bestRate = -Infinity
-  for (const p of country.products) {
-    if (p.defaultReturnRate > bestRate) {
-      bestRate = p.defaultReturnRate
-      bestKey = p.key
-    }
-  }
-  if (!bestKey) return 0.4
-  return state.products[bestKey].monthly / total
-}
-
 export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
   const country = getCountry(state.countryId)
   const yearsTotal = Math.max(1, state.lifeExp - state.currentAge)
   const yearsToRetire = Math.max(0, state.retireAge - state.currentAge)
   const yearsInRet = Math.max(1, state.lifeExp - state.retireAge)
+
+  // Per-product means stay anchored to the user-set return slider (via effectiveReturnRate);
+  // factor mix determines the noise structure, not the mean.
+  const productKeys: ProductKey[] = country.products.map((p) => p.key)
+  const productMeans: Record<ProductKey, number> = {}
+  const productMixes: Record<ProductKey, FactorMix> = {}
+  for (const p of country.products) {
+    productMeans[p.key] = effectiveReturnRate(state.products[p.key], p, state.inflation)
+    productMixes[p.key] = resolveFactorMix(p)
+  }
+
   const totalContrib = calc.totalMonthlyContrib(state)
   let avgReturn = 0
   if (totalContrib > 0) {
     for (const p of country.products) {
       const w = state.products[p.key].monthly / totalContrib
-      avgReturn += w * effectiveReturnRate(state.products[p.key], p, state.inflation)
+      avgReturn += w * productMeans[p.key]
     }
   } else {
     avgReturn = 0.05
   }
-  const sd = 0.04 + equityShareProxy(state) * 0.13
+  const portfolioMix = contributionWeightedMix(state)
+  const sd = productSigmaFromMix(portfolioMix)
 
   const infl = resolveInflationParams(state, country, opts)
   const inflMean = infl.mean
@@ -123,8 +128,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
 
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type] || CRISIS_PRESETS.severe
-  // Crisis can now hit anywhere from age+1 through the last possible window before lifeExp —
-  // including early-retirement years, which is where sequence-of-returns risk is most acute.
+  // Crisis can land in early drawdown — the canonical sequence-of-returns kill zone.
   const crisisStartY = Math.max(
     1,
     Math.min(yearsTotal - preset.shocks.length, crisis.age - state.currentAge),
@@ -136,6 +140,8 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     })
   }
 
+  // Seed mixes in the portfolio factor shares so reallocating between products
+  // (which changes diversification) produces a fresh RNG stream.
   let seed =
     (yearsTotal * 1009 +
       yearsToRetire * 37 +
@@ -146,6 +152,8 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       Math.round(inflRho * 1000) * 17 +
       (state.modelInflationVolatility ? 1 : 0) * 19 +
       Math.round(state.retirementReturn * 10000) * 41 +
+      Math.round(portfolioMix.equity * 10000) * 53 +
+      Math.round(portfolioMix.bonds * 10000) * 59 +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
     0
   const rand = () => {
@@ -157,40 +165,71 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   const N = 200
   const sims: number[][] = []
   // Per-path cumulative inflation factor at each year-end (index 0 = today = 1).
-  // Used both to scale contributions (when `scaleContributionsWithInflation`) and
-  // to deflate nominal balances to real terms in `realMode`.
+  // Used to scale contributions (when `scaleContributionsWithInflation`) and to deflate
+  // nominal balances to real terms in `realMode`.
   const deflators: number[][] = []
   const depletionAges: (number | null)[] = []
+
   for (let s = 0; s < N; s++) {
-    let bal = startingBalanceTotal
+    const balances: Record<ProductKey, number> = {}
+    for (const k of productKeys) balances[k] = state.products[k]?.initialBalance ?? 0
     let inflPrev = inflMean
     let cumInfl = 1
-    const row = [bal]
+    const totalStart = sumValues(balances)
+    const row = [totalStart]
     const dRow = [1]
-    // Per-path planned real-constant monthly draw, fixed at retirement based on that path's
-    // realized portfolio + cumulative inflation. Returns stay stochastic in drawdown so
-    // sequence-of-returns risk shows up as depletion.
     let plannedMonthlyReal = 0
     let depletionAge: number | null = null
+
     for (let y = 1; y <= yearsTotal; y++) {
       const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)
       inflPrev = rate
       cumInfl *= 1 + rate
 
-      const r = crisisOverride[y] ?? avgReturn + sd * gauss()
+      // Always draw three IID standard normals so the RNG stream stays stable whether or
+      // not a year is a crisis year. Cholesky correlates them with FACTOR_CORR.
+      const z: [number, number, number] = [gauss(), gauss(), gauss()]
+      const u = applyCholesky(FACTOR_CHOLESKY, z)
+
+      const crisisE: number | undefined = crisisOverride[y]
+
+      // Per-product returns this year. In a normal year the noise term is
+      //   w_eq·σ_eq·u_e + w_bd·σ_bd·u_b + w_cash·σ_cash·u_c
+      // around the product mean. In a crisis year the equity factor delivers `crisisE`
+      // directly; we subtract the product's equity-share of the mean to avoid double-
+      // counting and add `w_eq * crisisE` instead. A 100%-equity product gets exactly
+      // crisisE; a 100%-cash product is essentially unaffected.
+      const r_p: Record<ProductKey, number> = {}
+      for (const p of country.products) {
+        const mix = productMixes[p.key]
+        const mean = productMeans[p.key]
+        let noise = 0
+        if (crisisE !== undefined) {
+          noise += mix.equity * (crisisE - mean)
+        } else {
+          noise += mix.equity * FACTOR_SIGMAS.equity * u[0]
+        }
+        noise += mix.bonds * FACTOR_SIGMAS.bonds * u[1]
+        noise += mix.cash * FACTOR_SIGMAS.cash * u[2]
+        r_p[p.key] = mean + noise
+      }
+
       const ageNow = state.currentAge + y
       if (ageNow <= state.retireAge) {
         // Accumulation. Contributions use the prior year's cumulative inflation —
         // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
-        const add = calc.annualInvestedWithScale(state, dRow[y - 1])
-        bal = bal * (1 + r) + add
+        const contribs = calc.annualInvestedPerProductWithScale(
+          state,
+          dRow[y - 1],
+          Math.max(0, y - 1),
+        )
+        for (const k of productKeys) {
+          balances[k] = balances[k] * (1 + r_p[k]) + (contribs[k] ?? 0)
+        }
         if (ageNow === state.retireAge) {
-          // Plan: at retirement compute the constant-real monthly draw the retiree commits to,
-          // using this path's actual retirement balance and inflation, with an *assumed* mean
-          // forward inflation (retiree doesn't know future shocks). Real return is derived from
-          // the user's `retirementReturn` slider.
+          const portfolio = sumValues(balances)
           plannedMonthlyReal = calc.plannedMonthlyReal(
-            bal,
+            portfolio,
             cumInfl,
             state.retirementReturn,
             inflMean,
@@ -198,16 +237,23 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
           )
         }
       } else {
-        // Drawdown. Nominal draw escalates with realized cumulative inflation so real spending
-        // stays exactly = plannedMonthlyReal each year. Returns are stochastic ⇒ depletion is possible.
+        // Drawdown. Apply per-product return first, then pro-rata withdraw across products.
+        // Annual-step (vs. monthly in calc.simulate) — intentional speed trade-off for MC.
+        for (const k of productKeys) {
+          balances[k] = balances[k] * (1 + r_p[k])
+          if (balances[k] < 0) balances[k] = 0
+        }
         const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
-        bal = bal * (1 + r) - annualDrawNom
-        if (bal <= 0) {
-          bal = 0
+        const tot = sumValues(balances)
+        if (tot <= annualDrawNom) {
+          for (const k of productKeys) balances[k] = 0
           depletionAge ??= ageNow
+        } else {
+          const keep = 1 - annualDrawNom / tot
+          for (const k of productKeys) balances[k] *= keep
         }
       }
-      row.push(bal)
+      row.push(sumValues(balances))
       dRow.push(cumInfl)
     }
     sims.push(row)
@@ -217,7 +263,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
 
   if (state.realMode) {
     // Deflate each path by its own cumulative inflation before taking percentiles —
-    // otherwise the bands would only reflect return variance, not inflation variance.
+    // otherwise bands would reflect only return variance, not inflation variance.
     for (let s = 0; s < N; s++) {
       for (let y = 0; y <= yearsTotal; y++) sims[s][y] /= deflators[s][y]
     }
@@ -259,5 +305,12 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     successRate,
     medianDepletionAge,
     depletionAges,
+    portfolioMix,
   }
+}
+
+function sumValues(balances: Record<ProductKey, number>): number {
+  let t = 0
+  for (const k in balances) t += balances[k]
+  return t
 }

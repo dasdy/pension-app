@@ -156,6 +156,7 @@ export const nl: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.37,
       defaultAllocationShare: 0.3,
+      factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Employer match (modelled 1:1 up to €250/mo)',
       bonus: workplaceMatchNl,
       info: {
@@ -176,6 +177,7 @@ export const nl: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.37,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
       note: 'Deductible up to your jaarruimte',
       info: {
         title: 'Lijfrente (private annuity / 3rd pillar)',
@@ -215,6 +217,7 @@ export const nl: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'KEW / unit-linked, fee-heavy',
       info: {
         title: 'Levensverzekering (life insurance)',
@@ -246,6 +249,7 @@ export const nl: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultTaxRate: 0.36,
       defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: 'Box 3: tax on assumed return',
       info: {
         title: 'Staatsobligaties (Dutch government bonds)',

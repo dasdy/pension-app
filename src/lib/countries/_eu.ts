@@ -42,6 +42,7 @@ export function brokerageProduct(
     defaultReturnRate: 0.07,
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.35,
+    factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
     note: 'Self-directed ETF / stock portfolio',
     info: {
       title: 'Brokerage (stocks / ETFs)',
@@ -71,6 +72,7 @@ export function bankDepositsProduct(
     defaultReturnRate: 0.02,
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.05,
+    factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
     note: 'Interest taxed at local withholding rate',
     info: {
       title: 'Bank deposits',

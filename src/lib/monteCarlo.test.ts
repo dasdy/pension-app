@@ -112,3 +112,85 @@ describe('runMonteCarlo — full-life simulation', () => {
     }
   })
 })
+
+function allInto(countryId: string, productKey: string, monthly: number) {
+  const s = defaultState(countryId)
+  for (const k of Object.keys(s.products)) {
+    s.products[k].monthly = k === productKey ? monthly : 0
+    s.products[k].initialBalance = 0
+  }
+  return s
+}
+
+describe('runMonteCarlo — 3-factor diversification', () => {
+  it('portfolio σ matches the dominant product factor mix', () => {
+    const pureEquity = allInto('cz', 'stocks', 2000)
+    const pureCash = allInto('cz', 'deposits', 2000)
+    const mcEq = runMonteCarlo(pureEquity)
+    const mcCash = runMonteCarlo(pureCash)
+    // FACTOR_SIGMAS: equity 0.17, cash 0.01 (see src/lib/factorModel.ts).
+    expect(mcEq.sd).toBeCloseTo(0.17, 2)
+    expect(mcCash.sd).toBeCloseTo(0.01, 2)
+    expect(mcEq.portfolioMix.equity).toBeCloseTo(1, 6)
+    expect(mcCash.portfolioMix.cash).toBeCloseTo(1, 6)
+  })
+
+  it('diversified equity+cash mix yields lower portfolio σ than pure equity', () => {
+    const pureEquity = allInto('cz', 'stocks', 2000)
+    const mixed = defaultState('cz')
+    for (const k of Object.keys(mixed.products)) {
+      mixed.products[k].monthly = k === 'stocks' || k === 'deposits' ? 1000 : 0
+      mixed.products[k].initialBalance = 0
+    }
+    const mcPure = runMonteCarlo(pureEquity)
+    const mcMix = runMonteCarlo(mixed)
+    expect(mcMix.sd).toBeLessThan(mcPure.sd)
+    // Should be well below equity σ since cash-correlated noise barely contributes.
+    expect(mcMix.sd).toBeLessThan(0.1)
+  })
+
+  it('severe crisis depresses equity-heavy median far more than cash-heavy', () => {
+    const equityNoCrisis = allInto('cz', 'stocks', 2000)
+    const equityCrisis = allInto('cz', 'stocks', 2000)
+    equityCrisis.mcCrisis = { enabled: true, type: 'severe', age: equityCrisis.retireAge - 1 }
+
+    const cashNoCrisis = allInto('cz', 'deposits', 2000)
+    const cashCrisis = allInto('cz', 'deposits', 2000)
+    cashCrisis.mcCrisis = { enabled: true, type: 'severe', age: cashCrisis.retireAge - 1 }
+
+    const retireIdx = (s: ReturnType<typeof defaultState>) => s.retireAge - s.currentAge
+
+    const eq0 = runMonteCarlo(equityNoCrisis).bands[retireIdx(equityNoCrisis)].p50
+    const eq1 = runMonteCarlo(equityCrisis).bands[retireIdx(equityCrisis)].p50
+    const cs0 = runMonteCarlo(cashNoCrisis).bands[retireIdx(cashNoCrisis)].p50
+    const cs1 = runMonteCarlo(cashCrisis).bands[retireIdx(cashCrisis)].p50
+
+    const equityRelDrop = (eq0 - eq1) / Math.max(1, eq0)
+    const cashRelDrop = (cs0 - cs1) / Math.max(1, cs0)
+    // Equity-only portfolio should lose meaningful value to the −37%/+25% shock at retirement.
+    expect(equityRelDrop).toBeGreaterThan(0.12)
+    // Cash-only portfolio should be essentially untouched (crisis applies to equity factor only;
+    // any movement here comes from the seed mixer reshuffling the RNG stream when crisis flips on).
+    expect(Math.abs(cashRelDrop)).toBeLessThan(0.05)
+    // And the equity drop must dominate the cash drop by a wide margin.
+    expect(equityRelDrop).toBeGreaterThan(Math.abs(cashRelDrop) * 4)
+  })
+
+  it('changing portfolio mix perturbs the RNG seed (different bands)', () => {
+    const mostlyStocks = allInto('cz', 'stocks', 2000)
+    const mostlyDeposits = allInto('cz', 'deposits', 2000)
+    const mc1 = runMonteCarlo(mostlyStocks)
+    const mc2 = runMonteCarlo(mostlyDeposits)
+    // Both σ and the underlying noise sequence change → bands at retirement must differ.
+    expect(mc1.bands[mc1.bands.length - 1].p50).not.toBe(mc2.bands[mc2.bands.length - 1].p50)
+  })
+
+  it('reports the portfolioMix used for σ derivation', () => {
+    const s = defaultState('cz')
+    const mc = runMonteCarlo(s)
+    const sum = mc.portfolioMix.equity + mc.portfolioMix.bonds + mc.portfolioMix.cash
+    expect(sum).toBeCloseTo(1, 6)
+    expect(mc.portfolioMix.equity).toBeGreaterThan(0)
+    expect(mc.portfolioMix.cash).toBeGreaterThan(0)
+  })
+})

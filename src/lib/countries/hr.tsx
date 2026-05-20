@@ -105,6 +105,7 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
+      factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
       note: '15% state bonus, max €99.54/yr',
       bonus: thirdPillarBonus,
       info: {
@@ -131,6 +132,7 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.2,
+      factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: '12% + city surtax on gains <2yr; 0% after 2yr',
       info: {
         title: 'UCITS investment fund',
@@ -163,6 +165,7 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Endowment life-insurance, fee-heavy',
       info: {
         title: 'Životno osiguranje (life insurance)',
@@ -194,6 +197,7 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.035,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
       note: '12% + city surtax on coupon',
       info: {
         title: 'Državne obveznice (Croatian government bonds)',

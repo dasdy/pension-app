@@ -1,6 +1,7 @@
 import { getCountry } from '../../../lib/countries'
 import { INFO } from '../../../lib/info'
 import { useAppStore } from '../../../store/useAppStore'
+import { ContributionBenefitsNote } from '../ContributionBenefitsNote'
 import { InfoBtn } from '../InfoBtn'
 import { InputRow, NumInput, PctInput } from '../NumInput'
 import { ProductReturnFields } from '../ProductReturnFields'
@@ -65,7 +66,26 @@ export function ContributionsSection() {
                     />
                   </InputRow>
                 </div>
-                <div className="product-note">{p.note}</div>
+                <ContributionBenefitsNote
+                  state={state}
+                  p={p}
+                  {...(country.contributionBenefits?.employerMatches?.some(
+                    (m) => m.productKey === p.key,
+                  )
+                    ? {
+                        onSetEmployerMatch: (patch: { enabled?: boolean; pctOfGross?: number }) => {
+                          const cur = state.employerMatches[p.key] ?? {
+                            enabled: false,
+                            pctOfGross: 0.03,
+                          }
+                          state.setField('employerMatches', {
+                            ...state.employerMatches,
+                            [p.key]: { ...cur, ...patch },
+                          })
+                        },
+                      }
+                    : {})}
+                />
               </div>
             )
           })}

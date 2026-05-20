@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
+import type { FactorMix } from '../factorModel'
 import type { InfoContent } from '../info'
+import type { AppState } from '../types'
 
 export interface CurrencyDef {
   /** ISO 4217 code, e.g. 'CZK', 'GBP' */
@@ -46,12 +48,20 @@ export interface ProductDef {
   infoReturnRate?: InfoContent
   /** Optional override for the withdrawal-tax popover (falls back to generic INFO.withdrawTax) */
   infoWithdrawTax?: InfoContent
+  /** Optional popover for contribution benefits (deduction, match, state subsidy caps) */
+  infoContributionBenefits?: InfoContent
   /**
    * Optional state subsidy / employer match added on top of the user's `monthly`.
    * Returns the bonus amount (per month). The total contribution into the pot is
    * `monthly + bonus(monthly)`.
    */
   bonus?: (monthly: number) => number
+  /**
+   * Optional factor exposure used by Monte Carlo. Weights need not sum to 1 —
+   * `resolveFactorMix` normalises. When absent, a heuristic mix is derived from
+   * `defaultReturnRate`. See `src/lib/factorModel.ts` for the model.
+   */
+  factorMix?: FactorMix
 }
 
 /**
@@ -74,6 +84,49 @@ export interface ContractorMode {
    * for jargon rather than embedding HTML.
    */
   breakdownNote: ReactNode | ((grossMonthly: number) => ReactNode)
+}
+
+export type StateSubsidyKind =
+  | {
+      type: 'dpsBand'
+      minMonthly: number
+      maxBandMonthly: number
+      rate: number
+      maxMonthlyBonus: number
+    }
+  | {
+      type: 'annualDeposit'
+      maxEligibleDepositAnnual: number
+      rate: number
+      maxAnnualSubsidy: number
+      inflationLinkedCaps?: boolean
+    }
+
+export interface StateSubsidyDef {
+  productKey: string
+  kind: StateSubsidyKind
+}
+
+export interface TaxDeductionPool {
+  id: string
+  annualCap: number
+  eligibleKeys: string[]
+  allocation: 'proRata' | 'priority'
+  inflationLinkedCap?: boolean
+}
+
+export interface EmployerMatchDef {
+  productKey: string
+  defaultPctOfGross: number
+  maxMonthly?: number
+  enabledByDefault?: boolean
+}
+
+export interface ContributionBenefitsProfile {
+  taxDeductionPools?: TaxDeductionPool[]
+  employerMatches?: EmployerMatchDef[]
+  stateSubsidies?: StateSubsidyDef[]
+  marginalTaxRate: (grossMonthly: number, state: AppState) => number // state for OSVČ / future use
 }
 
 export interface CountryProfile {
@@ -144,4 +197,10 @@ export interface CountryProfile {
   statePensionLabel: string
   /** Provider name for the state-pension info panel (e.g. 'ČSSZ', 'DWP') */
   statePensionProvider: string
+  /**
+   * Optional rules for tax-deductible contributions, state subsidies, and employer
+   * matches. When set, the engine uses `contributionBenefits.ts` instead of legacy
+   * per-product `bonus` alone.
+   */
+  contributionBenefits?: ContributionBenefitsProfile
 }

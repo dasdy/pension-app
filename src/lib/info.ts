@@ -53,7 +53,10 @@ export const INFO = {
   },
   statePension: {
     title: 'State pension',
-    body: "Estimated monthly state pension in today's money for the active country. Indexed to inflation — we grow it with your inflation assumption to retirement.",
+    body:
+      "Estimated monthly state pension in <strong>today's money</strong> (real purchasing power). " +
+      'In <strong>Real</strong> mode totals use this figure as-is — it stays constant in real terms, like a CPI-indexed pension. ' +
+      'In <strong>Nominal</strong> mode the same input is escalated to the start of retirement using your inflation assumption.',
   },
   inflation: {
     title: 'Long-run inflation',
@@ -71,6 +74,14 @@ export const INFO = {
   scaleContributions: {
     title: 'Inflation-linked contributions',
     body: "When checked, monthly amounts you entered are treated as starting values in <strong>today's money</strong> and are scaled upward each simulated year by your inflation assumption (state bonuses ride along). When unchecked, nominal contributions stay flat until retirement.",
+  },
+  taxDeductionRefund: {
+    title: 'Tax deduction refund (working years)',
+    body: `Qualifying pension premiums reduce your ${gl('pit')} base up to the legal annual cap. The model estimates your marginal tax rate from gross salary and <strong>reinvests the refund into the same products</strong> (pro-rata to deductible amounts). Early-exit clawback of past deductions is <strong>not</strong> modelled.`,
+  },
+  employerMatch: {
+    title: 'Employer pension match',
+    body: `Optional ${gl('employerMatch')} added on top of your contribution — modelled as a % of <strong>gross monthly salary</strong> into the selected product. Real schemes vary (match your %, caps, vesting); use the product info popover for country-specific notes.`,
   },
   scaleSalary: {
     title: 'Inflation-linked salary path (display)',
