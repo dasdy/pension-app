@@ -1,7 +1,7 @@
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef } from './countries/types'
-import { cumulativeInflationFactor } from './inflation'
+import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
 import { effectiveReturnRate } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
@@ -161,14 +161,47 @@ export const calc = {
     return (portfolio * r) / (1 - Math.pow(1 + r, -n))
   },
 
+  /**
+   * Real-constant monthly draw (today's money) sustainable for `years` from
+   * `portfolioNom`, given nominal return `r` and assumed inflation `i`.
+   * Convert portfolio to real, solve PMT at the **effective monthly real rate**
+   * `(1 + r/12)/(1 + i)^(1/12) − 1` — this matches the simulate-loop's monthly
+   * compounding + monthly inflation escalation exactly, so the real balance
+   * depletes at the end of the planning horizon. The returned value is the
+   * planned real monthly spend in today's money; month-`m` nominal payment is
+   * this value × `inflMultAtRetire` × `(1+i)^(m/12)`.
+   */
+  plannedMonthlyReal(
+    portfolioNom: number,
+    inflMultAtRetire: number,
+    annualNominal: number,
+    annualInflation: number,
+    years: number,
+  ): number {
+    if (years <= 0) return 0
+    const portfolioReal = portfolioNom / Math.max(1e-9, inflMultAtRetire)
+    const rNomMonthly = annualNominal / 12
+    const inflMonthly = Math.pow(1 + annualInflation, 1 / 12) - 1
+    const rRealMonthly = (1 + rNomMonthly) / (1 + inflMonthly) - 1
+    const n = Math.round(years * 12)
+    if (Math.abs(rRealMonthly) < 1e-12) return portfolioReal / n
+    return (portfolioReal * rRealMonthly) / (1 - Math.pow(1 + rRealMonthly, -n))
+  },
+
   simulate(s: AppState) {
     const country = getCountry(s.countryId)
     const yearsTotal = Math.max(1, s.lifeExp - s.currentAge)
+    const yearsToRetire = Math.max(0, s.retireAge - s.currentAge)
     const series: Summary['series'] = []
     const balances: Record<ProductKey, number> = {}
     country.products.forEach((p) => (balances[p.key] = s.products[p.key]?.initialBalance ?? 0))
     let stateContribCum = 0
-    let plannedMonthlyDraw = 0
+    let plannedMonthlyRealDraw = 0
+    let firstYearMonthlyNominalDraw = 0
+    let drawMonthIdx = 0
+    const inflRate = projectionInflationRate(s, country)
+    const monthlyInflStep = Math.pow(1 + inflRate, 1 / 12)
+    let inflMultRetireAtRet = 1
 
     for (let y = 0; y <= yearsTotal; y++) {
       const age = s.currentAge + y
@@ -206,22 +239,39 @@ export const calc = {
         if (age === s.retireAge) {
           const portfolio = Object.values(balances).reduce((a, b) => a + b, 0)
           const yearsInRet = Math.max(1, s.lifeExp - s.retireAge)
-          plannedMonthlyDraw = this.monthlyDraw(portfolio, s.retirementReturn, yearsInRet)
+          inflMultRetireAtRet = cumulativeInflationFactor(s, country, yearsToRetire)
+          plannedMonthlyRealDraw = this.plannedMonthlyReal(
+            portfolio,
+            inflMultRetireAtRet,
+            s.retirementReturn,
+            inflRate,
+            yearsInRet,
+          )
+          firstYearMonthlyNominalDraw = plannedMonthlyRealDraw * inflMultRetireAtRet
         }
-        // `monthlyDraw` is a *monthly* annuity; we compound and withdraw monthly so
-        // yearly snapshots match that model (annual one-step + annual withdrawal undervalues draws).
+        // Real-constant policy: nominal draw escalates each month by (1+inflRate)^(1/12), so the
+        // real value of every withdrawal stays exactly = plannedMonthlyRealDraw. This matches the
+        // monthly-PMT depletion of the real balance at lifeExp.
         const rm = s.retirementReturn / 12
         for (let m = 0; m < 12; m++) {
+          drawMonthIdx++
+          const drawNomMonth =
+            plannedMonthlyRealDraw * inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
           const tot = Object.values(balances).reduce((a, b) => a + b, 0)
           for (const p of country.products) {
             const share = tot > 0 ? balances[p.key] / tot : 0
-            balances[p.key] = balances[p.key] * (1 + rm) - plannedMonthlyDraw * share
+            balances[p.key] = balances[p.key] * (1 + rm) - drawNomMonth * share
             if (balances[p.key] < 0) balances[p.key] = 0
           }
         }
       }
     }
-    return { series, stateContribCum, plannedAnnualDraw: plannedMonthlyDraw * 12 }
+    return {
+      series,
+      stateContribCum,
+      plannedAnnualDrawFirstYear: firstYearMonthlyNominalDraw * 12,
+      plannedMonthlyReal: plannedMonthlyRealDraw,
+    }
   },
 
   summary(s: AppState): Summary {
@@ -233,7 +283,10 @@ export const calc = {
     const atRetire =
       sim.series.find((r) => r.age === s.retireAge) ?? sim.series[sim.series.length - 1]
     const portfolioNom = atRetire.total
-    const monthlyGrossNom = this.monthlyDraw(portfolioNom, s.retirementReturn, yearsInRetirement)
+    // Real-constant policy: headline "gross monthly" is the first-year nominal draw at retirement
+    // (= planned real monthly × inflation factor to retirement). In subsequent years the nominal
+    // payment grows with inflation so real spending stays constant — see calc.simulate.
+    const monthlyGrossNom = sim.plannedAnnualDrawFirstYear / 12
 
     let afterTaxNom = 0
     let totalContribMonthly = 0

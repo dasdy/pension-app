@@ -14,14 +14,13 @@ export function monteCarloOption(
   const country = getCountry(state.countryId)
   const currency = country.currency
   const ages = bands.map((b) => b.age)
-  const determ = summary.series
-    .filter((s) => s.age <= state.retireAge)
-    .map((pt) => [
-      pt.age,
-      state.realMode
-        ? pt.total / cumulativeInflationFactor(state, country, pt.age - state.currentAge)
-        : pt.total,
-    ])
+  const determ = summary.series.map((pt) => [
+    pt.age,
+    state.realMode
+      ? pt.total / cumulativeInflationFactor(state, country, pt.age - state.currentAge)
+      : pt.total,
+  ])
+  const retireAgeIdx = ages.indexOf(state.retireAge)
 
   return {
     grid: { left: 56, right: 72, top: 24, bottom: GRID_BOTTOM_LEGEND },
@@ -119,6 +118,23 @@ export function monteCarloOption(
         data: bands.map((b) => b.p50),
         lineStyle: { color: '#4a6b8a', width: 2 },
         showSymbol: false,
+        ...(retireAgeIdx >= 0
+          ? {
+              markLine: {
+                symbol: ['none', 'none'],
+                silent: true,
+                lineStyle: { color: '#8a7f6a', type: 'dashed', width: 1 },
+                label: {
+                  formatter: 'retirement',
+                  position: 'insideEndTop',
+                  fontFamily: font,
+                  fontSize: 10,
+                  color: '#8a7f6a',
+                },
+                data: [{ xAxis: retireAgeIdx }],
+              },
+            }
+          : {}),
       },
       {
         name: 'Deterministic',

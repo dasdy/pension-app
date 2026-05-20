@@ -14,7 +14,9 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type]
   const minAge = state.currentAge + 1
-  const maxAge = state.retireAge - preset.shocks.length
+  // Crisis can now span into early drawdown — sequence-of-returns shocks just after retirement
+  // are the canonical pension-killing scenario.
+  const maxAge = state.lifeExp - preset.shocks.length
   let crisisNote: string | null = null
   if (crisis.enabled) {
     const y0 = mc.crisisStartY
@@ -27,8 +29,10 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
     <div className="crisis-panel">
       <div className="crisis-head">
         <div>
-          <h3 className="crisis-title">What if a crisis hits before retirement?</h3>
-          <p className="crisis-sub">Force a specific market shock into the simulation</p>
+          <h3 className="crisis-title">What if a crisis hits?</h3>
+          <p className="crisis-sub">
+            Force a specific market shock — most damaging in the years just after retirement
+          </p>
         </div>
         <button
           type="button"
@@ -109,7 +113,9 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               )}
             </li>
             <li>
-              Chart x-axis is <strong>accumulation only</strong> (today through retirement age).
+              In drawdown each path takes a <strong>real-constant</strong> monthly draw set at
+              retirement from that path's own portfolio. Returns stay stochastic — so a bad year
+              right after retirement is what drives plan failure.
             </li>
             {crisisNote && <li>{crisisNote}</li>}
           </ul>
@@ -137,7 +143,9 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               )}
             </li>
             <li>
-              Horizon: <span className="num">{mc.years}</span> years to retirement;{' '}
+              Horizon: <span className="num">{mc.years}</span> years total (
+              <span className="num">{mc.yearsToRetire}</span> to retirement +{' '}
+              <span className="num">{mc.years - mc.yearsToRetire}</span> drawdown);{' '}
               <span className="num">{mc.N}</span> paths
             </li>
             <li>Per-product allocation is not modeled — one combined balance</li>

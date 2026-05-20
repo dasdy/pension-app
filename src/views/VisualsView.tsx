@@ -4,6 +4,7 @@ import { EChart } from '../components/charts/EChart'
 import { IncomeWaterfall } from '../components/charts/IncomeWaterfall'
 import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
+import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import {
   compoundWedgeOption,
@@ -213,12 +214,17 @@ export function VisualsView() {
 
         <ChartCard
           title="What if markets misbehave?"
-          subtitle="200 simulated futures with realistic year-to-year volatility — the bands show where you probably land."
+          subtitle="200 simulated futures across your whole life — accumulation, then drawdown. The bands show where you probably land; the readout below shows how often the plan survives to life expectancy."
         >
           <EChart
             option={monteCarloOption(appState, mc.bands, summary)}
             height={340}
             ariaLabel="Monte Carlo fan chart"
+          />
+          <PlanSuccessReadout
+            successRate={mc.successRate}
+            medianDepletionAge={mc.medianDepletionAge}
+            lifeExp={appState.lifeExp}
           />
           <CrisisPanel mc={mc} />
         </ChartCard>

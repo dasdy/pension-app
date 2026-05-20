@@ -47,10 +47,19 @@ export interface MonteCarloResult {
   /** Year-1 total contribution (for display); full path uses `scaleContributionsWithInflation` when set */
   annualContrib: number
   annualContribLastYear: number
+  /** Total years simulated (currentAge → lifeExp). */
   years: number
+  /** Years from now to retirement (= retireAge − currentAge). */
+  yearsToRetire: number
   crisisStartY: number
   preset: (typeof CRISIS_PRESETS)[keyof typeof CRISIS_PRESETS]
   N: number
+  /** Share of paths whose portfolio is still > 0 at lifeExp. */
+  successRate: number
+  /** Median depletion age across paths that depleted before lifeExp; null if ≥ half survived. */
+  medianDepletionAge: number | null
+  /** Per-path depletion age (null = survived to lifeExp). Length = N. */
+  depletionAges: (number | null)[]
 }
 
 /** Overrides for tornado-style what-ifs. Empty object = use country defaults. */
@@ -81,7 +90,9 @@ function equityShareProxy(state: AppState): number {
 
 export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
   const country = getCountry(state.countryId)
-  const years = Math.max(1, state.retireAge - state.currentAge)
+  const yearsTotal = Math.max(1, state.lifeExp - state.currentAge)
+  const yearsToRetire = Math.max(0, state.retireAge - state.currentAge)
+  const yearsInRet = Math.max(1, state.lifeExp - state.retireAge)
   const totalContrib = calc.totalMonthlyContrib(state)
   let avgReturn = 0
   if (totalContrib > 0) {
@@ -102,7 +113,9 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
 
   const annualContribYear0 = calc.annualInvestedForYear(state, 0)
   const annualContribLastYear =
-    years > 0 ? calc.annualInvestedForYear(state, Math.max(0, years - 1)) : annualContribYear0
+    yearsToRetire > 0
+      ? calc.annualInvestedForYear(state, Math.max(0, yearsToRetire - 1))
+      : annualContribYear0
   const startingBalanceTotal = Object.values(state.products).reduce(
     (a, p) => a + (p.initialBalance ?? 0),
     0,
@@ -110,9 +123,11 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
 
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type] || CRISIS_PRESETS.severe
+  // Crisis can now hit anywhere from age+1 through the last possible window before lifeExp —
+  // including early-retirement years, which is where sequence-of-returns risk is most acute.
   const crisisStartY = Math.max(
     1,
-    Math.min(years - preset.shocks.length, crisis.age - state.currentAge),
+    Math.min(yearsTotal - preset.shocks.length, crisis.age - state.currentAge),
   )
   const crisisOverride: Record<number, number> = {}
   if (crisis.enabled) {
@@ -122,13 +137,15 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   }
 
   let seed =
-    (years * 1009 +
+    (yearsTotal * 1009 +
+      yearsToRetire * 37 +
       Math.round(avgReturn * 10000) +
       Math.round(annualContribYear0) +
       Math.round(startingBalanceTotal) * 23 +
       Math.round(inflSigma * 100000) * 13 +
       Math.round(inflRho * 1000) * 17 +
       (state.modelInflationVolatility ? 1 : 0) * 19 +
+      Math.round(state.retirementReturn * 10000) * 41 +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
     0
   const rand = () => {
@@ -143,39 +160,71 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   // Used both to scale contributions (when `scaleContributionsWithInflation`) and
   // to deflate nominal balances to real terms in `realMode`.
   const deflators: number[][] = []
+  const depletionAges: (number | null)[] = []
   for (let s = 0; s < N; s++) {
     let bal = startingBalanceTotal
     let inflPrev = inflMean
     let cumInfl = 1
     const row = [bal]
     const dRow = [1]
-    for (let y = 1; y <= years; y++) {
+    // Per-path planned real-constant monthly draw, fixed at retirement based on that path's
+    // realized portfolio + cumulative inflation. Returns stay stochastic in drawdown so
+    // sequence-of-returns risk shows up as depletion.
+    let plannedMonthlyReal = 0
+    let depletionAge: number | null = null
+    for (let y = 1; y <= yearsTotal; y++) {
       const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)
       inflPrev = rate
       cumInfl *= 1 + rate
 
       const r = crisisOverride[y] ?? avgReturn + sd * gauss()
-      // Contributions for the year that *just ended* used last year's cumulative inflation —
-      // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
-      const add = calc.annualInvestedWithScale(state, dRow[y - 1])
-      bal = bal * (1 + r) + add
+      const ageNow = state.currentAge + y
+      if (ageNow <= state.retireAge) {
+        // Accumulation. Contributions use the prior year's cumulative inflation —
+        // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
+        const add = calc.annualInvestedWithScale(state, dRow[y - 1])
+        bal = bal * (1 + r) + add
+        if (ageNow === state.retireAge) {
+          // Plan: at retirement compute the constant-real monthly draw the retiree commits to,
+          // using this path's actual retirement balance and inflation, with an *assumed* mean
+          // forward inflation (retiree doesn't know future shocks). Real return is derived from
+          // the user's `retirementReturn` slider.
+          plannedMonthlyReal = calc.plannedMonthlyReal(
+            bal,
+            cumInfl,
+            state.retirementReturn,
+            inflMean,
+            yearsInRet,
+          )
+        }
+      } else {
+        // Drawdown. Nominal draw escalates with realized cumulative inflation so real spending
+        // stays exactly = plannedMonthlyReal each year. Returns are stochastic ⇒ depletion is possible.
+        const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
+        bal = bal * (1 + r) - annualDrawNom
+        if (bal <= 0) {
+          bal = 0
+          depletionAge ??= ageNow
+        }
+      }
       row.push(bal)
       dRow.push(cumInfl)
     }
     sims.push(row)
     deflators.push(dRow)
+    depletionAges.push(depletionAge)
   }
 
   if (state.realMode) {
     // Deflate each path by its own cumulative inflation before taking percentiles —
     // otherwise the bands would only reflect return variance, not inflation variance.
     for (let s = 0; s < N; s++) {
-      for (let y = 0; y <= years; y++) sims[s][y] /= deflators[s][y]
+      for (let y = 0; y <= yearsTotal; y++) sims[s][y] /= deflators[s][y]
     }
   }
 
   const bands: McBand[] = []
-  for (let y = 0; y <= years; y++) {
+  for (let y = 0; y <= yearsTotal; y++) {
     const col = sims.map((s) => s[y]).sort((a, b) => a - b)
     const q = (p: number) => col[Math.min(col.length - 1, Math.floor(col.length * p))]
     bands.push({
@@ -188,6 +237,12 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     })
   }
 
+  const survivedCount = depletionAges.filter((a) => a === null).length
+  const successRate = survivedCount / N
+  const depletedAges = depletionAges.filter((a): a is number => a !== null).sort((a, b) => a - b)
+  const medianDepletionAge =
+    depletedAges.length > N / 2 ? depletedAges[Math.floor(depletedAges.length / 2)] : null
+
   return {
     bands,
     avgReturn,
@@ -196,9 +251,13 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     inflationPersistence: inflRho,
     annualContrib: annualContribYear0,
     annualContribLastYear,
-    years,
+    years: yearsTotal,
+    yearsToRetire,
     crisisStartY,
     preset,
     N,
+    successRate,
+    medianDepletionAge,
+    depletionAges,
   }
 }

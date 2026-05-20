@@ -400,6 +400,34 @@ describe('calc', () => {
     })
   })
 
+  it('real-constant drawdown keeps real spending flat (planned monthly real ≈ afterTaxReal / (1-tax))', () => {
+    // Under the real-constant policy the deterministic engine pays a constant real monthly draw;
+    // afterTaxReal divided by the share-weighted (1 − tax) should recover that planned real value.
+    const s = defaultState('cz')
+    s.realMode = true
+    const sim = calc.simulate(s)
+    const sum = calc.summary(s)
+    // afterTaxReal is share-weighted post-tax; reconstruct expected post-tax of plannedMonthlyReal.
+    const country = getCountry(s.countryId)
+    const atRetire = sim.series.find((r) => r.age === s.retireAge)!
+    const portfolioReal = atRetire.total / cumulativeInflationFactor(s, country, sum.yearsToRetire)
+    expect(portfolioReal).toBeGreaterThan(0)
+    expect(sim.plannedMonthlyReal).toBeGreaterThan(0)
+    // afterTaxReal = plannedMonthlyReal × share-weighted (1 − tax). With CZ defaults all products
+    // have tax rates < 0.16; the post-tax should be a sensible fraction of pre-tax.
+    expect(sum.afterTaxReal).toBeLessThan(sim.plannedMonthlyReal)
+    expect(sum.afterTaxReal).toBeGreaterThan(sim.plannedMonthlyReal * 0.8)
+  })
+
+  it('first-year nominal monthly draw = planned real monthly × inflation factor at retirement', () => {
+    const s = defaultState('cz')
+    const sim = calc.simulate(s)
+    const sum = calc.summary(s)
+    const country = getCountry(s.countryId)
+    const inflMult = cumulativeInflationFactor(s, country, sum.yearsToRetire)
+    expect(sum.monthlyGrossNom).toBeCloseTo(sim.plannedMonthlyReal * inflMult, 4)
+  })
+
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {
     const on = defaultState('ua')
     on.modelInflationVolatility = true

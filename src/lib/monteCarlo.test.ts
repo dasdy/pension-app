@@ -60,3 +60,55 @@ describe('runMonteCarlo — AR(1) inflation', () => {
     expect(a.bands[a.bands.length - 1].p50).toBe(b.bands[b.bands.length - 1].p50)
   })
 })
+
+describe('runMonteCarlo — full-life simulation', () => {
+  it('extends bands all the way to life expectancy', () => {
+    const s = defaultState('cz')
+    const mc = runMonteCarlo(s)
+    expect(mc.bands[0].age).toBe(s.currentAge)
+    expect(mc.bands[mc.bands.length - 1].age).toBe(s.lifeExp)
+    expect(mc.years).toBe(s.lifeExp - s.currentAge)
+    expect(mc.yearsToRetire).toBe(s.retireAge - s.currentAge)
+  })
+
+  it('reports plan success rate in [0, 1] with one depletion entry per path', () => {
+    const s = defaultState('cz')
+    const mc = runMonteCarlo(s)
+    expect(mc.successRate).toBeGreaterThanOrEqual(0)
+    expect(mc.successRate).toBeLessThanOrEqual(1)
+    expect(mc.depletionAges.length).toBe(mc.N)
+    const survivedFromAges = mc.depletionAges.filter((a) => a === null).length / mc.N
+    expect(survivedFromAges).toBeCloseTo(mc.successRate, 10)
+  })
+
+  it('is deterministic across runs for successRate and medianDepletionAge', () => {
+    const s = defaultState('cz')
+    const a = runMonteCarlo(s)
+    const b = runMonteCarlo(s)
+    expect(a.successRate).toBe(b.successRate)
+    expect(a.medianDepletionAge).toBe(b.medianDepletionAge)
+  })
+
+  it('aggressive draw planning (high retirementReturn assumption) lowers success rate', () => {
+    // The planned real-constant monthly draw is computed assuming `state.retirementReturn`
+    // as the nominal return. Assuming a much higher rate means a much larger planned draw,
+    // which under realistic stochastic returns is more likely to deplete the portfolio early.
+    const conservative = { ...defaultState('cz'), retirementReturn: 0.01 }
+    const aggressive = { ...defaultState('cz'), retirementReturn: 0.1 }
+    const mcCons = runMonteCarlo(conservative)
+    const mcAggr = runMonteCarlo(aggressive)
+    expect(mcAggr.successRate).toBeLessThan(mcCons.successRate)
+  })
+
+  it('tracks depletion ages within the simulated horizon', () => {
+    // With aggressive planning some paths should deplete; any recorded depletion age must
+    // fall strictly between retireAge and lifeExp (drawdown phase only).
+    const s = { ...defaultState('cz'), retirementReturn: 0.1 }
+    const mc = runMonteCarlo(s)
+    const depleted = mc.depletionAges.filter((a): a is number => a !== null)
+    for (const age of depleted) {
+      expect(age).toBeGreaterThan(s.retireAge)
+      expect(age).toBeLessThanOrEqual(s.lifeExp)
+    }
+  })
+})
