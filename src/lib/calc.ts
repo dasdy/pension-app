@@ -67,6 +67,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     contractorMode: null,
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
+    fiTargetMode: 'lean',
     products: productsFromCountry(c),
   }
   applyInvestmentRate(state, DEFAULT_INVESTMENT_RATE)
@@ -296,6 +297,30 @@ export const calc = {
     const ri = this.retirementIncomeForRatio(state, summary)
     const bn = this.baselineNetForReplacement(state, summary)
     return bn > 0 ? ri / bn : 0
+  },
+
+  yearsUntilFI(state: AppState, summary: Summary): { years: number | null; target: number } {
+    const country = getCountry(state.countryId)
+    let spendMonthly: number
+    if (state.fiTargetMode === 'lean') {
+      spendMonthly = state.necessaryExpenses
+    } else {
+      const netNow = this.netSalary(state, state.salary)
+      const contribNow = Object.values(state.products).reduce((a, p) => a + p.monthly, 0)
+      spendMonthly = netNow - contribNow
+    }
+    const target = spendMonthly * 12 * 25
+    if (target <= 0) return { years: null, target }
+
+    const maxAge = state.retireAge
+    for (const pt of summary.series) {
+      if (pt.age > maxAge) break
+      const yearOffset = pt.age - state.currentAge
+      const deflator = cumulativeInflationFactor(state, country, yearOffset)
+      const balanceReal = pt.total / deflator
+      if (balanceReal >= target) return { years: yearOffset, target }
+    }
+    return { years: null, target }
   },
 
   pick(s: AppState, summary: Summary): PickedSummary {

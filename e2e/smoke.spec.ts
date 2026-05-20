@@ -12,6 +12,7 @@ test('app boots with all three tabs and renders dashboard KPIs', async ({ page }
   await expect(page.getByText('Your projected retirement income')).toBeVisible()
   await expect(page.getByText('Total / month')).toBeVisible()
   await expect(page.getByText('Portfolio at retirement')).toBeVisible()
+  await expect(page.getByText('Years until FI')).toBeVisible()
 
   // Inputs sidebar is mounted.
   await expect(page.getByText('Your inputs')).toBeVisible()

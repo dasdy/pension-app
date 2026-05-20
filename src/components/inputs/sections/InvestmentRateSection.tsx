@@ -137,6 +137,31 @@ export function InvestmentRateSection({
               {fmt.money(maxExp, currency)})
             </div>
           </div>
+
+          <div className="fi-target-row">
+            <div className="fi-target-label">
+              FI target
+              <InfoBtn info={INFO.fi} />
+            </div>
+            <div className="real-toggle" role="group" aria-label="FI target baseline">
+              <button
+                type="button"
+                className={`rt-btn ${state.fiTargetMode === 'lifestyle' ? 'on' : ''}`}
+                aria-pressed={state.fiTargetMode === 'lifestyle'}
+                onClick={() => state.setField('fiTargetMode', 'lifestyle')}
+              >
+                Lifestyle
+              </button>
+              <button
+                type="button"
+                className={`rt-btn ${state.fiTargetMode === 'lean' ? 'on' : ''}`}
+                aria-pressed={state.fiTargetMode === 'lean'}
+                onClick={() => state.setField('fiTargetMode', 'lean')}
+              >
+                Lean
+              </button>
+            </div>
+          </div>
         </fieldset>
       </div>
     </details>

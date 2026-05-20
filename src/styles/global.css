@@ -589,6 +589,25 @@ body {
   margin: 14px 0 8px;
 }
 
+.fi-target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair-2);
+}
+
+.fi-target-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
 .rate-slider-title {
   display: flex;
   align-items: center;

@@ -39,6 +39,10 @@ export const INFO = {
     title: 'Necessary expenses',
     body: 'Non-negotiable monthly outflows: rent or mortgage, utilities, food, transport, basic insurance. Used here as a sanity check — investing + essentials should leave room for discretionary spending and an emergency buffer.',
   },
+  fi: {
+    title: 'Years until FI',
+    body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle.",
+  },
   returnRate: {
     title: 'Expected annual return',
     body: 'Long-run annualised return you expect from this product. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation. We compound monthly.',

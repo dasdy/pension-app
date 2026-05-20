@@ -34,6 +34,8 @@ export interface McCrisis {
 
 export type TornadoMode = 'portfolio' | 'pension'
 
+export type FiTargetMode = 'lifestyle' | 'lean'
+
 export interface AppState {
   /** Active country profile (see `lib/countries/`). Drives products, payroll, currency, copy. */
   countryId: string
@@ -63,6 +65,7 @@ export interface AppState {
   contractorMode: string | null
   mcCrisis: McCrisis
   tornadoMode: TornadoMode
+  fiTargetMode: FiTargetMode
   products: Record<ProductKey, ProductConfig>
 }
 

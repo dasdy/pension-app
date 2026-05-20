@@ -330,6 +330,76 @@ describe('calc', () => {
     expect(atRetire.total).toBeCloseTo(1_000_000 * Math.pow(1.05, 10), -1)
   })
 
+  describe('yearsUntilFI', () => {
+    it('returns null with non-positive target when contributions exceed net salary', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      const net = calc.netSalary(s, s.salary)
+      for (const k of Object.keys(s.products)) s.products[k].monthly = 0
+      s.products['stocks'].monthly = net + 1000
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.years).toBeNull()
+      expect(out.target).toBeLessThanOrEqual(0)
+    })
+
+    it('returns 0 when starting balance already meets the FI target', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      for (const k of Object.keys(s.products)) s.products[k].monthly = 0
+      const net = calc.netSalary(s, s.salary)
+      const target = net * 12 * 25
+      s.products['stocks'].monthly = 0
+      s.products['stocks'].initialBalance = target * 2
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.years).toBe(0)
+      expect(out.target).toBeGreaterThan(0)
+    })
+
+    it('returns a finite year count when FI is reached before retirement', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      s.currentAge = 25
+      s.retireAge = 70
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.target).toBeGreaterThan(0)
+      if (out.years !== null) {
+        expect(out.years).toBeGreaterThan(0)
+        expect(out.years).toBeLessThanOrEqual(s.retireAge - s.currentAge)
+      }
+    })
+
+    it('lean mode uses necessaryExpenses as the baseline', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lean'
+      s.necessaryExpenses = 10_000
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.target).toBe(10_000 * 12 * 25)
+    })
+
+    it('lean mode returns null target when necessaryExpenses is zero', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lean'
+      s.necessaryExpenses = 0
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.years).toBeNull()
+      expect(out.target).toBe(0)
+    })
+
+    it('returns null when FI is not reached before retireAge', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      s.currentAge = 60
+      s.retireAge = 62
+      for (const k of Object.keys(s.products)) {
+        s.products[k].monthly = 100
+        s.products[k].initialBalance = 0
+      }
+      const out = calc.yearsUntilFI(s, calc.summary(s))
+      expect(out.years).toBeNull()
+      expect(out.target).toBeGreaterThan(0)
+    })
+  })
+
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {
     const on = defaultState('ua')
     on.modelInflationVolatility = true

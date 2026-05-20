@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
 import { findBestProductKey } from '../components/charts/chartOptions/findBestProduct'
+import { InfoBtn } from '../components/inputs/InfoBtn'
 import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { calc } from '../lib/calc'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
+import { INFO } from '../lib/info'
 import { useAppStore } from '../store/useAppStore'
 
 export function DashboardView() {
@@ -20,6 +22,7 @@ export function DashboardView() {
   const fromState = state.realMode ? summary.stateReal : summary.stateNom
   const portfolio = picked.portfolio
   const bestKey = findBestProductKey(state, summary)
+  const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])
 
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
 
@@ -96,6 +99,28 @@ export function DashboardView() {
               </dd>
               <dd className="kpi-sub" style={{ margin: 0 }}>
                 over {summary.yearsInRetirement} retirement years
+              </dd>
+            </div>
+            <div>
+              <dt className="kpi-label">
+                Years until FI
+                <InfoBtn info={INFO.fi} />
+              </dt>
+              <dd className="kpi-value" style={{ margin: 0 }}>
+                {fi.years === null ? '—' : `${fi.years} years`}
+              </dd>
+              <dd className="kpi-sub" style={{ margin: 0 }}>
+                {fi.target <= 0
+                  ? state.fiTargetMode === 'lean'
+                    ? 'set necessary expenses first'
+                    : 'set spending first'
+                  : `${fmt.moneyShort(fi.target, currency)} target · ${
+                      fi.years === null
+                        ? 'not at this rate'
+                        : state.fiTargetMode === 'lean'
+                          ? 'necessities only'
+                          : "today's spending"
+                    }`}
               </dd>
             </div>
           </dl>
