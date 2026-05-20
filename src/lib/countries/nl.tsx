@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -6,7 +7,7 @@ import {
   EU_RETIREMENT_RETURN_DEFAULT,
   EUR,
 } from './_eu'
-import type { CountryProfile } from './types'
+import type { CountryProfile, TaxDeductionPoolCapCtx } from './types'
 
 // Dutch payroll → net. Income tax + national insurance premiums are bundled in
 // the "loonbelasting" up to the bracket-2 threshold; above that it's pure
@@ -98,9 +99,29 @@ function netSalaryNlZzp(gross: number): number {
   return Math.max(0, gross - zvw - tax)
 }
 
-/** Workplace pension: stylised employer match — 1:1 up to €250/mo. */
-function workplaceMatchNl(monthly: number): number {
-  return Math.min(250, monthly)
+/** Marginal box-1 rate on the next € of deductible contribution. */
+export function pitMarginalRateNl(grossMonthly: number): number {
+  if (grossMonthly <= NL_BRACKET_1) return NL_RATE_1
+  if (grossMonthly <= NL_BRACKET_2) return NL_RATE_2
+  return NL_RATE_3
+}
+
+function pitMarginalForStateNl(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateNl(grossMonthly)
+}
+
+// Stylised lijfrente jaarruimte: ~13.3% of (gross − AOW franchise), capped at
+// the statutory max. The real formula also subtracts a "factor A" for existing
+// workplace-pension build-up; that term is omitted here.
+const NL_LIJFRENTE_FRANCHISE_ANNUAL = 17_545
+const NL_LIJFRENTE_RATE = 0.133
+const NL_LIJFRENTE_MAX_ANNUAL = 17_500
+
+export function jaarruimteAnnual(ctx: TaxDeductionPoolCapCtx): number {
+  const grossAnnual = Math.max(0, ctx.grossMonthly) * 12
+  const base = NL_LIJFRENTE_RATE * Math.max(0, grossAnnual - NL_LIJFRENTE_FRANCHISE_ANNUAL)
+  return Math.min(NL_LIJFRENTE_MAX_ANNUAL, base)
 }
 
 export const nl: CountryProfile = {
@@ -157,15 +178,18 @@ export const nl: CountryProfile = {
       defaultTaxRate: 0.37,
       defaultAllocationShare: 0.3,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
-      note: 'Employer match (modelled 1:1 up to €250/mo)',
-      bonus: workplaceMatchNl,
+      note: 'Employer match (default 10% of gross, cap €250/mo)',
       info: {
         title: 'Workplace pension (pensioenfonds, 2nd pillar)',
-        body: 'Mandatory or sector-collective pension scheme run by your employer. Contributions split between employee and employer; the employer share is the headline benefit. Payouts are taxed as income at retirement. Modelled here as a <strong>1:1 employer match capped at €250/mo</strong> for illustration — your real scheme may pay much more.',
+        body: 'Mandatory or sector-collective pension scheme run by your employer. Contributions split between employee and employer; the employer share is the headline benefit. Payouts are taxed as income at retirement.',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
         body: 'Payouts taxed as income, but pensioners drop into a lower-rate bracket (AOW recipients skip the AOW-premium component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement.',
+      },
+      infoContributionBenefits: {
+        title: 'Workplace pension — employer match',
+        body: 'Modelled as <strong>10% of gross capped at €250/mo</strong>, off by default — toggle on if your employer scheme matches. Edit the % to fit your scheme. Note: this is a percentage of gross salary; if your employer matches your contribution 1:1, set % so that gross × % ≈ your contribution.',
       },
     },
     {
@@ -188,6 +212,10 @@ export const nl: CountryProfile = {
       infoWithdrawTax: {
         title: 'Lijfrente — withdrawal tax',
         body: 'Annuity payouts taxed as income at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension.',
+      },
+      infoContributionBenefits: {
+        title: 'Lijfrente — jaarruimte deduction',
+        body: 'Premiums are deductible up to your <strong>jaarruimte</strong>, approximated here as <strong>13.3% × (gross − AOW franchise of €17 545/yr)</strong>, capped at the statutory annual max (~€17 500). The refund is computed at your box-1 marginal rate and reinvested. The real formula also subtracts a "factor A" for any existing workplace-pension build-up — not modelled.',
       },
     },
     brokerageProduct({
@@ -263,4 +291,23 @@ export const nl: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStateNl,
+    taxDeductionPools: [
+      {
+        id: 'nl-lijfrente-jaarruimte',
+        annualCap: jaarruimteAnnual,
+        eligibleKeys: ['lijfrente'],
+        allocation: 'proRata',
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'workplace',
+        defaultPctOfGross: 0.1,
+        maxMonthly: 250,
+        enabledByDefault: false,
+      },
+    ],
+  },
 }

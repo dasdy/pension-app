@@ -120,9 +120,21 @@ export interface StateSubsidyDef {
   kind: StateSubsidyKind
 }
 
+export interface TaxDeductionPoolCapCtx {
+  grossMonthly: number
+  state: AppState
+  capScale: number
+}
+
 export interface TaxDeductionPool {
   id: string
-  annualCap: number
+  /**
+   * Annual contribution cap. May be a function for income-dependent caps
+   * (e.g. NL lijfrente jaarruimte ≈ 13.3% of (gross − franchise)). When a
+   * function is supplied, `inflationLinkedCap` is ignored — the function
+   * receives `capScale` and is expected to apply scaling itself if relevant.
+   */
+  annualCap: number | ((ctx: TaxDeductionPoolCapCtx) => number)
   eligibleKeys: string[]
   allocation: 'proRata' | 'priority'
   inflationLinkedCap?: boolean

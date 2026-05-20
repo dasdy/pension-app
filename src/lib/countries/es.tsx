@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -37,6 +38,20 @@ function irpfMonthly(taxable: number): number {
     prevCeil = ceiling
   }
   return tax
+}
+
+/** Marginal IRPF rate on the next € of deductible contribution. */
+export function pitMarginalRateEs(grossMonthly: number): number {
+  const taxable = Math.max(0, grossMonthly * (1 - ES_SS_RATE))
+  for (const b of ES_BRACKETS) {
+    if (taxable <= b.ceiling) return b.rate
+  }
+  return ES_BRACKETS[ES_BRACKETS.length - 1].rate
+}
+
+function pitMarginalForStateEs(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateEs(grossMonthly)
 }
 
 function netSalaryEs(gross: number): number {
@@ -143,6 +158,10 @@ export const es: CountryProfile = {
         title: 'Plan de pensiones — withdrawal tax',
         body: 'Withdrawals taxed as ordinary income (added to your IRPF base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.',
       },
+      infoContributionBenefits: {
+        title: 'Plan de pensiones — IRPF deduction',
+        body: 'Contributions are deducted from your IRPF base up to <strong>€1 500/yr</strong> (individual plans). The refund is computed at your marginal IRPF rate and reinvested into the pot each year. Workplace plans (planes de empleo) raise the combined cap to €10 000/yr but are not modelled here.',
+      },
     },
     {
       key: 'pias',
@@ -237,4 +256,16 @@ export const es: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStateEs,
+    taxDeductionPools: [
+      {
+        id: 'es-plan-pensiones',
+        annualCap: 1_500,
+        eligibleKeys: ['planpensiones'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+  },
 }

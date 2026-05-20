@@ -3,6 +3,9 @@ import { findBestProductKey } from '../components/charts/chartOptions/findBestPr
 import { calc, defaultState } from './calc'
 import { getCountry } from './countries'
 import { pitMarginalRateCz } from './countries/cz'
+import { pitMarginalRateEs } from './countries/es'
+import { jaarruimteAnnual, pitMarginalRateNl } from './countries/nl'
+import { pitMarginalRatePl } from './countries/pl'
 import { pitMarginalRateUk } from './countries/uk'
 import {
   annualOutOfPocketPerProduct,
@@ -206,5 +209,143 @@ describe('contributionBenefits (UK)', () => {
     const b = resolveYearBenefits(s, 0)?.byProduct['sipp']
     expect(b?.stateBonusMonthly).toBeCloseTo(50, 5)
     expect(b?.totalInPotMonthly).toBeCloseTo(250, 5)
+  })
+})
+
+describe('contributionBenefits (PL)', () => {
+  it('PL marginal rate: 12% in low band, 32% above', () => {
+    expect(pitMarginalRatePl(5_000)).toBe(0.12)
+    expect(pitMarginalRatePl(20_000)).toBe(0.32)
+  })
+
+  it('IKZE deduction pool caps at 10 407 zł/yr', () => {
+    const s = defaultState('pl')
+    s.products['ikze'].monthly = 2_000 // 24 000 zł/yr → above the cap
+    const benefits = resolveYearBenefits(s, 0)
+    if (!benefits?.pools[0]) throw new Error('expected PL IKZE pool')
+    expect(benefits.pools[0].used).toBe(10_407)
+    expect(benefits.pools[0].estimatedRefundAnnual).toBeCloseTo(
+      10_407 * pitMarginalRatePl(s.salary),
+      5,
+    )
+  })
+
+  it('IKZE refund reinvested into the pot via taxRefundMonthly', () => {
+    const s = defaultState('pl')
+    s.products['ikze'].monthly = 500
+    const b = resolveYearBenefits(s, 0)?.byProduct['ikze']
+    // Annual own = 6 000 < 10 407 cap → full deduction
+    const refundAnnual = 6_000 * pitMarginalRatePl(s.salary)
+    expect((b?.taxRefundMonthly ?? 0) * 12).toBeCloseTo(refundAnnual, 5)
+    expect(b?.totalInPotMonthly).toBeCloseTo(500 + refundAnnual / 12, 5)
+  })
+
+  it('PPK state bonus is a flat 240 zł/yr for any contribution', () => {
+    const country = getCountry('pl')
+    expect(productStateBonus(country, 'ppk', 100, 1, 0.12) * 12).toBeCloseTo(240, 5)
+    expect(productStateBonus(country, 'ppk', 1_000, 1, 0.12) * 12).toBeCloseTo(240, 5)
+  })
+
+  it('PPK employer match: off by default, 1.5% of gross when toggled on', () => {
+    const s = defaultState('pl')
+    expect(s.employerMatches['ppk']?.enabled).toBe(false)
+    expect(resolveYearBenefits(s, 0)?.byProduct['ppk']?.employerMatchMonthly).toBe(0)
+    s.employerMatches['ppk'] = { enabled: true, pctOfGross: 0.015 }
+    const b = resolveYearBenefits(s, 0)?.byProduct['ppk']
+    expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.015, 0)
+  })
+
+  it('PL does not subsidise IKE or brokerage', () => {
+    const country = getCountry('pl')
+    expect(productStateBonus(country, 'ike', 500, 1, 0.12)).toBe(0)
+    expect(productStateBonus(country, 'brokerage', 500, 1, 0.12)).toBe(0)
+  })
+})
+
+describe('contributionBenefits (ES)', () => {
+  it('ES marginal rate climbs through the IRPF brackets', () => {
+    expect(pitMarginalRateEs(900)).toBe(0.19)
+    expect(pitMarginalRateEs(1_500)).toBe(0.24)
+    expect(pitMarginalRateEs(2_500)).toBe(0.3)
+    expect(pitMarginalRateEs(4_500)).toBe(0.37)
+    expect(pitMarginalRateEs(15_000)).toBe(0.45)
+    expect(pitMarginalRateEs(50_000)).toBe(0.47)
+  })
+
+  it('Plan de pensiones cap is €1 500/yr (inflation-linked)', () => {
+    const s = defaultState('es')
+    s.products['planpensiones'].monthly = 300 // 3 600 €/yr → above the cap
+    const benefits = resolveYearBenefits(s, 0)
+    expect(benefits?.pools[0]?.used).toBe(1_500)
+  })
+
+  it('Plan de pensiones refund computed at IRPF marginal', () => {
+    const s = defaultState('es')
+    s.products['planpensiones'].monthly = 100 // 1 200 €/yr → within the cap
+    const benefits = resolveYearBenefits(s, 0)
+    const pool = benefits?.pools[0]
+    expect(pool?.used).toBe(1_200)
+    expect(pool?.marginalRate).toBe(pitMarginalRateEs(s.salary))
+    expect(pool?.estimatedRefundAnnual).toBeCloseTo(1_200 * pitMarginalRateEs(s.salary), 5)
+  })
+
+  it('ES does not subsidise PIAS, fondos, or deposits', () => {
+    const country = getCountry('es')
+    expect(productStateBonus(country, 'pias', 500, 1, 0.24)).toBe(0)
+    expect(productStateBonus(country, 'fondos', 500, 1, 0.24)).toBe(0)
+    expect(productStateBonus(country, 'depositos', 500, 1, 0.24)).toBe(0)
+  })
+})
+
+describe('contributionBenefits (NL)', () => {
+  it('NL marginal rate: 35.82% / 37.48% / 49.5% across the three box-1 brackets', () => {
+    expect(pitMarginalRateNl(1_500)).toBeCloseTo(0.3582, 5)
+    expect(pitMarginalRateNl(5_000)).toBeCloseTo(0.3748, 5)
+    expect(pitMarginalRateNl(10_000)).toBeCloseTo(0.495, 5)
+  })
+
+  it('jaarruimte: 13.3% × (gross − €17 545/yr), capped at €17 500/yr', () => {
+    // Low salary: gross 24k/yr, base = 0.133 × (24_000 − 17_545) ≈ 858.5
+    expect(jaarruimteAnnual({ grossMonthly: 2_000, state: defaultState('nl'), capScale: 1 })).toBe(
+      0.133 * (24_000 - 17_545),
+    )
+    // Mid: gross 60k/yr, base = 0.133 × 42_455 ≈ 5 646
+    expect(jaarruimteAnnual({ grossMonthly: 5_000, state: defaultState('nl'), capScale: 1 })).toBe(
+      0.133 * (60_000 - 17_545),
+    )
+    // High: gross 150k/yr, base = 0.133 × 132_455 ≈ 17 617 → capped at 17 500
+    expect(jaarruimteAnnual({ grossMonthly: 12_500, state: defaultState('nl'), capScale: 1 })).toBe(
+      17_500,
+    )
+    // Below franchise → 0
+    expect(jaarruimteAnnual({ grossMonthly: 1_000, state: defaultState('nl'), capScale: 1 })).toBe(
+      0,
+    )
+  })
+
+  it('lijfrente pool uses function-valued cap and reinvests refund at box-1 marginal', () => {
+    const s = defaultState('nl')
+    s.products['lijfrente'].monthly = 300 // 3 600/yr — within jaarruimte at the default salary
+    const benefits = resolveYearBenefits(s, 0)
+    const pool = benefits?.pools[0]
+    const expectedCap = jaarruimteAnnual({ grossMonthly: s.salary, state: s, capScale: 1 })
+    expect(pool?.annualCap).toBeCloseTo(expectedCap, 5)
+    expect(pool?.used).toBe(3_600)
+    expect(pool?.marginalRate).toBeCloseTo(pitMarginalRateNl(s.salary), 5)
+  })
+
+  it('workplace match: off by default, capped at €250/mo when on', () => {
+    const s = defaultState('nl')
+    expect(s.employerMatches['workplace']?.enabled).toBe(false)
+    expect(resolveYearBenefits(s, 0)?.byProduct['workplace']?.employerMatchMonthly).toBe(0)
+    s.employerMatches['workplace'] = { enabled: true, pctOfGross: 0.1 }
+    // Default salary €4 450/mo × 10% = €445 → capped at €250
+    expect(resolveYearBenefits(s, 0)?.byProduct['workplace']?.employerMatchMonthly).toBe(250)
+  })
+
+  it('NL does not subsidise Box-3 brokerage or deposits', () => {
+    const country = getCountry('nl')
+    expect(productStateBonus(country, 'brokerage', 500, 1, 0.37)).toBe(0)
+    expect(productStateBonus(country, 'savings', 500, 1, 0.37)).toBe(0)
   })
 })

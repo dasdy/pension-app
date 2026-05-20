@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
+import type { AppState } from '../types'
 import type { CountryProfile, CurrencyDef } from './types'
 
 // Simplified Polish payroll → net. 2024 stylised:
@@ -39,10 +40,15 @@ function netSalaryPl(gross: number): number {
   return Math.max(0, gross - zus - health - pit)
 }
 
-/** PPK: stylised employer contribution (1.5%) + welcome bonus 250 PLN + annual 240 PLN
- *  ≈ 20 PLN/mo state. Modelled as a 75% bonus on contribution, capped at 250 PLN/mo. */
-function ppkBonus(monthly: number): number {
-  return Math.min(250, monthly * 0.75)
+/** Marginal PIT rate on the next zł of deductible contribution. */
+export function pitMarginalRatePl(grossMonthly: number): number {
+  const taxBase = Math.max(0, grossMonthly * (1 - PL_ZUS_RATE) - PL_EMPLOYEE_COSTS_MONTHLY)
+  return taxBase <= PL_BRACKET_CEILING_MONTHLY ? PL_LOWER_RATE : PL_UPPER_RATE
+}
+
+function pitMarginalForStatePl(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRatePl(grossMonthly)
 }
 
 // Stylised JDG (jednoosobowa działalność gospodarcza) regimes — not statutory-
@@ -199,7 +205,6 @@ export const pl: CountryProfile = {
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Employer 1.5% + state bonus (250 zł welcome + 240 zł/yr)',
-      bonus: ppkBonus,
       info: {
         title: 'PPK — Pracownicze Plany Kapitałowe',
         body: 'Workplace capital plan, auto-enrolled. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.',
@@ -209,6 +214,10 @@ export const pl: CountryProfile = {
       infoWithdrawTax: {
         title: 'PPK — withdrawal tax',
         body: '<strong>0%</strong> on qualifying withdrawals after age 60 (25% lump sum + 75% paid out over ≥120 monthly instalments). Earlier withdrawals lose the state bonus and pay 19% Belka on gains.',
+      },
+      infoContributionBenefits: {
+        title: 'PPK — state top-up & employer match',
+        body: `State adds a flat <strong>240 zł/yr</strong> annual top-up (paid as long as you contribute at least 6× the statutory minimum during the year). The 250 zł welcome bonus is one-off and not modelled. <strong>Employer match</strong> is 1.5% of gross by default (employer can raise it to 4%); off by default — toggle on if your employer participates.`,
       },
     },
     {
@@ -249,6 +258,10 @@ export const pl: CountryProfile = {
       infoWithdrawTax: {
         title: 'IKZE — withdrawal tax',
         body: `<strong>10% flat ${gl('pit')}</strong> on the gross withdrawal at age 65+. No Belka tax on gains.`,
+      },
+      infoContributionBenefits: {
+        title: 'IKZE — PIT deduction',
+        body: `Contributions are deducted from your ${gl('pit')} taxable income up to <strong>10 407 zł/yr</strong> (employees; self-employed cap is higher but not modelled separately here). The refund is computed at your marginal rate (12% or 32%) and reinvested into the pot in the same year — slightly optimistic compared to spending the refund.`,
       },
     },
     {
@@ -326,4 +339,35 @@ export const pl: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStatePl,
+    taxDeductionPools: [
+      {
+        id: 'pl-ikze',
+        annualCap: 10_407,
+        eligibleKeys: ['ikze'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'ppk',
+        defaultPctOfGross: 0.015,
+        enabledByDefault: false,
+      },
+    ],
+    stateSubsidies: [
+      {
+        productKey: 'ppk',
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: 240,
+          rate: 1,
+          maxAnnualSubsidy: 240,
+          inflationLinkedCaps: true,
+        },
+      },
+    ],
+  },
 }

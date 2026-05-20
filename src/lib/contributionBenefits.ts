@@ -108,12 +108,19 @@ function employerMatchMonthly(
   return Math.max(0, match)
 }
 
+function resolvePoolCap(
+  pool: TaxDeductionPool,
+  ctx: { grossMonthly: number; state: AppState; capScale: number },
+): number {
+  if (typeof pool.annualCap === 'function') return pool.annualCap(ctx)
+  return pool.annualCap * (pool.inflationLinkedCap ? ctx.capScale : 1)
+}
+
 function allocatePool(
   pool: TaxDeductionPool,
   ownAnnualByKey: Record<ProductKey, number>,
-  capScale: number,
+  cap: number,
 ): { deductibleByKey: Record<ProductKey, number>; totalDeductible: number } {
-  const cap = pool.annualCap * (pool.inflationLinkedCap ? capScale : 1)
   const eligible = pool.eligibleKeys.filter((k) => (ownAnnualByKey[k] ?? 0) > 0)
   const totalOwn = eligible.reduce((a, k) => a + (ownAnnualByKey[k] ?? 0), 0)
   const deductibleByKey: Record<ProductKey, number> = {}
@@ -201,7 +208,8 @@ export function resolveYearBenefits(state: AppState, yearOffset: number): YearBe
 
   const pools: DeductionPoolUtilization[] = []
   for (const pool of profile.taxDeductionPools ?? []) {
-    const { deductibleByKey, totalDeductible } = allocatePool(pool, ownAnnualByKey, capScale)
+    const resolvedCap = resolvePoolCap(pool, { grossMonthly: gross, state, capScale })
+    const { deductibleByKey, totalDeductible } = allocatePool(pool, ownAnnualByKey, resolvedCap)
     const estimatedRefundAnnual = totalDeductible * marginalRate
     const byProductPool: DeductionPoolUtilization['byProduct'] = {}
     for (const k of pool.eligibleKeys) {
@@ -221,7 +229,7 @@ export function resolveYearBenefits(state: AppState, yearOffset: number): YearBe
     }
     pools.push({
       poolId: pool.id,
-      annualCap: pool.annualCap * (pool.inflationLinkedCap ? capScale : 1),
+      annualCap: resolvedCap,
       used: totalDeductible,
       estimatedRefundAnnual,
       marginalRate,
