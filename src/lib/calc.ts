@@ -7,7 +7,7 @@ import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef } from './countries/types'
 import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
-import { effectiveReturnRate } from './returns'
+import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export function cloneAppState(state: AppState): AppState {
@@ -28,6 +28,7 @@ function productsFromCountry(country: CountryProfile): Record<ProductKey, Produc
       fxDriftLinked: fx,
       fxDrift: country.inflationAnnual,
       taxRate: p.defaultTaxRate,
+      feesAnnual: p.defaultFees ?? 0,
       note: p.note,
     }
   }
@@ -267,9 +268,11 @@ export const calc = {
     const balances: Record<ProductKey, number> = {}
     country.products.forEach((p) => (balances[p.key] = s.products[p.key]?.initialBalance ?? 0))
     let stateContribCum = 0
+    let lifetimeFeesNom = 0
     let plannedMonthlyRealDraw = 0
     let firstYearMonthlyNominalDraw = 0
     let drawMonthIdx = 0
+    let retirementRateMonthly = s.retirementReturn / 12
     const inflRate = projectionInflationRate(s, country)
     const monthlyInflStep = Math.pow(1 + inflRate, 1 / 12)
     let inflMultRetireAtRet = 1
@@ -303,7 +306,12 @@ export const calc = {
           const mScaled = row.monthly * fContrib
           const eff = this.effectiveMonthly(p, mScaled, s, y)
           const rate = effectiveReturnRate(row, p, s.inflation)
-          balances[p.key] = balances[p.key] * (1 + rate) + eff * 12
+          const startBal = balances[p.key]
+          balances[p.key] = startBal * (1 + rate) + eff * 12
+          // Lifetime fees: charged against the year-average balance. Using start-of-year is
+          // simpler and close enough for the headline number; contribution-side fees in the
+          // year of deposit are negligible. Documented in Assumptions.
+          lifetimeFeesNom += startBal * (row.feesAnnual ?? 0)
           stateContribCum += this.productBonus(p, mScaled, s, y) * 12
         }
       } else {
@@ -311,10 +319,15 @@ export const calc = {
           const portfolio = Object.values(balances).reduce((a, b) => a + b, 0)
           const yearsInRet = Math.max(1, s.lifeExp - s.retireAge)
           inflMultRetireAtRet = cumulativeInflationFactor(s, country, yearsToRetire)
+          // Fee-adjusted retirement return: balance-weighted feesAnnual at retirement
+          // subtracts from the user's `retirementReturn` scalar. Used for both PMT and
+          // monthly compounding in the drawdown loop below.
+          const rrAnnual = effectiveRetirementReturn(s, balances)
+          retirementRateMonthly = rrAnnual / 12
           plannedMonthlyRealDraw = this.plannedMonthlyReal(
             portfolio,
             inflMultRetireAtRet,
-            s.retirementReturn,
+            rrAnnual,
             inflRate,
             yearsInRet,
           )
@@ -323,7 +336,7 @@ export const calc = {
         // Real-constant policy: nominal draw escalates each month by (1+inflRate)^(1/12), so the
         // real value of every withdrawal stays exactly = plannedMonthlyRealDraw. This matches the
         // monthly-PMT depletion of the real balance at lifeExp.
-        const rm = s.retirementReturn / 12
+        const rm = retirementRateMonthly
         for (let m = 0; m < 12; m++) {
           drawMonthIdx++
           const drawNomMonth =
@@ -340,6 +353,7 @@ export const calc = {
     return {
       series,
       stateContribCum,
+      lifetimeFeesNom,
       plannedAnnualDrawFirstYear: firstYearMonthlyNominalDraw * 12,
       plannedMonthlyReal: plannedMonthlyRealDraw,
     }
@@ -403,6 +417,8 @@ export const calc = {
       stateReal: s.statePension,
       totalMonthlyReal,
       fvByProductReal,
+      lifetimeFeesNom: sim.lifetimeFeesNom,
+      lifetimeFeesReal: sim.lifetimeFeesNom / inflMult,
       series: sim.series,
     }
   },

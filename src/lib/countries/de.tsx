@@ -196,6 +196,7 @@ export const de: CountryProfile = {
       accent: '#c8553d',
       defaultMonthly: 200,
       defaultReturnRate: 0.045,
+      defaultFees: 0.01, // bAV insurance products carry high admin loads
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.25,
       factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
@@ -222,6 +223,7 @@ export const de: CountryProfile = {
       accent: '#6b8e4e',
       defaultMonthly: 100,
       defaultReturnRate: 0.035,
+      defaultFees: 0.015, // Riester contracts notoriously fee-heavy
       defaultTaxRate: 0.25,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
@@ -252,6 +254,7 @@ export const de: CountryProfile = {
       accent: '#4a6b8a',
       defaultMonthly: 200,
       defaultReturnRate: 0.05,
+      defaultFees: 0.012, // Rürup insurance wrapper fees
       defaultTaxRate: 0.3,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
@@ -304,6 +307,7 @@ export const de: CountryProfile = {
       accent: '#8a6a9c',
       defaultMonthly: 80,
       defaultReturnRate: 0.03,
+      defaultFees: 0,
       defaultTaxRate: 0.26,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },

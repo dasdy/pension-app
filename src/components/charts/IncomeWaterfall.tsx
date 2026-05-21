@@ -16,6 +16,7 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
   const statep = real ? summary.stateReal : summary.stateNom
   const total = net + statep
   const max = Math.max(gross, total, 1)
+  const lifetimeFees = real ? summary.lifetimeFeesReal : summary.lifetimeFeesNom
 
   const rows = [
     { label: 'Gross monthly draw', value: gross, color: 'var(--terracotta)' },
@@ -54,6 +55,26 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
             </div>
           )
         })}
+        {lifetimeFees > 0 && (
+          <div
+            style={{
+              fontSize: 12,
+              color: 'var(--ink-2)',
+              marginTop: 12,
+              display: 'flex',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+              paddingTop: 8,
+              borderTop: '1px dashed var(--rule)',
+            }}
+          >
+            <span>Lifetime fees paid (accumulation)</span>
+            <span className="num" style={{ fontWeight: 500 }}>
+              −{fmt.moneyShort(lifetimeFees, currency)}
+            </span>
+          </div>
+        )}
         <div
           style={{
             fontSize: 11,

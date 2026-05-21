@@ -10,7 +10,7 @@ import {
   type FactorMix,
 } from './factorModel'
 import { nextAr1InflationRate, resolveInflationParams } from './inflation'
-import { effectiveReturnRate } from './returns'
+import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
 import type { AppState, ProductKey } from './types'
 
 export const CRISIS_PRESETS = {
@@ -228,10 +228,14 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
         }
         if (ageNow === state.retireAge) {
           const portfolio = sumValues(balances)
+          // Per-path fee-adjusted retirement return: weights this path's at-retirement
+          // balances, so different pre-retirement growth across paths produces slightly
+          // different PMT-implied draws. Drawdown growth itself uses per-product returns
+          // (which already include fees via productMeans), so this only affects PMT sizing.
           plannedMonthlyReal = calc.plannedMonthlyReal(
             portfolio,
             cumInfl,
-            state.retirementReturn,
+            effectiveRetirementReturn(state, balances),
             inflMean,
             yearsInRet,
           )

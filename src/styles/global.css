@@ -449,6 +449,19 @@ body {
   margin: 2px 0 6px;
 }
 
+.product-cap-readout {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.45;
+}
+
+.product-note-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .derived-net {
   margin-top: 6px;
   padding: 10px 12px;
@@ -1190,7 +1203,8 @@ body {
 .info-pop-body .glossary-link,
 .assumptions-list .glossary-link,
 .mc-meta .glossary-link,
-.derived-breakdown .glossary-link {
+.derived-breakdown .glossary-link,
+.product-cap-readout .glossary-link {
   color: var(--terracotta);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--terracotta) 45%, transparent);
@@ -1201,7 +1215,8 @@ body {
 .info-pop-body span.glossary-link,
 .assumptions-list span.glossary-link,
 .mc-meta span.glossary-link,
-.derived-breakdown span.glossary-link {
+.derived-breakdown span.glossary-link,
+.product-cap-readout span.glossary-link {
   text-decoration-style: dotted;
   cursor: help;
 }
@@ -1209,7 +1224,8 @@ body {
 .info-pop-body .glossary-link:hover,
 .assumptions-list .glossary-link:hover,
 .mc-meta .glossary-link:hover,
-.derived-breakdown .glossary-link:hover {
+.derived-breakdown .glossary-link:hover,
+.product-cap-readout .glossary-link:hover {
   text-decoration-color: var(--terracotta);
 }
 

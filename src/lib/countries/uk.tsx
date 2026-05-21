@@ -149,6 +149,7 @@ export const uk: CountryProfile = {
       accent: '#4a6b8a',
       defaultMonthly: 300,
       defaultReturnRate: 0.06,
+      defaultFees: 0.003, // wrapper-level platform fee + low-cost index fund
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.35,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
@@ -171,6 +172,7 @@ export const uk: CountryProfile = {
       accent: '#c8553d',
       defaultMonthly: 250,
       defaultReturnRate: 0.06,
+      defaultFees: 0.005, // SIPP platform + typical fund TER
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.25,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
@@ -197,6 +199,7 @@ export const uk: CountryProfile = {
       accent: '#6b8e4e',
       defaultMonthly: 200,
       defaultReturnRate: 0.05,
+      defaultFees: 0.003,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
@@ -215,6 +218,7 @@ export const uk: CountryProfile = {
       accent: '#d9a441',
       defaultMonthly: 150,
       defaultReturnRate: 0.05,
+      defaultFees: 0.005, // default workplace default funds (Nest etc.)
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
@@ -241,6 +245,7 @@ export const uk: CountryProfile = {
       accent: '#8a6a9c',
       defaultMonthly: 100,
       defaultReturnRate: 0.03,
+      defaultFees: 0,
       defaultTaxRate: 0.2,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
@@ -261,6 +266,7 @@ export const uk: CountryProfile = {
       accent: '#6b7280',
       defaultMonthly: 50,
       defaultReturnRate: 0.04,
+      defaultFees: 0,
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },

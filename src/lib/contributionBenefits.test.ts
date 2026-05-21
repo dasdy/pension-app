@@ -73,6 +73,10 @@ describe('contributionBenefits (CZ)', () => {
     const noDed = defaultState('cz')
     noDed.products['dip'].monthly = 0
     noDed.products['stocks'].monthly = 4000
+    // Isolate the deduction effect from the per-product fee defaults so the
+    // comparison is purely about contribution-tax refunds.
+    withDed.products['dip'].feesAnnual = 0
+    noDed.products['stocks'].feesAnnual = 0
     const fvDed = calc.summary(withDed).fvByProduct['dip']
     const fvStocks = calc.summary(noDed).fvByProduct['stocks']
     expect(fvDed).toBeGreaterThan(

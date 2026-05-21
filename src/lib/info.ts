@@ -44,8 +44,14 @@ export const INFO = {
     body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Does not include government pension - assumes you won't get/need one.",
   },
   returnRate: {
-    title: 'Expected annual return',
-    body: 'Long-run annualised return you expect from this product. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation. We compound monthly.',
+    title: 'Expected annual return (gross)',
+    body: 'Long-run annualised return you expect from this product, <strong>before fees</strong> — the engine subtracts the TER on the next row. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation.',
+  },
+  fees: {
+    title: 'Fees / Total Expense Ratio (TER)',
+    body: `Annual fees charged by the fund or wrapper — fund TER, platform/admin fees, insurance loads. Subtracted from the gross return everywhere it's used (accumulation, ${gl('monteCarlo', 'Monte Carlo')}, drawdown). Rough guide: passive index ETFs <strong>0.05–0.30%</strong>, workplace pensions <strong>0.30–0.80%</strong>, regulated 3rd-pillar funds <strong>0.50–1.20%</strong>, investment life insurance <strong>1.5–2.5%</strong>. Over 30 years at 7% gross return, a 1.5% TER eats roughly <strong>30% of your terminal wealth</strong> — small numbers, large compounding cost.`,
+    link: 'https://en.wikipedia.org/wiki/Total_expense_ratio',
+    linkText: 'Total Expense Ratio (Wikipedia)',
   },
   withdrawTax: {
     title: 'Withdrawal tax',

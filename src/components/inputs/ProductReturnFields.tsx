@@ -1,9 +1,60 @@
 import type { ProductDef } from '../../lib/countries/types'
 import { INFO } from '../../lib/info'
-import { effectiveReturnRate } from '../../lib/returns'
+import { effectiveReturnRate, grossReturnRate } from '../../lib/returns'
 import type { ProductConfig } from '../../lib/types'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
+
+function FeesRow({
+  prod,
+  onSet,
+}: {
+  prod: ProductConfig
+  onSet: <K extends keyof ProductConfig>(field: K, value: ProductConfig[K]) => void
+}) {
+  return (
+    <InputRow label="Fees (TER)" info={<InfoBtn info={INFO.fees} />}>
+      <PctInput
+        value01={prod.feesAnnual ?? 0}
+        onChange={(v) => onSet('feesAnnual', v)}
+        step={0.05}
+      />
+    </InputRow>
+  )
+}
+
+function EffectiveReturnLine({
+  prod,
+  p,
+  inflation,
+  currencySymbol,
+  prefix,
+}: {
+  prod: ProductConfig
+  p: ProductDef
+  inflation: number
+  currencySymbol: string
+  prefix: string
+}) {
+  const gross = grossReturnRate(prod, p, inflation)
+  const net = effectiveReturnRate(prod, p, inflation)
+  const fees = prod.feesAnnual ?? 0
+  // For FX-blended rows the gross figure shown is already the blended ₴ return, so we always
+  // surface the line — fees are the only thing it expresses for the simple branch.
+  if (fees <= 0 && prefix === 'Net of fees') return null
+  return (
+    <div className="product-effective-return">
+      {prefix} in {currencySymbol}: <span className="num">{(net * 100).toFixed(2)}%</span>
+      {fees > 0 ? (
+        <>
+          {' '}
+          (<span className="num">{(gross * 100).toFixed(2)}%</span> −{' '}
+          <span className="num">{(fees * 100).toFixed(2)}%</span> fees)
+        </>
+      ) : null}
+    </div>
+  )
+}
 
 export function ProductReturnFields({
   p,
@@ -24,13 +75,21 @@ export function ProductReturnFields({
 
   if (!supportsFx) {
     return (
-      <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
-        <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
-      </InputRow>
+      <>
+        <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
+          <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
+        </InputRow>
+        <FeesRow prod={prod} onSet={onSet} />
+        <EffectiveReturnLine
+          prod={prod}
+          p={p}
+          inflation={inflation}
+          currencySymbol={currencySymbol}
+          prefix="Net of fees"
+        />
+      </>
     )
   }
-
-  const effectivePct = (effectiveReturnRate(prod, p, inflation) * 100).toFixed(1)
 
   return (
     <>
@@ -75,14 +134,29 @@ export function ProductReturnFields({
               <PctInput value01={prod.fxDrift} onChange={(v) => onSet('fxDrift', v)} />
             </InputRow>
           )}
-          <div className="product-effective-return num">
-            Effective return in {currencySymbol}: {effectivePct}%
-          </div>
+          <FeesRow prod={prod} onSet={onSet} />
+          <EffectiveReturnLine
+            prod={prod}
+            p={p}
+            inflation={inflation}
+            currencySymbol={currencySymbol}
+            prefix="Effective return"
+          />
         </>
       ) : (
-        <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
-          <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
-        </InputRow>
+        <>
+          <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
+            <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
+          </InputRow>
+          <FeesRow prod={prod} onSet={onSet} />
+          <EffectiveReturnLine
+            prod={prod}
+            p={p}
+            inflation={inflation}
+            currencySymbol={currencySymbol}
+            prefix="Net of fees"
+          />
+        </>
       )}
     </>
   )

@@ -25,8 +25,15 @@ export interface ProductDef {
   accent: string
   /** Default monthly contribution shown on first load */
   defaultMonthly: number
-  /** Default expected annual return (decimal) */
+  /** Default expected annual return (decimal). Interpreted as gross — fees are subtracted on top. */
   defaultReturnRate: number
+  /**
+   * Default annual fee / TER (decimal). Subtracted linearly from the gross
+   * `defaultReturnRate` everywhere returns are used (accumulation, MC, drawdown).
+   * Typical values: passive ETFs 0.001–0.0025, workplace pensions 0.005,
+   * regulated 3rd-pillar funds 0.008, life-insurance wrappers 0.02.
+   */
+  defaultFees?: number
   /**
    * When 'fxBlended', the product can model foreign-currency return × UAH/USD drift.
    * Profile may set defaultAssetReturn and foreignCurrencyCode for labels.

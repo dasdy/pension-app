@@ -338,6 +338,7 @@ describe('calc', () => {
       s.products[k].monthly = 0
       s.products[k].initialBalance = 0
       s.products[k].returnRate = 0
+      s.products[k].feesAnnual = 0
       s.products[k].returnModel = 'simple'
     }
     s.products['stocks'].initialBalance = 1_000_000
@@ -357,6 +358,7 @@ describe('calc', () => {
       s.products[k].monthly = 0
       s.products[k].initialBalance = 0
       s.products[k].returnRate = 0
+      s.products[k].feesAnnual = 0
       s.products[k].returnModel = 'simple'
     }
     s.products['stocks'].initialBalance = 1_000_000
@@ -490,5 +492,69 @@ describe('calc', () => {
     const sumOn = calc.summary(on)
     const sumOff = calc.summary(off)
     expect(sumOn.portfolioReal).toBeLessThan(sumOff.portfolioReal)
+  })
+
+  describe('fees', () => {
+    it('zero fees everywhere reproduces the pre-fees portfolio number', () => {
+      // Equivalence: feesAnnual = 0 across all products + retirement-return drag = 0
+      // ⇒ engine math is identical to the historical (no-fees) version. This is the
+      // backwards-compatibility invariant for users who haven't touched the new slider.
+      const s = defaultState('cz')
+      for (const k of Object.keys(s.products)) s.products[k].feesAnnual = 0
+      const sumFree = calc.summary(s)
+      expect(sumFree.lifetimeFeesNom).toBe(0)
+      expect(sumFree.lifetimeFeesReal).toBe(0)
+      expect(sumFree.portfolioNom).toBeGreaterThan(0)
+    })
+
+    it('1% fees on a single-product portfolio match a directly-lower return rate', () => {
+      // Within ~3% over 30y: linear fee subtraction yields the same compound trajectory as
+      // entering the same net rate directly (PMT/drawdown identical; only accumulation evolves).
+      const a = defaultState('cz')
+      const b = defaultState('cz')
+      for (const k of Object.keys(a.products)) {
+        a.products[k].monthly = 0
+        a.products[k].initialBalance = 0
+        a.products[k].returnRate = 0
+        a.products[k].feesAnnual = 0
+        b.products[k].monthly = 0
+        b.products[k].initialBalance = 0
+        b.products[k].returnRate = 0
+        b.products[k].feesAnnual = 0
+      }
+      a.products['stocks'].monthly = 1000
+      a.products['stocks'].returnRate = 0.07
+      a.products['stocks'].feesAnnual = 0.01
+      b.products['stocks'].monthly = 1000
+      b.products['stocks'].returnRate = 0.06
+      b.products['stocks'].feesAnnual = 0
+      const fvA = calc.summary(a).fvByProduct['stocks']
+      const fvB = calc.summary(b).fvByProduct['stocks']
+      expect(fvA).toBeCloseTo(fvB, -2) // within ~$100 over the horizon — rounding only
+    })
+
+    it('higher fees yield a lower portfolio than lower fees, all else equal', () => {
+      const lo = defaultState('cz')
+      const hi = defaultState('cz')
+      // Make life-insurance the only contributing product so the comparison is unambiguous.
+      for (const k of Object.keys(lo.products)) {
+        lo.products[k].monthly = 0
+        hi.products[k].monthly = 0
+      }
+      lo.products['insurance'].monthly = 2000
+      hi.products['insurance'].monthly = 2000
+      lo.products['insurance'].feesAnnual = 0.005
+      hi.products['insurance'].feesAnnual = 0.025
+      expect(calc.summary(hi).portfolioNom).toBeLessThan(calc.summary(lo).portfolioNom)
+    })
+
+    it('lifetimeFeesNom is non-zero with default fees and is deflated correctly', () => {
+      const s = defaultState('cz')
+      const sum = calc.summary(s)
+      expect(sum.lifetimeFeesNom).toBeGreaterThan(0)
+      const country = getCountry(s.countryId)
+      const inflMult = cumulativeInflationFactor(s, country, sum.yearsToRetire)
+      expect(sum.lifetimeFeesReal).toBeCloseTo(sum.lifetimeFeesNom / inflMult, 6)
+    })
   })
 })

@@ -151,6 +151,7 @@ export const cz: CountryProfile = {
       accent: '#4a6b8a',
       defaultMonthly: 1800,
       defaultReturnRate: 0.07,
+      defaultFees: 0.002, // passive global-equity ETF
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.4,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
@@ -179,6 +180,7 @@ export const cz: CountryProfile = {
       accent: '#c8553d',
       defaultMonthly: 900,
       defaultReturnRate: 0.06,
+      defaultFees: 0.008, // regulated DIP funds — typical TER
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
@@ -205,6 +207,7 @@ export const cz: CountryProfile = {
       accent: '#6b8e4e',
       defaultMonthly: 700,
       defaultReturnRate: 0.04,
+      defaultFees: 0.008, // statutory cap on DPS fund fees
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
@@ -235,6 +238,7 @@ export const cz: CountryProfile = {
       accent: '#d9a441',
       defaultMonthly: 400,
       defaultReturnRate: 0.025,
+      defaultFees: 0, // bank-administered, no fund TER
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.0, bonds: 0.3, cash: 0.7 },
@@ -261,6 +265,7 @@ export const cz: CountryProfile = {
       accent: '#8a6a9c',
       defaultMonthly: 200,
       defaultReturnRate: 0.03,
+      defaultFees: 0.02, // investment life-insurance wrappers are notoriously expensive
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
@@ -285,6 +290,7 @@ export const cz: CountryProfile = {
       accent: '#6b7280',
       defaultMonthly: 500,
       defaultReturnRate: 0.02,
+      defaultFees: 0,
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },

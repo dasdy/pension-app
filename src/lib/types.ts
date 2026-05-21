@@ -21,6 +21,11 @@ export interface ProductConfig {
   /** Custom UAH/USD drift when fxDriftLinked is false (positive = hryvnia weakens). */
   fxDrift: number
   taxRate: number
+  /**
+   * Annual fees / TER (decimal). Subtracted from the gross `returnRate` (and from the
+   * FX-blended return) in `effectiveReturnRate`. Defaults to the product's `defaultFees`.
+   */
+  feesAnnual: number
   note: string
 }
 
@@ -108,6 +113,10 @@ export interface Summary {
   stateReal: number
   totalMonthlyReal: number
   fvByProductReal: Record<ProductKey, number>
+  /** Cumulative fees paid across all products during accumulation, nominal. */
+  lifetimeFeesNom: number
+  /** Same, in today's money (deflated by inflation to retirement). */
+  lifetimeFeesReal: number
   series: SeriesPoint[]
 }
 

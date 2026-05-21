@@ -32,17 +32,22 @@ export function PctInput({
   id,
   value01,
   onChange,
+  step = 0.1,
 }: {
   id?: string
   value01: number
   onChange: (v: number) => void
+  /** Step in percentage points (not decimal). Default 0.1; use 0.05 for fees. */
+  step?: number
 }) {
+  // Precision tracks the step so a 0.05% step keeps two decimals (avoids 0.15 → 0.2 rounding).
+  const decimals = step < 0.1 ? 2 : 1
   return (
     <NumInput
       id={id}
-      value={parseFloat((value01 * 100).toFixed(1))}
+      value={parseFloat((value01 * 100).toFixed(decimals))}
       onChange={(v) => onChange(v / 100)}
-      step={0.1}
+      step={step}
       min={0}
       max={30}
       suffix="%"

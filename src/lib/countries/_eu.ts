@@ -40,6 +40,7 @@ export function brokerageProduct(
     accent: '#4a6b8a',
     defaultMonthly: 200,
     defaultReturnRate: 0.07,
+    defaultFees: 0.002, // passive global-equity ETF (e.g. IWDA ≈ 0.20% TER)
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.35,
     factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
@@ -70,6 +71,7 @@ export function bankDepositsProduct(
     accent: '#6b7280',
     defaultMonthly: 100,
     defaultReturnRate: 0.02,
+    defaultFees: 0, // savings accounts charge no TER
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.05,
     factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
