@@ -2,11 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { findBestProductKey } from '../components/charts/chartOptions/findBestProduct'
 import { calc, defaultState } from './calc'
 import { getCountry } from './countries'
+import { pitMarginalRateCa, rrspRoomAnnual } from './countries/ca'
 import { pitMarginalRateCz } from './countries/cz'
+import { pitMarginalRateDe } from './countries/de'
 import { pitMarginalRateEs } from './countries/es'
+import { pitMarginalRateHr } from './countries/hr'
 import { jaarruimteAnnual, pitMarginalRateNl } from './countries/nl'
 import { pitMarginalRatePl } from './countries/pl'
+import { pitMarginalRatePt } from './countries/pt'
 import { pitMarginalRateUk } from './countries/uk'
+import { pitMarginalRateUs } from './countries/us'
 import {
   annualOutOfPocketPerProduct,
   productStateBonus,
@@ -52,7 +57,7 @@ describe('contributionBenefits (CZ)', () => {
 
   it('employer DPS match adds 3% of gross when enabled', () => {
     const s = defaultState('cz')
-    s.employerMatches['dps'] = { enabled: true, pctOfGross: 0.03 }
+    s.employerMatches['dps'] = { enabled: true, matchRate: 0.03 }
     const b = resolveYearBenefits(s, 0)?.byProduct['dps']
     expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.03, 0)
   })
@@ -86,7 +91,7 @@ describe('contributionBenefits (CZ)', () => {
     s.products['stocks'].monthly = 3000
     s.products['stocks'].returnRate = 0.04
     s.products['dps'].returnRate = 0.04
-    s.employerMatches['dps'] = { enabled: true, pctOfGross: 0.05 }
+    s.employerMatches['dps'] = { enabled: true, matchRate: 0.05 }
     s.products['dip'].monthly = 0
     s.products['savings'].monthly = 0
     s.products['insurance'].monthly = 0
@@ -125,7 +130,7 @@ describe('contributionBenefits (UA)', () => {
     const s = defaultState('ua')
     expect(s.employerMatches['npf']?.enabled).toBe(false)
     expect(resolveYearBenefits(s, 0)?.byProduct['npf']?.employerMatchMonthly).toBe(0)
-    s.employerMatches['npf'] = { enabled: true, pctOfGross: 0.03 }
+    s.employerMatches['npf'] = { enabled: true, matchRate: 0.03 }
     s.products['npf'].monthly = 1_500
     const b = resolveYearBenefits(s, 0)?.byProduct['npf']
     expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.03, 0)
@@ -185,7 +190,7 @@ describe('contributionBenefits (UK)', () => {
   it('workplace match: 3% of gross, capped at £400/mo, on by default', () => {
     const s = defaultState('uk')
     expect(s.employerMatches['workplace']?.enabled).toBe(true)
-    expect(s.employerMatches['workplace']?.pctOfGross).toBe(0.03)
+    expect(s.employerMatches['workplace']?.matchRate).toBe(0.03)
     const b = resolveYearBenefits(s, 0)?.byProduct['workplace']
     expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.03, 0)
     // High-salary case hits the cap.
@@ -250,7 +255,7 @@ describe('contributionBenefits (PL)', () => {
     const s = defaultState('pl')
     expect(s.employerMatches['ppk']?.enabled).toBe(false)
     expect(resolveYearBenefits(s, 0)?.byProduct['ppk']?.employerMatchMonthly).toBe(0)
-    s.employerMatches['ppk'] = { enabled: true, pctOfGross: 0.015 }
+    s.employerMatches['ppk'] = { enabled: true, matchRate: 0.015 }
     const b = resolveYearBenefits(s, 0)?.byProduct['ppk']
     expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.015, 0)
   })
@@ -338,7 +343,7 @@ describe('contributionBenefits (NL)', () => {
     const s = defaultState('nl')
     expect(s.employerMatches['workplace']?.enabled).toBe(false)
     expect(resolveYearBenefits(s, 0)?.byProduct['workplace']?.employerMatchMonthly).toBe(0)
-    s.employerMatches['workplace'] = { enabled: true, pctOfGross: 0.1 }
+    s.employerMatches['workplace'] = { enabled: true, matchRate: 0.1 }
     // Default salary €4 450/mo × 10% = €445 → capped at €250
     expect(resolveYearBenefits(s, 0)?.byProduct['workplace']?.employerMatchMonthly).toBe(250)
   })
@@ -347,5 +352,269 @@ describe('contributionBenefits (NL)', () => {
     const country = getCountry('nl')
     expect(productStateBonus(country, 'brokerage', 500, 1, 0.37)).toBe(0)
     expect(productStateBonus(country, 'savings', 500, 1, 0.37)).toBe(0)
+  })
+})
+
+describe('contributionBenefits (US)', () => {
+  it('US federal marginal rate climbs through the brackets', () => {
+    expect(pitMarginalRateUs(1_000)).toBe(0) // below std deduction
+    expect(pitMarginalRateUs(1_500)).toBe(0.1)
+    expect(pitMarginalRateUs(3_000)).toBe(0.12)
+    expect(pitMarginalRateUs(6_000)).toBe(0.22)
+    expect(pitMarginalRateUs(20_000)).toBe(0.32)
+    expect(pitMarginalRateUs(80_000)).toBe(0.37)
+  })
+
+  it('401(k) deduction pool caps at $23 000/yr', () => {
+    const s = defaultState('us')
+    s.products['k401'].monthly = 3_000 // 36 000/yr → above the cap
+    const benefits = resolveYearBenefits(s, 0)
+    const pool = benefits?.pools.find((p) => p.poolId === 'us-401k')
+    expect(pool?.used).toBe(23_000)
+    expect(pool?.marginalRate).toBe(pitMarginalRateUs(s.salary))
+  })
+
+  it('Traditional IRA deduction pool caps at $7 000/yr separately from 401(k)', () => {
+    const s = defaultState('us')
+    s.products['traditionalira'].monthly = 1_000 // 12 000/yr → above the cap
+    const benefits = resolveYearBenefits(s, 0)
+    const pool = benefits?.pools.find((p) => p.poolId === 'us-ira')
+    expect(pool?.used).toBe(7_000)
+    // Both pools coexist independently
+    expect(benefits?.pools).toHaveLength(2)
+  })
+
+  it('401(k) employer match: 5% of gross capped at $1 500/mo, on by default', () => {
+    const s = defaultState('us')
+    expect(s.employerMatches['k401']?.enabled).toBe(true)
+    expect(s.employerMatches['k401']?.matchRate).toBe(0.05)
+    const b = resolveYearBenefits(s, 0)?.byProduct['k401']
+    expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.05, 1)
+    // High-salary case hits the cap
+    const sHigh = defaultState('us')
+    sHigh.salary = 40_000 // 5% = $2 000 → capped at $1 500
+    expect(resolveYearBenefits(sHigh, 0)?.byProduct['k401']?.employerMatchMonthly).toBe(1_500)
+  })
+
+  it('US does not subsidise Roth IRA, brokerage, HYSA, or treasuries', () => {
+    const country = getCountry('us')
+    expect(productStateBonus(country, 'rothira', 500, 1, 0.22)).toBe(0)
+    expect(productStateBonus(country, 'brokerage', 500, 1, 0.22)).toBe(0)
+    expect(productStateBonus(country, 'hysa', 500, 1, 0.22)).toBe(0)
+    expect(productStateBonus(country, 'treasuries', 500, 1, 0.22)).toBe(0)
+  })
+})
+
+describe('contributionBenefits (CA)', () => {
+  it('CA marginal rate is federal + Ontario combined', () => {
+    expect(pitMarginalRateCa(3_000)).toBeCloseTo(0.15 + 0.0505, 5)
+    expect(pitMarginalRateCa(25_000)).toBeCloseTo(0.33 + 0.1316, 5)
+  })
+
+  it('RRSP room = 18% × gross annual, capped at $31 560/yr', () => {
+    const s = defaultState('ca')
+    // Low salary: 36k/yr × 0.18 = 6 480 — below the cap
+    expect(rrspRoomAnnual({ grossMonthly: 3_000, state: s, capScale: 1 })).toBeCloseTo(6_480, 5)
+    // Mid: 66.6k/yr × 0.18 = 11 988 — still below the cap
+    expect(rrspRoomAnnual({ grossMonthly: 5_550, state: s, capScale: 1 })).toBeCloseTo(11_988, 5)
+    // High: 200k/yr × 0.18 = 36 000 → capped at 31 560
+    expect(rrspRoomAnnual({ grossMonthly: 16_667, state: s, capScale: 1 })).toBe(31_560)
+  })
+
+  it('RRSP cap scales with inflation via capScale', () => {
+    const s = defaultState('ca')
+    // 200k/yr × 0.18 = 36 000 — above the cap. cap×1.05 = 33 138.
+    expect(rrspRoomAnnual({ grossMonthly: 16_667, state: s, capScale: 1.05 })).toBeCloseTo(
+      31_560 * 1.05,
+      5,
+    )
+  })
+
+  it('RRSP pool refund uses CA combined marginal and reinvests into the pot', () => {
+    const s = defaultState('ca')
+    s.products['rrsp'].monthly = 500 // 6 000/yr — within room at default salary
+    const benefits = resolveYearBenefits(s, 0)
+    const pool = benefits?.pools.find((p) => p.poolId === 'ca-rrsp')
+    expect(pool?.used).toBe(6_000)
+    expect(pool?.marginalRate).toBeCloseTo(pitMarginalRateCa(s.salary), 5)
+    const b = benefits?.byProduct['rrsp']
+    const expectedRefundMo = (6_000 * pitMarginalRateCa(s.salary)) / 12
+    expect(b?.taxRefundMonthly).toBeCloseTo(expectedRefundMo, 5)
+  })
+
+  it('workplace match: 5% of gross capped at $250/mo, on by default', () => {
+    const s = defaultState('ca')
+    expect(s.employerMatches['workplace']?.enabled).toBe(true)
+    expect(s.employerMatches['workplace']?.matchRate).toBe(0.05)
+    const b = resolveYearBenefits(s, 0)?.byProduct['workplace']
+    // Default salary $5 550 × 5% = $277.50 → capped at $250
+    expect(b?.employerMatchMonthly).toBe(250)
+  })
+
+  it('CA does not subsidise TFSA, brokerage, HISA, or bonds', () => {
+    const country = getCountry('ca')
+    expect(productStateBonus(country, 'tfsa', 500, 1, 0.3)).toBe(0)
+    expect(productStateBonus(country, 'brokerage', 500, 1, 0.3)).toBe(0)
+    expect(productStateBonus(country, 'hisa', 500, 1, 0.3)).toBe(0)
+    expect(productStateBonus(country, 'bonds', 500, 1, 0.3)).toBe(0)
+  })
+})
+
+describe('contributionBenefits (HR)', () => {
+  it('HR marginal rate: 23% in the low band, 35% above', () => {
+    // €1 000/mo gross → taxable = 1000·0.8 − 600 = 200 → 23%
+    expect(pitMarginalRateHr(1_000)).toBe(0.23)
+    // €10 000/mo gross → taxable = 10000·0.8 − 600 = 7400 > 5000 → 35%
+    expect(pitMarginalRateHr(10_000)).toBe(0.35)
+    // Below taxable threshold → 0
+    expect(pitMarginalRateHr(500)).toBe(0)
+  })
+
+  it('3rd-pillar bonus: 15% on contributions up to €663/yr (≈ €8.30/mo cap)', () => {
+    const country = getCountry('hr')
+    // €40/mo → €480/yr < €663 cap → bonus = 480·0.15 = €72/yr = €6/mo
+    expect(productStateBonus(country, 'pillar3', 40, 1) * 12).toBeCloseTo(72, 5)
+    // €100/mo → €1 200/yr > €663 → bonus capped at €99.54/yr
+    expect(productStateBonus(country, 'pillar3', 100, 1) * 12).toBeCloseTo(99.54, 5)
+    expect(productStateBonus(country, 'pillar3', 1_000, 1) * 12).toBeCloseTo(99.54, 5)
+  })
+
+  it('HR pillar3 bonus is resolved via stateSubsidies (legacy `bonus()` removed)', () => {
+    const s = defaultState('hr')
+    s.products['pillar3'].monthly = 80
+    const b = resolveYearBenefits(s, 0)?.byProduct['pillar3']
+    // 80·12 = 960 > 663 cap → €99.54/yr → €8.295/mo
+    expect(b?.stateBonusMonthly).toBeCloseTo(8.295, 3)
+  })
+
+  it('HR does not subsidise UCITS, brokerage, life insurance, deposits, or bonds', () => {
+    const country = getCountry('hr')
+    for (const k of ['fond', 'brokerage', 'lifeinsurance', 'deposits', 'bonds']) {
+      expect(productStateBonus(country, k, 500, 1, 0.23)).toBe(0)
+    }
+  })
+})
+
+describe('contributionBenefits (DE)', () => {
+  it('DE marginal rate climbs through ESt brackets + Soli at the top', () => {
+    // Below the Grundfreibetrag effectively → 0
+    expect(pitMarginalRateDe(500)).toBeCloseTo(0, 5)
+    // Mid-bracket linear-progressive zone → between ~24% and ~42%
+    const midSlope = pitMarginalRateDe(4_800)
+    expect(midSlope).toBeGreaterThan(0.2)
+    expect(midSlope).toBeLessThan(0.45)
+    // Top bracket flat 42%, plus Soli kicks in well before — combined ~44.31%
+    const highSlope = pitMarginalRateDe(15_000)
+    expect(highSlope).toBeCloseTo(0.42 * (1 + 0.055), 3)
+    // Reichensteuersatz 45% × Soli
+    expect(pitMarginalRateDe(30_000)).toBeCloseTo(0.45 * (1 + 0.055), 3)
+  })
+
+  it('Riester Grundzulage: €175/yr when contributions ≥ €175/yr', () => {
+    const country = getCountry('de')
+    expect(productStateBonus(country, 'riester', 50, 1, 0.3) * 12).toBeCloseTo(175, 5)
+    expect(productStateBonus(country, 'riester', 1_000, 1, 0.3) * 12).toBeCloseTo(175, 5)
+    // Tiny contribution: €5/mo → €60/yr < €175 → proportional bonus = €60
+    expect(productStateBonus(country, 'riester', 5, 1, 0.3) * 12).toBeCloseTo(60, 5)
+  })
+
+  it('bAV employer top-up: 15% of employee contribution (on by default)', () => {
+    const s = defaultState('de')
+    expect(s.employerMatches['bav']?.enabled).toBe(true)
+    expect(s.employerMatches['bav']?.matchRate).toBe(0.15)
+    s.products['bav'].monthly = 200
+    const b = resolveYearBenefits(s, 0)?.byProduct['bav']
+    expect(b?.employerMatchMonthly).toBeCloseTo(200 * 0.15, 5)
+  })
+
+  it('bAV pool caps at 4% of BBG-West (€3 864/yr) and refunds at marginal rate', () => {
+    const s = defaultState('de')
+    s.products['bav'].monthly = 500 // €6 000/yr — above the €3 864 pool cap
+    const benefits = resolveYearBenefits(s, 0)
+    const bavPool = benefits?.pools.find((p) => p.poolId === 'de-bav-4pct-bbg')
+    expect(bavPool?.annualCap).toBeCloseTo(3_864, 5)
+    expect(bavPool?.used).toBeCloseTo(3_864, 5)
+    expect(bavPool?.marginalRate).toBeCloseTo(pitMarginalRateDe(s.salary), 5)
+  })
+
+  it('Riester pool caps at €2 100/yr and stacks with Grundzulage', () => {
+    const s = defaultState('de')
+    s.products['riester'].monthly = 300 // €3 600/yr — above pool cap
+    const benefits = resolveYearBenefits(s, 0)
+    const riesterPool = benefits?.pools.find((p) => p.poolId === 'de-riester-sonderausgaben')
+    expect(riesterPool?.used).toBeCloseTo(2_100, 5)
+    const row = benefits?.byProduct['riester']
+    // Grundzulage = €175/yr = €14.58/mo, plus refund from the pool.
+    expect((row?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(175, 1)
+    expect((row?.taxRefundMonthly ?? 0) * 12).toBeCloseTo(2_100 * pitMarginalRateDe(s.salary), 1)
+  })
+
+  it('Rürup pool caps at €29 344/yr and applies marginal-rate refund', () => {
+    const s = defaultState('de')
+    s.products['ruerup'].monthly = 3_000 // €36 000/yr — above the cap
+    const ruerup = resolveYearBenefits(s, 0)?.pools.find(
+      (p) => p.poolId === 'de-ruerup-sonderausgaben',
+    )
+    expect(ruerup?.used).toBeCloseTo(29_344, 5)
+    expect(ruerup?.estimatedRefundAnnual).toBeCloseTo(29_344 * pitMarginalRateDe(s.salary), 1)
+  })
+
+  it('DE does not subsidise brokerage, deposits, or bunds', () => {
+    const country = getCountry('de')
+    for (const k of ['brokerage', 'tagesgeld', 'bundesanleihen']) {
+      expect(productStateBonus(country, k, 500, 1, 0.3)).toBe(0)
+    }
+  })
+})
+
+describe('contributionBenefits (PT)', () => {
+  it('PT marginal rate climbs through the IRS brackets', () => {
+    // Low salary lands in band 1 (13%) post-SS
+    expect(pitMarginalRatePt(600)).toBe(0.13)
+    // €2 000/mo gross → taxable ≈ 1 780/mo → in band 4 (25%)
+    expect(pitMarginalRatePt(2_000)).toBe(0.25)
+    // Very high → top band 48%
+    expect(pitMarginalRatePt(10_000)).toBe(0.48)
+  })
+
+  it('PPR + PPR-Seguros share the €400/yr IRS credit cap and split pro-rata', () => {
+    const s = defaultState('pt')
+    s.products['ppr'].monthly = 200
+    s.products['pprseguros'].monthly = 0
+    let b = resolveYearBenefits(s, 0)?.byProduct
+    // €200/mo × 12 = €2 400 > €2 000 eligible cap → full €400/yr credit on PPR alone
+    expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(400, 5)
+    expect(b?.['pprseguros']?.stateBonusMonthly ?? 0).toBe(0)
+
+    // Equal split: each gets €200/yr credit
+    s.products['ppr'].monthly = 100
+    s.products['pprseguros'].monthly = 100
+    b = resolveYearBenefits(s, 0)?.byProduct
+    expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(200, 5)
+    expect((b?.['pprseguros']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(200, 5)
+  })
+
+  it('PT PPR credit applies 20% to combined contributions when under the cap', () => {
+    const s = defaultState('pt')
+    s.products['ppr'].monthly = 50 // €600/yr
+    s.products['pprseguros'].monthly = 50 // €600/yr → €1 200/yr combined < €2 000 cap
+    const b = resolveYearBenefits(s, 0)?.byProduct
+    // Total credit = 1200 × 0.20 = €240; split 50/50 → €120 each
+    expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(120, 5)
+    expect((b?.['pprseguros']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(120, 5)
+  })
+
+  it('PT shared subsidies are not exposed via productStateBonus (returns 0)', () => {
+    const country = getCountry('pt')
+    // Shared subsidy → productStateBonus deliberately skips it; use resolveYearBenefits instead.
+    expect(productStateBonus(country, 'ppr', 200, 1, 0.25)).toBe(0)
+    expect(productStateBonus(country, 'pprseguros', 200, 1, 0.25)).toBe(0)
+  })
+
+  it('PT does not subsidise brokerage, certificados, deposits, or life insurance', () => {
+    const country = getCountry('pt')
+    for (const k of ['brokerage', 'certificados', 'deposits', 'lifeinsurance']) {
+      expect(productStateBonus(country, k, 500, 1, 0.25)).toBe(0)
+    }
   })
 })

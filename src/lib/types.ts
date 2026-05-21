@@ -38,8 +38,8 @@ export type FiTargetMode = 'lifestyle' | 'lean'
 
 export interface EmployerMatchConfig {
   enabled: boolean
-  /** Share of gross monthly salary (e.g. 0.03 = 3%) */
-  pctOfGross: number
+  /** Share applied to the basis declared by the country profile's `EmployerMatchDef.basis` (gross salary by default, or employee contribution). E.g. 0.03 = 3%. */
+  matchRate: number
 }
 
 export interface AppState {

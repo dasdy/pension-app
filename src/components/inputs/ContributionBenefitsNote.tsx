@@ -15,7 +15,7 @@ export function ContributionBenefitsNote({
 }: {
   state: AppState
   p: ProductDef
-  onSetEmployerMatch?: (patch: { enabled?: boolean; pctOfGross?: number }) => void
+  onSetEmployerMatch?: (patch: { enabled?: boolean; matchRate?: number }) => void
 }) {
   const country = getCountry(state.countryId)
   const currency = country.currency
@@ -66,8 +66,8 @@ export function ContributionBenefitsNote({
               <span>On</span>
             </label>
             <PctInput
-              value01={em.pctOfGross}
-              onChange={(v) => onSetEmployerMatch({ pctOfGross: v })}
+              value01={em.matchRate}
+              onChange={(v) => onSetEmployerMatch({ matchRate: v })}
             />
           </InputRow>
         </div>

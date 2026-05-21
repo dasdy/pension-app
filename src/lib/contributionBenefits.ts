@@ -102,8 +102,14 @@ function employerMatchMonthly(
 ): number {
   const em = state.employerMatches?.[def.productKey]
   if (!em?.enabled) return 0
-  const gross = salaryNominalAtAge(state, age)
-  let match = gross * em.pctOfGross
+  let match: number
+  if (def.basis === 'employeeContribution') {
+    const own = (state.products[def.productKey]?.monthly ?? 0) * capScale
+    match = own * em.matchRate
+  } else {
+    const gross = salaryNominalAtAge(state, age)
+    match = gross * em.matchRate
+  }
   if (def.maxMonthly != null) match = Math.min(match, def.maxMonthly * capScale)
   return Math.max(0, match)
 }
@@ -146,7 +152,11 @@ function allocatePool(
   return { deductibleByKey, totalDeductible }
 }
 
-/** Monthly state bonus for a product (legacy `bonus` or configured subsidy). */
+/** Monthly state bonus for a product (legacy `bonus` or configured subsidy).
+ * Shared subsidies (array `productKey`) are NOT resolved here — their bonus
+ * depends on the sum of contributions across the listed products, which only
+ * `resolveYearBenefits` has visibility into. This function returns 0 for those;
+ * the shared bonus is allocated in `resolveYearBenefits` after the per-product pass. */
 export function productStateBonus(
   country: CountryProfile,
   productKey: ProductKey,
@@ -156,7 +166,9 @@ export function productStateBonus(
 ): number {
   const profile = benefitsProfile(country)
   if (profile?.stateSubsidies) {
-    const def = profile.stateSubsidies.find((s) => s.productKey === productKey)
+    const def = profile.stateSubsidies.find(
+      (s) => !Array.isArray(s.productKey) && s.productKey === productKey,
+    )
     if (def) return stateSubsidyMonthly(def, monthlyScaled, capScale, marginalRate)
   }
   const p = country.products.find((x) => x.key === productKey)
@@ -203,6 +215,24 @@ export function resolveYearBenefits(state: AppState, yearOffset: number): YearBe
       taxRefundMonthly: 0,
       totalInPotMonthly: ownMonthly + stateBonusMonthly + employerMatchMonthlyVal,
       outOfPocketMonthly: ownMonthly,
+    }
+  }
+
+  for (const def of profile.stateSubsidies ?? []) {
+    if (!Array.isArray(def.productKey)) continue
+    const keys = def.productKey
+    let ownSum = 0
+    for (const k of keys) ownSum += byProduct[k]?.ownMonthly ?? 0
+    if (ownSum <= 0) continue
+    const sharedBonus = stateSubsidyMonthly(def, ownSum, capScale, marginalRate)
+    for (const k of keys) {
+      const share = (byProduct[k]?.ownMonthly ?? 0) / ownSum
+      const portion = sharedBonus * share
+      const row = byProduct[k]
+      if (row) {
+        row.stateBonusMonthly += portion
+        row.totalInPotMonthly += portion
+      }
     }
   }
 
@@ -288,7 +318,7 @@ export function defaultEmployerMatches(country: CountryProfile): AppState['emplo
   for (const m of profile.employerMatches) {
     out[m.productKey] = {
       enabled: m.enabledByDefault ?? false,
-      pctOfGross: m.defaultPctOfGross,
+      matchRate: m.defaultMatchRate,
     }
   }
   return out

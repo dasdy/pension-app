@@ -353,7 +353,7 @@ export const pl: CountryProfile = {
     employerMatches: [
       {
         productKey: 'ppk',
-        defaultPctOfGross: 0.015,
+        defaultMatchRate: 0.015,
         enabledByDefault: false,
       },
     ],

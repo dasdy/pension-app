@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -66,6 +67,25 @@ function netSalaryPtSimplificado(gross: number): number {
   const taxable = gross * PT_SIMPL_TAXABLE_RATIO
   const tax = Math.max(0, irsMonthly(taxable) - PT_PERSONAL_CREDIT_MONTHLY)
   return Math.max(0, gross - ss - tax)
+}
+
+/** Marginal IRS rate on the next € of taxable income, evaluated at the user's
+ * post-SS monthly taxable. The PT bracket schedule already lives in
+ * `PT_BRACKETS`; this just finds which one contains the taxable amount. Not
+ * used to model PPR (a tax credit, not a deduction), but the contribution-
+ * benefits engine requires the field for tax-refund computations. */
+export function pitMarginalRatePt(grossMonthly: number): number {
+  if (grossMonthly <= 0) return 0
+  const taxable = Math.max(0, grossMonthly - grossMonthly * PT_SS_RATE)
+  for (const { ceiling, rate } of PT_BRACKETS) {
+    if (taxable <= ceiling) return rate
+  }
+  return PT_BRACKETS[PT_BRACKETS.length - 1]?.rate ?? 0
+}
+
+function pitMarginalForStatePt(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRatePt(grossMonthly)
 }
 
 // IRS-Jovem (2025): under-35s in their first 10 years of work get a tiered IRS
@@ -194,6 +214,10 @@ export const pt: CountryProfile = {
         title: 'PPR — withdrawal tax',
         body: '<strong>8%</strong> on gains if withdrawn under qualifying conditions (age 60+, unemployment, severe illness, mortgage payment, or 5+ years to retirement). Non-qualifying early withdrawals taxed at the higher of <strong>21.5%</strong> or your marginal IRS rate, plus past credits must be repaid.',
       },
+      infoContributionBenefits: {
+        title: 'PPR — IRS credit',
+        body: '<strong>20% IRS credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with PPR-Seguros</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap.',
+      },
     },
     {
       key: 'pprseguros',
@@ -213,6 +237,10 @@ export const pt: CountryProfile = {
       infoReturnRate: {
         title: 'PPR-Seguros — expected return',
         body: 'Guaranteed-rate PPR-Seguros pay <strong>0.5–2%</strong> baseline, plus a profit-sharing bonus that historically adds up to <strong>3–4%</strong> total. Read the contract for the guarantee mechanics.',
+      },
+      infoContributionBenefits: {
+        title: 'PPR-Seguros — IRS credit (shared cap)',
+        body: '<strong>Same 20% IRS credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both PPR and PPR-Seguros the credit is split pro-rata across the two rows.',
       },
     },
     brokerageProduct({
@@ -291,4 +319,18 @@ export const pt: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStatePt,
+    stateSubsidies: [
+      {
+        productKey: ['ppr', 'pprseguros'],
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: 2_000,
+          rate: 0.2,
+          maxAnnualSubsidy: 400,
+        },
+      },
+    ],
+  },
 }

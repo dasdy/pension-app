@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -97,18 +98,48 @@ function netSalaryDeFreiberufler(gross: number): number {
   return Math.max(0, gross - health - monthlyTax)
 }
 
-/** Mandatory employer top-up on Entgeltumwandlung: 15% of the employee's contribution. */
-function bavEmployerTopUp(monthly: number): number {
-  return monthly * 0.15
+/** Marginal income-tax + Soli rate on the next € of deductible pension contribution.
+ * The deduction reduces taxable income, so the relief is the slope dESt/dE at the
+ * user's taxable yearly income, plus Soli on top when the ESt is above the
+ * Freigrenze. Social-insurance savings (which apply to bAV up to 4% BBG) are
+ * NOT included — the model handles those caps separately. */
+export function pitMarginalRateDe(grossMonthly: number): number {
+  if (grossMonthly <= 0) return 0
+  const cappedRv = Math.min(grossMonthly, DE_BBG_RV_MONTHLY)
+  const cappedKv = Math.min(grossMonthly, DE_BBG_KV_MONTHLY)
+  const social = cappedRv * (DE_RV_RATE + DE_AV_RATE) + cappedKv * (DE_KV_RATE + DE_PV_RATE)
+  const taxableYearly = Math.max(0, (grossMonthly - social) * 12)
+  let estSlope: number
+  if (taxableYearly <= DE_GRUNDFREIBETRAG_YEARLY) estSlope = 0
+  else if (taxableYearly <= DE_KNOT_2_YEARLY) {
+    const y = (taxableYearly - DE_GRUNDFREIBETRAG_YEARLY) / 10_000
+    estSlope = (2 * 932.3 * y + 1_400) / 10_000
+  } else if (taxableYearly <= DE_KNOT_3_YEARLY) {
+    const z = (taxableYearly - DE_KNOT_2_YEARLY) / 10_000
+    estSlope = (2 * 176.64 * z + 2_397) / 10_000
+  } else if (taxableYearly <= DE_KNOT_4_YEARLY) estSlope = 0.42
+  else estSlope = 0.45
+  const est = einkommensteuerYearly(taxableYearly)
+  const soliApplies = est > DE_SOLI_FREIGRENZE_YEARLY
+  return estSlope * (soliApplies ? 1 + DE_SOLI_RATE : 1)
 }
 
-/** Riester Grundzulage 2025: €175/yr ≈ €14.58/mo, paid in full if you contribute the
- * required 4% of prior-year income. Modelled flat for any positive contribution,
- * capped so the bonus can't exceed the contribution itself. */
-function riesterZulage(monthly: number): number {
-  if (monthly <= 0) return 0
-  return Math.min(monthly, 175 / 12)
+function pitMarginalForStateDe(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateDe(grossMonthly)
 }
+
+// bAV cap: 4% of BBG-West yields full ESt + SI exemption on Entgeltumwandlung.
+// The 4–8% slice gets ESt-exempt only — not modelled separately; users hitting
+// that range still see the 4% pool's refund as a conservative lower bound.
+const DE_BAV_POOL_ANNUAL = 0.04 * DE_BBG_RV_MONTHLY * 12
+// Riester Sonderausgaben cap: €2 100/yr (incl. Zulagen).
+const DE_RIESTER_POOL_ANNUAL = 2_100
+// Basisrente (Rürup) cap: €29 344/yr single (2025).
+const DE_RUERUP_POOL_ANNUAL = 29_344
+// Riester Grundzulage 2025: €175/yr, paid in full when contributions ≥ €175/yr;
+// scales down pro-rata below that (rough stand-in for the 4%-of-prior-income rule).
+const DE_RIESTER_ZULAGE_ANNUAL = 175
 
 export const de: CountryProfile = {
   id: 'de',
@@ -169,7 +200,6 @@ export const de: CountryProfile = {
       defaultAllocationShare: 0.25,
       factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
       note: 'Employer top-up 15% (mandatory on Entgeltumwandlung)',
-      bonus: bavEmployerTopUp,
       info: {
         title: 'Betriebliche Altersvorsorge (occupational pension, 2nd pillar)',
         body: 'Workplace pension funded via <strong>Entgeltumwandlung</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the BBG. Since 2019 the employer must add a <strong>15% top-up</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>doppelte Verbeitragung</strong> that has made bAV less attractive than headline numbers suggest.',
@@ -179,6 +209,10 @@ export const de: CountryProfile = {
       infoWithdrawTax: {
         title: 'bAV — withdrawal tax',
         body: 'Payouts taxed as ordinary income (pensioner bracket) and subject to full KV + PV contributions. Blended assumption <strong>~30%</strong>; the KV/PV drag alone is ~11% on top.',
+      },
+      infoContributionBenefits: {
+        title: 'bAV — employer top-up + tax pool',
+        body: 'Two stacked benefits. <strong>Mandatory 15% Arbeitgeberzuschuss</strong> on your Entgeltumwandlung amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>ESt + SI exempt</strong>; modelled as a deduction pool that adds a marginal-rate refund. The 4–8% slice gets ESt-exempt only — not modelled separately, so the refund is a conservative floor.',
       },
     },
     {
@@ -192,7 +226,6 @@ export const de: CountryProfile = {
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
       note: 'Grundzulage €175/yr + €300/yr per child',
-      bonus: riesterZulage,
       info: {
         title: 'Riester-Rente (state-subsidised private pension)',
         body: "Private pension contract with state subsidies aimed at employees with statutory-pension coverage. <strong>Grundzulage €175/yr</strong> + <strong>€300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (Sonderausgaben). Requires you to contribute at least 4% of the prior year's gross income (incl. Zulagen) to get the full subsidy. Payouts taxed as income (nachgelagerte Besteuerung); maximum 30% lump sum at retirement.",
@@ -206,6 +239,10 @@ export const de: CountryProfile = {
       infoWithdrawTax: {
         title: 'Riester — withdrawal tax',
         body: 'Annuity payouts taxed as ordinary income, but pensioners usually drop into a lower bracket. Blended assumption <strong>~25%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Riester — Grundzulage + Sonderausgaben',
+        body: '<strong>Grundzulage €175/yr</strong> paid in full when annual contributions reach €175 (scales down below that — stand-in for the 4%-of-prior-income requirement). On top, contributions are deductible as <strong>Sonderausgaben up to €2 100/yr</strong>; the refund at your marginal rate is added back into the pot. Kinderzulage (€300/yr per child born 2008+) not modelled.',
       },
     },
     {
@@ -228,6 +265,10 @@ export const de: CountryProfile = {
       infoWithdrawTax: {
         title: 'Basisrente — withdrawal tax',
         body: 'Annuity payouts taxed as ordinary income at the pensioner bracket. Blended assumption <strong>~30%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Basisrente — Sonderausgaben deduction',
+        body: 'Premiums deductible as Sonderausgaben up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your marginal income-tax rate and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts).',
       },
     },
     brokerageProduct({
@@ -279,4 +320,48 @@ export const de: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStateDe,
+    taxDeductionPools: [
+      {
+        id: 'de-bav-4pct-bbg',
+        annualCap: DE_BAV_POOL_ANNUAL,
+        eligibleKeys: ['bav'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+      {
+        id: 'de-riester-sonderausgaben',
+        annualCap: DE_RIESTER_POOL_ANNUAL,
+        eligibleKeys: ['riester'],
+        allocation: 'proRata',
+      },
+      {
+        id: 'de-ruerup-sonderausgaben',
+        annualCap: DE_RUERUP_POOL_ANNUAL,
+        eligibleKeys: ['ruerup'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    stateSubsidies: [
+      {
+        productKey: 'riester',
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: DE_RIESTER_ZULAGE_ANNUAL,
+          rate: 1,
+          maxAnnualSubsidy: DE_RIESTER_ZULAGE_ANNUAL,
+        },
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'bav',
+        defaultMatchRate: 0.15,
+        basis: 'employeeContribution',
+        enabledByDefault: true,
+      },
+    ],
+  },
 }

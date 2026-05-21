@@ -16,9 +16,17 @@ export type GlossaryTerm =
   // Canada
   | 'cpp'
   | 'ei'
+  | 'rrsp'
+  | 'tfsa'
+  | 'cppSelfEmployed'
   // USA
   | 'fica'
   | 'caStateTax'
+  | 'k401'
+  | 'tradIra'
+  | 'rothIra'
+  | 'scheduleC'
+  | 'seTax'
   // UK
   | 'niUk'
   // Netherlands
@@ -160,6 +168,54 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'CA state',
     title: 'California state income tax — progressive personal income tax levied by California',
     href: 'https://en.wikipedia.org/wiki/Taxation_in_California#Personal_income_tax',
+  },
+  k401: {
+    label: '401(k)',
+    title:
+      'US employer-sponsored retirement plan — pre-tax employee contributions reduce current taxable income; growth tax-deferred until withdrawal',
+    href: 'https://en.wikipedia.org/wiki/401(k)',
+  },
+  tradIra: {
+    label: 'Traditional IRA',
+    title:
+      'US Individual Retirement Account — pre-tax contributions (deductible subject to income/coverage rules); withdrawals taxed as ordinary income',
+    href: 'https://en.wikipedia.org/wiki/Traditional_IRA',
+  },
+  rothIra: {
+    label: 'Roth IRA',
+    title:
+      'US Individual Retirement Account — after-tax contributions; qualified withdrawals (incl. growth) are tax-free',
+    href: 'https://en.wikipedia.org/wiki/Roth_IRA',
+  },
+  scheduleC: {
+    label: 'Schedule C',
+    title:
+      'IRS Schedule C — profit-or-loss form filed by US sole proprietors and single-member LLCs',
+    href: 'https://www.irs.gov/forms-pubs/about-schedule-c-form-1040',
+  },
+  seTax: {
+    label: 'SE tax',
+    title:
+      'Self-employment tax — both halves of FICA (12.4% Social Security on 92.35% of net earnings up to the wage base + 2.9% Medicare uncapped) paid by US self-employed workers; half is deductible from federal taxable income',
+    href: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes',
+  },
+  rrsp: {
+    label: 'RRSP',
+    title:
+      'Registered Retirement Savings Plan — Canadian tax-deferred retirement account; contributions deductible up to 18% of prior-year earned income (capped); withdrawals taxed as ordinary income',
+    href: 'https://en.wikipedia.org/wiki/Registered_Retirement_Savings_Plan',
+  },
+  tfsa: {
+    label: 'TFSA',
+    title:
+      'Tax-Free Savings Account — Canadian after-tax wrapper; contributions not deductible but growth and withdrawals are entirely tax-free',
+    href: 'https://en.wikipedia.org/wiki/Tax-Free_Savings_Account',
+  },
+  cppSelfEmployed: {
+    label: 'CPP (both halves)',
+    title:
+      'Self-employed CPP — Canadian sole proprietors pay both the employee and employer halves (5.95% × 2 = 11.9%) on pensionable earnings; half is deductible from federal taxable income',
+    href: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp.html',
   },
 
   // UK

@@ -1,5 +1,7 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
-import type { CountryProfile } from './types'
+import { gl } from '../glossary'
+import type { AppState } from '../types'
+import type { CountryProfile, TaxDeductionPoolCapCtx } from './types'
 
 // Simplified Canadian payroll → net (Ontario resident, single, no dependants).
 // 2024 stylised:
@@ -23,8 +25,10 @@ const CPP_BASIC_EXEMPTION_MONTHLY = 3_500 / 12
 const CPP_CAP_MONTHLY = 68_500 / 12
 const EI_RATE = 0.0166
 const EI_CAP_MONTHLY = 63_200 / 12
-const FED_BPA_CREDIT_MONTHLY = (15_705 / 12) * 0.15
-const ON_BPA_CREDIT_MONTHLY = (12_399 / 12) * 0.0505
+const FED_BPA_ANNUAL = 15_705
+const FED_BPA_CREDIT_MONTHLY = (FED_BPA_ANNUAL / 12) * 0.15
+const ON_BPA_ANNUAL = 12_399
+const ON_BPA_CREDIT_MONTHLY = (ON_BPA_ANNUAL / 12) * 0.0505
 
 const FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 55_867 / 12, rate: 0.15 },
@@ -56,6 +60,16 @@ function bracketTax(
   return tax
 }
 
+function bracketRate(
+  taxable: number,
+  brackets: readonly { ceiling: number; rate: number }[],
+): number {
+  for (const { ceiling, rate } of brackets) {
+    if (taxable <= ceiling) return rate
+  }
+  return brackets[brackets.length - 1]?.rate ?? 0
+}
+
 function netSalaryCa(gross: number): number {
   if (gross <= 0) return 0
   const cppBase = Math.max(0, Math.min(gross, CPP_CAP_MONTHLY) - CPP_BASIC_EXEMPTION_MONTHLY)
@@ -66,9 +80,52 @@ function netSalaryCa(gross: number): number {
   return Math.max(0, gross - cpp - ei - fedTax - onTax)
 }
 
-/** Workplace pension / group RRSP: stylised employer match — 1:1 up to $250/mo. */
-function employerMatchCa(monthly: number): number {
-  return Math.min(250, monthly)
+// Stylised self-employed (unincorporated sole prop). Treats the salary input
+// as monthly net business income (revenue minus expenses).
+//   - CPP both halves (11.9%) on pensionable earnings ($3 500–$68 500/yr);
+//     half (5.95% portion) is deductible from federal/Ontario taxable income.
+//   - No EI by default (self-employed must explicitly opt in — not modelled).
+//   - Federal & Ontario income tax brackets then apply, with the basic personal
+//     amount credit unchanged.
+// CPP2 (4% on $68 500–$73 200) is not modelled.
+const CPP_SE_RATE = CPP_RATE * 2 // 11.9% — both halves
+
+function netSelfEmployedCa(gross: number): number {
+  if (gross <= 0) return 0
+  const cppBase = Math.max(0, Math.min(gross, CPP_CAP_MONTHLY) - CPP_BASIC_EXEMPTION_MONTHLY)
+  const cppTotal = cppBase * CPP_SE_RATE
+  const cppDeductible = cppTotal / 2 // employer-equivalent half is deductible
+  const taxable = Math.max(0, gross - cppDeductible)
+  const fedTax = Math.max(0, bracketTax(taxable, FED_BRACKETS) - FED_BPA_CREDIT_MONTHLY)
+  const onTax = Math.max(0, bracketTax(taxable, ON_BRACKETS) - ON_BPA_CREDIT_MONTHLY)
+  return Math.max(0, gross - cppTotal - fedTax - onTax)
+}
+
+/**
+ * Marginal income-tax rate on the next $ of deductible RRSP contribution —
+ * combined federal + Ontario at the user's current monthly gross.
+ */
+export function pitMarginalRateCa(grossMonthly: number): number {
+  return bracketRate(grossMonthly, FED_BRACKETS) + bracketRate(grossMonthly, ON_BRACKETS)
+}
+
+function pitMarginalForState(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateCa(grossMonthly)
+}
+
+// RRSP deduction limit: 18% of prior-year earned income, capped at $31 560/yr
+// (2024); the cap is inflation-indexed (the YMPE-based formula updates yearly).
+// This is the standard "new RRSP room" formula; carry-forward unused room is
+// not modelled.
+const RRSP_RATE_OF_INCOME = 0.18
+const RRSP_ANNUAL_CAP = 31_560
+
+export function rrspRoomAnnual(ctx: TaxDeductionPoolCapCtx): number {
+  const grossAnnual = Math.max(0, ctx.grossMonthly) * 12
+  const base = grossAnnual * RRSP_RATE_OF_INCOME
+  const cap = RRSP_ANNUAL_CAP * ctx.capScale
+  return Math.min(cap, base)
 }
 
 export const ca: CountryProfile = {
@@ -98,6 +155,22 @@ export const ca: CountryProfile = {
       Ontario 5.05–13.16% · basic personal amounts credited
     </>
   ),
+  contractor: {
+    checkboxLabel: 'Working as self-employed (sole proprietor)',
+    modes: [
+      {
+        key: 'self-employed',
+        label: 'Self-employed — CPP both halves + federal + Ontario',
+        netSalary: netSelfEmployedCa,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="cppSelfEmployed" /> 11.9% (on $3 500–$68 500/yr) · federal 15–33% ·
+            Ontario 5.05–13.16% · ½ CPP deductible · no <GlossaryLink term="ei" /> (opt-in)
+          </>
+        ),
+      },
+    ],
+  },
   statePensionLabel: 'CPP + OAS',
   statePensionProvider: 'Service Canada',
   livingStandardsMonthly: { modest: 2_200, middle: 4_150, comfortable: 5_600, ceiling: 7_700 },
@@ -115,13 +188,17 @@ export const ca: CountryProfile = {
       note: 'Pre-tax; 18% of earned income (cap $31 560/yr)',
       info: {
         title: 'RRSP — Registered Retirement Savings Plan',
-        body: "Tax-deferred retirement account. Contributions are <strong>deductible from taxable income</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room). Must be converted to a RRIF by age 71.",
+        body: `Tax-deferred retirement account. Contributions are <strong>${gl('taxDeduction', 'deductible from taxable income')}</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room — not modelled here). Must be converted to a RRIF by age 71.`,
         link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html',
         linkText: 'CRA: RRSPs',
       },
       infoWithdrawTax: {
         title: 'RRSP — withdrawal tax',
         body: 'Withdrawals taxed as ordinary income (federal + provincial). Blended assumption <strong>25%</strong> (typical mid-bracket retiree); higher if you draw large amounts in one year.',
+      },
+      infoContributionBenefits: {
+        title: 'RRSP — deduction room & tax refund',
+        body: 'The model computes annual room as <strong>18% of gross salary</strong>, capped at <strong>$31 560/yr</strong> (inflation-linked). Your contribution is deductible up to that room; the estimated federal + Ontario refund is reinvested into the RRSP pot. Carry-forward of unused room is not modelled — if you have a large accumulated room, you can deduct more in any single year than the formula shows.',
       },
     },
     {
@@ -156,15 +233,18 @@ export const ca: CountryProfile = {
       defaultTaxRate: 0.25,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
-      note: 'DC plan / group RRSP; modelled 1:1 match up to $250/mo',
-      bonus: employerMatchCa,
+      note: 'DC plan / group RRSP · employer match (5% of gross, cap $250/mo)',
       info: {
         title: 'Workplace pension (DC plan / group RRSP)',
-        body: 'Employer-sponsored retirement plan: defined-contribution pension or group RRSP. Employer typically matches a portion of your contribution — modelled here as <strong>1:1 match capped at $250/mo</strong> for illustration. Money is locked in until retirement (DC pensions) or treated like personal RRSP (group RRSP). Withdrawals taxed as ordinary income.',
+        body: `Employer-sponsored retirement plan: defined-contribution pension or group RRSP. Employer typically matches a portion of your contribution — modelled here as <strong>5% of gross</strong> capped at <strong>$250/mo</strong> (toggle on the row). Money is locked in until retirement (DC pensions) or treated like personal RRSP (group RRSP). Withdrawals taxed as ordinary income.`,
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
         body: 'Same treatment as RRSP — taxed as ordinary income on withdrawal. Blended assumption <strong>25%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Workplace pension — employer match',
+        body: `Modelled as <strong>5% of gross salary</strong>, capped at <strong>$250/mo</strong>, on by default. In reality the employer match reduces your RRSP room via the "pension adjustment" — this is not modelled, so for high earners filling both the workplace plan and the RRSP, the deductible amount shown is slightly optimistic.`,
       },
     },
     {
@@ -240,4 +320,23 @@ export const ca: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForState,
+    taxDeductionPools: [
+      {
+        id: 'ca-rrsp',
+        annualCap: rrspRoomAnnual,
+        eligibleKeys: ['rrsp'],
+        allocation: 'proRata',
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'workplace',
+        defaultMatchRate: 0.05,
+        maxMonthly: 250,
+        enabledByDefault: true,
+      },
+    ],
+  },
 }

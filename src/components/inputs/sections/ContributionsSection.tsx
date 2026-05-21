@@ -73,10 +73,10 @@ export function ContributionsSection() {
                     (m) => m.productKey === p.key,
                   )
                     ? {
-                        onSetEmployerMatch: (patch: { enabled?: boolean; pctOfGross?: number }) => {
+                        onSetEmployerMatch: (patch: { enabled?: boolean; matchRate?: number }) => {
                           const cur = state.employerMatches[p.key] ?? {
                             enabled: false,
-                            pctOfGross: 0.03,
+                            matchRate: 0.03,
                           }
                           state.setField('employerMatches', {
                             ...state.employerMatches,

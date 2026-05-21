@@ -295,7 +295,7 @@ export const ua: CountryProfile = {
     employerMatches: [
       {
         productKey: 'npf',
-        defaultPctOfGross: 0.03,
+        defaultMatchRate: 0.03,
         enabledByDefault: false,
       },
     ],

@@ -317,7 +317,7 @@ export const cz: CountryProfile = {
     employerMatches: [
       {
         productKey: 'dps',
-        defaultPctOfGross: 0.03,
+        defaultMatchRate: 0.03,
         enabledByDefault: false,
       },
     ],

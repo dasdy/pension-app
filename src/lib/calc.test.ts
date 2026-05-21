@@ -285,11 +285,11 @@ describe('calc', () => {
     expect(calc.netSalary(s, 58000)).toBe(employeeNet)
   })
 
-  it('countries without a contractor block ignore contractorMode entirely', () => {
+  it('contractor mode keys from another country do not leak across switches', () => {
     const s = defaultState('ca')
     const employeeNet = calc.netSalary(s, 6_000)
-    s.contractorMode = 'fop-3' // leaked across countries → still ignored
-    expect(getCountry('ca').contractor).toBeUndefined()
+    s.contractorMode = 'fop-3' // UA key — not a valid CA mode → ignored
+    expect(getCountry('ca').contractor?.modes.some((m) => m.key === 'fop-3')).toBe(false)
     expect(calc.netSalary(s, 6_000)).toBe(employeeNet)
   })
 

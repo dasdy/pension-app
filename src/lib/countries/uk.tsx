@@ -278,7 +278,7 @@ export const uk: CountryProfile = {
     employerMatches: [
       {
         productKey: 'workplace',
-        defaultPctOfGross: 0.03,
+        defaultMatchRate: 0.03,
         maxMonthly: 400,
         enabledByDefault: true,
       },

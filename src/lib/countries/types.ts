@@ -116,7 +116,14 @@ export type StateSubsidyKind =
     }
 
 export interface StateSubsidyDef {
-  productKey: string
+  /**
+   * Product(s) the subsidy applies to. When an array is provided, the subsidy's
+   * cap is treated as shared across the listed products: the bonus is computed
+   * on the *sum* of contributions across the keys and apportioned pro-rata
+   * back to each. Use for credits like the PT PPR cap (€400/yr shared between
+   * PPR and PPR-Seguros).
+   */
+  productKey: string | string[]
   kind: StateSubsidyKind
 }
 
@@ -142,7 +149,14 @@ export interface TaxDeductionPool {
 
 export interface EmployerMatchDef {
   productKey: string
-  defaultPctOfGross: number
+  defaultMatchRate: number
+  /**
+   * Base the % applies to. Defaults to 'gross' (% of gross salary, the
+   * mainstream case). 'employeeContribution' models a top-up tied to what the
+   * employee puts in — e.g. the DE bAV mandatory 15% Arbeitgeberzuschuss on
+   * the Entgeltumwandlung amount.
+   */
+  basis?: 'gross' | 'employeeContribution'
   maxMonthly?: number
   enabledByDefault?: boolean
 }

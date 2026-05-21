@@ -304,7 +304,7 @@ export const nl: CountryProfile = {
     employerMatches: [
       {
         productKey: 'workplace',
-        defaultPctOfGross: 0.1,
+        defaultMatchRate: 0.1,
         maxMonthly: 250,
         enabledByDefault: false,
       },

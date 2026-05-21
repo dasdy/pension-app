@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import type { AppState } from '../types'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -49,9 +50,19 @@ function netSalaryHrPausal(gross: number): number {
   return Math.max(0, gross - HR_PAUSAL_SS_MONTHLY - tax)
 }
 
-/** 3rd-pillar state bonus: 15% on contributions up to €99.54/yr (€8.30/mo). */
-function thirdPillarBonus(monthly: number): number {
-  return Math.min(8.3, monthly * 0.15)
+/** Marginal HR personal income-tax rate on the next € of deductible income.
+ * The personal allowance and 20% pension contribution are subtracted from gross
+ * first; the resulting taxable income falls in the 23% or 35% band. */
+export function pitMarginalRateHr(grossMonthly: number): number {
+  if (grossMonthly <= 0) return 0
+  const taxable = Math.max(0, grossMonthly * (1 - HR_PENSION_RATE) - HR_PERSONAL_ALLOWANCE)
+  if (taxable <= 0) return 0
+  return taxable <= HR_BRACKET_CEILING ? HR_LOWER_RATE : HR_UPPER_RATE
+}
+
+function pitMarginalForStateHr(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateHr(grossMonthly)
 }
 
 export const hr: CountryProfile = {
@@ -107,7 +118,6 @@ export const hr: CountryProfile = {
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.5, bonds: 0.4, cash: 0.1 },
       note: '15% state bonus, max €99.54/yr',
-      bonus: thirdPillarBonus,
       info: {
         title: 'Dobrovoljni mirovinski stup (3rd pillar)',
         body: 'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
@@ -121,6 +131,10 @@ export const hr: CountryProfile = {
       infoWithdrawTax: {
         title: '3rd pillar — withdrawal tax',
         body: 'Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a personal-allowance threshold and taxed at the standard income rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.',
+      },
+      infoContributionBenefits: {
+        title: '3rd pillar — state bonus',
+        body: 'The state pays a <strong>15% bonus</strong> on your contributions up to <strong>€663/yr</strong>, so the maximum subsidy is <strong>€99.54/yr</strong> (≈ €8.30/mo). Contributions above €663/yr still earn returns but no additional state co-pay. The income-tax deduction for 3rd-pillar premiums was abolished in the 2024 reform.',
       },
     },
     {
@@ -215,4 +229,18 @@ export const hr: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForStateHr,
+    stateSubsidies: [
+      {
+        productKey: 'pillar3',
+        kind: {
+          type: 'annualDeposit',
+          maxEligibleDepositAnnual: 663.62,
+          rate: 0.15,
+          maxAnnualSubsidy: 99.54,
+        },
+      },
+    ],
+  },
 }

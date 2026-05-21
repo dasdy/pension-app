@@ -1,4 +1,6 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
+import type { AppState } from '../types'
 import type { CountryProfile } from './types'
 
 // Simplified US payroll → net (single filer, California resident). 2024 stylised:
@@ -56,6 +58,16 @@ function bracketTax(
   return tax
 }
 
+function bracketRate(
+  taxable: number,
+  brackets: readonly { ceiling: number; rate: number }[],
+): number {
+  for (const { ceiling, rate } of brackets) {
+    if (taxable <= ceiling) return rate
+  }
+  return brackets[brackets.length - 1]?.rate ?? 0
+}
+
 function netSalaryUs(gross: number): number {
   if (gross <= 0) return 0
   const ssWage = Math.min(gross, US_SS_CAP_MONTHLY)
@@ -67,9 +79,54 @@ function netSalaryUs(gross: number): number {
   return Math.max(0, gross - fica - fedTax - caTax)
 }
 
-/** 401(k): stylised employer match — 100% of contribution up to $300/mo (≈ 5% of $72k). */
-function employerMatch401k(monthly: number): number {
-  return Math.min(300, monthly)
+// Stylised Schedule C / 1099 sole proprietor. The salary input is treated as
+// monthly net earnings from self-employment (revenue minus business expenses).
+// Self-employment tax: 12.4% Social Security on 92.35% of net earnings up to
+// the SS wage base + 2.9% Medicare uncapped (no Additional Medicare). Half of
+// SE tax is deductible from federal taxable income (above-the-line). Federal
+// and California brackets then apply normally, with the federal standard
+// deduction; California taxes the full net earnings (no SE-tax deduction).
+const SE_SS_RATE = 0.124
+const SE_MEDICARE_RATE = 0.029
+const SE_BASE_FRACTION = 0.9235
+
+function selfEmploymentTax(grossMonthly: number): {
+  total: number
+  deductibleHalf: number
+} {
+  const seBase = Math.max(0, grossMonthly) * SE_BASE_FRACTION
+  const ssBase = Math.min(seBase, US_SS_CAP_MONTHLY)
+  const ss = ssBase * SE_SS_RATE
+  const medicare = seBase * SE_MEDICARE_RATE
+  const total = ss + medicare
+  return { total, deductibleHalf: total / 2 }
+}
+
+function netSelfEmployedUs(gross: number): number {
+  if (gross <= 0) return 0
+  const { total: seTax, deductibleHalf } = selfEmploymentTax(gross)
+  const fedTaxable = Math.max(0, gross - deductibleHalf - US_FED_DEDUCTION_MONTHLY)
+  const fedTax = bracketTax(fedTaxable, US_FED_BRACKETS)
+  const caTaxable = Math.max(0, gross - CA_STATE_DEDUCTION_MONTHLY)
+  const caTax = bracketTax(caTaxable, CA_STATE_BRACKETS)
+  return Math.max(0, gross - seTax - fedTax - caTax)
+}
+
+/**
+ * Marginal federal income-tax rate on the next $ of deductible pension
+ * contribution (used for 401(k) / Traditional IRA refund estimates). State tax
+ * is excluded — Roth deductions don't get state relief, and traditional
+ * deductions ride above-the-line federally only in this simplified model.
+ */
+export function pitMarginalRateUs(grossMonthly: number): number {
+  if (grossMonthly <= US_FED_DEDUCTION_MONTHLY) return 0
+  const fedTaxable = grossMonthly - US_FED_DEDUCTION_MONTHLY
+  return bracketRate(fedTaxable, US_FED_BRACKETS)
+}
+
+function pitMarginalForState(grossMonthly: number, state: AppState): number {
+  void state
+  return pitMarginalRateUs(grossMonthly)
 }
 
 export const us: CountryProfile = {
@@ -99,6 +156,23 @@ export const us: CountryProfile = {
       1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)
     </>
   ),
+  contractor: {
+    checkboxLabel: 'Working as a sole proprietor (Schedule C / 1099)',
+    modes: [
+      {
+        key: 'schedule-c',
+        label: 'Sole proprietor — SE tax + federal + CA',
+        netSalary: netSelfEmployedUs,
+        breakdownNote: (
+          <>
+            <GlossaryLink term="seTax" /> 15.3% (on 92.35% of net earnings, SS capped at $168 600) ·
+            federal 10–37% · <GlossaryLink term="caStateTax" /> 1–12.3% · ½ SE tax deductible
+            federally
+          </>
+        ),
+      },
+    ],
+  },
   statePensionLabel: 'Social Security',
   statePensionProvider: 'SSA',
   livingStandardsMonthly: { modest: 2_800, middle: 3_900, comfortable: 5_300, ceiling: 7_200 },
@@ -113,17 +187,20 @@ export const us: CountryProfile = {
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.3,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: 'Pre-tax; employer match (modelled 1:1 up to $300/mo)',
-      bonus: employerMatch401k,
+      note: 'Pre-tax; deductible up to $23 000/yr · employer match',
       info: {
         title: '401(k) — workplace retirement plan',
-        body: 'Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and reduce current taxable income. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers match a portion of your contribution — modelled here as a <strong>1:1 match capped at $300/mo</strong> for illustration. Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals.',
+        body: `Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and ${gl('taxDeduction', 'reduce current taxable income')} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an ${gl('employerMatch', 'employer match')} — modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. Required Minimum Distributions begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/401k-plans',
         linkText: 'IRS: 401(k) plans',
       },
       infoWithdrawTax: {
         title: '401(k) — withdrawal tax',
         body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). Required Minimum Distributions begin at age 73.',
+      },
+      infoContributionBenefits: {
+        title: '401(k) — pre-tax deduction & employer match',
+        body: `Pre-tax contributions are deducted up to the <strong>$23 000/yr</strong> 401(k) limit (inflation-linked); the refund is estimated at your federal marginal rate and reinvested in the pot. The ${gl('employerMatch', 'employer match')} adds <strong>5% of gross</strong> on top (cap $1 500/mo), enabled by default — adjust to your plan's actual formula.`,
       },
     },
     {
@@ -136,16 +213,20 @@ export const us: CountryProfile = {
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: 'Pre-tax; $7 000/yr limit',
+      note: 'Pre-tax; deductible up to $7 000/yr (shared with Roth)',
       info: {
         title: 'Traditional IRA',
-        body: 'Individual retirement account with <strong>pre-tax contributions</strong> (deductibility phases out at higher incomes if you have a workplace plan). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+). Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.',
+        body: `Individual retirement account with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with Roth IRA contributions. The model treats the full $7 000/yr cap as ${gl('taxDeduction', 'deductible')} federally. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/traditional-iras',
         linkText: 'IRS: Traditional IRA',
       },
       infoWithdrawTax: {
         title: 'Traditional IRA — withdrawal tax',
         body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Traditional IRA — federal deduction',
+        body: 'Contributions are deducted up to the <strong>$7 000/yr</strong> IRA limit (inflation-linked). The estimated federal refund is reinvested into the IRA pot. <strong>Note:</strong> the $7 000 cap is shared between Traditional and Roth IRA contributions in real life — split your total between the two products on the inputs panel.',
       },
     },
     {
@@ -245,4 +326,31 @@ export const us: CountryProfile = {
       },
     },
   ],
+  contributionBenefits: {
+    marginalTaxRate: pitMarginalForState,
+    taxDeductionPools: [
+      {
+        id: 'us-401k',
+        annualCap: 23_000,
+        eligibleKeys: ['k401'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+      {
+        id: 'us-ira',
+        annualCap: 7_000,
+        eligibleKeys: ['traditionalira'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'k401',
+        defaultMatchRate: 0.05,
+        maxMonthly: 1_500,
+        enabledByDefault: true,
+      },
+    ],
+  },
 }
