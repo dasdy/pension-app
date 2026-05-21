@@ -20,7 +20,8 @@ export function InputsPanel() {
   )
   const necessary = Math.max(0, Math.min(state.necessaryExpenses, Math.max(0, net - total)))
   const discretionary = Math.max(0, net - total - necessary)
-  const maxExp = Math.max(60000, Math.ceil(net / 5000) * 5000)
+  const deficit = Math.max(0, state.necessaryExpenses + total - net)
+  const maxExp = Math.max(0, net)
 
   return (
     <form className="inputs-panel" aria-label="Your inputs" onSubmit={(e) => e.preventDefault()}>
@@ -31,6 +32,7 @@ export function InputsPanel() {
         rate={rate}
         necessary={necessary}
         discretionary={discretionary}
+        deficit={deficit}
         maxExp={maxExp}
         investPctSlider={investPctSlider}
       />

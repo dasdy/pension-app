@@ -1,8 +1,10 @@
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
+import { buildSalaryBreakdown } from '../../../lib/salaryBreakdown'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
+import { NetSalaryBreakdown } from './NetSalaryBreakdown'
 
 const INVEST_SLIDER_STEP_PCT = 0.5
 const NECESSARY_SLIDER_STEP_KC = 500
@@ -18,6 +20,7 @@ export function InvestmentRateSection({
   rate,
   necessary,
   discretionary,
+  deficit,
   maxExp,
   investPctSlider,
 }: {
@@ -26,11 +29,14 @@ export function InvestmentRateSection({
   rate: number
   necessary: number
   discretionary: number
+  deficit: number
   maxExp: number
   investPctSlider: number
 }) {
   const state = useAppStore()
-  const currency = getCountry(state.countryId).currency
+  const country = getCountry(state.countryId)
+  const currency = country.currency
+  const breakdown = buildSalaryBreakdown(state, country)
 
   const handleInvestSlider = (raw: string) => {
     const v = parseFloat(raw)
@@ -47,6 +53,7 @@ export function InvestmentRateSection({
       <div className="sec-body">
         <fieldset>
           <legend className="sr-only">2. Investment rate</legend>
+          <NetSalaryBreakdown breakdown={breakdown} currency={currency} />
           <div className="sec-note">
             <span style={{ fontFamily: 'cursive', color: 'var(--ink-2)' }}>
               drag sliders — investment scales all pots together
@@ -68,13 +75,24 @@ export function InvestmentRateSection({
                 {((necessary / net) * 100 || 0).toFixed(1)}% of net
               </div>
             </div>
-            <div className="rate-kpi rate-kpi-spend">
-              <div className="rate-kpi-label">DISCRETIONARY</div>
-              <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
-              <div className="rate-kpi-pct num">
-                {((discretionary / net) * 100 || 0).toFixed(1)}% of net
+            {deficit > 0 ? (
+              <div className="rate-kpi rate-kpi-deficit">
+                <div className="rate-kpi-label">DEFICIT</div>
+                <div className="rate-kpi-value num">
+                  {fmt.money(deficit, currency)}
+                  <span className="rate-kpi-sub">/mo</span>
+                </div>
+                <div className="rate-kpi-pct">you're spending more than you earn</div>
               </div>
-            </div>
+            ) : (
+              <div className="rate-kpi rate-kpi-spend">
+                <div className="rate-kpi-label">DISCRETIONARY</div>
+                <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
+                <div className="rate-kpi-pct num">
+                  {((discretionary / net) * 100 || 0).toFixed(1)}% of net
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="rate-slider-wrap">
