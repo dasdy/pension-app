@@ -22,7 +22,11 @@ export interface ResolveInflationOptions {
   inflationPersistence?: number
 }
 
-function countryVolatility(country: CountryProfile): { sigma: number; persistence: number } {
+/** Country AR(1) inflation σ/ρ, with {@link DEFAULT_INFLATION_VOLATILITY} when omitted. */
+export function countryInflationVolatility(country: CountryProfile): {
+  sigma: number
+  persistence: number
+} {
   return country.inflationVolatility ?? DEFAULT_INFLATION_VOLATILITY
 }
 
@@ -35,7 +39,7 @@ export function resolveInflationParams(
   country: CountryProfile,
   opts: ResolveInflationOptions = {},
 ): InflationParams {
-  const defaults = countryVolatility(country)
+  const defaults = countryInflationVolatility(country)
   const volatilityEnabled =
     opts.inflationSigma !== undefined ? opts.inflationSigma > 0 : state.modelInflationVolatility
   const sigma = Math.max(0, opts.inflationSigma ?? (volatilityEnabled ? defaults.sigma : 0))

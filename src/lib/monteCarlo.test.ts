@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultState } from './calc'
+import { getCountry } from './countries'
+import { countryInflationVolatility } from './inflation'
 import { runMonteCarlo } from './monteCarlo'
 
 function bandWidthAt(bands: ReturnType<typeof runMonteCarlo>['bands'], idx: number) {
@@ -46,12 +48,31 @@ describe('runMonteCarlo — AR(1) inflation', () => {
     const ua = { ...defaultState('ua'), realMode: true }
     const mcNoVol = runMonteCarlo(ua, { inflationSigma: 0 })
     const mcDefault = runMonteCarlo(ua)
-    const last = mcNoVol.bands.length - 1
+    const retireIdx = mcNoVol.yearsToRetire
     // High UA inflation σ should materially widen the p05–p95 spread at retirement.
-    expect(bandWidthAt(mcDefault.bands, last)).toBeGreaterThan(
-      bandWidthAt(mcNoVol.bands, last) * 1.05,
+    expect(bandWidthAt(mcDefault.bands, retireIdx)).toBeGreaterThan(
+      bandWidthAt(mcNoVol.bands, retireIdx) * 1.05,
     )
   })
+
+  it.each(['cz', 'ua', 'us', 'es'] as const)(
+    'inflation σ shifts real-mode p05 at retirement (%s)',
+    (countryId) => {
+      const s = { ...defaultState(countryId), realMode: true }
+      const sigma = countryInflationVolatility(getCountry(countryId)).sigma
+      const retireIdx = s.retireAge - s.currentAge
+      const mcNoVol = runMonteCarlo(s, { inflationSigma: 0 })
+      const mcHigh = runMonteCarlo(s, { inflationSigma: sigma * 2 })
+      expect(Math.abs(mcNoVol.bands[retireIdx].p05 - mcHigh.bands[retireIdx].p05)).toBeGreaterThan(
+        0,
+      )
+      // Tornado row compares σ=0 vs ×2σ on the same return paths (isolateInflationSigma).
+      const iso = { isolateInflationSigma: true } as const
+      const mcNoVolIso = runMonteCarlo(s, { inflationSigma: 0, ...iso })
+      const mcHighIso = runMonteCarlo(s, { inflationSigma: sigma * 2, ...iso })
+      expect(mcNoVolIso.bands[retireIdx].p05).toBeGreaterThan(mcHighIso.bands[retireIdx].p05)
+    },
+  )
 
   it('is deterministic for fixed inputs', () => {
     const ua = defaultState('ua')

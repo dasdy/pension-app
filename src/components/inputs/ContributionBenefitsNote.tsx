@@ -28,6 +28,11 @@ export function ContributionBenefitsNote({
   const poolForProduct = pools.find((pool) => pool.byProduct[p.key] != null)
   const matchDef = country.contributionBenefits.employerMatches?.find((m) => m.productKey === p.key)
   const em = state.employerMatches[p.key]
+  const matchRate =
+    em?.matchRate ??
+    (em as { pctOfGross?: number } | undefined)?.pctOfGross ??
+    matchDef?.defaultMatchRate ??
+    0
 
   const lineParts: string[] = []
   if (benefits) {
@@ -65,10 +70,7 @@ export function ContributionBenefitsNote({
               />
               <span>On</span>
             </label>
-            <PctInput
-              value01={em.matchRate}
-              onChange={(v) => onSetEmployerMatch({ matchRate: v })}
-            />
+            <PctInput value01={matchRate} onChange={(v) => onSetEmployerMatch({ matchRate: v })} />
           </InputRow>
         </div>
       )}

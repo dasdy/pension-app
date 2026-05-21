@@ -79,6 +79,11 @@ export interface MonteCarloResult {
 export interface RunMonteCarloOptions {
   inflationSigma?: number
   inflationPersistence?: number
+  /**
+   * When true, `inflationSigma` overrides do not perturb the MC RNG seed so return
+   * paths stay fixed while only inflation shocks change (tornado σ row).
+   */
+  isolateInflationSigma?: boolean
 }
 
 export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
@@ -148,7 +153,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       Math.round(avgReturn * 10000) +
       Math.round(annualContribYear0) +
       Math.round(startingBalanceTotal) * 23 +
-      Math.round(inflSigma * 100000) * 13 +
+      Math.round((opts.isolateInflationSigma ? 0 : inflSigma) * 100000) * 13 +
       Math.round(inflRho * 1000) * 17 +
       (state.modelInflationVolatility ? 1 : 0) * 19 +
       Math.round(state.retirementReturn * 10000) * 41 +
