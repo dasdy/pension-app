@@ -7,9 +7,10 @@ import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 export function stackedPortfolioOption(state: AppState, picked: PickedSummary): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
-  const retire = state.retireAge
   const seriesPts = picked.series
   const agesAxis = seriesPts.map((pt) => pt.age)
+  /** Category x-axis: markLine `xAxis` is an index, not the age label. */
+  const retireIdx = agesAxis.indexOf(state.retireAge)
   const productSeries = country.products.map((p) => {
     const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
     return {
@@ -25,12 +26,35 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
     }
   })
 
-  const investAvgMo = seriesPts.map((pt) =>
-    pt.phase === 'accumulation' && pt.annualInvested != null ? pt.annualInvested / 12 : null,
-  )
-  const salaryMo = seriesPts.map((pt) =>
-    pt.phase === 'accumulation' && pt.salaryGrossMonthly != null ? pt.salaryGrossMonthly : null,
-  )
+  // Simulation marks retireAge as drawdown (no salary/contrib fields). Extend the last
+  // accumulation values one tick so overlay lines meet the retirement mark line.
+  let lastInvestMo: number | null = null
+  let lastSalaryMo: number | null = null
+  const investAvgMo: (number | null)[] = []
+  const salaryMo: (number | null)[] = []
+  for (const pt of seriesPts) {
+    if (pt.phase === 'accumulation' && pt.annualInvested != null) {
+      lastInvestMo = pt.annualInvested / 12
+    }
+    if (pt.phase === 'accumulation' && pt.salaryGrossMonthly != null) {
+      lastSalaryMo = pt.salaryGrossMonthly
+    }
+    const extendToRetire = pt.age === state.retireAge
+    investAvgMo.push(
+      pt.phase === 'accumulation' && pt.annualInvested != null
+        ? pt.annualInvested / 12
+        : extendToRetire && lastInvestMo != null
+          ? lastInvestMo
+          : null,
+    )
+    salaryMo.push(
+      pt.phase === 'accumulation' && pt.salaryGrossMonthly != null
+        ? pt.salaryGrossMonthly
+        : extendToRetire && lastSalaryMo != null
+          ? lastSalaryMo
+          : null,
+    )
+  }
 
   return {
     grid: { left: 56, right: 52, top: 20, bottom: GRID_BOTTOM_LEGEND },
@@ -102,18 +126,27 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
         data: salaryMo,
         z: 10,
       },
-      {
-        type: 'line',
-        yAxisIndex: 0,
-        tooltip: { show: false },
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          lineStyle: { color: '#c8553d', type: 'dashed' },
-          data: [{ xAxis: retire, label: { formatter: 'retirement', color: '#c8553d' } }],
-        },
-        data: [],
-      },
+      ...(retireIdx >= 0
+        ? [
+            {
+              type: 'line' as const,
+              yAxisIndex: 0,
+              tooltip: { show: false },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                lineStyle: { color: '#c8553d', type: 'dashed' as const },
+                data: [
+                  {
+                    xAxis: retireIdx,
+                    label: { formatter: 'retirement', color: '#c8553d' },
+                  },
+                ],
+              },
+              data: [],
+            },
+          ]
+        : []),
     ],
   }
 }

@@ -34,6 +34,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
   const series = picked.series
   const contribByAge = new Map(contrib.map((c) => [c.age, c.cum]))
   const agesAxis = series.map((pt) => pt.age)
+  const retireIdx = agesAxis.indexOf(state.retireAge)
   // Same as stackedPortfolioOption: `stack` on a `value` x-axis does not accumulate layers —
   // series overlap, so the wedge looks wrong while tooltips still show correct y-values.
   const contribY = series.map((s) => contribByAge.get(s.age) ?? 0)
@@ -85,22 +86,31 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
         lineStyle: { color: '#1f1d1a', width: 1.2 },
         data: totalY,
       },
-      {
-        type: 'line',
-        tooltip: { show: false },
-        markLine: {
-          silent: true,
-          symbol: 'none',
-          lineStyle: { color: '#c8553d', type: 'dashed' },
-          data: [
+      ...(retireIdx >= 0
+        ? [
             {
-              xAxis: state.retireAge,
-              label: { formatter: 'retirement', color: '#c8553d', fontFamily: font, fontSize: 11 },
+              type: 'line' as const,
+              tooltip: { show: false },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                lineStyle: { color: '#c8553d', type: 'dashed' as const },
+                data: [
+                  {
+                    xAxis: retireIdx,
+                    label: {
+                      formatter: 'retirement',
+                      color: '#c8553d',
+                      fontFamily: font,
+                      fontSize: 11,
+                    },
+                  },
+                ],
+              },
+              data: [],
             },
-          ],
-        },
-        data: [],
-      },
+          ]
+        : []),
     ],
   }
 }
