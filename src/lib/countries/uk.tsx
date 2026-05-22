@@ -1,5 +1,6 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
 import type { AppState } from '../types'
+import { brokerageProduct } from './_eu'
 import type { CountryProfile } from './types'
 
 // UK payroll → net (PAYE + NI). Covers all three income-tax bands plus the
@@ -152,7 +153,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultFees: 0.003, // wrapper-level platform fee + low-cost index fund
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.35,
+      defaultAllocationShare: 0.3,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: 'Tax-free wrapper, £20 000/yr limit',
       info: {
@@ -166,6 +167,26 @@ export const uk: CountryProfile = {
         body: 'Driven by what you hold inside it. Global equity index funds historically deliver <strong>5–8% real</strong> over the long run; balanced funds 3–5%.',
       },
     },
+    brokerageProduct({
+      key: 'gia',
+      name: 'General Investment Account (GIA)',
+      shortName: 'GIA',
+      defaultMonthly: 150,
+      defaultReturnRate: 0.07,
+      defaultTaxRate: 0.2,
+      defaultAllocationShare: 0.15,
+      note: 'CGT on gains; dividend tax above allowance',
+      info: {
+        title: 'General Investment Account (GIA)',
+        body: 'Taxable brokerage outside an ISA. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr ISA allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an ISA).',
+        link: 'https://www.gov.uk/capital-gains-tax',
+        linkText: 'gov.uk: Capital Gains Tax',
+      },
+      infoWithdrawTax: {
+        title: 'GIA — capital gains & dividends',
+        body: 'Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> CGT allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> dividend allowance. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement.',
+      },
+    }),
     {
       key: 'sipp',
       name: 'SIPP (personal pension)',
@@ -176,7 +197,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultFees: 0.005, // SIPP platform + typical fund TER
       defaultTaxRate: 0.15,
-      defaultAllocationShare: 0.25,
+      defaultAllocationShare: 0.2,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: '25% tax-free lump sum; rest taxed as income',
       info: {
@@ -204,7 +225,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultFees: 0.003,
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.1,
+      defaultAllocationShare: 0.08,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: '25% gov. bonus, max £4 000/yr',
       info: {
@@ -224,7 +245,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultFees: 0.005, // default workplace default funds (Nest etc.)
       defaultTaxRate: 0.15,
-      defaultAllocationShare: 0.2,
+      defaultAllocationShare: 0.17,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Employer match (3% of gross, cap £400/mo)',
       info: {
@@ -252,7 +273,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultFees: 0,
       defaultTaxRate: 0.2,
-      defaultAllocationShare: 0.05,
+      defaultAllocationShare: 0.04,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '20% tax above the personal savings allowance',
       info: {
@@ -274,7 +295,7 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultFees: 0,
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.05,
+      defaultAllocationShare: 0.03,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: 'NS&I prize draws, tax-free',
       info: {
@@ -282,6 +303,34 @@ export const uk: CountryProfile = {
         body: "UK government savings product where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.",
         link: 'https://www.nsandi.com/products/premium-bonds',
         linkText: 'NS&I: Premium Bonds',
+      },
+    },
+    {
+      key: 'gilts',
+      name: 'UK gilts',
+      shortName: 'Gilts',
+      accent: '#8a6a9c',
+      taxCategory: 'taxable',
+      defaultMonthly: 80,
+      defaultReturnRate: 0.035,
+      defaultFees: 0,
+      defaultTaxRate: 0.2,
+      defaultAllocationShare: 0.03,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
+      note: 'Coupon taxed as income; no CGT on qualifying gilts',
+      info: {
+        title: 'UK government gilts',
+        body: 'British government bonds (conventional gilts, index-linked gilts, Treasury bills) bought via a broker or at <strong>DMO</strong> auctions. Coupon income is taxable as income. Qualifying gilt holdings are generally <strong>exempt from capital gains tax</strong> on redemption — a reason higher-rate taxpayers hold them outside an ISA.',
+        link: 'https://www.dmo.gov.uk/responsibilities/gilt-market/about-gilts/',
+        linkText: 'DMO: About gilts',
+      },
+      infoReturnRate: {
+        title: 'Gilts — expected return',
+        body: '10-year conventional gilt yields track Bank of England rates: <strong>3–5%</strong> nominal in recent years. Index-linked gilts add RPI/CPI protection but quoted returns are harder to compare with equities.',
+      },
+      infoWithdrawTax: {
+        title: 'Gilts — withdrawal tax',
+        body: 'Coupon income taxed as <strong>income</strong> at your marginal rate (blended <strong>20%</strong> here). No CGT on qualifying gilts held to maturity; secondary-market sales of index-linked gilts can trigger CGT — not modelled separately.',
       },
     },
   ],

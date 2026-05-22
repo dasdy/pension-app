@@ -603,10 +603,10 @@ describe('calc', () => {
       s.withdrawalStrategy = 'taxEfficient'
       const groups = withdrawalGroups(s)
       // The 0% products (stocks, dip, dps, savings, insurance) share priority 0 → one group.
-      // Bank deposits has 15% → second group.
+      // Bonds and bank deposits both have 15% → second group (country.products order).
       expect(groups.length).toBe(2)
       const lastGroup = groups[groups.length - 1]
-      expect(lastGroup).toEqual(['deposits'])
+      expect(lastGroup).toEqual(['bonds', 'deposits'])
     })
 
     it('taxFree wrapper drained last under taxableFirst (CZ DIP retains balance)', () => {

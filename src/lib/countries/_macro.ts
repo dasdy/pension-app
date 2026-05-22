@@ -12,3 +12,10 @@ export function roundMonthlyContrib(amount: number): number {
   if (amount < 500) return Math.round(amount / 10) * 10
   return Math.round(amount / 100) * 100
 }
+
+/** Step for the necessary-expenses range slider, scaled to typical monthly amounts. */
+export function necessaryExpensesSliderStep(modestMonthly: number): number {
+  if (modestMonthly >= 10_000) return 500
+  if (modestMonthly >= 3_000) return 100
+  return 50
+}

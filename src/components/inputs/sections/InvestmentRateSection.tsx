@@ -1,4 +1,5 @@
 import { getCountry } from '../../../lib/countries'
+import { necessaryExpensesSliderStep } from '../../../lib/countries/_macro'
 import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
 import { buildSalaryBreakdown } from '../../../lib/salaryBreakdown'
@@ -8,7 +9,6 @@ import { InputSection, type InputsLayout } from '../InputSection'
 import { NetSalaryBreakdown } from './NetSalaryBreakdown'
 
 const INVEST_SLIDER_STEP_PCT = 0.5
-const NECESSARY_SLIDER_STEP_KC = 500
 
 function pctOfNetLabel(net: number, kcAlongTrack: number): string {
   if (net <= 0) return '—'
@@ -39,6 +39,7 @@ export function InvestmentRateSection({
   const state = useAppStore()
   const country = getCountry(state.countryId)
   const currency = country.currency
+  const necessaryStep = necessaryExpensesSliderStep(country.livingStandardsMonthly.modest)
   const breakdown = buildSalaryBreakdown(state, country)
 
   const handleInvestSlider = (raw: string) => {
@@ -137,7 +138,7 @@ export function InvestmentRateSection({
             className="rate-slider rate-slider-needs"
             min={0}
             max={maxExp}
-            step={NECESSARY_SLIDER_STEP_KC}
+            step={necessaryStep}
             value={state.necessaryExpenses}
             onInput={(e) =>
               state.setField(

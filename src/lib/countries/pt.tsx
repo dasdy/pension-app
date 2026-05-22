@@ -199,7 +199,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultFees: 0.01,
       defaultTaxRate: 0.08,
-      defaultAllocationShare: 0.2,
+      defaultAllocationShare: 0.15,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Deductible up to €400/yr (€300 if 35–50, €200 if 50+)',
       info: {
@@ -231,7 +231,7 @@ export const pt: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultFees: 0.018,
       defaultTaxRate: 0.08,
-      defaultAllocationShare: 0.1,
+      defaultAllocationShare: 0.07,
       factorMix: { equity: 0.2, bonds: 0.65, cash: 0.15 },
       note: 'Insurance-wrapped PPR with capital guarantee',
       info: {
@@ -247,13 +247,41 @@ export const pt: CountryProfile = {
         body: '<strong>Same 20% IRS credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both PPR and PPR-Seguros the credit is split pro-rata across the two rows.',
       },
     },
+    {
+      key: 'fundopensao',
+      name: 'Fundo de pensões profissional',
+      shortName: 'F. pensões',
+      accent: '#4a6b8a',
+      taxCategory: 'taxDeferred',
+      defaultMonthly: 150,
+      defaultReturnRate: 0.05,
+      defaultFees: 0.008,
+      defaultTaxRate: 0.08,
+      defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.55, bonds: 0.35, cash: 0.1 },
+      note: 'Workplace fund; IRS credit shares PPR cap · employer match',
+      info: {
+        title: 'Fundo de pensões profissional',
+        body: 'Occupational pension fund sponsored by your employer (open or closed fund). Employee contributions can qualify for the same <strong>20% IRS credit</strong> as a PPR, sharing the annual cap with PPR and PPR-Seguros rows. Withdrawals follow the same <strong>8%</strong> qualifying rate as PPRs. Employer contributions are modelled as an optional match.',
+        link: 'https://www.cmvm.pt/',
+        linkText: 'CMVM',
+      },
+      infoWithdrawTax: {
+        title: 'Fundo de pensões — withdrawal tax',
+        body: '<strong>8%</strong> on qualifying withdrawals (same conditions as PPR). Early or non-qualifying withdrawals taxed at <strong>21.5%</strong> or your marginal IRS rate, plus credit clawback.',
+      },
+      infoContributionBenefits: {
+        title: 'Fundo de pensões — IRS credit (shared) & employer match',
+        body: 'Employee premiums share the <strong>€400/yr IRS credit cap</strong> with PPR and PPR-Seguros (pro-rata split). Toggle <strong>employer match</strong> if your company contributes on top of your salary.',
+      },
+    },
     brokerageProduct({
       key: 'brokerage',
       name: 'Brokerage (ações / ETFs)',
       defaultMonthly: 200,
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.28,
-      defaultAllocationShare: 0.3,
+      defaultAllocationShare: 0.33,
       note: '28% on realised gains (or marginal IRS)',
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
@@ -329,9 +357,17 @@ export const pt: CountryProfile = {
   ],
   contributionBenefits: {
     marginalTaxRate: pitMarginalForStatePt,
+    employerMatches: [
+      {
+        productKey: 'fundopensao',
+        defaultMatchRate: 0.05,
+        maxMonthly: 250,
+        enabledByDefault: false,
+      },
+    ],
     stateSubsidies: [
       {
-        productKey: ['ppr', 'pprseguros'],
+        productKey: ['ppr', 'pprseguros', 'fundopensao'],
         kind: {
           type: 'annualDeposit',
           maxEligibleDepositAnnual: 2_000,

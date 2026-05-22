@@ -304,6 +304,23 @@ describe('contributionBenefits (ES)', () => {
     expect(productStateBonus(country, 'fondos', 500, 1, 0.24)).toBe(0)
     expect(productStateBonus(country, 'depositos', 500, 1, 0.24)).toBe(0)
   })
+
+  it('Plan de empleo cap is €8 500/yr (inflation-linked)', () => {
+    const s = defaultState('es')
+    s.products['planempleo'].monthly = 1_000 // 12 000 €/yr → above the cap
+    const benefits = resolveYearBenefits(s, 0)
+    const empleoPool = benefits?.pools.find((p) => p.poolId === 'es-plan-empleo')
+    expect(empleoPool?.used).toBe(8_500)
+  })
+
+  it('Plan de pensiones and plan de empleo use separate deduction pools', () => {
+    const s = defaultState('es')
+    s.products['planpensiones'].monthly = 125 // 1 500 €/yr
+    s.products['planempleo'].monthly = 708.33 // ≈ 8 500 €/yr
+    const benefits = resolveYearBenefits(s, 0)
+    expect(benefits?.pools.find((p) => p.poolId === 'es-plan-individual')?.used).toBe(1_500)
+    expect(benefits?.pools.find((p) => p.poolId === 'es-plan-empleo')?.used).toBeCloseTo(8_500, 0)
+  })
 })
 
 describe('contributionBenefits (NL)', () => {
@@ -581,10 +598,11 @@ describe('contributionBenefits (PT)', () => {
     expect(pitMarginalRatePt(10_000)).toBe(0.48)
   })
 
-  it('PPR + PPR-Seguros share the €400/yr IRS credit cap and split pro-rata', () => {
+  it('PPR + PPR-Seguros + fundo de pensões share the €400/yr IRS credit cap', () => {
     const s = defaultState('pt')
     s.products['ppr'].monthly = 200
     s.products['pprseguros'].monthly = 0
+    s.products['fundopensao'].monthly = 0
     let b = resolveYearBenefits(s, 0)?.byProduct
     // €200/mo × 12 = €2 400 > €2 000 eligible cap → full €400/yr credit on PPR alone
     expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(400, 5)
@@ -596,6 +614,13 @@ describe('contributionBenefits (PT)', () => {
     b = resolveYearBenefits(s, 0)?.byProduct
     expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(200, 5)
     expect((b?.['pprseguros']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(200, 5)
+
+    s.products['fundopensao'].monthly = 100
+    b = resolveYearBenefits(s, 0)?.byProduct
+    // €1 200/yr each × 3 → €3 600/yr combined; credit capped at €400/yr, split three ways
+    expect((b?.['ppr']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(400 / 3, 5)
+    expect((b?.['pprseguros']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(400 / 3, 5)
+    expect((b?.['fundopensao']?.stateBonusMonthly ?? 0) * 12).toBeCloseTo(400 / 3, 5)
   })
 
   it('PT PPR credit applies 20% to combined contributions when under the cap', () => {
@@ -620,5 +645,14 @@ describe('contributionBenefits (PT)', () => {
     for (const k of ['brokerage', 'certificados', 'deposits', 'lifeinsurance']) {
       expect(productStateBonus(country, k, 500, 1, 0.25)).toBe(0)
     }
+  })
+
+  it('PT fundo de pensões employer match is optional', () => {
+    const s = defaultState('pt')
+    expect(s.employerMatches['fundopensao']?.enabled).toBe(false)
+    s.employerMatches['fundopensao'] = { enabled: true, matchRate: 0.05 }
+    s.products['fundopensao'].monthly = 200
+    const b = resolveYearBenefits(s, 0)?.byProduct['fundopensao']
+    expect(b?.employerMatchMonthly).toBeCloseTo(s.salary * 0.05, 0)
   })
 })

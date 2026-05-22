@@ -147,7 +147,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.05,
       defaultFees: 0.012,
       defaultTaxRate: 0.3,
-      defaultAllocationShare: 0.15,
+      defaultAllocationShare: 0.1,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
@@ -162,7 +162,35 @@ export const es: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Plan de pensiones — IRPF deduction',
-        body: 'Contributions are deducted from your IRPF base up to <strong>€1 500/yr</strong> (individual plans). The refund is computed at your marginal IRPF rate and reinvested into the pot each year. Workplace plans (planes de empleo) raise the combined cap to €10 000/yr but are not modelled here.',
+        body: 'Contributions are deducted from your IRPF base up to <strong>€1 500/yr</strong> (individual plans). The refund is computed at your marginal IRPF rate and reinvested into the pot each year. Add a <strong>Plan de empleo</strong> row for employer-plan contributions (shared deduction rules apply).',
+      },
+    },
+    {
+      key: 'planempleo',
+      name: 'Plan de pensiones de empleo',
+      shortName: 'Plan empleo',
+      accent: '#d9a441',
+      taxCategory: 'taxDeferred',
+      defaultMonthly: 200,
+      defaultReturnRate: 0.05,
+      defaultFees: 0.01,
+      defaultTaxRate: 0.3,
+      defaultAllocationShare: 0.1,
+      factorMix: { equity: 0.55, bonds: 0.35, cash: 0.1 },
+      note: 'Deductible up to €8 500/yr (employee); employer match',
+      info: {
+        title: 'Plan de pensiones de empleo',
+        body: 'Workplace pension plan sponsored by your employer. Employee contributions are <strong>deductible from the IRPF base up to €8 500/yr</strong> (on top of the €1 500/yr individual-plan allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional match. Locked until retirement with the same exceptions as individual plans.',
+        link: 'https://sede.agenciatributaria.gob.es/',
+        linkText: 'Agencia Tributaria',
+      },
+      infoWithdrawTax: {
+        title: 'Plan de empleo — withdrawal tax',
+        body: 'Withdrawals taxed as ordinary income (added to your IRPF base). Blended assumption <strong>30%</strong>.',
+      },
+      infoContributionBenefits: {
+        title: 'Plan de empleo — IRPF deduction & employer match',
+        body: 'Employee premiums are deducted up to <strong>€8 500/yr</strong> (inflation-linked). The refund is computed at your marginal IRPF rate and reinvested. Toggle the <strong>employer match</strong> if your company contributes on top of your salary sacrifice.',
       },
     },
     {
@@ -175,7 +203,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultFees: 0.018,
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.15,
+      defaultAllocationShare: 0.1,
       factorMix: { equity: 0.4, bonds: 0.5, cash: 0.1 },
       note: 'Tax-free if held 5+ years & paid as annuity',
       info: {
@@ -198,7 +226,7 @@ export const es: CountryProfile = {
       defaultMonthly: 200,
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.21,
-      defaultAllocationShare: 0.3,
+      defaultAllocationShare: 0.35,
       note: 'Savings income: 19%/21%/23%/27%/28%',
       infoWithdrawTax: {
         title: 'Fondos / brokerage — savings-income tax',
@@ -268,11 +296,26 @@ export const es: CountryProfile = {
     marginalTaxRate: pitMarginalForStateEs,
     taxDeductionPools: [
       {
-        id: 'es-plan-pensiones',
+        id: 'es-plan-individual',
         annualCap: 1_500,
         eligibleKeys: ['planpensiones'],
         allocation: 'proRata',
         inflationLinkedCap: true,
+      },
+      {
+        id: 'es-plan-empleo',
+        annualCap: 8_500,
+        eligibleKeys: ['planempleo'],
+        allocation: 'proRata',
+        inflationLinkedCap: true,
+      },
+    ],
+    employerMatches: [
+      {
+        productKey: 'planempleo',
+        defaultMatchRate: 0.05,
+        maxMonthly: 300,
+        enabledByDefault: false,
       },
     ],
   },

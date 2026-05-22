@@ -154,7 +154,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultFees: 0.002, // passive global-equity ETF
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.4,
+      defaultAllocationShare: 0.35,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
       note: '0% if held 3+ years',
       info: {
@@ -184,7 +184,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.06,
       defaultFees: 0.008, // regulated DIP funds — typical TER
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.2,
+      defaultAllocationShare: 0.18,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
@@ -212,7 +212,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.04,
       defaultFees: 0.008, // statutory cap on DPS fund fees
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.15,
+      defaultAllocationShare: 0.14,
       factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
       note: 'State contrib. up to 340 Kč/mo · employer match optional',
       info: {
@@ -244,7 +244,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultFees: 0, // bank-administered, no fund TER
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.1,
+      defaultAllocationShare: 0.09,
       factorMix: { equity: 0.0, bonds: 0.3, cash: 0.7 },
       note: '5% subsidy on deposits up to 20 000 Kč/yr',
       info: {
@@ -272,7 +272,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.03,
       defaultFees: 0.02, // investment life-insurance wrappers are notoriously expensive
       defaultTaxRate: 0.0,
-      defaultAllocationShare: 0.05,
+      defaultAllocationShare: 0.04,
       factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
@@ -289,6 +289,34 @@ export const cz: CountryProfile = {
       },
     },
     {
+      key: 'bonds',
+      name: 'Státní dluhopisy',
+      shortName: 'Dluhopisy',
+      accent: '#8a6a9c',
+      taxCategory: 'taxable',
+      defaultMonthly: 300,
+      defaultReturnRate: 0.045,
+      defaultFees: 0,
+      defaultTaxRate: 0.15,
+      defaultAllocationShare: 0.05,
+      factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
+      note: '15% tax on coupon; retail auctions via MFCR',
+      info: {
+        title: 'Státní dluhopisy (Czech government bonds)',
+        body: 'Czech government debt sold at primary auctions and on the secondary market (ČNB/MFCR retail programme since 2023). Conventional and inflation-linked series. Lower risk than equities; coupon income is taxable.',
+        link: 'https://www.mfcr.cz/cs/financni-trhy/dluhova-agenda/statni-dluhopisy',
+        linkText: 'MFCR: státní dluhopisy',
+      },
+      infoReturnRate: {
+        title: 'Státní dluhopisy — expected return',
+        body: 'Recent retail issuances have offered <strong>4–6%</strong> nominal on medium maturities, tracking CNB policy rates. Inflation-linked tranches add CPI protection but quoted yields are harder to compare with a simple fixed rate.',
+      },
+      infoWithdrawTax: {
+        title: 'Státní dluhopisy — withdrawal tax',
+        body: '<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities (časový test / annual exemption may apply) — not modelled separately here.',
+      },
+    },
+    {
       key: 'deposits',
       name: 'Bank deposits',
       shortName: 'Deposits',
@@ -298,7 +326,7 @@ export const cz: CountryProfile = {
       defaultReturnRate: 0.02,
       defaultFees: 0,
       defaultTaxRate: 0.15,
-      defaultAllocationShare: 0.1,
+      defaultAllocationShare: 0.15,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
       note: '15% tax on interest',
       info: {
