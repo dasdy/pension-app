@@ -10,9 +10,11 @@ const AssumptionsView = lazy(() =>
   import('./views/AssumptionsView').then((m) => ({ default: m.AssumptionsView })),
 )
 const FaqView = lazy(() => import('./views/FaqView').then((m) => ({ default: m.FaqView })))
+const InputsView = lazy(() => import('./views/InputsView').then((m) => ({ default: m.InputsView })))
 
 const TAB_TITLES: Record<string, string> = {
   dashboard: 'Dashboard',
+  inputs: 'Input',
   visuals: 'Visuals',
   assumptions: 'Assumptions',
   faq: 'FAQ',
@@ -32,6 +34,7 @@ export default function App() {
       <div className="app-main">
         {activeTab === 'dashboard' && <DashboardView />}
         <Suspense fallback={<div className="view-wrap" aria-busy="true" />}>
+          {activeTab === 'inputs' && <InputsView />}
           {activeTab === 'visuals' && <VisualsView />}
           {activeTab === 'assumptions' && <AssumptionsView />}
           {activeTab === 'faq' && <FaqView />}

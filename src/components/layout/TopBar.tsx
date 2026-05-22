@@ -48,6 +48,14 @@ export function TopBar() {
         </button>
         <button
           type="button"
+          className={`tab ${activeTab === 'inputs' ? 'active' : ''}`}
+          aria-current={activeTab === 'inputs' ? 'page' : undefined}
+          onClick={() => setActiveTab('inputs')}
+        >
+          Input
+        </button>
+        <button
+          type="button"
           className={`tab ${activeTab === 'visuals' ? 'active' : ''}`}
           aria-current={activeTab === 'visuals' ? 'page' : undefined}
           onClick={() => setActiveTab('visuals')}

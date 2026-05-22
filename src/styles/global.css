@@ -312,6 +312,98 @@ body {
   margin-bottom: 4px;
 }
 
+/* Input tab — full-page grid */
+.view-inputs .inputs-view-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 20px 24px 32px;
+}
+
+.view-inputs .inputs-view-lead {
+  margin: 0 0 20px;
+}
+
+.view-inputs .inputs-view-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+.view-inputs .inputs-view-intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-style: italic;
+}
+
+.inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.inputs-grid .contributions-card {
+  grid-column: 1 / -1;
+}
+
+.inputs-grid .input-card {
+  margin: 0;
+}
+
+.inputs-grid .input-card-header {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--hair);
+}
+
+.inputs-grid .input-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+.inputs-grid .input-card-subtitle {
+  margin: 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.inputs-grid .input-card-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.inputs-grid .input-card-body fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.inputs-products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.inputs-products-grid .product-row {
+  margin-bottom: 0;
+}
+
+.inputs-grid .product-grid .num-wrap {
+  width: 115px;
+}
+
+.inputs-grid .salary-num-wide .num-wrap {
+  width: 150px;
+}
+
 .in-row {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -1658,5 +1750,13 @@ body {
 
   .mc-meta {
     grid-template-columns: 1fr;
+  }
+
+  .inputs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .view-inputs .inputs-view-inner {
+    padding: 20px 16px 28px;
   }
 }

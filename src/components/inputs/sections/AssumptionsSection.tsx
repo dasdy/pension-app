@@ -4,89 +4,86 @@ import type { WithdrawalStrategy } from '../../../lib/types'
 import { WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
+import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, PctInput } from '../NumInput'
 
-export function AssumptionsSection() {
+export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
   const state = useAppStore()
   const country = getCountry(state.countryId)
 
   return (
-    <details className="sec">
-      <summary>
-        <span className="sec-title">5. Assumptions</span>
-        <span className="sec-caret">›</span>
-      </summary>
-      <div className="sec-body">
-        <fieldset>
-          <legend className="sr-only">5. Assumptions</legend>
+    <InputSection
+      layout={layout}
+      title="5. Assumptions"
+      subtitle="inflation, return during retirement"
+      defaultOpen={layout === 'grid'}
+    >
+      <fieldset>
+        <legend className="sr-only">5. Assumptions</legend>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            flexWrap: 'wrap',
+            marginBottom: 12,
+            fontSize: 12,
+            color: 'var(--muted)',
+          }}
+        >
+          <span>What varies vs fixed in projections?</span>
+          <InfoBtn info={INFO.simulations} />
+        </div>
+        <InputRow label="Inflation" info={<InfoBtn info={INFO.inflation} />}>
+          <PctInput value01={state.inflation} onChange={(v) => state.setField('inflation', v)} />
+        </InputRow>
+        <InputRow
+          label={
+            country.inflationVolatility
+              ? `Model inflation volatility (AR(1)) — σ ${(country.inflationVolatility.sigma * 100).toFixed(1)}%, ρ ${country.inflationVolatility.persistence.toFixed(2)}`
+              : 'Model inflation volatility (AR(1))'
+          }
+          info={<InfoBtn info={INFO.modelInflationVolatility} />}
+        >
+          <input
+            type="checkbox"
+            checked={state.modelInflationVolatility}
+            onChange={(e) => state.setField('modelInflationVolatility', e.target.checked)}
+          />
+        </InputRow>
+        <InputRow label="Return during retirement" info={<InfoBtn info={INFO.retirementReturn} />}>
+          <PctInput
+            value01={state.retirementReturn}
+            onChange={(v) => state.setField('retirementReturn', v)}
+          />
+        </InputRow>
+        <div className="in-row">
+          <span>
+            Withdrawal sequencing
+            <InfoBtn info={INFO.withdrawalStrategy} />
+          </span>
           <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              flexWrap: 'wrap',
-              marginBottom: 12,
-              fontSize: 12,
-              color: 'var(--muted)',
-            }}
+            className="withdrawal-strategy-mode"
+            role="radiogroup"
+            aria-label="Withdrawal sequencing"
           >
-            <span>What varies vs fixed in projections?</span>
-            <InfoBtn info={INFO.simulations} />
+            {(Object.keys(WITHDRAWAL_STRATEGY_LABELS) as WithdrawalStrategy[]).map((key) => (
+              <label key={key} className="withdrawal-strategy-mode-opt">
+                <input
+                  type="radio"
+                  name="withdrawal-strategy"
+                  checked={state.withdrawalStrategy === key}
+                  onChange={() => state.setField('withdrawalStrategy', key)}
+                />
+                <span>{WITHDRAWAL_STRATEGY_LABELS[key]}</span>
+              </label>
+            ))}
           </div>
-          <InputRow label="Inflation" info={<InfoBtn info={INFO.inflation} />}>
-            <PctInput value01={state.inflation} onChange={(v) => state.setField('inflation', v)} />
-          </InputRow>
-          <InputRow
-            label={
-              country.inflationVolatility
-                ? `Model inflation volatility (AR(1)) — σ ${(country.inflationVolatility.sigma * 100).toFixed(1)}%, ρ ${country.inflationVolatility.persistence.toFixed(2)}`
-                : 'Model inflation volatility (AR(1))'
-            }
-            info={<InfoBtn info={INFO.modelInflationVolatility} />}
-          >
-            <input
-              type="checkbox"
-              checked={state.modelInflationVolatility}
-              onChange={(e) => state.setField('modelInflationVolatility', e.target.checked)}
-            />
-          </InputRow>
-          <InputRow
-            label="Return during retirement"
-            info={<InfoBtn info={INFO.retirementReturn} />}
-          >
-            <PctInput
-              value01={state.retirementReturn}
-              onChange={(v) => state.setField('retirementReturn', v)}
-            />
-          </InputRow>
-          <div className="in-row">
-            <span>
-              Withdrawal sequencing
-              <InfoBtn info={INFO.withdrawalStrategy} />
-            </span>
-            <div
-              className="withdrawal-strategy-mode"
-              role="radiogroup"
-              aria-label="Withdrawal sequencing"
-            >
-              {(Object.keys(WITHDRAWAL_STRATEGY_LABELS) as WithdrawalStrategy[]).map((key) => (
-                <label key={key} className="withdrawal-strategy-mode-opt">
-                  <input
-                    type="radio"
-                    name="withdrawal-strategy"
-                    checked={state.withdrawalStrategy === key}
-                    onChange={() => state.setField('withdrawalStrategy', key)}
-                  />
-                  <span>{WITHDRAWAL_STRATEGY_LABELS[key]}</span>
-                </label>
-              ))}
-            </div>
-            <div className="in-hint">
-              Taxable-first usually minimises lifetime tax; lowest-tax-first is counter-intuitive.
-            </div>
+          <div className="in-hint">
+            Taxable-first usually minimises lifetime tax; lowest-tax-first is counter-intuitive.
           </div>
-        </fieldset>
-      </div>
-    </details>
+        </div>
+      </fieldset>
+    </InputSection>
   )
 }

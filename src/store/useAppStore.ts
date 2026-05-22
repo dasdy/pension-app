@@ -64,10 +64,10 @@ export function pickAppState(s: AppStore): AppState {
 }
 
 interface AppStore extends AppState {
-  activeTab: 'dashboard' | 'visuals' | 'assumptions' | 'faq'
+  activeTab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq'
   /** Per-country saved slices so switching country restores prior edits. */
   statesByCountry: Record<string, AppState>
-  setActiveTab: (tab: 'dashboard' | 'visuals' | 'assumptions' | 'faq') => void
+  setActiveTab: (tab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq') => void
   setCountry: (id: string) => void
   setField: <K extends keyof AppState>(key: K, value: AppState[K]) => void
   setProduct: <K extends keyof ProductConfig>(

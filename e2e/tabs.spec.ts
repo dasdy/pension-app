@@ -1,8 +1,15 @@
 import { expect, test } from './coverage-fixture'
 
-test('switches between Dashboard, Visuals, and Assumptions tabs', async ({ page }) => {
+test('switches between Dashboard, Input, Visuals, and Assumptions tabs', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Main views' })
+
+  await nav.getByRole('button', { name: 'Input' }).click()
+  await expect(nav.getByRole('button', { name: 'Input' })).toHaveClass(/active/)
+  const inputsForm = page.getByRole('form', { name: 'Your inputs' })
+  await expect(inputsForm).toBeVisible()
+  await expect(inputsForm.getByRole('heading', { name: '1. About you' })).toBeVisible()
+  await expect(inputsForm.getByRole('heading', { name: '3. Monthly contributions' })).toBeVisible()
 
   await nav.getByRole('button', { name: 'Visuals' }).click()
   await expect(nav.getByRole('button', { name: 'Visuals' })).toHaveClass(/active/)

@@ -1,5 +1,6 @@
 import { calc } from '../../lib/calc'
 import { useAppStore } from '../../store/useAppStore'
+import type { InputsLayout } from './InputSection'
 import { AboutYouSection } from './sections/AboutYouSection'
 import { AssumptionsSection } from './sections/AssumptionsSection'
 import { ContributionsSection } from './sections/ContributionsSection'
@@ -8,7 +9,7 @@ import { StatePensionSection } from './sections/StatePensionSection'
 
 const INVEST_SLIDER_STEP_PCT = 0.5
 
-export function InputsPanel() {
+export function InputsPanel({ layout = 'sidebar' }: { layout?: InputsLayout }) {
   const state = useAppStore()
   const net = calc.netSalary(state, state.salary)
   const total = calc.totalMonthlyContrib(state)
@@ -23,10 +24,13 @@ export function InputsPanel() {
   const deficit = Math.max(0, state.necessaryExpenses + total - net)
   const maxExp = Math.max(0, net)
 
+  const formClass = layout === 'grid' ? 'inputs-grid' : 'inputs-panel'
+
   return (
-    <form className="inputs-panel" aria-label="Your inputs" onSubmit={(e) => e.preventDefault()}>
-      <AboutYouSection />
+    <form className={formClass} aria-label="Your inputs" onSubmit={(e) => e.preventDefault()}>
+      <AboutYouSection layout={layout} />
       <InvestmentRateSection
+        layout={layout}
         net={net}
         total={total}
         rate={rate}
@@ -36,9 +40,9 @@ export function InputsPanel() {
         maxExp={maxExp}
         investPctSlider={investPctSlider}
       />
-      <ContributionsSection />
-      <StatePensionSection />
-      <AssumptionsSection />
+      <ContributionsSection layout={layout} />
+      <StatePensionSection layout={layout} />
+      <AssumptionsSection layout={layout} />
     </form>
   )
 }
