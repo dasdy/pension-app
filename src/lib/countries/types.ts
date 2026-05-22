@@ -14,6 +14,18 @@ export interface CurrencyDef {
   locale: string
 }
 
+/**
+ * High-level wrapper category used by the withdrawal-sequencing engine.
+ * - `taxable`: ordinary brokerage / interest-bearing accounts.
+ * - `taxDeferred`: contributions deducted up front, tax owed on withdrawal (401k, SIPP, Riester).
+ * - `taxFree`: contributions taxed at source (or subsidised), withdrawals tax-free at term
+ *    (Roth IRA, ISA, CZ DIP/DPS at age 60+).
+ *
+ * The "taxable → tax-deferred → tax-free" strategy drains buckets in that order so
+ * tax shelters keep compounding as long as possible — the standard advisor heuristic.
+ */
+export type TaxCategory = 'taxable' | 'taxDeferred' | 'taxFree'
+
 export interface ProductDef {
   /** Stable key used in `state.products[key]`. Unique within a country. */
   key: string
@@ -23,6 +35,17 @@ export interface ProductDef {
   shortName: string
   /** Theme colour for charts */
   accent: string
+  /**
+   * Wrapper category for withdrawal-sequencing strategies. See `TaxCategory`.
+   */
+  taxCategory: TaxCategory
+  /**
+   * Optional override for the "tax-efficient" strategy ordering. Lower values
+   * are drawn down first. When absent the strategy falls back to ascending
+   * `defaultTaxRate`. Use this to break ties or to force e.g. a long-locked
+   * wrapper to be drawn last regardless of its 0% withdrawal rate.
+   */
+  withdrawalPriority?: number
   /** Default monthly contribution shown on first load */
   defaultMonthly: number
   /** Default expected annual return (decimal). Interpreted as gross — fees are subtracted on top. */

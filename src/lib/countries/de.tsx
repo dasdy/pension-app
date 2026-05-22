@@ -194,6 +194,7 @@ export const de: CountryProfile = {
       name: 'Betriebliche Altersvorsorge (bAV)',
       shortName: 'bAV',
       accent: '#c8553d',
+      taxCategory: 'taxDeferred',
       defaultMonthly: 200,
       defaultReturnRate: 0.045,
       defaultFees: 0.01, // bAV insurance products carry high admin loads
@@ -221,6 +222,7 @@ export const de: CountryProfile = {
       name: 'Riester-Rente',
       shortName: 'Riester',
       accent: '#6b8e4e',
+      taxCategory: 'taxDeferred',
       defaultMonthly: 100,
       defaultReturnRate: 0.035,
       defaultFees: 0.015, // Riester contracts notoriously fee-heavy
@@ -252,6 +254,7 @@ export const de: CountryProfile = {
       name: 'Basisrente (Rürup)',
       shortName: 'Rürup',
       accent: '#4a6b8a',
+      taxCategory: 'taxDeferred',
       defaultMonthly: 200,
       defaultReturnRate: 0.05,
       defaultFees: 0.012, // Rürup insurance wrapper fees
@@ -305,6 +308,7 @@ export const de: CountryProfile = {
       name: 'Bundesanleihen (gov. bonds)',
       shortName: 'Bonds',
       accent: '#8a6a9c',
+      taxCategory: 'taxable',
       defaultMonthly: 80,
       defaultReturnRate: 0.03,
       defaultFees: 0,

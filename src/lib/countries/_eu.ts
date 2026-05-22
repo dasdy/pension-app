@@ -38,6 +38,7 @@ export function brokerageProduct(
     name: 'Brokerage (stocks / ETFs)',
     shortName: 'Brokerage',
     accent: '#4a6b8a',
+    taxCategory: 'taxable',
     defaultMonthly: 200,
     defaultReturnRate: 0.07,
     defaultFees: 0.002, // passive global-equity ETF (e.g. IWDA ≈ 0.20% TER)
@@ -69,6 +70,7 @@ export function bankDepositsProduct(
     name: 'Bank deposits',
     shortName: 'Deposits',
     accent: '#6b7280',
+    taxCategory: 'taxable',
     defaultMonthly: 100,
     defaultReturnRate: 0.02,
     defaultFees: 0, // savings accounts charge no TER

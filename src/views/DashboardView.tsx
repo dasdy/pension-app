@@ -279,6 +279,22 @@ export function DashboardView() {
           </table>
         </ChartCard>
 
+        {picked.depletionAge !== null && (
+          <div
+            className="note-callout"
+            role="alert"
+            style={{
+              borderColor: 'var(--warn-2, #c08642)',
+              background: 'var(--warn-1, rgba(192, 134, 66, 0.08))',
+            }}
+          >
+            <strong>Heads up — portfolio depletes at age {picked.depletionAge}.</strong> The current
+            withdrawal sequencing leaves you living on the state pension alone from that age. Try a
+            more conservative draw, a different sequencing strategy in Inputs §5, or higher
+            contributions.
+          </div>
+        )}
+
         <div className="note-callout">
           These are projections — markets vary year to year. Not financial advice.
         </div>

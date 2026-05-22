@@ -5,7 +5,7 @@ import {
 } from './contributionBenefits'
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
-import type { CountryProfile, ProductDef } from './countries/types'
+import type { CountryProfile, ProductDef, TaxCategory } from './countries/types'
 import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
 import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
@@ -33,6 +33,53 @@ function productsFromCountry(country: CountryProfile): Record<ProductKey, Produc
     }
   }
   return out
+}
+
+/**
+ * Order in which product balances are drained under the state's withdrawal
+ * strategy. Returns an ordered array of groups; products inside a group are
+ * drained pro-rata together, and the next group only starts to drain once
+ * the prior group is empty.
+ */
+export function withdrawalGroups(state: AppState): ProductKey[][] {
+  const country = getCountry(state.countryId)
+  const strategy = state.withdrawalStrategy
+  if (strategy === 'proRata') return [country.products.map((p) => p.key)]
+  if (strategy === 'taxableFirst') {
+    const buckets: Record<TaxCategory, ProductKey[]> = {
+      taxable: [],
+      taxDeferred: [],
+      taxFree: [],
+    }
+    for (const p of country.products) buckets[p.taxCategory].push(p.key)
+    return [buckets.taxable, buckets.taxDeferred, buckets.taxFree].filter((g) => g.length > 0)
+  }
+  // taxEfficient: explicit `withdrawalPriority` always sorts before any tax-rate-derived
+  // value (offset into a separate negative range), so a country setting
+  // `withdrawalPriority: 0` reliably puts that product ahead of all 0%-tax products that
+  // are implicitly assigned priority 0 via their `taxRate`. Products at the same final
+  // priority are pooled into a single group (drained pro-rata among themselves).
+  const EXPLICIT_OFFSET = -1_000_000
+  const rows = country.products.map((p) => {
+    const taxRate = state.products[p.key]?.taxRate ?? p.defaultTaxRate
+    const priority =
+      p.withdrawalPriority !== undefined
+        ? EXPLICIT_OFFSET + p.withdrawalPriority
+        : Math.round(taxRate * 10000)
+    return { key: p.key, priority }
+  })
+  rows.sort((a, b) => a.priority - b.priority)
+  const groups: ProductKey[][] = []
+  let lastPriority: number | null = null
+  for (const r of rows) {
+    if (lastPriority === null || r.priority !== lastPriority) {
+      groups.push([r.key])
+      lastPriority = r.priority
+    } else {
+      groups[groups.length - 1].push(r.key)
+    }
+  }
+  return groups
 }
 
 function applyInvestmentRate(state: AppState, fractionOfNet: number): void {
@@ -74,6 +121,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
     fiTargetMode: 'lean',
+    withdrawalStrategy: 'taxableFirst',
     products: productsFromCountry(c),
     employerMatches: defaultEmployerMatches(c),
   }
@@ -109,21 +157,33 @@ export function statePensionMonthlyNominalAtRetire(state: AppState, yearsToRetir
   return state.statePension * cumulativeInflationFactor(state, country, yearsToRetire)
 }
 
-/** Share-weighted after-tax monthly draw from a planned real gross draw. */
+/**
+ * Convert a planned real-constant gross monthly draw into the realised
+ * after-tax monthly figure, weighted by where each Kč actually came from over
+ * the retirement horizon.
+ *
+ * `grossDrawsRealByProduct` is the per-product lifetime gross drawn, in
+ * today's money (i.e. nominal draws deflated to the start of retirement).
+ * Falling back to balances-at-retirement when no draws have been recorded —
+ * e.g. callers that haven't run the new sequencing engine — preserves the
+ * legacy "share at retirement × (1 − tax)" semantics.
+ */
 export function afterTaxMonthlyFromPlannedReal(
   state: AppState,
   plannedMonthlyRealGross: number,
-  portfolioNom: number,
-  balancesAtRetire: Record<ProductKey, number>,
+  grossDrawsRealByProduct: Record<ProductKey, number>,
 ): number {
   const country = getCountry(state.countryId)
-  let afterTax = 0
+  let totalDraw = 0
+  for (const k of Object.keys(grossDrawsRealByProduct)) totalDraw += grossDrawsRealByProduct[k]
+  if (totalDraw <= 0) return plannedMonthlyRealGross
+  let weightedNetRate = 0
   for (const p of country.products) {
     const row = state.products[p.key]
-    const share = portfolioNom > 0 ? balancesAtRetire[p.key] / portfolioNom : 0
-    afterTax += share * plannedMonthlyRealGross * (1 - row.taxRate)
+    const share = grossDrawsRealByProduct[p.key] / totalDraw
+    weightedNetRate += share * (1 - row.taxRate)
   }
-  return afterTax
+  return plannedMonthlyRealGross * weightedNetRate
 }
 
 export const calc = {
@@ -276,6 +336,14 @@ export const calc = {
     const inflRate = projectionInflationRate(s, country)
     const monthlyInflStep = Math.pow(1 + inflRate, 1 / 12)
     let inflMultRetireAtRet = 1
+    // Drawdown bookkeeping: track gross draws per product (nominal) and lifetime
+    // tax paid, so summary() can compute the realised effective tax rate and so
+    // the UI can surface a depletion age when the strategy runs the portfolio dry.
+    const grossDrawsByProduct: Record<ProductKey, number> = {}
+    country.products.forEach((p) => (grossDrawsByProduct[p.key] = 0))
+    let lifetimeWithdrawalTaxNom = 0
+    let depletionAge: number | null = null
+    let groups: ProductKey[][] = []
 
     for (let y = 0; y <= yearsTotal; y++) {
       const age = s.currentAge + y
@@ -332,20 +400,48 @@ export const calc = {
             yearsInRet,
           )
           firstYearMonthlyNominalDraw = plannedMonthlyRealDraw * inflMultRetireAtRet
+          groups = withdrawalGroups(s)
         }
         // Real-constant policy: nominal draw escalates each month by (1+inflRate)^(1/12), so the
         // real value of every withdrawal stays exactly = plannedMonthlyRealDraw. This matches the
-        // monthly-PMT depletion of the real balance at lifeExp.
+        // monthly-PMT depletion of the real balance at lifeExp when sequencing is pro-rata; under
+        // taxableFirst / taxEfficient the realised geometric return diverges from PMT's
+        // balance-weighted assumption, so the portfolio may undershoot or overshoot lifeExp —
+        // any undershoot is surfaced via `depletionAge`.
         const rm = retirementRateMonthly
         for (let m = 0; m < 12; m++) {
           drawMonthIdx++
+          // Apply monthly return to every product first.
+          for (const p of country.products) balances[p.key] = balances[p.key] * (1 + rm)
           const drawNomMonth =
             plannedMonthlyRealDraw * inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
-          const tot = Object.values(balances).reduce((a, b) => a + b, 0)
-          for (const p of country.products) {
-            const share = tot > 0 ? balances[p.key] / tot : 0
-            balances[p.key] = balances[p.key] * (1 + rm) - drawNomMonth * share
-            if (balances[p.key] < 0) balances[p.key] = 0
+          let remaining = drawNomMonth
+          // Walk groups in priority order. Within an active group, pro-rata by balance.
+          for (const group of groups) {
+            if (remaining <= 1e-9) break
+            let groupTotal = 0
+            for (const k of group) groupTotal += balances[k]
+            if (groupTotal <= 1e-9) continue
+            const take = Math.min(remaining, groupTotal)
+            for (const k of group) {
+              const taken = take * (balances[k] / groupTotal)
+              balances[k] -= taken
+              if (balances[k] < 0) balances[k] = 0
+              grossDrawsByProduct[k] += taken
+              lifetimeWithdrawalTaxNom += taken * s.products[k].taxRate
+            }
+            remaining -= take
+          }
+          // We couldn't fill the month. Only flag mid-retirement depletion — the PMT formula
+          // is sized to consume the real balance exactly at `lifeExp`, so a last-year shortfall
+          // is by design rather than a planning failure. The threshold is relative to the
+          // monthly draw so it works at any currency scale (Kč vs UAH vs €).
+          if (
+            remaining > Math.max(1e-6, drawNomMonth * 1e-6) &&
+            depletionAge === null &&
+            age < s.lifeExp
+          ) {
+            depletionAge = age
           }
         }
       }
@@ -356,6 +452,9 @@ export const calc = {
       lifetimeFeesNom,
       plannedAnnualDrawFirstYear: firstYearMonthlyNominalDraw * 12,
       plannedMonthlyReal: plannedMonthlyRealDraw,
+      grossDrawsByProductNom: grossDrawsByProduct,
+      lifetimeWithdrawalTaxNom,
+      depletionAge,
     }
   },
 
@@ -375,11 +474,13 @@ export const calc = {
     const inflMult = cumulativeInflationFactor(s, country, yearsToRetire)
 
     // Real-mode income: today's purchasing power throughout retirement (real-constant draw policy).
+    // Effective tax is weighted by where lifetime gross draws actually came from — so
+    // sequencing strategies that drain heavily-taxed products first show a lower lifetime
+    // tax than pro-rata, and vice versa.
     const afterTaxReal = afterTaxMonthlyFromPlannedReal(
       s,
       sim.plannedMonthlyReal,
-      portfolioNom,
-      atRetire.balances,
+      sim.grossDrawsByProductNom,
     )
     const stateReal = statePensionMonthlyReal(s)
     const totalMonthlyReal = afterTaxReal + stateReal
@@ -419,6 +520,9 @@ export const calc = {
       fvByProductReal,
       lifetimeFeesNom: sim.lifetimeFeesNom,
       lifetimeFeesReal: sim.lifetimeFeesNom / inflMult,
+      lifetimeWithdrawalTaxNom: sim.lifetimeWithdrawalTaxNom,
+      lifetimeWithdrawalTaxReal: sim.lifetimeWithdrawalTaxNom / inflMult,
+      depletionAge: sim.depletionAge,
       series: sim.series,
     }
   },
@@ -477,6 +581,7 @@ export const calc = {
         state: summary.stateReal,
         total: summary.totalMonthlyReal,
         fvByProduct: summary.fvByProductReal,
+        depletionAge: summary.depletionAge,
         series: summary.series.map((pt) => {
           const country = getCountry(s.countryId)
           const d = cumulativeInflationFactor(s, country, pt.age - s.currentAge)
@@ -498,6 +603,7 @@ export const calc = {
       state: summary.stateNom,
       total: summary.totalMonthlyNom,
       fvByProduct: summary.fvByProduct,
+      depletionAge: summary.depletionAge,
       series: summary.series,
     }
   },

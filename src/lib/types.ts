@@ -41,6 +41,16 @@ export type TornadoMode = 'portfolio' | 'pension'
 
 export type FiTargetMode = 'lifestyle' | 'lean'
 
+/**
+ * Order in which products are drained during retirement.
+ * - `proRata`: classic engine behaviour — every product gives up the same share each month.
+ * - `taxableFirst`: drain `taxable` wrappers, then `taxDeferred`, then `taxFree` last
+ *    (the standard advisor heuristic — keep tax shelters compounding the longest).
+ * - `taxEfficient`: drain the lowest-withdrawal-tax products first (lets the high-tax
+ *    products keep growing, minimising tax paid on each given gross draw).
+ */
+export type WithdrawalStrategy = 'proRata' | 'taxableFirst' | 'taxEfficient'
+
 export interface EmployerMatchConfig {
   enabled: boolean
   /** Share applied to the basis declared by the country profile's `EmployerMatchDef.basis` (gross salary by default, or employee contribution). E.g. 0.03 = 3%. */
@@ -77,6 +87,8 @@ export interface AppState {
   mcCrisis: McCrisis
   tornadoMode: TornadoMode
   fiTargetMode: FiTargetMode
+  /** Drawdown sequencing — see `WithdrawalStrategy`. */
+  withdrawalStrategy: WithdrawalStrategy
   products: Record<ProductKey, ProductConfig>
   /**
    * Per-product employer match settings (countries with `contributionBenefits`
@@ -117,6 +129,18 @@ export interface Summary {
   lifetimeFeesNom: number
   /** Same, in today's money (deflated by inflation to retirement). */
   lifetimeFeesReal: number
+  /** Cumulative withdrawal tax paid across retirement, nominal. */
+  lifetimeWithdrawalTaxNom: number
+  /** Same, deflated to today's money. */
+  lifetimeWithdrawalTaxReal: number
+  /**
+   * First age at which the portfolio is exhausted mid-retirement, or `null`
+   * when the plan survives to `lifeExp`. Driven by the chosen withdrawal
+   * strategy: tax-sequenced strategies can deplete earlier or later than a
+   * pro-rata draw because the realised return-on-remaining-balances diverges
+   * from the PMT-assumed balance-weighted retirement return.
+   */
+  depletionAge: number | null
   series: SeriesPoint[]
 }
 
@@ -126,5 +150,7 @@ export interface PickedSummary {
   state: number
   total: number
   fvByProduct: Record<ProductKey, number>
+  /** First age at which the portfolio is exhausted mid-retirement, or `null`. Real-mode-invariant. */
+  depletionAge: number | null
   series: SeriesPoint[]
 }

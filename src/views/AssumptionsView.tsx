@@ -170,6 +170,14 @@ export function AssumptionsView() {
               and remaining balances earn the retirement return each period. That assumes smooth
               draws and steady returns, not lumpy spending or cash buffers earning zero.
             </li>
+            <li>
+              <strong>Withdrawal sequencing.</strong> Which product the monthly draw comes from is
+              an <em>advanced</em> assumption — choose the strategy in Inputs{' '}
+              <strong>§5 Assumptions</strong> (pro-rata, taxable-first, or lowest-tax-first). The
+              choice changes the lifetime tax bill and can affect whether the portfolio lasts to
+              life expectancy. See the (i) popover there for how PMT sizing interacts with
+              sequencing and why lowest-tax-first usually maximises lifetime tax.
+            </li>
           </ul>
         </section>
 
@@ -178,10 +186,12 @@ export function AssumptionsView() {
           <ul className="assumptions-list">
             <li>
               Withdrawals are <strong>not</strong> run through a full income-tax calculation. Each
-              product has a <strong>withdrawal tax</strong> percentage applied to its share of the
-              gross monthly draw. That approximates rules like equity time tests, deposit
-              withholding, or 25%-tax-free lump-sum pension rules, but not progressive brackets or
-              interaction with other income.
+              product has a <strong>withdrawal tax</strong> percentage that is applied to whatever
+              that product contributes to the monthly draw under the chosen{' '}
+              <strong>sequencing strategy</strong> (set in Inputs §5). That approximates rules like
+              equity time tests, deposit withholding, or 25%-tax-free lump-sum pension rules, but
+              not progressive brackets or interaction with other income. The realised effective tax
+              rate is shown in the dashboard summary as the lifetime-weighted average.
             </li>
             <li>
               Working-life net salary uses a simplified {country.name} payroll schedule (

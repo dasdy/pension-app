@@ -147,6 +147,7 @@ export const uk: CountryProfile = {
       name: 'Stocks & shares ISA',
       shortName: 'ISA',
       accent: '#4a6b8a',
+      taxCategory: 'taxFree',
       defaultMonthly: 300,
       defaultReturnRate: 0.06,
       defaultFees: 0.003, // wrapper-level platform fee + low-cost index fund
@@ -170,6 +171,7 @@ export const uk: CountryProfile = {
       name: 'SIPP (personal pension)',
       shortName: 'SIPP',
       accent: '#c8553d',
+      taxCategory: 'taxDeferred',
       defaultMonthly: 250,
       defaultReturnRate: 0.06,
       defaultFees: 0.005, // SIPP platform + typical fund TER
@@ -197,6 +199,7 @@ export const uk: CountryProfile = {
       name: 'Lifetime ISA',
       shortName: 'LISA',
       accent: '#6b8e4e',
+      taxCategory: 'taxFree',
       defaultMonthly: 200,
       defaultReturnRate: 0.05,
       defaultFees: 0.003,
@@ -216,6 +219,7 @@ export const uk: CountryProfile = {
       name: 'Workplace pension',
       shortName: 'Workplace',
       accent: '#d9a441',
+      taxCategory: 'taxDeferred',
       defaultMonthly: 150,
       defaultReturnRate: 0.05,
       defaultFees: 0.005, // default workplace default funds (Nest etc.)
@@ -243,6 +247,7 @@ export const uk: CountryProfile = {
       name: 'Cash savings',
       shortName: 'Savings',
       accent: '#8a6a9c',
+      taxCategory: 'taxable',
       defaultMonthly: 100,
       defaultReturnRate: 0.03,
       defaultFees: 0,
@@ -264,6 +269,7 @@ export const uk: CountryProfile = {
       name: 'Premium Bonds',
       shortName: 'Premium',
       accent: '#6b7280',
+      taxCategory: 'taxFree',
       defaultMonthly: 50,
       defaultReturnRate: 0.04,
       defaultFees: 0,

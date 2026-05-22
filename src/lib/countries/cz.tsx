@@ -149,6 +149,7 @@ export const cz: CountryProfile = {
       name: 'Stocks (brokerage)',
       shortName: 'Stocks',
       accent: '#4a6b8a',
+      taxCategory: 'taxable',
       defaultMonthly: 1800,
       defaultReturnRate: 0.07,
       defaultFees: 0.002, // passive global-equity ETF
@@ -178,6 +179,7 @@ export const cz: CountryProfile = {
       name: 'DIP',
       shortName: 'DIP',
       accent: '#c8553d',
+      taxCategory: 'taxFree',
       defaultMonthly: 900,
       defaultReturnRate: 0.06,
       defaultFees: 0.008, // regulated DIP funds — typical TER
@@ -205,6 +207,7 @@ export const cz: CountryProfile = {
       name: 'DPS (supplem. pension)',
       shortName: 'DPS',
       accent: '#6b8e4e',
+      taxCategory: 'taxFree',
       defaultMonthly: 700,
       defaultReturnRate: 0.04,
       defaultFees: 0.008, // statutory cap on DPS fund fees
@@ -236,6 +239,7 @@ export const cz: CountryProfile = {
       name: 'Stavební spoření',
       shortName: 'Stav. spoř',
       accent: '#d9a441',
+      taxCategory: 'taxFree',
       defaultMonthly: 400,
       defaultReturnRate: 0.025,
       defaultFees: 0, // bank-administered, no fund TER
@@ -263,6 +267,7 @@ export const cz: CountryProfile = {
       name: 'Životní pojištění',
       shortName: 'Život. poj',
       accent: '#8a6a9c',
+      taxCategory: 'taxFree',
       defaultMonthly: 200,
       defaultReturnRate: 0.03,
       defaultFees: 0.02, // investment life-insurance wrappers are notoriously expensive
@@ -288,6 +293,7 @@ export const cz: CountryProfile = {
       name: 'Bank deposits',
       shortName: 'Deposits',
       accent: '#6b7280',
+      taxCategory: 'taxable',
       defaultMonthly: 500,
       defaultReturnRate: 0.02,
       defaultFees: 0,

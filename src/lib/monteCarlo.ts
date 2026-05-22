@@ -1,4 +1,4 @@
-import { calc } from './calc'
+import { calc, withdrawalGroups } from './calc'
 import { getCountry } from './countries'
 import {
   applyCholesky,
@@ -131,6 +131,8 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     0,
   )
 
+  const drawdownGroups = withdrawalGroups(state)
+
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type] || CRISIS_PRESETS.severe
   // Crisis can land in early drawdown — the canonical sequence-of-returns kill zone.
@@ -159,6 +161,11 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       Math.round(state.retirementReturn * 10000) * 41 +
       Math.round(portfolioMix.equity * 10000) * 53 +
       Math.round(portfolioMix.bonds * 10000) * 59 +
+      (state.withdrawalStrategy === 'taxEfficient'
+        ? 71
+        : state.withdrawalStrategy === 'taxableFirst'
+          ? 113
+          : 0) +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
     0
   const rand = () => {
@@ -246,20 +253,33 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
           )
         }
       } else {
-        // Drawdown. Apply per-product return first, then pro-rata withdraw across products.
-        // Annual-step (vs. monthly in calc.simulate) — intentional speed trade-off for MC.
+        // Drawdown. Apply per-product return first, then withdraw following the user-chosen
+        // sequencing strategy (proRata / taxableFirst / taxEfficient). Annual-step vs. the
+        // monthly inner loop in calc.simulate — intentional speed trade-off for MC.
         for (const k of productKeys) {
           balances[k] = balances[k] * (1 + r_p[k])
           if (balances[k] < 0) balances[k] = 0
         }
         const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
-        const tot = sumValues(balances)
-        if (tot <= annualDrawNom) {
-          for (const k of productKeys) balances[k] = 0
+        let remaining = annualDrawNom
+        for (const group of drawdownGroups) {
+          if (remaining <= 1e-9) break
+          let groupTotal = 0
+          for (const k of group) groupTotal += balances[k]
+          if (groupTotal <= 1e-9) continue
+          const take = Math.min(remaining, groupTotal)
+          const ratio = take / groupTotal
+          for (const k of group) {
+            balances[k] -= balances[k] * ratio
+            if (balances[k] < 0) balances[k] = 0
+          }
+          remaining -= take
+        }
+        // Only flag mid-retirement depletion. MC is annual-step, so a shortfall in the
+        // lifeExp year just means PMT consumed the balance as designed. Threshold is
+        // relative to the annual draw so it works at any currency scale.
+        if (remaining > Math.max(1e-6, annualDrawNom * 1e-6) && ageNow < state.lifeExp) {
           depletionAge ??= ageNow
-        } else {
-          const keep = 1 - annualDrawNom / tot
-          for (const k of productKeys) balances[k] *= keep
         }
       }
       row.push(sumValues(balances))

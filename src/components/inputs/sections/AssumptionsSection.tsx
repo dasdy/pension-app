@@ -1,5 +1,7 @@
 import { getCountry } from '../../../lib/countries'
 import { INFO } from '../../../lib/info'
+import type { WithdrawalStrategy } from '../../../lib/types'
+import { WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputRow, PctInput } from '../NumInput'
@@ -57,6 +59,32 @@ export function AssumptionsSection() {
               onChange={(v) => state.setField('retirementReturn', v)}
             />
           </InputRow>
+          <div className="in-row">
+            <span>
+              Withdrawal sequencing
+              <InfoBtn info={INFO.withdrawalStrategy} />
+            </span>
+            <div
+              className="withdrawal-strategy-mode"
+              role="radiogroup"
+              aria-label="Withdrawal sequencing"
+            >
+              {(Object.keys(WITHDRAWAL_STRATEGY_LABELS) as WithdrawalStrategy[]).map((key) => (
+                <label key={key} className="withdrawal-strategy-mode-opt">
+                  <input
+                    type="radio"
+                    name="withdrawal-strategy"
+                    checked={state.withdrawalStrategy === key}
+                    onChange={() => state.setField('withdrawalStrategy', key)}
+                  />
+                  <span>{WITHDRAWAL_STRATEGY_LABELS[key]}</span>
+                </label>
+              ))}
+            </div>
+            <div className="in-hint">
+              Taxable-first usually minimises lifetime tax; lowest-tax-first is counter-intuitive.
+            </div>
+          </div>
         </fieldset>
       </div>
     </details>

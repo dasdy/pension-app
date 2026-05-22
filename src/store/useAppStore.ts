@@ -31,6 +31,7 @@ const COUNTRY_SLICE_KEYS = [
   'mcCrisis',
   'tornadoMode',
   'fiTargetMode',
+  'withdrawalStrategy',
   'products',
   'employerMatches',
 ] as const satisfies readonly (keyof AppState)[]
@@ -56,6 +57,7 @@ export function pickAppState(s: AppStore): AppState {
     mcCrisis: { ...s.mcCrisis },
     tornadoMode: s.tornadoMode,
     fiTargetMode: s.fiTargetMode,
+    withdrawalStrategy: s.withdrawalStrategy,
     products: structuredClone(s.products),
     employerMatches: structuredClone(s.employerMatches),
   }

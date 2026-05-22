@@ -97,4 +97,11 @@ export const INFO = {
     title: 'Return during retirement',
     body: `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
   },
+  withdrawalStrategy: {
+    title: 'Withdrawal sequencing',
+    body:
+      '<p>Which product the monthly draw comes from. Three strategies: <strong>pro-rata</strong> (every product gives the same share), <strong>taxable → tax-deferred → tax-free</strong> (standard advisor heuristic), and <strong>lowest-tax bucket first</strong>.</p>' +
+      '<p>The PMT formula sizes the monthly draw from the balance-weighted retirement return. Sequencing can leave that assumption slightly stale — if the remaining portfolio ends up more equity-heavy than at retirement, the realised return is higher and the plan over-shoots life expectancy; the opposite leaves a depletion-age warning on the dashboard.</p>' +
+      '<p><strong>Lowest-tax-first is counter-intuitive:</strong> draining 0%-tax products first lets the high-tax product compound across all retirement years, so more cumulative money flows through the taxed bucket — usually a <em>higher</em> lifetime tax bill than pro-rata. Choose <strong>taxable → tax-deferred → tax-free</strong> if minimising lifetime tax is your goal.</p>',
+  },
 } satisfies Record<string, InfoContent>
