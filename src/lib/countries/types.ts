@@ -104,7 +104,7 @@ export interface ContractorMode {
   /** Stable key, unique within a country (e.g. 'fop3', 'pausal-band-1'). */
   key: string
   /** Dropdown label shown when IC is on (e.g. 'ФОП Group 3 (5%)'). */
-  label: string
+  label: ReactNode
   /** Pure: monthly revenue → monthly take-home under this regime. */
   netSalary: (gross: number) => number
   /**
@@ -196,6 +196,18 @@ export interface ContributionBenefitsProfile {
   employerMatches?: EmployerMatchDef[]
   stateSubsidies?: StateSubsidyDef[]
   marginalTaxRate: (grossMonthly: number, state: AppState) => number // state for OSVČ / future use
+  /**
+   * After per-pool allocation, total deductible contributions across all pools are
+   * scaled down pro-rata if they exceed this (e.g. ES €10 000 combined IRPF reduction).
+   */
+  maxTotalDeductibleAnnual?: number | ((ctx: TaxDeductionPoolCapCtx) => number)
+  /** When `maxTotalDeductibleAnnual` is numeric, multiply by inflation scale if true. */
+  maxTotalDeductibleInflationLinked?: boolean
+  /**
+   * Further cap: total deductible ≤ this fraction of annual net employment/economic
+   * income (uses active payroll or contractor net at the simulated salary).
+   */
+  maxDeductibleFractionOfNetIncome?: number
 }
 
 export interface CountryProfile {
@@ -249,7 +261,7 @@ export interface CountryProfile {
    */
   contractor?: {
     /** Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'. */
-    checkboxLabel: string
+    checkboxLabel: ReactNode
     /** Available IC sub-modes. First entry is the default when IC is flipped on. */
     modes: ContractorMode[]
   }

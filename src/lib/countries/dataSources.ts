@@ -791,12 +791,18 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       title: 'Income & state pension',
       sources: [
         {
+          label: 'INE — EPA wage deciles (mean gross wage 2024)',
+          url: 'https://www.ine.es/dyngs/Prensa/en/dsEPA2024.htm',
+          note: 'Mean gross monthly wage €2 385.6 (2024); median €2 001.4 — basis for the salary default.',
+        },
+        {
           label: 'INE — Wage structure survey',
           url: 'https://www.ine.es/dyngs/INEbase/en/operacion.htm?c=Estadistica_C&cid=1254736177025&menu=ultiDatos&idp=1254735976596',
         },
         {
           label: 'Seguridad Social — Pension statistics',
-          url: 'https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios',
+          url: 'https://www.inclusion.gob.es/w/la-seguridad-social-abona-10-3-millones-de-pensiones-a-9-3-millones-de-pensionistas-en-febrero-1',
+          note: 'Distinguish pensión media del sistema (~€1 307) vs pensión media de jubilación (~€1 501, 2025) — the app default tracks jubilación.',
         },
       ],
     },
@@ -804,8 +810,34 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
       title: 'Tax & payroll',
       sources: [
         {
-          label: 'Agencia Tributaria — IRPF brackets',
+          label: 'Agencia Tributaria — IRPF (general base)',
           url: 'https://sede.agenciatributaria.gob.es/',
+          note: 'State IRPF schedule; comunidad autónoma surcharges add several points in many regions.',
+        },
+        {
+          label: 'Agencia Tributaria — Base del ahorro (2025 scale)',
+          url: 'https://www3.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2024.html',
+          note: 'Savings-income brackets 19/21/23/27/30% (top rate 30% from 1 Jan 2025, Ley 7/2024).',
+        },
+        {
+          label: 'Agencia Tributaria — Pension contribution deduction limits',
+          url: 'https://www3.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/8-cumplimentacion-irpf/8_2-base-liquidable-general-base-ahorro/8_2_2-reducciones-aportaciones-prevision-social/8_2_2_6-aportaciones-anuales-maximas-limite-reduccion.html',
+          note: '€1 500 individual + up to €8 500 employer-plan increment; €10 000 combined; 30% of net income cap.',
+        },
+        {
+          label: 'Seguridad Social — Cotización autónomos (RETA)',
+          url: 'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/Autonomos/35039/35331',
+          note: 'Official RETA cuota tramos — the app uses a stylised ladder.',
+        },
+      ],
+    },
+    {
+      title: 'Pension products',
+      sources: [
+        {
+          label: 'DGSFP — Directorate General for Insurance and Pension Funds',
+          url: 'https://www.dgsfp.mineco.gob.es/es/Paginas/default.aspx',
+          note: 'Regulation and supervision of pension plans, PIAS and insurance-wrapped savings.',
         },
       ],
     },

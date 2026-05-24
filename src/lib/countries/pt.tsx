@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
   bankDepositsProduct,
@@ -121,8 +122,8 @@ export const pt: CountryProfile = {
   netSalary: netSalaryPt,
   payrollBreakdownNote: (
     <>
-      social security 11% · <GlossaryLink term="irs" /> 13%–48% (9 brackets, 2025) · stylised
-      €100/mo credit
+      <GlossaryLink term="segurancaSocial">Segurança Social</GlossaryLink> 11% ·{' '}
+      <GlossaryLink term="irs" /> 13%–48% (9 brackets, 2025) · stylised €100/mo credit
     </>
   ),
   contractor: {
@@ -130,7 +131,12 @@ export const pt: CountryProfile = {
     modes: [
       {
         key: 'simplificado',
-        label: 'Recibos verdes — regime simplificado (cat. B)',
+        label: (
+          <>
+            <GlossaryLink term="recibosVerdes">Recibos verdes</GlossaryLink> — regime simplificado
+            (cat. B)
+          </>
+        ),
         netSalary: netSalaryPtSimplificado,
         breakdownNote: (
           <>
@@ -204,7 +210,7 @@ export const pt: CountryProfile = {
       note: 'Deductible up to €400/yr (€300 if 35–50, €200 if 50+)',
       info: {
         title: 'PPR — Plano Poupança Reforma',
-        body: 'Long-term retirement plan, the headline tax-advantaged product in Portugal. Contributions get an <strong>IRS credit of 20%</strong>, capped at <strong>€400/yr (under 35), €350/yr (35–50), or €300/yr (50+)</strong>. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.',
+        body: `Long-term retirement plan (${gl('ppr')}), the headline tax-advantaged product in Portugal. Contributions get an <strong>${gl('irs')} credit of 20%</strong>, capped at <strong>€400/yr (under 35), €350/yr (35–50), or €300/yr (50+)</strong>. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.`,
         link: 'https://www.cmvm.pt/',
         linkText: 'CMVM',
       },
@@ -218,7 +224,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'PPR — IRS credit',
-        body: '<strong>20% IRS credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with PPR-Seguros</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap.',
+        body: `<strong>20% ${gl('irs')} credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with PPR-Seguros</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap.`,
       },
     },
     {
@@ -236,7 +242,7 @@ export const pt: CountryProfile = {
       note: 'Insurance-wrapped PPR with capital guarantee',
       info: {
         title: 'PPR-Seguros (insurance-wrapped PPR)',
-        body: 'Insurance variant of the PPR, often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (IRS credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the TER before committing.',
+        body: `Insurance variant of the ${gl('ppr')}, often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (${gl('irs')} credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the TER before committing.`,
       },
       infoReturnRate: {
         title: 'PPR-Seguros — expected return',
@@ -244,7 +250,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'PPR-Seguros — IRS credit (shared cap)',
-        body: '<strong>Same 20% IRS credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both PPR and PPR-Seguros the credit is split pro-rata across the two rows.',
+        body: `<strong>Same 20% ${gl('irs')} credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both PPR and PPR-Seguros the credit is split pro-rata across the two rows.`,
       },
     },
     {
@@ -262,7 +268,7 @@ export const pt: CountryProfile = {
       note: 'Workplace fund; IRS credit shares PPR cap · employer match',
       info: {
         title: 'Fundo de pensões profissional',
-        body: 'Occupational pension fund sponsored by your employer (open or closed fund). Employee contributions can qualify for the same <strong>20% IRS credit</strong> as a PPR, sharing the annual cap with PPR and PPR-Seguros rows. Withdrawals follow the same <strong>8%</strong> qualifying rate as PPRs. Employer contributions are modelled as an optional match.',
+        body: `Occupational pension fund sponsored by your employer (open or closed fund). Employee contributions can qualify for the same <strong>20% ${gl('irs')} credit</strong> as a ${gl('ppr')}, sharing the annual cap with PPR and PPR-Seguros rows. Withdrawals follow the same <strong>8%</strong> qualifying rate as PPRs. Employer contributions are modelled as an optional ${gl('employerMatch', 'match')}.`,
         link: 'https://www.cmvm.pt/',
         linkText: 'CMVM',
       },
@@ -272,7 +278,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Fundo de pensões — IRS credit (shared) & employer match',
-        body: 'Employee premiums share the <strong>€400/yr IRS credit cap</strong> with PPR and PPR-Seguros (pro-rata split). Toggle <strong>employer match</strong> if your company contributes on top of your salary.',
+        body: `Employee premiums share the <strong>€400/yr ${gl('irs')} credit cap</strong> with ${gl('ppr')} and PPR-Seguros (pro-rata split). Toggle <strong>${gl('employerMatch', 'employer match')}</strong> if your company contributes on top of your salary.`,
       },
     },
     brokerageProduct({
@@ -285,7 +291,7 @@ export const pt: CountryProfile = {
       note: '28% on realised gains (or marginal IRS)',
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
-        body: '<strong>28% flat</strong> on realised capital gains and dividends, or your marginal IRS rate if you opt for "englobamento". Positions held <strong>more than 1 year</strong> may benefit from englobamento at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you\'re in the top brackets — check current rules.',
+        body: `<strong>28% flat</strong> on realised capital gains and dividends, or your marginal ${gl('irs')} rate if you opt for ${gl('englobamento')}. Positions held <strong>more than 1 year</strong> may benefit from ${gl('englobamento')} at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you're in the top brackets — check current rules.`,
       },
     }),
     {

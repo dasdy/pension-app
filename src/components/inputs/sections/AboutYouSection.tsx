@@ -97,7 +97,6 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                       e.target.checked ? contractor.modes[0].key : null,
                     )
                   }
-                  aria-label={contractor.checkboxLabel}
                 />
                 <span>{contractor.checkboxLabel}</span>
               </label>

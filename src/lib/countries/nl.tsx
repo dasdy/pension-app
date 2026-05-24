@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
   bankDepositsProduct,
@@ -148,11 +149,20 @@ export const nl: CountryProfile = {
     </>
   ),
   contractor: {
-    checkboxLabel: 'Working as ZZP (self-employed)',
+    checkboxLabel: (
+      <>
+        Working as <GlossaryLink term="zzp">ZZP</GlossaryLink> (self-employed)
+      </>
+    ),
     modes: [
       {
         key: 'zzp',
-        label: 'ZZP — eenmanszaak (self-employed)',
+        label: (
+          <>
+            <GlossaryLink term="zzp">ZZP</GlossaryLink> —{' '}
+            <GlossaryLink term="eenmanszaak">eenmanszaak</GlossaryLink> (self-employed)
+          </>
+        ),
         netSalary: netSalaryNlZzp,
         breakdownNote: (
           <>
@@ -183,15 +193,15 @@ export const nl: CountryProfile = {
       note: 'Employer match (default 10% of gross, cap €250/mo)',
       info: {
         title: 'Workplace pension (pensioenfonds, 2nd pillar)',
-        body: 'Mandatory or sector-collective pension scheme run by your employer. Contributions split between employee and employer; the employer share is the headline benefit. Payouts are taxed as income at retirement.',
+        body: `Mandatory or sector-collective pension scheme run by your employer (2nd pillar, on top of ${gl('aow')}). Contributions split between employee and employer; the ${gl('employerMatch', 'employer share')} is the headline benefit. Payouts are taxed as ${gl('ib', 'income')} at retirement.`,
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
-        body: 'Payouts taxed as income, but pensioners drop into a lower-rate bracket (AOW recipients skip the AOW-premium component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement.',
+        body: `Payouts taxed as ${gl('ib', 'income')}, but pensioners drop into a lower-rate bracket (${gl('aow')} recipients skip the AOW-premium component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement.`,
       },
       infoContributionBenefits: {
         title: 'Workplace pension — employer match',
-        body: 'Modelled as <strong>10% of gross capped at €250/mo</strong>, off by default — toggle on if your employer scheme matches. Edit the % to fit your scheme. Note: this is a percentage of gross salary; if your employer matches your contribution 1:1, set % so that gross × % ≈ your contribution.',
+        body: `Modelled as <strong>10% of gross capped at €250/mo</strong>, off by default — toggle on if your ${gl('employerMatch', 'employer scheme')} matches. Edit the % to fit your scheme. Note: this is a percentage of gross salary; if your employer matches your contribution 1:1, set % so that gross × % ≈ your contribution.`,
       },
     },
     {
@@ -209,17 +219,17 @@ export const nl: CountryProfile = {
       note: 'Deductible up to your jaarruimte',
       info: {
         title: 'Lijfrente (private annuity / 3rd pillar)',
-        body: 'Private retirement annuity used to top up the AOW and any workplace pension. Premiums are deductible up to your <strong>jaarruimte</strong> (a salary-based annual cap, ~13.3% of qualifying income minus existing pension build-up). Locked until retirement age and paid out as an annuity that is taxed as income.',
+        body: `Private retirement ${gl('annuity', 'annuity')} (${gl('lijfrente')}) used to top up the ${gl('aow')} and any workplace pension. Premiums are ${gl('taxDeduction', 'deductible')} up to your <strong>${gl('jaarruimte')}</strong> (a salary-based annual cap, ~13.3% of qualifying income minus existing pension build-up and ${gl('factorA')}). Locked until retirement age and paid out as an ${gl('annuity', 'annuity')} taxed as ${gl('ib', 'income')}.`,
         link: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/lijfrente/',
         linkText: 'Belastingdienst: lijfrente',
       },
       infoWithdrawTax: {
         title: 'Lijfrente — withdrawal tax',
-        body: 'Annuity payouts taxed as income at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension.',
+        body: `${gl('annuity', 'Annuity')} payouts taxed as ${gl('ib', 'income')} at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension.`,
       },
       infoContributionBenefits: {
         title: 'Lijfrente — jaarruimte deduction',
-        body: 'Premiums are deductible up to your <strong>jaarruimte</strong>, approximated here as <strong>13.3% × (gross − AOW franchise of €17 545/yr)</strong>, capped at the statutory annual max (~€17 500). The refund is computed at your box-1 marginal rate and reinvested. The real formula also subtracts a "factor A" for any existing workplace-pension build-up — not modelled.',
+        body: `Premiums are ${gl('taxDeduction', 'deductible')} up to your <strong>${gl('jaarruimte')}</strong>, approximated here as <strong>13.3% × (gross − ${gl('aow')} franchise of €17 545/yr)</strong>, capped at the statutory annual max (~€17 500). The refund is computed at your ${gl('ib', 'box-1')} marginal rate and reinvested. The real formula also subtracts ${gl('factorA')} for any existing workplace-pension build-up — not modelled.`,
       },
     },
     brokerageProduct({
@@ -231,13 +241,13 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return (~36%)',
       info: {
         title: 'Brokerage (Box 3)',
-        body: 'Self-directed ETF / stock portfolio. Held in <strong>Box 3</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> on your assets above the heffingsvrij vermogen (~€57 000 single). The "werkelijk rendement" reform may replace this with actual-gain taxation from 2027.',
+        body: `Self-directed ETF / stock portfolio. Held in <strong>${gl('box3')}</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> (${gl('fictiefRendement')}) on your assets above the ${gl('heffingsvrijVermogen')} (~€57 000 single). The "werkelijk rendement" reform may replace this with actual-gain taxation from 2027.`,
         link: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3',
         linkText: 'Belastingdienst: Box 3',
       },
       infoWithdrawTax: {
         title: 'Brokerage — Box 3 tax',
-        body: '<strong>~36%</strong> on the assumed return (fictief rendement) of your net Box-3 assets above the threshold. Crude approximation of effective drag during accumulation.',
+        body: `<strong>~36%</strong> on the assumed return (${gl('fictiefRendement')}) of your net ${gl('box3')} assets above the ${gl('heffingsvrijVermogen', 'threshold')}. Crude approximation of effective drag during accumulation.`,
       },
     }),
     {
@@ -255,7 +265,7 @@ export const nl: CountryProfile = {
       note: 'KEW / unit-linked, fee-heavy',
       info: {
         title: 'Levensverzekering (life insurance)',
-        body: 'Endowment / unit-linked life insurance with a savings component. Older "Kapitaalverzekering Eigen Woning" (KEW) policies have favourable tax treatment if held long enough; newer policies sit in Box 3 like brokerage. Fees and commissions tend to be high — compare carefully with lijfrente.',
+        body: `Endowment / unit-linked life insurance with a savings component. Older ${gl('kew')} policies have favourable tax treatment if held long enough; newer policies sit in ${gl('box3')} like brokerage. Fees and commissions tend to be high — compare carefully with ${gl('lijfrente')}.`,
       },
       infoReturnRate: {
         title: 'Levensverzekering — expected return',
@@ -269,9 +279,13 @@ export const nl: CountryProfile = {
       defaultTaxRate: 0.36,
       defaultAllocationShare: 0.1,
       note: 'Box 3: tax on assumed return',
+      info: {
+        title: `Bank deposits (${gl('box3')})`,
+        body: `Savings or term-deposit accounts at a licensed Dutch bank, covered by the deposit-guarantee scheme up to <strong>€100 000</strong> per institution. Cash balances count toward ${gl('box3')} — taxed on ${gl('fictiefRendement')} above ${gl('heffingsvrijVermogen')}, not on actual interest. Useful for the emergency buffer; rarely beats inflation over decades.`,
+      },
       infoWithdrawTax: {
         title: 'Bank deposits — Box 3 tax',
-        body: 'Cash savings are also in Box 3 but at a lower assumed return than investments. Effective drag is typically a fraction of a percent of the balance per year; modelled here as the same <strong>~36%</strong> on assumed return for simplicity.',
+        body: `Cash savings are also in ${gl('box3')} but at a lower assumed return than investments. Effective drag is typically a fraction of a percent of the balance per year; modelled here as the same <strong>~36%</strong> on ${gl('fictiefRendement')} for simplicity.`,
       },
     }),
     {
@@ -289,7 +303,7 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return',
       info: {
         title: 'Staatsobligaties (Dutch government bonds)',
-        body: 'Dutch government bonds (DSL — Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in Box 3 like brokerage.',
+        body: `Dutch government bonds (DSL — Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in ${gl('box3')} like brokerage.`,
         link: 'https://english.dsta.nl/',
         linkText: 'Dutch State Treasury Agency',
       },

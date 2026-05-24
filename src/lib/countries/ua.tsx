@@ -74,42 +74,59 @@ export const ua: CountryProfile = {
   netSalary: netSalaryUa,
   payrollBreakdownNote: (
     <>
-      <GlossaryLink term="pit" /> 18% · military tax 5% (<GlossaryLink term="esv" /> is paid by
-      employer on top of gross)
+      <GlossaryLink term="pit" /> 18% · <GlossaryLink term="militaryTax" /> 5% (
+      <GlossaryLink term="esv" /> is paid by employer on top of gross)
     </>
   ),
   contractor: {
-    checkboxLabel: 'Working as ФОП (individual contractor)',
+    checkboxLabel: (
+      <>
+        Working as <GlossaryLink term="fop">ФОП</GlossaryLink> (individual contractor)
+      </>
+    ),
     modes: [
       {
         key: 'fop-3',
-        label: 'ФОП Group 3 (5% єдиний податок)',
+        label: (
+          <>
+            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 3 (5% єдиний податок)
+          </>
+        ),
         netSalary: netFopGroup3,
         breakdownNote: (
           <>
-            <GlossaryLink term="yedynyiPodatok" /> 5% · military tax 5% · min{' '}
+            <GlossaryLink term="yedynyiPodatok" /> 5% · <GlossaryLink term="militaryTax" /> 5% · min{' '}
             <GlossaryLink term="esv" /> 1 760 ₴/mo
           </>
         ),
       },
       {
         key: 'fop-2',
-        label: 'ФОП Group 2 (fixed)',
+        label: (
+          <>
+            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 2 (fixed)
+          </>
+        ),
         netSalary: netFopGroup2,
         breakdownNote: (
           <>
             <GlossaryLink term="yedynyiPodatok" /> ~1 600 ₴/mo · min <GlossaryLink term="esv" /> 1
-            760 ₴/mo · military tax 5%
+            760 ₴/mo · <GlossaryLink term="militaryTax" /> 5%
           </>
         ),
       },
       {
         key: 'fop-1',
-        label: 'ФОП Group 1 (fixed, small retail/services)',
+        label: (
+          <>
+            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 1 (fixed, small retail/services)
+          </>
+        ),
         netSalary: netFopGroup1,
         breakdownNote: (
           <>
-            <GlossaryLink term="yedynyiPodatok" /> ~302 ₴/mo · military tax 5% (
+            <GlossaryLink term="yedynyiPodatok" /> ~302 ₴/mo · <GlossaryLink term="militaryTax" />{' '}
+            5% (
             <GlossaryLink term="esv" /> waived under wartime relief)
           </>
         ),
@@ -138,7 +155,7 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on realised gains',
       info: {
         title: 'Stocks / foreign brokerage',
-        body: `Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% ${gl('pit')} + 5% military tax = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default.`,
+        body: `Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default.`,
       },
       infoReturnRate: {
         title: 'Stocks — expected annual return',
@@ -146,7 +163,7 @@ export const ua: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
-        body: `<strong>23%</strong> on realised gains and dividends (18% ${gl('pit')} + 5% military tax), declared annually. No equivalent of the Czech 3-year holding exemption.`,
+        body: `<strong>23%</strong> on realised gains and dividends (18% ${gl('pit')} + 5% ${gl('militaryTax')}), declared annually. No equivalent of the Czech 3-year holding exemption.`,
       },
     },
     {
@@ -164,7 +181,7 @@ export const ua: CountryProfile = {
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
-        body: `Voluntary private pension scheme regulated by the National Securities and Stock Market Commission (NSSMC / НКЦПФР). Personal contributions qualify for a <strong>tax social benefit (ПСП)</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus military tax.`,
+        body: `Voluntary private pension scheme (${gl('npf')}) regulated by the National Securities and Stock Market Commission (NSSMC / НКЦПФР). Personal contributions qualify for a <strong>${gl('psp', 'tax social benefit')}</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus ${gl('militaryTax')}.`,
         link: 'https://www.nssmc.gov.ua/en/for-market-participants/profuchasnykam/1177147-2/',
         linkText: 'NSSMC: NPF administrators',
       },
@@ -174,11 +191,11 @@ export const ua: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'НПФ — withdrawal tax',
-        body: `At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% ${gl('pit')}</strong> plus <strong>5% military tax</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%.`,
+        body: `At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% ${gl('pit')}</strong> plus <strong>5% ${gl('militaryTax')}</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%.`,
       },
       infoContributionBenefits: {
         title: 'НПФ — tax social benefit & optional employer match',
-        body: `Personal NPF premiums qualify for a tax credit (податкова знижка) that refunds <strong>18% ${gl('pit')}</strong> on contributions, up to a shared annual ${gl('cap')} of roughly <strong>50 400 ₴/yr</strong> with НСЖ (≈ subsistence × 1.4 × 12, inflation-linked). The military tax 5% is not refunded. Some employers add an optional ${gl('employerMatch', 'employer match')} — enable it under this row.`,
+        body: `Personal ${gl('npf')} premiums qualify for a tax credit (податкова знижка) that refunds <strong>18% ${gl('pit')}</strong> on contributions, up to a shared annual ${gl('cap')} of roughly <strong>50 400 ₴/yr</strong> with ${gl('nsz')} (≈ subsistence × 1.4 × 12, inflation-linked). The ${gl('militaryTax')} 5% is not refunded. Some employers add an optional ${gl('employerMatch', 'employer match')} — enable it under this row.`,
       },
     },
     {
@@ -196,7 +213,7 @@ export const ua: CountryProfile = {
       note: 'Coupon exempt from PIT, only 5% military tax',
       info: {
         title: 'ОВДП — облігації внутрішньої державної позики',
-        body: `Domestic government bonds issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% military tax</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
+        body: `Domestic government bonds (${gl('ovdp')}) issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% ${gl('militaryTax')}</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
         link: 'https://mof.gov.ua/en/ovdp',
         linkText: 'Ministry of Finance: domestic bonds',
       },
@@ -206,7 +223,7 @@ export const ua: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'ОВДП — withdrawal tax',
-        body: `<strong>0% ${gl('pit')}</strong> on the coupon; only <strong>5% military tax</strong> applies. Capital gains from secondary-market sales are taxed at the standard 23%.`,
+        body: `<strong>0% ${gl('pit')}</strong> on the coupon; only <strong>5% ${gl('militaryTax')}</strong> applies. Capital gains from secondary-market sales are taxed at the standard 23%.`,
       },
     },
     {
@@ -224,7 +241,7 @@ export const ua: CountryProfile = {
       note: 'Premiums deductible up to a salary-based cap',
       info: {
         title: 'Накопичувальне страхування життя (НСЖ)',
-        body: `Endowment-style life insurance with a savings component. Premiums qualify for the same <strong>tax social benefit</strong> as NPF contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with NPF.`,
+        body: `Endowment-style life insurance (${gl('nsz')}) with a savings component. Premiums qualify for the same <strong>${gl('psp', 'tax social benefit')}</strong> as ${gl('npf')} contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with ${gl('npf')}.`,
       },
       infoReturnRate: {
         title: 'НСЖ — expected return',
@@ -232,7 +249,7 @@ export const ua: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'НСЖ — tax social benefit',
-        body: `НСЖ premiums share the same <strong>50 400 ₴/yr</strong> annual ${gl('cap')} with НПФ for the tax credit, refunding <strong>18% ${gl('pit')}</strong>. The cap is inflation-linked. If you also pay into НПФ, the model splits the cap pro-rata between the two.`,
+        body: `${gl('nsz')} premiums share the same <strong>50 400 ₴/yr</strong> annual ${gl('cap')} with ${gl('npf')} for the ${gl('psp', 'tax credit')}, refunding <strong>18% ${gl('pit')}</strong>. The cap is inflation-linked. If you also pay into ${gl('npf')}, the model splits the cap pro-rata between the two.`,
       },
     },
     {
@@ -250,7 +267,7 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on interest',
       info: {
         title: 'Bank deposits',
-        body: `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% military tax), withheld automatically by the bank.`,
+        body: `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% ${gl('militaryTax')}), withheld automatically by the bank.`,
         link: 'https://www.fg.gov.ua/zakhist-prav-vkladnikiv',
         linkText: 'DGF: depositor protection',
       },
@@ -260,7 +277,7 @@ export const ua: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body: `<strong>23%</strong> on interest (18% ${gl('pit')} + 5% military tax), withheld by the bank. The principal is never taxed.`,
+        body: `<strong>23%</strong> on interest (18% ${gl('pit')} + 5% ${gl('militaryTax')}), withheld by the bank. The principal is never taxed.`,
       },
     },
     {
@@ -278,7 +295,7 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on gains (proposed regime)',
       info: {
         title: 'Cryptocurrency',
-        body: `Crypto holdings are widely used in Ukraine for cross-border savings. The 2022 "On Virtual Assets" law set the legal framework but the tax regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% military tax = 23%</strong>. Treat numbers here as a placeholder; verify before relying on them.`,
+        body: `Crypto holdings are widely used in Ukraine for cross-border savings. The 2022 "On Virtual Assets" law set the legal framework but the tax regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong>. Treat numbers here as a placeholder; verify before relying on them.`,
       },
       infoReturnRate: {
         title: 'Crypto — expected return',

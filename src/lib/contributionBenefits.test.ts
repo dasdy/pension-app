@@ -307,6 +307,7 @@ describe('contributionBenefits (ES)', () => {
 
   it('Plan de empleo cap is €8 500/yr (inflation-linked)', () => {
     const s = defaultState('es')
+    s.salary = 12_000 // high enough that the 30%-of-net global cap does not bind first
     s.products['planempleo'].monthly = 1_000 // 12 000 €/yr → above the cap
     const benefits = resolveYearBenefits(s, 0)
     const empleoPool = benefits?.pools.find((p) => p.poolId === 'es-plan-empleo')
@@ -315,11 +316,34 @@ describe('contributionBenefits (ES)', () => {
 
   it('Plan de pensiones and plan de empleo use separate deduction pools', () => {
     const s = defaultState('es')
+    s.salary = 12_000
     s.products['planpensiones'].monthly = 125 // 1 500 €/yr
     s.products['planempleo'].monthly = 708.33 // ≈ 8 500 €/yr
     const benefits = resolveYearBenefits(s, 0)
     expect(benefits?.pools.find((p) => p.poolId === 'es-plan-individual')?.used).toBe(1_500)
     expect(benefits?.pools.find((p) => p.poolId === 'es-plan-empleo')?.used).toBeCloseTo(8_500, 0)
+  })
+
+  it('combined IRPF reduction is capped at €10 000/yr across both pools', () => {
+    const s = defaultState('es')
+    s.salary = 12_000
+    s.products['planpensiones'].monthly = 125
+    s.products['planempleo'].monthly = 708.33
+    const benefits = resolveYearBenefits(s, 0)
+    const totalUsed = benefits?.pools.reduce((a, p) => a + p.used, 0) ?? 0
+    expect(totalUsed).toBeLessThanOrEqual(10_000)
+    expect(totalUsed).toBeCloseTo(10_000, 0)
+  })
+
+  it('30% of net employment income caps total deductible when contributions are very high', () => {
+    const s = defaultState('es')
+    s.products['planpensiones'].monthly = 300
+    s.products['planempleo'].monthly = 1_000
+    const benefits = resolveYearBenefits(s, 0)
+    const totalUsed = benefits?.pools.reduce((a, p) => a + p.used, 0) ?? 0
+    const netAnnual = getCountry('es').netSalary(s.salary) * 12
+    expect(totalUsed).toBeLessThanOrEqual(netAnnual * 0.3 + 1)
+    expect(totalUsed).toBeLessThan(10_000)
   })
 })
 

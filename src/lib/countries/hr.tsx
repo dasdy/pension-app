@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
   bankDepositsProduct,
@@ -83,16 +84,25 @@ export const hr: CountryProfile = {
   netSalary: netSalaryHr,
   payrollBreakdownNote: (
     <>
-      pension 20% (<GlossaryLink term="croatianPensionPillars" />) · income tax 23%/35% · personal
-      allowance €600/mo
+      pension 20% (<GlossaryLink term="croatianPensionPillars" />) · income tax 23%/35% ·{' '}
+      <GlossaryLink term="osobniOdbitak">osobni odbitak</GlossaryLink> €600/mo
     </>
   ),
   contractor: {
-    checkboxLabel: 'Working as paušalni obrt (self-employed)',
+    checkboxLabel: (
+      <>
+        Working as <GlossaryLink term="pausalniObrt">paušalni obrt</GlossaryLink> (self-employed)
+      </>
+    ),
     modes: [
       {
         key: 'pausal',
-        label: 'Paušalni obrt (flat-rate craft, ≤ €40k/yr)',
+        label: (
+          <>
+            <GlossaryLink term="pausalniObrt">Paušalni obrt</GlossaryLink> (flat-rate craft, ≤
+            €40k/yr)
+          </>
+        ),
         netSalary: netSalaryHrPausal,
         breakdownNote: (
           <>
@@ -122,7 +132,7 @@ export const hr: CountryProfile = {
       note: '15% state bonus, max €99.54/yr',
       info: {
         title: 'Dobrovoljni mirovinski stup (3rd pillar)',
-        body: 'Voluntary funded pension. The state adds <strong>15% on contributions up to €663/yr</strong>, capped at <strong>€99.54/yr bonus</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.',
+        body: `Voluntary funded pension (${gl('hrPillar3')}). The state adds a <strong>15% ${gl('stateBonus', 'bonus')}</strong> on contributions up to €663/yr, capped at <strong>€99.54/yr</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.`,
         link: 'https://www.hanfa.hr/potrosaci/financijske-usluge/mirovinski-sustav/dobrovoljno-mirovinsko-osiguranje/',
         linkText: 'HANFA — voluntary pension (3rd pillar)',
       },
@@ -136,7 +146,7 @@ export const hr: CountryProfile = {
       },
       infoContributionBenefits: {
         title: '3rd pillar — state bonus',
-        body: 'The state pays a <strong>15% bonus</strong> on your contributions up to <strong>€663/yr</strong>, so the maximum subsidy is <strong>€99.54/yr</strong> (≈ €8.30/mo). Contributions above €663/yr still earn returns but no additional state co-pay. The income-tax deduction for 3rd-pillar premiums was abolished in the 2024 reform.',
+        body: `The state pays a <strong>15% ${gl('stateBonus', 'bonus')}</strong> on your contributions up to <strong>€663/yr</strong>, so the maximum subsidy is <strong>€99.54/yr</strong> (≈ €8.30/mo). Contributions above €663/yr still earn returns but no additional state co-pay. The ${gl('taxDeduction', 'income-tax deduction')} for 3rd-pillar premiums was abolished in the 2024 reform.`,
       },
     },
     {
@@ -151,14 +161,14 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: '12% + city surtax on gains <2yr; 0% after 2yr',
+      note: `12% + ${gl('hrPrirez', 'prirez')} on gains <2yr; 0% after 2yr`,
       info: {
         title: 'UCITS investment fund',
-        body: 'EU-passported investment fund offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ city surtax)</strong> applies if you sell within <strong>2 years</strong> of purchase. After 2 years gains are tax-free.',
+        body: `EU-passported ${gl('ucits')} offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}). After 2 years gains are tax-free.`,
       },
       infoWithdrawTax: {
         title: 'UCITS fond — withdrawal tax',
-        body: '<strong>12% (+ city surtax)</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Mirrors the equity-brokerage regime.',
+        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Mirrors the equity-brokerage regime.`,
       },
     },
     brokerageProduct({
@@ -168,10 +178,10 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.25,
-      note: '12% + city surtax on gains <2yr; 0% after 2yr',
+      note: `12% + ${gl('hrPrirez', 'prirez')} on gains <2yr; 0% after 2yr`,
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
-        body: '<strong>12% (+ city surtax)</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years. Dividends taxed separately at 12% + surtax.',
+        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Dividends taxed separately at 12% + ${gl('hrPrirez', 'prirez')}.`,
       },
     }),
     {
@@ -189,7 +199,7 @@ export const hr: CountryProfile = {
       note: 'Endowment life-insurance, fee-heavy',
       info: {
         title: 'Životno osiguranje (life insurance)',
-        body: 'Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the 3rd pillar or a UCITS fund.',
+        body: `Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the ${gl('hrPillar3')} or a ${gl('ucits')}.`,
       },
       infoReturnRate: {
         title: 'Životno osiguranje — expected return',
@@ -202,10 +212,10 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.1,
-      note: '12% + city surtax on interest',
+      note: `12% + ${gl('hrPrirez', 'prirez')} on interest`,
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body: '<strong>12% (+ city surtax)</strong> on interest, withheld by the bank. Principal is never taxed.',
+        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on interest, withheld by the bank. Principal is never taxed.`,
       },
     }),
     {
@@ -220,7 +230,7 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
-      note: '12% + city surtax on coupon',
+      note: `12% + ${gl('hrPrirez', 'prirez')} on coupon`,
       info: {
         title: 'Državne obveznice (Croatian government bonds)',
         body: 'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
@@ -233,7 +243,7 @@ export const hr: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Bonds — withdrawal tax',
-        body: '<strong>12% (+ city surtax)</strong> on coupon interest. Capital gains on secondary-market sales follow the 2-year rule.',
+        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on coupon interest. Capital gains on secondary-market sales follow the ${gl('hrCgTwoYear')}.`,
       },
     },
   ],

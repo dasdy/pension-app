@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import { brokerageProduct } from './_eu'
 import type { CountryProfile } from './types'
@@ -119,8 +120,9 @@ export const uk: CountryProfile = {
   netSalary: netSalaryUk,
   payrollBreakdownNote: (
     <>
-      income tax 20%/40%/45% · <GlossaryLink term="niUk" /> 8%/2% · personal allowance £12 570/yr
-      (tapered above £100k)
+      income tax 20%/40%/45% · <GlossaryLink term="niUk" /> 8%/2% ·{' '}
+      <GlossaryLink term="personalAllowance">personal allowance</GlossaryLink> £12 570/yr (tapered
+      above £100k)
     </>
   ),
   contractor: {
@@ -132,8 +134,9 @@ export const uk: CountryProfile = {
         netSalary: netSoleTrader,
         breakdownNote: (
           <>
-            income tax 20%/40%/45% · Class 4 <GlossaryLink term="niUk" /> 6%/2% · personal allowance
-            £12 570/yr (tapered above £100k)
+            income tax 20%/40%/45% · <GlossaryLink term="class4Ni">Class 4 NI</GlossaryLink> 6%/2% ·{' '}
+            <GlossaryLink term="personalAllowance">personal allowance</GlossaryLink> £12 570/yr
+            (tapered above £100k)
           </>
         ),
       },
@@ -158,7 +161,7 @@ export const uk: CountryProfile = {
       note: 'Tax-free wrapper, £20 000/yr limit',
       info: {
         title: 'Stocks & shares ISA',
-        body: 'Tax-free investment wrapper. Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the ISA are <strong>not taxable</strong>. Most flexible long-term bucket — no minimum hold, no withdrawal age.',
+        body: `Tax-free investment wrapper (${gl('isa')}). Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the ${gl('isa')} are <strong>not taxable</strong>. Most flexible long-term bucket — no minimum hold, no withdrawal age.`,
         link: 'https://www.gov.uk/individual-savings-accounts',
         linkText: 'gov.uk: ISAs',
       },
@@ -178,13 +181,13 @@ export const uk: CountryProfile = {
       note: 'CGT on gains; dividend tax above allowance',
       info: {
         title: 'General Investment Account (GIA)',
-        body: 'Taxable brokerage outside an ISA. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr ISA allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an ISA).',
+        body: `Taxable brokerage outside an ${gl('isa')}. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr ${gl('isa')} allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an ${gl('isa')}).`,
         link: 'https://www.gov.uk/capital-gains-tax',
         linkText: 'gov.uk: Capital Gains Tax',
       },
       infoWithdrawTax: {
         title: 'GIA — capital gains & dividends',
-        body: 'Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> CGT allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> dividend allowance. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement.',
+        body: `Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> ${gl('cgt')} allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> dividend allowance. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement.`,
       },
     }),
     {
@@ -202,7 +205,7 @@ export const uk: CountryProfile = {
       note: '25% tax-free lump sum; rest taxed as income',
       info: {
         title: 'SIPP — Self-Invested Personal Pension',
-        body: 'Personal pension you control. Contributions get <strong>tax relief at your marginal rate</strong> (basic-rate added automatically; higher-rate claimed via Self Assessment). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.',
+        body: `Personal pension you control (${gl('sipp')}). Contributions get <strong>${gl('reliefAtSource', 'tax relief at source')}</strong> at your marginal rate (basic-rate added automatically; higher-rate claimed via Self Assessment). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.`,
         link: 'https://www.gov.uk/personal-pensions-your-rights',
         linkText: 'gov.uk: personal pensions',
       },
@@ -212,7 +215,7 @@ export const uk: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'SIPP — tax relief at source',
-        body: 'Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr annual allowance</strong>. Higher-rate relief above basic is automatically included.',
+        body: `Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (${gl('reliefAtSource')} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr ${gl('annualAllowance')}</strong>. Higher-rate relief above basic is automatically included.`,
       },
     },
     {
@@ -230,7 +233,7 @@ export const uk: CountryProfile = {
       note: '25% gov. bonus, max £4 000/yr',
       info: {
         title: 'Lifetime ISA',
-        body: 'For under-40s saving for a first home or retirement. Government adds a <strong>25% bonus</strong> on contributions up to <strong>£4 000/yr</strong> (max £1 000 bonus). Tax-free withdrawals from age 60; earlier non-house withdrawals incur a 25% penalty.',
+        body: `For under-40s saving for a first home or retirement (${gl('lisa')}). Government adds a <strong>25% ${gl('stateBonus', 'bonus')}</strong> on contributions up to <strong>£4 000/yr</strong> (max £1 000 bonus). Tax-free withdrawals from age 60; earlier non-house withdrawals incur a 25% penalty.`,
         link: 'https://www.gov.uk/lifetime-isa',
         linkText: 'gov.uk: Lifetime ISA',
       },
@@ -250,17 +253,17 @@ export const uk: CountryProfile = {
       note: 'Employer match (3% of gross, cap £400/mo)',
       info: {
         title: 'Workplace pension (auto-enrolment)',
-        body: 'Auto-enrolment pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross employer match capped at £400/mo</strong> — toggle and edit on the row.',
+        body: `${gl('autoEnrolment', 'Auto-enrolment')} pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross ${gl('employerMatch', 'employer match')} capped at £400/mo</strong> — toggle and edit on the row.`,
         link: 'https://www.gov.uk/workplace-pensions',
         linkText: 'gov.uk: workplace pensions',
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
-        body: 'Same as SIPP: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>.',
+        body: `Same as ${gl('sipp')}: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>.`,
       },
       infoContributionBenefits: {
         title: 'Workplace pension — employer match',
-        body: 'Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via net-pay arrangement or already grossed up). If your scheme is relief-at-source instead, prefer SIPP for the explicit gross-up.',
+        body: `Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via net-pay arrangement or already grossed up). If your scheme is ${gl('reliefAtSource')} instead, prefer ${gl('sipp')} for the explicit gross-up.`,
       },
     },
     {
@@ -278,7 +281,7 @@ export const uk: CountryProfile = {
       note: '20% tax above the personal savings allowance',
       info: {
         title: 'Cash savings',
-        body: 'Easy-access or fixed-term savings outside an ISA. First <strong>£1 000/yr</strong> of interest is tax-free under the Personal Savings Allowance (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades.',
+        body: `Easy-access or fixed-term savings outside an ${gl('isa')}. First <strong>£1 000/yr</strong> of interest is tax-free under the ${gl('personalSavingsAllowance')} (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades.`,
       },
       infoWithdrawTax: {
         title: 'Cash savings — withdrawal tax',
@@ -320,7 +323,7 @@ export const uk: CountryProfile = {
       note: 'Coupon taxed as income; no CGT on qualifying gilts',
       info: {
         title: 'UK government gilts',
-        body: 'British government bonds (conventional gilts, index-linked gilts, Treasury bills) bought via a broker or at <strong>DMO</strong> auctions. Coupon income is taxable as income. Qualifying gilt holdings are generally <strong>exempt from capital gains tax</strong> on redemption — a reason higher-rate taxpayers hold them outside an ISA.',
+        body: `British government bonds (conventional gilts, index-linked gilts, Treasury bills) bought via a broker or at <strong>DMO</strong> auctions. Coupon income is taxable as income. Qualifying gilt holdings are generally <strong>exempt from ${gl('cgt')}</strong> on redemption — a reason higher-rate taxpayers hold them outside an ${gl('isa')}.`,
         link: 'https://www.dmo.gov.uk/responsibilities/gilt-market/about-gilts/',
         linkText: 'DMO: About gilts',
       },

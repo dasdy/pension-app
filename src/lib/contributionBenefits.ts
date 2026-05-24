@@ -6,6 +6,7 @@ import type {
   EmployerMatchDef,
   StateSubsidyDef,
   TaxDeductionPool,
+  TaxDeductionPoolCapCtx,
 } from './countries/types'
 import type { AppState, ProductKey } from './types'
 
@@ -122,6 +123,42 @@ function resolvePoolCap(
   return pool.annualCap * (pool.inflationLinkedCap ? ctx.capScale : 1)
 }
 
+function netEmploymentMonthly(
+  country: CountryProfile,
+  state: AppState,
+  grossMonthly: number,
+): number {
+  if (state.contractorMode && country.contractor) {
+    const mode = country.contractor.modes.find((m) => m.key === state.contractorMode)
+    if (mode) return mode.netSalary(grossMonthly)
+  }
+  return country.netSalary(grossMonthly)
+}
+
+function resolveGlobalDeductionCap(
+  profile: ContributionBenefitsProfile,
+  country: CountryProfile,
+  state: AppState,
+  grossMonthly: number,
+  capScale: number,
+): number | null {
+  const ctx: TaxDeductionPoolCapCtx = { grossMonthly, state, capScale }
+  let cap = Infinity
+  if (profile.maxTotalDeductibleAnnual != null) {
+    const raw = profile.maxTotalDeductibleAnnual
+    const fixed =
+      typeof raw === 'function'
+        ? raw(ctx)
+        : raw * (profile.maxTotalDeductibleInflationLinked ? capScale : 1)
+    cap = Math.min(cap, fixed)
+  }
+  if (profile.maxDeductibleFractionOfNetIncome != null && grossMonthly > 0) {
+    const netAnnual = netEmploymentMonthly(country, state, grossMonthly) * 12
+    cap = Math.min(cap, netAnnual * profile.maxDeductibleFractionOfNetIncome)
+  }
+  return cap === Infinity ? null : Math.max(0, cap)
+}
+
 function allocatePool(
   pool: TaxDeductionPool,
   ownAnnualByKey: Record<ProductKey, number>,
@@ -236,10 +273,34 @@ export function resolveYearBenefits(state: AppState, yearOffset: number): YearBe
     }
   }
 
-  const pools: DeductionPoolUtilization[] = []
+  interface PoolAlloc {
+    pool: TaxDeductionPool
+    resolvedCap: number
+    deductibleByKey: Record<ProductKey, number>
+    totalDeductible: number
+  }
+  const poolAllocs: PoolAlloc[] = []
   for (const pool of profile.taxDeductionPools ?? []) {
     const resolvedCap = resolvePoolCap(pool, { grossMonthly: gross, state, capScale })
     const { deductibleByKey, totalDeductible } = allocatePool(pool, ownAnnualByKey, resolvedCap)
+    poolAllocs.push({ pool, resolvedCap, deductibleByKey, totalDeductible })
+  }
+
+  const totalDeductibleAll = poolAllocs.reduce((a, p) => a + p.totalDeductible, 0)
+  const globalCap = resolveGlobalDeductionCap(profile, country, state, gross, capScale)
+  if (globalCap != null && totalDeductibleAll > globalCap && totalDeductibleAll > 0) {
+    const scale = globalCap / totalDeductibleAll
+    for (const alloc of poolAllocs) {
+      alloc.totalDeductible *= scale
+      for (const k of alloc.pool.eligibleKeys) {
+        alloc.deductibleByKey[k] = (alloc.deductibleByKey[k] ?? 0) * scale
+      }
+    }
+  }
+
+  const pools: DeductionPoolUtilization[] = []
+  for (const alloc of poolAllocs) {
+    const { pool, resolvedCap, deductibleByKey, totalDeductible } = alloc
     const estimatedRefundAnnual = totalDeductible * marginalRate
     const byProductPool: DeductionPoolUtilization['byProduct'] = {}
     for (const k of pool.eligibleKeys) {

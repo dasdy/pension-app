@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
   bankDepositsProduct,
@@ -163,9 +164,10 @@ export const de: CountryProfile = {
   payrollBreakdownNote: (
     <>
       <GlossaryLink term="gkv" /> ~8.55% + <GlossaryLink term="pflegeversicherung" /> ~2.30% (capped
-      at €5 512/mo) · RV 9.30% + AV 1.30% (capped at €8 050/mo) · <GlossaryLink term="est" />{' '}
-      progressive formula (Grundfreibetrag €12 096/yr) · <GlossaryLink term="soli" /> 5.5% above €19
-      950/yr ESt
+      at €5 512/mo) · <GlossaryLink term="rv" /> 9.30% + <GlossaryLink term="av" /> 1.30% (capped at
+      €8 050/mo) · <GlossaryLink term="est" /> progressive formula (
+      <GlossaryLink term="grundfreibetrag" /> €12 096/yr) · <GlossaryLink term="soli" /> 5.5% above
+      €19 950/yr ESt
     </>
   ),
   contractor: {
@@ -204,7 +206,7 @@ export const de: CountryProfile = {
       note: 'Employer top-up 15% (mandatory on Entgeltumwandlung)',
       info: {
         title: 'Betriebliche Altersvorsorge (occupational pension, 2nd pillar)',
-        body: 'Workplace pension funded via <strong>Entgeltumwandlung</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the BBG. Since 2019 the employer must add a <strong>15% top-up</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>doppelte Verbeitragung</strong> that has made bAV less attractive than headline numbers suggest.',
+        body: `Workplace ${gl('bav')} funded via <strong>${gl('entgeltumwandlung')}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the ${gl('bbg')}. Since 2019 the employer must add a <strong>15% ${gl('employerMatch', 'top-up')}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>doppelte Verbeitragung</strong> that has made bAV less attractive than headline numbers suggest.`,
         link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/zusaetzliche-altersvorsorge.html',
         linkText: 'BMAS — Zusätzliche Altersvorsorge',
       },
@@ -214,7 +216,7 @@ export const de: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'bAV — employer top-up + tax pool',
-        body: 'Two stacked benefits. <strong>Mandatory 15% Arbeitgeberzuschuss</strong> on your Entgeltumwandlung amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>ESt + SI exempt</strong>; modelled as a deduction pool that adds a marginal-rate refund. The 4–8% slice gets ESt-exempt only — not modelled separately, so the refund is a conservative floor.',
+        body: `Two stacked benefits. <strong>Mandatory 15% Arbeitgeberzuschuss</strong> on your ${gl('entgeltumwandlung')} amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>ESt + SI exempt</strong>; modelled as a ${gl('taxDeduction', 'deduction pool')} that adds a marginal-rate refund. The 4–8% slice gets ESt-exempt only — not modelled separately, so the refund is a conservative floor.`,
       },
     },
     {
@@ -232,7 +234,7 @@ export const de: CountryProfile = {
       note: 'Grundzulage €175/yr + €300/yr per child',
       info: {
         title: 'Riester-Rente (state-subsidised private pension)',
-        body: "Private pension contract with state subsidies aimed at employees with statutory-pension coverage. <strong>Grundzulage €175/yr</strong> + <strong>€300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (Sonderausgaben). Requires you to contribute at least 4% of the prior year's gross income (incl. Zulagen) to get the full subsidy. Payouts taxed as income (nachgelagerte Besteuerung); maximum 30% lump sum at retirement.",
+        body: `Private ${gl('riester')} contract with ${gl('stateBonus', 'state subsidies')} aimed at employees with statutory-pension coverage. <strong>${gl('grundzulage')} €175/yr</strong> + <strong>${gl('kinderzulage')} €300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (${gl('sonderausgaben')}). Requires you to contribute at least 4% of the prior year's gross income (incl. Zulagen) to get the full subsidy. Payouts taxed as income (${gl('nachgelagerteBesteuerung')}); maximum 30% lump sum at retirement.`,
         link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/private-altersvorsorge-staatliche-foerderung-art.html',
         linkText: 'BMAS — Riester-Rente',
       },
@@ -246,7 +248,7 @@ export const de: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Riester — Grundzulage + Sonderausgaben',
-        body: '<strong>Grundzulage €175/yr</strong> paid in full when annual contributions reach €175 (scales down below that — stand-in for the 4%-of-prior-income requirement). On top, contributions are deductible as <strong>Sonderausgaben up to €2 100/yr</strong>; the refund at your marginal rate is added back into the pot. Kinderzulage (€300/yr per child born 2008+) not modelled.',
+        body: `<strong>${gl('grundzulage')} €175/yr</strong> paid in full when annual contributions reach €175 (scales down below that — stand-in for the 4%-of-prior-income requirement). On top, contributions are deductible as <strong>${gl('sonderausgaben')} up to €2 100/yr</strong>; the refund at your marginal rate is added back into the pot. ${gl('kinderzulage')} (€300/yr per child born 2008+) not modelled.`,
       },
     },
     {
@@ -264,7 +266,7 @@ export const de: CountryProfile = {
       note: 'Deductible up to ~€29 344/yr (2025)',
       info: {
         title: 'Basisrente / Rürup-Rente',
-        body: 'Tax-deductible private annuity targeted at <strong>self-employed</strong> workers who lack the bAV/Riester options. Contributions are deductible as Sonderausgaben up to ~<strong>€29 344/yr</strong> (single, 2025). Strict rules: paid as a lifetime annuity from age 62, no lump sum, not transferable, not inheritable except to surviving spouses/children. Payouts taxed as income; the taxable share rises each cohort year (100% from cohort 2058).',
+        body: `Tax-deductible private annuity targeted at <strong>self-employed</strong> workers who lack the bAV/Riester options. Contributions are deductible as ${gl('sonderausgaben')} up to ~<strong>€29 344/yr</strong> (single, 2025). Strict rules: paid as a lifetime ${gl('annuity', 'annuity')} from age 62, no lump sum, not transferable, not inheritable except to surviving spouses/children. Payouts taxed as income; the taxable share rises each cohort year (100% from cohort 2058).`,
         link: 'https://www.bmf.de/',
         linkText: 'BMF — Altersvorsorgeprodukte',
       },
@@ -274,7 +276,7 @@ export const de: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Basisrente — Sonderausgaben deduction',
-        body: 'Premiums deductible as Sonderausgaben up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your marginal income-tax rate and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts).',
+        body: `Premiums deductible as ${gl('sonderausgaben')} up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your marginal income-tax rate and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts).`,
       },
     },
     brokerageProduct({
@@ -286,7 +288,7 @@ export const de: CountryProfile = {
       note: 'Abgeltungsteuer 25% (+ Soli) · ETF Teilfreistellung 30%',
       infoWithdrawTax: {
         title: 'Brokerage — Abgeltungsteuer',
-        body: 'Realised capital gains and dividends taxed at the flat <strong>Abgeltungsteuer 25%</strong> plus 5.5% Soli ≈ <strong>26.375%</strong> effective. Equity ETFs get a <strong>30% Teilfreistellung</strong> (30% of gains exempt) so the effective rate drops to ~18.5%. €1 000/yr Sparerpauschbetrag exempts the first €1 000 of investment income each year.',
+        body: `Realised capital gains and dividends taxed at the flat <strong>${gl('abgeltungsteuer')} 25%</strong> plus 5.5% ${gl('soli')} ≈ <strong>26.375%</strong> effective. Equity ETFs get a <strong>30% ${gl('teilfreistellung')}</strong> (30% of gains exempt) so the effective rate drops to ~18.5%. €1 000/yr ${gl('sparerpauschbetrag')} exempts the first €1 000 of investment income each year.`,
       },
     }),
     bankDepositsProduct({
@@ -298,9 +300,13 @@ export const de: CountryProfile = {
       defaultTaxRate: 0.26,
       defaultAllocationShare: 0.15,
       note: 'Abgeltungsteuer 25% + Soli on interest',
+      info: {
+        title: `Tagesgeld / Festgeld (${gl('abgeltungsteuer')})`,
+        body: `Savings or fixed-term deposits at a German bank, covered by the deposit-guarantee scheme up to <strong>€100 000</strong> per institution. Interest is taxed under the ${gl('abgeltungsteuer')} (25% + ${gl('soli')} ≈ 26.375%), with the ${gl('sparerpauschbetrag')} applied across all capital income.`,
+      },
       infoWithdrawTax: {
         title: 'Tagesgeld — Abgeltungsteuer',
-        body: 'Interest taxed at <strong>25% + 5.5% Soli ≈ 26.375%</strong>, withheld at source by the bank. €1 000/yr Sparerpauschbetrag applies across all capital income.',
+        body: `Interest taxed at <strong>25% + 5.5% ${gl('soli')} ≈ 26.375%</strong>, withheld at source by the bank. €1 000/yr ${gl('sparerpauschbetrag')} applies across all capital income.`,
       },
     }),
     {
@@ -318,7 +324,7 @@ export const de: CountryProfile = {
       note: 'Abgeltungsteuer 25% + Soli on coupon',
       info: {
         title: 'Bundesanleihen (German government bonds)',
-        body: 'Bunds issued by the Finanzagentur — the core long-duration eurozone investment-grade benchmark. Available via brokerage; coupons and realised gains fall under the Abgeltungsteuer.',
+        body: `Bunds issued by the Finanzagentur — the core long-duration eurozone investment-grade benchmark. Available via brokerage; coupons and realised gains fall under the ${gl('abgeltungsteuer')}.`,
         link: 'https://www.deutsche-finanzagentur.de/',
         linkText: 'Deutsche Finanzagentur',
       },

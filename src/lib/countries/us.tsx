@@ -157,7 +157,12 @@ export const us: CountryProfile = {
     </>
   ),
   contractor: {
-    checkboxLabel: 'Working as a sole proprietor (Schedule C / 1099)',
+    checkboxLabel: (
+      <>
+        Working as a sole proprietor (<GlossaryLink term="scheduleC">Schedule C</GlossaryLink> /
+        1099)
+      </>
+    ),
     modes: [
       {
         key: 'schedule-c',
@@ -191,14 +196,14 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; deductible up to $23 000/yr · employer match',
       info: {
-        title: '401(k) — workplace retirement plan',
-        body: `Employer-sponsored retirement plan. Contributions are <strong>pre-tax</strong> (traditional 401(k)) and ${gl('taxDeduction', 'reduce current taxable income')} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an ${gl('employerMatch', 'employer match')} — modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. Required Minimum Distributions begin at age 73.`,
+        title: `${gl('k401')} — workplace retirement plan`,
+        body: `Employer-sponsored retirement plan (${gl('k401')}). Contributions are <strong>pre-tax</strong> (traditional ${gl('k401')}) and ${gl('taxDeduction', 'reduce current taxable income')} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an ${gl('employerMatch', 'employer match')} — modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/401k-plans',
         linkText: 'IRS: 401(k) plans',
       },
       infoWithdrawTax: {
         title: '401(k) — withdrawal tax',
-        body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). Required Minimum Distributions begin at age 73.',
+        body: `Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
       },
       infoContributionBenefits: {
         title: '401(k) — pre-tax deduction & employer match',
@@ -219,8 +224,8 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; deductible up to $7 000/yr (shared with Roth)',
       info: {
-        title: 'Traditional IRA',
-        body: `Individual retirement account with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with Roth IRA contributions. The model treats the full $7 000/yr cap as ${gl('taxDeduction', 'deductible')} federally. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. Required Minimum Distributions begin at age 73.`,
+        title: gl('tradIra'),
+        body: `Individual retirement account (${gl('tradIra')}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with ${gl('rothIra')} contributions. The model treats the full $7 000/yr cap as ${gl('taxDeduction', 'deductible')} federally. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/traditional-iras',
         linkText: 'IRS: Traditional IRA',
       },
@@ -230,7 +235,7 @@ export const us: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Traditional IRA — federal deduction',
-        body: 'Contributions are deducted up to the <strong>$7 000/yr</strong> IRA limit (inflation-linked). The estimated federal refund is reinvested into the IRA pot. <strong>Note:</strong> the $7 000 cap is shared between Traditional and Roth IRA contributions in real life — split your total between the two products on the inputs panel.',
+        body: `Contributions are deducted up to the <strong>$7 000/yr</strong> IRA limit (inflation-linked). The estimated federal refund is reinvested into the ${gl('tradIra')} pot. <strong>Note:</strong> the $7 000 cap is shared between ${gl('tradIra')} and ${gl('rothIra')} contributions in real life — split your total between the two products on the inputs panel.`,
       },
     },
     {
@@ -247,8 +252,8 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
-        title: 'Roth IRA',
-        body: 'Individual retirement account with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+); contribution phase-out starts at $146 000 MAGI (single). No Required Minimum Distributions in your lifetime.',
+        title: gl('rothIra'),
+        body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 MAGI (single). No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
         link: 'https://www.irs.gov/retirement-plans/roth-iras',
         linkText: 'IRS: Roth IRA',
       },
@@ -272,7 +277,7 @@ export const us: CountryProfile = {
       note: '15% long-term capital gains (federal) + CA ordinary rate',
       info: {
         title: 'Taxable brokerage account',
-        body: 'Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the Roth IRA.',
+        body: `Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the ${gl('rothIra')}.`,
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',
@@ -280,7 +285,7 @@ export const us: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Brokerage — capital-gains tax',
-        body: 'Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal LTCG</strong>; adjust upward if you expect to be in the top bracket or include CA state on top.',
+        body: `Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal ${gl('ltcg')} depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal ${gl('ltcg')}</strong>; adjust upward if you expect to be in the top bracket or include CA state on top.`,
       },
     },
     {
@@ -298,7 +303,7 @@ export const us: CountryProfile = {
       note: 'Interest taxed as ordinary income',
       info: {
         title: 'High-yield savings & Certificates of Deposit',
-        body: 'FDIC-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.',
+        body: `${gl('fdic')}-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.`,
       },
       infoReturnRate: {
         title: 'HYSA / CDs — expected return',

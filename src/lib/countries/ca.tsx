@@ -190,7 +190,7 @@ export const ca: CountryProfile = {
       note: 'Pre-tax; 18% of earned income (cap $31 560/yr)',
       info: {
         title: 'RRSP — Registered Retirement Savings Plan',
-        body: `Tax-deferred retirement account. Contributions are <strong>${gl('taxDeduction', 'deductible from taxable income')}</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room — not modelled here). Must be converted to a RRIF by age 71.`,
+        body: `Tax-deferred ${gl('rrsp')} account. Contributions are <strong>${gl('taxDeduction', 'deductible from taxable income')}</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room — not modelled here). Must be converted to a ${gl('rrif')} by age 71.`,
         link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans.html',
         linkText: 'CRA: RRSPs',
       },
@@ -218,7 +218,7 @@ export const ca: CountryProfile = {
       note: 'After-tax; tax-free growth & withdrawals',
       info: {
         title: 'TFSA — Tax-Free Savings Account',
-        body: 'After-tax savings/investing account. Contributions are <strong>not deductible</strong> but growth and withdrawals are <strong>completely tax-free</strong>. 2024 annual room <strong>$7 000</strong>; cumulative room since 2009 is ~$95 000 for those eligible from the start. Withdrawals create new room the following year.',
+        body: `After-tax ${gl('tfsa')} savings/investing account. Contributions are <strong>not deductible</strong> but growth and withdrawals are <strong>completely tax-free</strong>. 2024 annual room <strong>$7 000</strong>; cumulative room since 2009 is ~$95 000 for those eligible from the start. Withdrawals create new room the following year.`,
         link: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account.html',
         linkText: 'CRA: TFSA',
       },
@@ -242,7 +242,7 @@ export const ca: CountryProfile = {
       note: 'DC plan / group RRSP · employer match (5% of gross, cap $250/mo)',
       info: {
         title: 'Workplace pension (DC plan / group RRSP)',
-        body: `Employer-sponsored retirement plan: defined-contribution pension or group RRSP. Employer typically matches a portion of your contribution — modelled here as <strong>5% of gross</strong> capped at <strong>$250/mo</strong> (toggle on the row). Money is locked in until retirement (DC pensions) or treated like personal RRSP (group RRSP). Withdrawals taxed as ordinary income.`,
+        body: `Employer-sponsored retirement plan: ${gl('dcPlan')} or ${gl('groupRrsp')}. Employer typically matches a portion of your contribution — modelled here as <strong>5% of gross</strong> capped at <strong>$250/mo</strong> (toggle on the row). Money is locked in until retirement (DC pensions) or treated like personal ${gl('rrsp')} (group RRSP). Withdrawals taxed as ordinary income.`,
       },
       infoWithdrawTax: {
         title: 'Workplace pension — withdrawal tax',
@@ -250,7 +250,7 @@ export const ca: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Workplace pension — employer match',
-        body: `Modelled as <strong>5% of gross salary</strong>, capped at <strong>$250/mo</strong>, on by default. In reality the employer match reduces your RRSP room via the "pension adjustment" — this is not modelled, so for high earners filling both the workplace plan and the RRSP, the deductible amount shown is slightly optimistic.`,
+        body: `Modelled as <strong>5% of gross salary</strong>, capped at <strong>$250/mo</strong>, on by default. In reality the ${gl('employerMatch', 'employer match')} reduces your ${gl('rrsp')} room via the ${gl('pensionAdjustment')} — this is not modelled, so for high earners filling both the workplace plan and the RRSP, the deductible amount shown is slightly optimistic.`,
       },
     },
     {
@@ -268,7 +268,7 @@ export const ca: CountryProfile = {
       note: '50% of capital gains taxable at marginal rate',
       info: {
         title: 'Non-registered brokerage account',
-        body: 'Self-directed account outside RRSP/TFSA (Questrade, Wealthsimple, IBKR, big-bank brokers). No contribution cap, no withdrawal age. Realised capital gains are <strong>50% taxable</strong> at your marginal rate. Eligible Canadian dividends benefit from the dividend tax credit; foreign dividends taxed as ordinary income.',
+        body: `Self-directed account outside ${gl('rrsp')}/${gl('tfsa')} (Questrade, Wealthsimple, IBKR, big-bank brokers). No contribution ${gl('cap')}, no withdrawal age. Realised capital gains are subject to the <strong>${gl('capitalGainsInclusion')}</strong> at your marginal ${gl('pit', 'income tax')} rate. Eligible Canadian dividends benefit from the ${gl('dividendTaxCredit')}; foreign dividends taxed as ordinary income.`,
       },
       infoReturnRate: {
         title: 'Brokerage — expected annual return',
@@ -276,7 +276,7 @@ export const ca: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Brokerage — capital-gains tax',
-        body: 'Capital gains: <strong>50% of the gain is taxable</strong> at your marginal rate (federal + provincial). At a 26%+13% combined marginal rate, effective drag is ~<strong>19.5%</strong> of the realised gain; blended assumption here <strong>13%</strong> for a mid-bracket retiree. (Federal proposal to raise inclusion rate to 66.67% above $250 000 of gains is not modelled.)',
+        body: `Capital gains: <strong>${gl('capitalGainsInclusion')}</strong> at your marginal rate (federal + provincial). At a 26%+13% combined marginal rate, effective drag is ~<strong>19.5%</strong> of the realised gain; blended assumption here <strong>13%</strong> for a mid-bracket retiree. (Federal proposal to raise inclusion rate to 66.67% above $250 000 of gains is not modelled.)`,
       },
     },
     {
@@ -294,7 +294,7 @@ export const ca: CountryProfile = {
       note: 'Interest taxed at full marginal rate',
       info: {
         title: 'High-interest savings & GICs',
-        body: 'CDIC-insured savings accounts and Guaranteed Investment Certificates, covered up to <strong>$100 000</strong> per account category per institution. HISA rates track the Bank of Canada overnight rate; GICs lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.',
+        body: `${gl('cdic')}-insured savings accounts and ${gl('gic', 'GICs')}, covered up to <strong>$100 000</strong> per account category per institution. HISA rates track the Bank of Canada overnight rate; GICs lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.`,
       },
       infoReturnRate: {
         title: 'HISA / GICs — expected return',

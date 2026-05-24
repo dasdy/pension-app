@@ -124,17 +124,29 @@ export const cz: CountryProfile = {
   netSalary: netSalaryCz,
   payrollBreakdownNote: 'social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit',
   contractor: {
-    checkboxLabel: 'Working as OSVČ (individual contractor)',
+    checkboxLabel: (
+      <>
+        Working as <GlossaryLink term="osvc" /> (individual contractor)
+      </>
+    ),
     modes: [
       {
         key: 'pausal',
-        label: 'OSVČ — paušální daň (auto-banded by yearly revenue)',
+        label: (
+          <>
+            <GlossaryLink term="osvc" /> — paušální daň (auto-banded by yearly revenue)
+          </>
+        ),
         netSalary: netOsvcPausalAuto,
         breakdownNote: pausalBreakdownNote,
       },
       {
         key: 'income-tax',
-        label: 'OSVČ — income tax (15% / 23% above 1.7M/yr)',
+        label: (
+          <>
+            <GlossaryLink term="osvc" /> — income tax (15% / 23% above 1.7M/yr)
+          </>
+        ),
         netSalary: netOsvcIncomeTax,
         breakdownNote: 'income tax 15% up to 1 700 000 Kč/yr revenue · 23% on the excess',
       },
@@ -159,7 +171,7 @@ export const cz: CountryProfile = {
       note: '0% if held 3+ years',
       info: {
         title: 'Stocks / brokerage account',
-        body: 'Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (časový test) or if you realise ≤100 000 Kč/year. No tax deduction on contributions, but the most flexible and historically highest-returning bucket.',
+        body: `Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (${gl('casovyTest')}) or if you realise ≤100 000 Kč/year. No ${gl('taxDeduction', 'tax deduction')} on contributions, but the most flexible and historically highest-returning bucket.`,
         link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
         linkText: 'Finanční správa: 2026 tax changes',
       },
@@ -169,7 +181,7 @@ export const cz: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Stocks — withdrawal tax',
-        body: '<strong>0%</strong> if positions are held 3+ years (časový test) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.',
+        body: `<strong>0%</strong> if positions are held 3+ years (${gl('casovyTest')}) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.`,
         link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
         linkText: 'Finanční správa: 2026 tax changes',
       },
@@ -189,7 +201,7 @@ export const cz: CountryProfile = {
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'DIP — Dlouhodobý investiční produkt',
-        body: `Long-Term Investment Product introduced 2024. Contributions are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared cap with DPS + životní pojištění — the model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.`,
+        body: `Long-Term Investment Product introduced 2024. Contributions are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared ${gl('cap')} with ${gl('dps')} + ${gl('zivotniPojisteni')} — the model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.`,
         link: 'https://cs.wikipedia.org/wiki/Dlouhodobý_investiční_produkt',
         linkText: 'Wikipedia (CS)',
       },
@@ -217,7 +229,7 @@ export const cz: CountryProfile = {
       note: 'State contrib. up to 340 Kč/mo · employer match optional',
       info: {
         title: 'DPS — Doplňkové penzijní spoření',
-        body: `State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full ${gl('stateBonus', 'state bonus')} (up to 340 Kč/mo) — contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are ${gl('taxDeduction', 'tax-deductible')} up to the shared <strong>48 000 Kč/yr</strong> cap with DIP and životní pojištění. Many employers add an ${gl('employerMatch', 'employer match')} (often 3–5% of gross salary) — enable it under this row. Withdraw from age 60.`,
+        body: `State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full ${gl('stateBonus', 'state bonus')} (up to 340 Kč/mo) — contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are ${gl('taxDeduction', 'tax-deductible')} up to the shared <strong>48 000 Kč/yr</strong> ${gl('cap')} with ${gl('dip')} and ${gl('zivotniPojisteni')}. Many employers add an ${gl('employerMatch', 'employer match')} (often 3–5% of gross salary) — enable it under this row. Withdraw from age 60.`,
         link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření_v_Česku',
         linkText: 'Wikipedia (CS)',
       },
@@ -277,7 +289,7 @@ export const cz: CountryProfile = {
       note: 'Deductible up to 48 000 Kč/yr (combined)',
       info: {
         title: 'Životní pojištění (investment life insurance)',
-        body: `Life insurance with a savings/investment component. Premiums are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared cap with DIP + DPS). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with DIP.`,
+        body: `Life insurance with a savings/investment component. Premiums are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared ${gl('cap')} with ${gl('dip')} + ${gl('dps')}). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with ${gl('dip')}.`,
       },
       infoReturnRate: {
         title: 'Životní pojištění — expected return',
@@ -313,7 +325,10 @@ export const cz: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Státní dluhopisy — withdrawal tax',
-        body: '<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities (časový test / annual exemption may apply) — not modelled separately here.',
+        body:
+          '<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities (' +
+          gl('casovyTest') +
+          ' / annual exemption may apply) — not modelled separately here.',
       },
     },
     {

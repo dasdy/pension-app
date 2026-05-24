@@ -19,6 +19,15 @@ export type GlossaryTerm =
   | 'rrsp'
   | 'tfsa'
   | 'cppSelfEmployed'
+  | 'oas'
+  | 'rrif'
+  | 'pensionAdjustment'
+  | 'dcPlan'
+  | 'groupRrsp'
+  | 'cdic'
+  | 'gic'
+  | 'dividendTaxCredit'
+  | 'capitalGainsInclusion'
   // USA
   | 'fica'
   | 'caStateTax'
@@ -27,8 +36,23 @@ export type GlossaryTerm =
   | 'rothIra'
   | 'scheduleC'
   | 'seTax'
+  | 'rmd'
+  | 'fdic'
+  | 'ltcg'
+  | 'socialSecurity'
   // UK
   | 'niUk'
+  | 'isa'
+  | 'sipp'
+  | 'lisa'
+  | 'cgt'
+  | 'personalAllowance'
+  | 'class4Ni'
+  | 'reliefAtSource'
+  | 'annualAllowance'
+  | 'personalSavingsAllowance'
+  | 'autoEnrolment'
+  | 'dwp'
   // Netherlands
   | 'niNl'
   | 'ib'
@@ -38,6 +62,16 @@ export type GlossaryTerm =
   | 'zelfstandigenaftrek'
   | 'mkbWinstvrijstelling'
   | 'zvw'
+  | 'aow'
+  | 'box3'
+  | 'jaarruimte'
+  | 'lijfrente'
+  | 'heffingsvrijVermogen'
+  | 'fictiefRendement'
+  | 'kew'
+  | 'factorA'
+  | 'svb'
+  | 'eenmanszaak'
   // Poland
   | 'zus'
   | 'nfz'
@@ -46,15 +80,31 @@ export type GlossaryTerm =
   | 'ryczalt'
   | 'liniowy'
   | 'skalaPodatkowa'
+  | 'belka'
+  | 'ppk'
+  | 'ike'
+  | 'ikze'
+  | 'pit38'
+  | 'bfg'
   // Portugal
   | 'irs'
   | 'recibosVerdes'
   | 'irsJovem'
   | 'ias'
+  | 'segurancaSocial'
+  | 'ppr'
+  | 'englobamento'
+  | 'regimeSimplificado'
   // Spain
   | 'irpf'
   | 'autonomo'
   | 'cuota'
+  | 'reta'
+  | 'pias'
+  | 'rendimientosCapitalMobiliario'
+  | 'traspasos'
+  | 'gastosAutonomo'
+  | 'comunidadAutonoma'
   // Czech Republic
   | 'osvc'
   | 'pausal'
@@ -62,14 +112,34 @@ export type GlossaryTerm =
   | 'employerMatch'
   | 'stateBonus'
   | 'eligibleDeposit'
+  | 'casovyTest'
+  | 'dip'
+  | 'dps'
+  | 'zivotniPojisteni'
+  | 'stavebniSporeni'
+  | 'cssz'
+  | 'duchod'
   // Ukraine
   | 'fop'
   | 'esv'
   | 'yedynyiPodatok'
+  | 'militaryTax'
+  | 'npf'
+  | 'nsz'
+  | 'ovdp'
+  | 'psp'
+  | 'pfu'
   // Croatia
   | 'stylisedSs'
   | 'pausalniPorez'
   | 'croatianPensionPillars'
+  | 'hrPrirez'
+  | 'osobniOdbitak'
+  | 'pausalniObrt'
+  | 'hrPillar3'
+  | 'hzmo'
+  | 'hrCgTwoYear'
+  | 'ucits'
   // Germany
   | 'est'
   | 'soli'
@@ -80,6 +150,17 @@ export type GlossaryTerm =
   | 'ruerup'
   | 'abgeltungsteuer'
   | 'freiberufler'
+  | 'rv'
+  | 'av'
+  | 'grundfreibetrag'
+  | 'bbg'
+  | 'entgeltumwandlung'
+  | 'sonderausgaben'
+  | 'grundzulage'
+  | 'kinderzulage'
+  | 'teilfreistellung'
+  | 'sparerpauschbetrag'
+  | 'nachgelagerteBesteuerung'
 
 export interface GlossaryEntry {
   /** External reference; if omitted, the term renders as a tooltip-only span. */
@@ -199,6 +280,30 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Self-employment tax — both halves of FICA (12.4% Social Security on 92.35% of net earnings up to the wage base + 2.9% Medicare uncapped) paid by US self-employed workers; half is deductible from federal taxable income',
     href: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes',
   },
+  rmd: {
+    label: 'RMD',
+    title:
+      'Required Minimum Distribution — mandatory annual withdrawal from traditional IRAs and 401(k)s starting at age 73',
+    href: 'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-required-minimum-distributions-rmds',
+  },
+  fdic: {
+    label: 'FDIC',
+    title:
+      'Federal Deposit Insurance Corporation — insures US bank deposits up to $250 000 per depositor per institution',
+    href: 'https://www.fdic.gov/resources/deposit-insurance/',
+  },
+  ltcg: {
+    label: 'LTCG',
+    title:
+      'Long-term capital gains — tax on assets held more than one year; US federal rates are 0%, 15%, or 20% depending on income',
+    href: 'https://www.irs.gov/taxtopics/tc409',
+  },
+  socialSecurity: {
+    label: 'Social Security',
+    title:
+      'US federal old-age, survivors, and disability insurance — funded via FICA payroll tax; benefits based on earnings history',
+    href: 'https://en.wikipedia.org/wiki/Social_Security_(United_States)',
+  },
   rrsp: {
     label: 'RRSP',
     title:
@@ -217,12 +322,130 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Self-employed CPP — Canadian sole proprietors pay both the employee and employer halves (5.95% × 2 = 11.9%) on pensionable earnings; half is deductible from federal taxable income',
     href: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp.html',
   },
+  oas: {
+    label: 'OAS',
+    title:
+      'Old Age Security — Canadian universal pension for residents 65+; not contribution-based (unlike CPP)',
+    href: 'https://en.wikipedia.org/wiki/Old_Age_Security',
+  },
+  rrif: {
+    label: 'RRIF',
+    title:
+      'Registered Retirement Income Fund — mandatory conversion vehicle for RRSPs by age 71; minimum withdrawals taxed as income',
+    href: 'https://en.wikipedia.org/wiki/Registered_Retirement_Income_Fund',
+  },
+  pensionAdjustment: {
+    label: 'pension adjustment',
+    title:
+      'Pension adjustment (PA) — reduces your RRSP deduction room when you or your employer contribute to a registered pension plan',
+    href: 'https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pension-adjustment.html',
+  },
+  dcPlan: {
+    label: 'DC plan',
+    title:
+      'Defined-contribution pension plan — employer and employee contributions go into individual accounts; payout depends on investment returns',
+    href: 'https://en.wikipedia.org/wiki/Defined_contribution_plan',
+  },
+  groupRrsp: {
+    label: 'group RRSP',
+    title:
+      'Group RRSP — employer-sponsored RRSP with payroll deductions; may include employer matching contributions',
+  },
+  cdic: {
+    label: 'CDIC',
+    title:
+      'Canada Deposit Insurance Corporation — protects eligible deposits up to $100 000 per member institution',
+    href: 'https://www.cdic.ca/',
+  },
+  gic: {
+    label: 'GIC',
+    title:
+      'Guaranteed Investment Certificate — fixed-term deposit with a guaranteed rate; interest fully taxable as ordinary income',
+    href: 'https://en.wikipedia.org/wiki/Guaranteed_investment_certificate',
+  },
+  dividendTaxCredit: {
+    label: 'dividend tax credit',
+    title:
+      'Canadian dividend tax credit — reduces tax on eligible Canadian dividends received in a non-registered account',
+    href: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12000-taxable-amount-dividends-eligible-other-than-eligible.html',
+  },
+  capitalGainsInclusion: {
+    label: '50% inclusion',
+    title:
+      'Capital gains inclusion rate — only 50% of a realised capital gain is added to taxable income (proposed increase to 66.67% on gains above $250k)',
+    href: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about.html',
+  },
 
   // UK
   niUk: {
     label: 'NI',
     title: 'National Insurance — UK payroll contributions funding state pension and benefits',
     href: 'https://en.wikipedia.org/wiki/National_Insurance',
+  },
+  isa: {
+    label: 'ISA',
+    title:
+      'Individual Savings Account — UK tax-free wrapper for investments; £20 000/yr contribution limit',
+    href: 'https://www.gov.uk/individual-savings-accounts',
+  },
+  sipp: {
+    label: 'SIPP',
+    title:
+      'Self-Invested Personal Pension — UK personal pension you control; tax relief at marginal rate; 25% tax-free lump sum at retirement',
+    href: 'https://www.gov.uk/personal-pensions-your-rights',
+  },
+  lisa: {
+    label: 'LISA',
+    title:
+      'Lifetime ISA — UK savings account for under-40s with 25% government bonus on up to £4 000/yr; penalty on non-qualifying withdrawals',
+    href: 'https://www.gov.uk/lifetime-isa',
+  },
+  cgt: {
+    label: 'CGT',
+    title:
+      'Capital Gains Tax — UK tax on realised gains above the annual allowance (£3 000 in 2024/25)',
+    href: 'https://www.gov.uk/capital-gains-tax',
+  },
+  personalAllowance: {
+    label: 'personal allowance',
+    title:
+      'UK personal allowance — £12 570/yr of income exempt from income tax (tapered above £100k)',
+    href: 'https://www.gov.uk/income-tax-rates',
+  },
+  class4Ni: {
+    label: 'Class 4 NI',
+    title:
+      'Class 4 National Insurance — paid by UK self-employed on profits; 6% up to upper limit, 2% above',
+    href: 'https://www.gov.uk/self-employed-national-insurance-rates',
+  },
+  reliefAtSource: {
+    label: 'relief at source',
+    title:
+      'Pension tax relief at source — provider claims basic-rate relief (20%) and adds it to your pension pot; higher-rate relief claimed separately',
+    href: 'https://www.gov.uk/tax-on-your-private-pension/1',
+  },
+  annualAllowance: {
+    label: 'annual allowance',
+    title:
+      'UK pension annual allowance — £60 000/yr cap on tax-relieved pension contributions (tapered for high earners)',
+    href: 'https://www.gov.uk/tax-on-your-private-pension/annual-allowance',
+  },
+  personalSavingsAllowance: {
+    label: 'PSA',
+    title:
+      'Personal Savings Allowance — UK tax-free interest band (£1 000 basic rate, £500 higher rate)',
+    href: 'https://www.gov.uk/apply-tax-free-interest-on-savings',
+  },
+  autoEnrolment: {
+    label: 'auto-enrolment',
+    title:
+      'UK workplace pension auto-enrolment — employers must enrol eligible staff and contribute at least 3% of qualifying earnings',
+    href: 'https://www.gov.uk/workplace-pensions',
+  },
+  dwp: {
+    label: 'DWP',
+    title: 'Department for Work and Pensions — administers the UK State Pension',
+    href: 'https://www.gov.uk/government/organisations/department-for-work-pensions',
   },
 
   // Netherlands
@@ -268,6 +491,59 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title: 'Zorgverzekeringswet — Dutch health-insurance act contribution paid on income',
     href: 'https://nl.wikipedia.org/wiki/Zorgverzekeringswet',
   },
+  aow: {
+    label: 'AOW',
+    title:
+      'Algemene Ouderdomswet — Dutch state old-age pension; funded from general taxation, not individual accounts',
+    href: 'https://nl.wikipedia.org/wiki/Algemene_Ouderdomswet',
+  },
+  box3: {
+    label: 'Box 3',
+    title:
+      'Box 3 — Dutch wealth tax on savings and investments; flat rate applied to an assumed return above the tax-free threshold',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3',
+  },
+  jaarruimte: {
+    label: 'jaarruimte',
+    title:
+      'Jaarruimte — annual premium deduction room for lijfrente contributions (~13.3% of income minus AOW franchise)',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/lijfrente/',
+  },
+  lijfrente: {
+    label: 'lijfrente',
+    title:
+      'Lijfrente — Dutch private retirement annuity (3rd pillar); premiums deductible up to jaarruimte',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/belastingdienst/prive/werk_en_inkomen/lijfrente/',
+  },
+  heffingsvrijVermogen: {
+    label: 'heffingsvrij vermogen',
+    title: 'Heffingsvrij vermogen — tax-free wealth threshold for Box 3 (~€57 000 single in 2025)',
+  },
+  fictiefRendement: {
+    label: 'fictief rendement',
+    title: 'Fictief rendement — assumed return rate applied to Box 3 assets for tax calculation',
+  },
+  kew: {
+    label: 'KEW',
+    title:
+      'Kapitaalverzekering Eigen Woning — Dutch life-insurance savings product historically used for mortgage repayment',
+    href: 'https://nl.wikipedia.org/wiki/Kapitaalverzekering_eigen_woning',
+  },
+  factorA: {
+    label: 'factor A',
+    title:
+      'Factor A — pension buildup offset subtracted from real jaarruimte when you already accrue workplace pension',
+  },
+  svb: {
+    label: 'SVB',
+    title: 'Sociale Verzekeringsbank — Dutch agency that pays AOW pensions',
+    href: 'https://www.svb.nl/',
+  },
+  eenmanszaak: {
+    label: 'eenmanszaak',
+    title: 'Eenmanszaak — Dutch sole proprietorship; common legal form for ZZP workers',
+    href: 'https://nl.wikipedia.org/wiki/Eenmanszaak',
+  },
 
   // Poland
   zus: {
@@ -308,6 +584,41 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title: 'Polish progressive tax scale — 12% up to 120 000 zł/yr, 32% above (zasady ogólne)',
     href: 'https://pl.wikipedia.org/wiki/Skala_podatkowa',
   },
+  belka: {
+    label: 'Belka',
+    title:
+      'Podatek od zysków kapitałowych — Polish 19% flat tax on capital gains, dividends, and interest',
+    href: 'https://pl.wikipedia.org/wiki/Podatek_od_zysk%C3%B3w_kapita%C5%82owych',
+  },
+  ppk: {
+    label: 'PPK',
+    title:
+      'Pracownicze Plany Kapitałowe — Polish workplace capital plan with employer and state top-ups',
+    href: 'https://www.mojeppk.pl/',
+  },
+  ike: {
+    label: 'IKE',
+    title:
+      'Indywidualne Konto Emerytalne — Polish individual retirement account; tax-free withdrawals after age 60 if held 5+ years',
+    href: 'https://pl.wikipedia.org/wiki/Indywidualne_konto_emerytalne',
+  },
+  ikze: {
+    label: 'IKZE',
+    title:
+      'Indywidualne Konto Zabezpieczenia Emerytalnego — Polish pension account with PIT-deductible contributions; 10% flat tax at withdrawal',
+    href: 'https://pl.wikipedia.org/wiki/Indywidualne_konto_zabezpieczenia_emerytalnego',
+  },
+  pit38: {
+    label: 'PIT-38',
+    title: 'PIT-38 — Polish annual tax return for capital gains and dividends from securities',
+    href: 'https://www.podatki.gov.pl/pit/formularze-pit/pit-38/',
+  },
+  bfg: {
+    label: 'BFG',
+    title:
+      'Bankowy Fundusz Gwarancyjny — Polish deposit guarantee fund covering up to €100 000 per institution',
+    href: 'https://www.bfg.pl/',
+  },
 
   // Portugal
   irs: {
@@ -336,6 +647,29 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'https://portal.oa.pt/publicacoes/informacao-juridica/direito-nacional/' +
       '%C3%A1reas-de-referencia/trabalho-solidariedade-e-seguranca-social/indexante-dos-apoios-sociais/',
   },
+  segurancaSocial: {
+    label: 'Segurança Social',
+    title:
+      'Portuguese social-security system — funds pensions, unemployment, and family benefits; employee pays 11% on labour income',
+    href: 'https://www.seg-social.pt/',
+  },
+  ppr: {
+    label: 'PPR',
+    title:
+      'Plano Poupança Reforma — Portuguese tax-advantaged retirement savings plan with IRS credit on contributions',
+    href: 'https://www.cmvm.pt/',
+  },
+  englobamento: {
+    label: 'englobamento',
+    title:
+      'Englobamento — Portuguese option to include investment income in the progressive IRS schedule instead of flat 28% rate',
+    href: 'https://pt.wikipedia.org/wiki/Englobamento',
+  },
+  regimeSimplificado: {
+    label: 'regime simplificado',
+    title:
+      'Regime simplificado — Portuguese simplified self-employment tax regime; 75% of revenue treated as taxable income',
+  },
 
   // Spain
   irpf: {
@@ -354,6 +688,40 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     href:
       'https://es.wikipedia.org/wiki/Trabajador_aut%C3%B3nomo_(Espa%C3%B1a)' +
       '#Cuota_trabajador_aut%C3%B3nomo_en_Espa%C3%B1a',
+  },
+  reta: {
+    label: 'RETA',
+    title:
+      'Régimen Especial de Trabajadores Autónomos — Spanish social-security regime for self-employed workers',
+    href: 'https://es.wikipedia.org/wiki/R%C3%A9gimen_especial_de_trabajadores_aut%C3%B3nomos',
+  },
+  pias: {
+    label: 'PIAS',
+    title:
+      'Plan Individual de Ahorro Sistemático — Spanish long-term savings insurance; tax-free if held 5+ years and paid as life annuity',
+    href: 'https://es.wikipedia.org/wiki/Plan_individual_de_ahorro_sistem%C3%A1tico',
+  },
+  rendimientosCapitalMobiliario: {
+    label: 'savings income',
+    title:
+      'Rendimientos del capital mobiliario — Spanish tax on interest, dividends, and capital gains from savings (progressive 19–30% schedule)',
+    href: 'https://es.wikipedia.org/wiki/Rendimientos_del_capital_mobiliario',
+  },
+  traspasos: {
+    label: 'traspasos',
+    title:
+      'Traspaso — Spanish tax-free switch between investment funds within the same manager (no immediate capital-gains event)',
+  },
+  gastosAutonomo: {
+    label: 'gastos de difícil justificación',
+    title:
+      'Gastos de difícil justificación — 5% expense lump for Spanish autónomos when actual expenses are hard to document',
+  },
+  comunidadAutonoma: {
+    label: 'comunidad autónoma',
+    title:
+      'Comunidad autónoma — Spanish autonomous region; sets a regional IRPF surcharge on top of state rates',
+    href: 'https://es.wikipedia.org/wiki/Comunidad_aut%C3%B3noma',
   },
 
   // Czech Republic
@@ -389,6 +757,45 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Deposits that count toward a state subsidy cap — excess deposits above the annual limit do not earn extra subsidy',
   },
+  casovyTest: {
+    label: 'časový test',
+    title:
+      'Časový test — Czech time test for capital gains; 0% tax if securities held 3+ years (or gains under 100 000 Kč/yr)',
+    href: 'https://cs.wikipedia.org/wiki/Da%C5%88_z_p%C5%99%C3%ADjm%C5%AF_fyzick%C3%BDch_osob#P%C5%99%C3%ADjmy_z_prodeje_cenn%C3%BDch_pap%C3%ADr%C5%AF',
+  },
+  dip: {
+    label: 'DIP',
+    title:
+      'Dlouhodobý investiční produkt — Czech long-term investment product (2024+); tax-deductible contributions up to shared 48 000 Kč/yr cap',
+    href: 'https://cs.wikipedia.org/wiki/Dlouhodob%C3%BD_investi%C4%8Dn%C3%AD_produkt',
+  },
+  dps: {
+    label: 'DPS',
+    title:
+      'Doplňkové penzijní spoření — Czech supplementary pension savings with state bonus and optional employer match',
+    href: 'https://cs.wikipedia.org/wiki/Dopl%C5%88kov%C3%A9_penzijn%C3%AD_spo%C5%99en%C3%AD',
+  },
+  zivotniPojisteni: {
+    label: 'životní pojištění',
+    title:
+      'Životní pojištění — Czech investment life insurance; premiums tax-deductible within shared 48 000 Kč/yr cap',
+  },
+  stavebniSporeni: {
+    label: 'Stavební spoření',
+    title:
+      'Stavební spoření — Czech building-savings account with 5% state subsidy on eligible deposits',
+    href: 'https://cs.wikipedia.org/wiki/Stavebn%C3%AD_spo%C5%99en%C3%AD',
+  },
+  cssz: {
+    label: 'ČSSZ',
+    title: 'Česká správa sociálního zabezpečení — Czech social-security administration',
+    href: 'https://www.cssz.cz/',
+  },
+  duchod: {
+    label: 'důchod',
+    title: 'Czech state old-age pension (důchod) — funded via mandatory social contributions',
+    href: 'https://cs.wikipedia.org/wiki/D%C5%AFchod',
+  },
 
   // Ukraine
   fop: {
@@ -408,6 +815,38 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Ukrainian unified (single) tax — simplified regime for ФОП, fixed or 5% of revenue depending on group',
     href: 'https://uk.wikipedia.org/wiki/%D0%A1%D0%BF%D1%80%D0%BE%D1%89%D0%B5%D0%BD%D0%B0_%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0_%D0%BE%D0%BF%D0%BE%D0%B4%D0%B0%D1%82%D0%BA%D1%83%D0%B2%D0%B0%D0%BD%D0%BD%D1%8F',
   },
+  militaryTax: {
+    label: 'військовий збір',
+    title:
+      'Військовий збір — Ukrainian military tax; 5% on most personal income including wages, interest, and capital gains',
+    href: 'https://uk.wikipedia.org/wiki/%D0%92%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%BE%D0%B2%D0%B8%D0%B9_%D0%B7%D0%B1%D1%96%D1%80',
+  },
+  npf: {
+    label: 'НПФ',
+    title:
+      'Недержавний пенсійний фонд — Ukrainian voluntary private pension fund with tax social benefit on contributions',
+    href: 'https://uk.wikipedia.org/wiki/%D0%9D%D0%B5%D0%B4%D0%B5%D1%80%D0%B6%D0%B0%D0%B2%D0%BD%D0%B8%D0%B9_%D0%BF%D0%B5%D0%BD%D1%81%D1%96%D0%B9%D0%BD%D0%B8%D0%B9_%D1%84%D0%BE%D0%BD%D0%B4',
+  },
+  nsz: {
+    label: 'НСЖ',
+    title:
+      'Накопичувальне страхування життя — Ukrainian endowment life insurance with tax social benefit on premiums',
+  },
+  ovdp: {
+    label: 'ОВДП',
+    title:
+      'Облігації внутрішньої державної позики — Ukrainian domestic government bonds; coupon exempt from PIT, only military tax applies',
+  },
+  psp: {
+    label: 'ПСП',
+    title:
+      'Податкова соціальна пільга — Ukrainian tax social benefit; refunds 18% PIT on qualifying NPF/НСЖ premiums up to annual cap',
+  },
+  pfu: {
+    label: 'PFU',
+    title: 'Пенсійний фонд України — Ukrainian state pension fund administrator',
+    href: 'https://www.pfu.gov.ua/',
+  },
 
   // Croatia / generic
   stylisedSs: {
@@ -425,6 +864,44 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Croatian pension contributions — pillar I (state, 15%) and mandatory funded pillar II (5%)',
     href: 'https://gov.hr/en/pension-insurance-system/846',
+  },
+  hrPrirez: {
+    label: 'prirez',
+    title:
+      'Prirez — Croatian municipal income-tax surcharge on personal income; replaced by municipal rates in 2024 reform (model uses Zagreb schedule)',
+    href: 'https://hr.wikipedia.org/wiki/Prirez',
+  },
+  osobniOdbitak: {
+    label: 'osobni odbitak',
+    title:
+      'Osobni odbitak — Croatian personal allowance; €600/mo subtracted from taxable income (2025)',
+  },
+  pausalniObrt: {
+    label: 'paušalni obrt',
+    title:
+      'Paušalni obrt — Croatian flat-rate craft business regime for self-employed up to €40 000/yr revenue',
+  },
+  hrPillar3: {
+    label: '3rd pillar',
+    title:
+      'Dobrovoljni mirovinski stup — Croatian voluntary funded pension (3rd pillar) with 15% state bonus on contributions',
+    href: 'https://www.hanfa.hr/potrosaci/financijske-usluge/mirovinski-sustav/dobrovoljno-mirovinsko-osiguranje/',
+  },
+  hzmo: {
+    label: 'HZMO',
+    title: 'Hrvatski zavod za mirovinsko osiguranje — Croatian pension insurance institute',
+    href: 'https://www.mirovinsko.hr/',
+  },
+  hrCgTwoYear: {
+    label: '2-year rule',
+    title:
+      'Croatian capital-gains holding rule — 0% tax on gains from securities held 2+ years; 12% (+ municipal rate) if sold within 2 years',
+  },
+  ucits: {
+    label: 'UCITS',
+    title:
+      'Undertakings for Collective Investment in Transferable Securities — EU-regulated mutual funds passported across member states',
+    href: 'https://en.wikipedia.org/wiki/Undertakings_for_Collective_Investment_in_Transferable_Securities_Directive_2009',
   },
 
   // Germany
@@ -480,6 +957,69 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'German liberal-profession self-employed worker — exempt from Gewerbesteuer, no mandatory public pension contribution',
     href: 'https://de.wikipedia.org/wiki/Freier_Beruf_(Deutschland)',
+  },
+  rv: {
+    label: 'RV',
+    title:
+      'Rentenversicherung — German statutory pension insurance; employee pays ~9.3% of gross up to contribution ceiling',
+    href: 'https://de.wikipedia.org/wiki/Gesetzliche_Rentenversicherung',
+  },
+  av: {
+    label: 'AV',
+    title:
+      'Arbeitslosenversicherung — German unemployment insurance; employee pays ~1.3% of gross up to ceiling',
+    href: 'https://de.wikipedia.org/wiki/Arbeitslosenversicherung',
+  },
+  grundfreibetrag: {
+    label: 'Grundfreibetrag',
+    title:
+      'Grundfreibetrag — German basic tax-free allowance; first ~€12 096/yr of income exempt from ESt (2025)',
+    href: 'https://de.wikipedia.org/wiki/Grundfreibetrag',
+  },
+  bbg: {
+    label: 'BBG',
+    title:
+      'Beitragsbemessungsgrenze — German social-insurance contribution ceiling; caps RV/AV/KV/PV contributions',
+    href: 'https://de.wikipedia.org/wiki/Beitragsbemessungsgrenze',
+  },
+  entgeltumwandlung: {
+    label: 'Entgeltumwandlung',
+    title:
+      'Entgeltumwandlung — salary conversion into occupational pension (bAV); triggers mandatory 15% employer top-up',
+    href: 'https://de.wikipedia.org/wiki/Entgeltumwandlung',
+  },
+  sonderausgaben: {
+    label: 'Sonderausgaben',
+    title:
+      'Sonderausgaben — German special-expenses deduction bucket for Riester, Rürup, and certain insurance premiums',
+    href: 'https://de.wikipedia.org/wiki/Sonderausgaben',
+  },
+  grundzulage: {
+    label: 'Grundzulage',
+    title: 'Grundzulage — base Riester subsidy of €175/yr for eligible savers',
+    href: 'https://de.wikipedia.org/wiki/Riester-Rente#Zulagen',
+  },
+  kinderzulage: {
+    label: 'Kinderzulage',
+    title: 'Kinderzulage — Riester child subsidy of €300/yr per eligible child',
+    href: 'https://de.wikipedia.org/wiki/Riester-Rente#Zulagen',
+  },
+  teilfreistellung: {
+    label: 'Teilfreistellung',
+    title:
+      'Teilfreistellung — partial exemption on equity ETF dividends under Abgeltungsteuer (30% exempt)',
+    href: 'https://de.wikipedia.org/wiki/Teilfreistellung',
+  },
+  sparerpauschbetrag: {
+    label: 'Sparerpauschbetrag',
+    title:
+      'Sparerpauschbetrag — German tax-free allowance on capital income (€1 000/yr single, €2 000 joint)',
+    href: 'https://de.wikipedia.org/wiki/Sparer-Pauschbetrag',
+  },
+  nachgelagerteBesteuerung: {
+    label: 'nachgelagerte Besteuerung',
+    title:
+      'Nachgelagerte Besteuerung — deferred taxation; Riester payouts taxed as income in retirement rather than upfront',
   },
 }
 

@@ -1,4 +1,5 @@
 import { GlossaryLink } from '../../components/GlossaryLink'
+import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
   bankDepositsProduct,
@@ -62,10 +63,10 @@ function netSalaryEs(gross: number): number {
   return Math.max(0, gross - ss - tax)
 }
 
-// Stylised RETA (autónomos) regime — 2023 progressive cuotas based on net
+// Stylised RETA (autónomos) regime — 2024–25 progressive cuotas based on declared
 // monthly income. Revenue is taken as monthly invoice; cuota is a flat amount
-// chosen from your declared income band. IRPF applies to (revenue − cuota −
-// stylised business expenses 5%).
+// chosen from your income band. IRPF applies to (revenue − cuota − stylised 5%
+// gastos de difícil justificación).
 function autonomosCuota(grossRevenue: number): number {
   // Rough 2024–25 tramos: minimum ~€230/mo for low income; ~€590/mo for upper
   // ranges. Interpolated by revenue.
@@ -101,11 +102,12 @@ export const es: CountryProfile = {
   flag: '🇪🇸',
   currency: EUR('es-ES'),
   demographics: { currentAge: 25, retireAge: 67, lifeExpectancy: 84 },
-  // Macro defaults: INE EPA average gross wage 2024; CPI 2024–25; WHO life expectancy 2023.
+  // Macro defaults: INE EPA mean gross wage 2024 (€2 385.6); CPI 2024 ~2.8%; Seguridad
+  // Social pensión media de jubilación ~€1 450 (2024); WHO life expectancy 2023.
   income: {
     grossSalaryMonthly: 2_400,
     necessaryExpensesMonthly: 1_100,
-    statePensionMonthly: 1_200,
+    statePensionMonthly: 1_450,
   },
   inflationAnnual: 0.028,
   inflationVolatility: EU_INFLATION_VOLATILITY,
@@ -113,21 +115,32 @@ export const es: CountryProfile = {
   netSalary: netSalaryEs,
   payrollBreakdownNote: (
     <>
-      social security 6.35% · <GlossaryLink term="irpf" /> 19%/24%/30%/37%/45%/47% · personal
-      allowance €5 550/yr
+      social security 6.35% · state <GlossaryLink term="irpf" /> 19%/24%/30%/37%/45%/47% · personal
+      allowance €5 550/yr · <GlossaryLink term="comunidadAutonoma">comunidad autónoma</GlossaryLink>{' '}
+      surcharge not modelled
     </>
   ),
   contractor: {
-    checkboxLabel: 'Working as autónomo (self-employed)',
+    checkboxLabel: (
+      <>
+        Working as <GlossaryLink term="autonomo">autónomo</GlossaryLink> (self-employed)
+      </>
+    ),
     modes: [
       {
         key: 'reta',
-        label: 'RETA — autónomo (progressive cuota)',
+        label: (
+          <>
+            <GlossaryLink term="reta">RETA</GlossaryLink> —{' '}
+            <GlossaryLink term="autonomo">autónomo</GlossaryLink> (progressive cuota)
+          </>
+        ),
         netSalary: netSalaryEsAutonomos,
         breakdownNote: (
           <>
-            <GlossaryLink term="cuota" /> €230–590/mo based on income band · 5% gastos ·{' '}
-            <GlossaryLink term="irpf" /> brackets
+            <GlossaryLink term="cuota" /> €230–590/mo based on income band · 5%{' '}
+            <GlossaryLink term="gastosAutonomo">gastos</GlossaryLink> · <GlossaryLink term="irpf" />{' '}
+            brackets
           </>
         ),
       },
@@ -152,17 +165,17 @@ export const es: CountryProfile = {
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
         title: 'Plan de pensiones individual',
-        body: 'Individual pension plan. Contributions are <strong>deductible from the IRPF base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.',
+        body: `Individual pension plan. Contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
       infoWithdrawTax: {
         title: 'Plan de pensiones — withdrawal tax',
-        body: 'Withdrawals taxed as ordinary income (added to your IRPF base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.',
+        body: `Withdrawals taxed as ordinary income (added to your ${gl('irpf')} base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.`,
       },
       infoContributionBenefits: {
         title: 'Plan de pensiones — IRPF deduction',
-        body: 'Contributions are deducted from your IRPF base up to <strong>€1 500/yr</strong> (individual plans). The refund is computed at your marginal IRPF rate and reinvested into the pot each year. Add a <strong>Plan de empleo</strong> row for employer-plan contributions (shared deduction rules apply).',
+        body: `Contributions are ${gl('taxDeduction', 'deducted')} from your ${gl('irpf')} base up to <strong>€1 500/yr</strong> (individual plans; inflation-linked). The refund is computed at your marginal ${gl('irpf')} rate and reinvested into the pot each year. Combined with a <strong>Plan de empleo</strong>, statutory reductions are capped at <strong>€10 000/yr</strong> and at <strong>30% of net employment income</strong> — both limits are enforced in the projection.`,
       },
     },
     {
@@ -180,17 +193,17 @@ export const es: CountryProfile = {
       note: 'Deductible up to €8 500/yr (employee); employer match',
       info: {
         title: 'Plan de pensiones de empleo',
-        body: 'Workplace pension plan sponsored by your employer. Employee contributions are <strong>deductible from the IRPF base up to €8 500/yr</strong> (on top of the €1 500/yr individual-plan allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional match. Locked until retirement with the same exceptions as individual plans.',
+        body: `Workplace pension plan sponsored by your employer. Employee contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €8 500/yr</strong> (on top of the €1 500/yr individual-plan allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional ${gl('employerMatch', 'match')}. Locked until retirement with the same exceptions as individual plans.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
       infoWithdrawTax: {
         title: 'Plan de empleo — withdrawal tax',
-        body: 'Withdrawals taxed as ordinary income (added to your IRPF base). Blended assumption <strong>30%</strong>.',
+        body: `Withdrawals taxed as ordinary income (added to your ${gl('irpf')} base). Blended assumption <strong>30%</strong>.`,
       },
       infoContributionBenefits: {
         title: 'Plan de empleo — IRPF deduction & employer match',
-        body: 'Employee premiums are deducted up to <strong>€8 500/yr</strong> (inflation-linked). The refund is computed at your marginal IRPF rate and reinvested. Toggle the <strong>employer match</strong> if your company contributes on top of your salary sacrifice.',
+        body: `Employee premiums to a workplace plan can add up to <strong>€8 500/yr</strong> on top of the €1 500 individual allowance (inflation-linked; requires employer contributions or matched salary sacrifice in practice). Combined statutory cap <strong>€10 000/yr</strong> and <strong>30% of net income</strong> are enforced. Toggle <strong>${gl('employerMatch', 'employer match')}</strong> if your company contributes on top of your premium.`,
       },
     },
     {
@@ -208,7 +221,7 @@ export const es: CountryProfile = {
       note: 'Tax-free if held 5+ years & paid as annuity',
       info: {
         title: 'PIAS — Plan Individual de Ahorro Sistemático',
-        body: 'Long-term savings insurance product. If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>life annuity</strong>, the investment returns are exempt from IRPF. Annual contribution cap €8 000, cumulative cap €240 000. No upfront tax deduction — the benefit is at withdrawal.',
+        body: `Long-term savings insurance product (${gl('pias')}). If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>${gl('annuity', 'life annuity')}</strong>, the investment returns are exempt from ${gl('irpf')}. Annual contribution cap €8 000, cumulative cap €240 000. No upfront ${gl('taxDeduction', 'tax deduction')} — the benefit is at withdrawal.`,
       },
       infoReturnRate: {
         title: 'PIAS — expected return',
@@ -216,7 +229,7 @@ export const es: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'PIAS — withdrawal tax',
-        body: '<strong>0%</strong> on returns if held 5+ years and converted to a life annuity. Lump-sum or early withdrawals taxed as savings income (19%/21%/23%/27%/28% brackets).',
+        body: `<strong>0%</strong> on returns if held 5+ years and converted to a ${gl('annuity', 'life annuity')}. Lump-sum or early withdrawals taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} (19%/21%/23%/27%/30% from 2025; top bracket was 28% through 2024).`,
       },
     },
     brokerageProduct({
@@ -227,10 +240,10 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.21,
       defaultAllocationShare: 0.35,
-      note: 'Savings income: 19%/21%/23%/27%/28%',
+      note: 'Savings income: 19%/21%/23%/27%/30%',
       infoWithdrawTax: {
         title: 'Fondos / brokerage — savings-income tax',
-        body: 'Realised gains and dividends taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>28%</strong> above. Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> (traspasos) — useful for rebalancing without tax drag.',
+        body: `Realised gains and dividends taxed under the ${gl('rendimientosCapitalMobiliario', 'savings-income')} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (Ley 7/2024; was 28% through 2024). Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> (${gl('traspasos')}) — useful for rebalancing without tax drag.`,
       },
     }),
     {
@@ -248,7 +261,7 @@ export const es: CountryProfile = {
       note: 'Unit-linked / savings life insurance',
       info: {
         title: 'Seguro de vida ahorro',
-        body: 'Savings life-insurance products (unit-linked or guaranteed). Generally taxed as savings income on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with PIAS, which has a clearer tax benefit.',
+        body: `Savings life-insurance products (unit-linked or guaranteed). Generally taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with ${gl('pias')}, which has a clearer tax benefit.`,
       },
       infoReturnRate: {
         title: 'Seguro de vida — expected return',
@@ -261,10 +274,10 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.15,
-      note: 'Savings income: 19%/21%/23% on interest',
+      note: 'Savings income: 19%/21%/23%/27%/30%',
       infoWithdrawTax: {
         title: 'Bank deposits — savings-income tax',
-        body: 'Interest taxed under the savings-income schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> above. Withheld at source by the bank. Principal is never taxed.',
+        body: `Interest taxed under the ${gl('rendimientosCapitalMobiliario', 'savings-income')} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (from 2025). Withheld at source by the bank. Principal is never taxed.`,
       },
     }),
     {
@@ -310,6 +323,9 @@ export const es: CountryProfile = {
         inflationLinkedCap: true,
       },
     ],
+    maxTotalDeductibleAnnual: 10_000,
+    maxTotalDeductibleInflationLinked: true,
+    maxDeductibleFractionOfNetIncome: 0.3,
     employerMatches: [
       {
         productKey: 'planempleo',
