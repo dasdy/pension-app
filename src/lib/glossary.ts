@@ -14,6 +14,18 @@ export type GlossaryTerm =
   | 'ceterisParibus'
   | 'annuity'
   | 'nominal'
+  | 'drawdown'
+  | 'sequenceOfReturns'
+  | 'withholdingTax'
+  | 'amortisation'
+  | 'pmt'
+  | 'replacementRate'
+  | 'meansTested'
+  | 'valorisation'
+  | 'annuityPurchase'
+  | 'progressiveBrackets'
+  | 'marginalRate'
+  | 'timeTest'
   // Canada
   | 'cpp'
   | 'ei'
@@ -232,6 +244,77 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Nominal value — money in then-current units, before adjusting for inflation. Real value strips inflation out. nominal ≈ (1 + real) × (1 + inflation) − 1',
     href: 'https://en.wikipedia.org/wiki/Real_versus_nominal_value_(economics)',
+  },
+  drawdown: {
+    label: 'drawdown',
+    title:
+      'Drawdown — the retirement phase where you withdraw from an invested portfolio rather than contribute to it; the pot stays invested between draws',
+    href: 'https://en.wikipedia.org/wiki/Income_drawdown',
+  },
+  sequenceOfReturns: {
+    label: 'sequence-of-returns',
+    title:
+      'Sequence-of-returns risk — early-retirement losses hurt more than late ones because you are selling units to fund withdrawals while the portfolio is down, even if the long-run average return is unchanged',
+    href: 'https://en.wikipedia.org/wiki/Dollar_cost_averaging#Sequence_of_returns_risk',
+  },
+  withholdingTax: {
+    label: 'withholding tax',
+    title:
+      'Withholding tax — flat tax deducted at source on certain payments (deposit interest, dividends, pension draws) instead of running through the progressive income-tax schedule',
+    href: 'https://en.wikipedia.org/wiki/Withholding_tax',
+  },
+  amortisation: {
+    label: 'amortisation',
+    title:
+      'Amortisation — schedule of equal periodic payments that pays a balance down to zero by a target date, with interest accruing on the remaining balance each period',
+    href: 'https://en.wikipedia.org/wiki/Amortization_calculator',
+  },
+  pmt: {
+    label: 'PMT',
+    title:
+      'PMT — spreadsheet/finance formula returning the level periodic payment needed to amortise a starting balance to zero given a rate and number of periods',
+    href: 'https://en.wikipedia.org/wiki/Equated_monthly_installment',
+  },
+  replacementRate: {
+    label: 'replacement rate',
+    title:
+      'Replacement rate — retirement income (state pension + drawdown) divided by pre-retirement net salary; 50–80% is a common target depending on living costs',
+    href: 'https://en.wikipedia.org/wiki/Retirement#Replacement_rate',
+  },
+  meansTested: {
+    label: 'means-tested',
+    title:
+      'Means-tested — benefit awarded only if your income or assets fall below a threshold; contrasts with universal benefits paid regardless of wealth',
+    href: 'https://en.wikipedia.org/wiki/Means_test',
+  },
+  valorisation: {
+    label: 'valorisation',
+    title:
+      'Valorisation — periodic statutory uplift of pension benefits or accrued entitlements, typically indexed to inflation or wage growth',
+    href: 'https://en.wikipedia.org/wiki/Indexation_(economics)',
+  },
+  annuityPurchase: {
+    label: 'annuity purchase',
+    title:
+      'Annuity purchase — buying a guaranteed lifetime income from an insurer in exchange for a lump sum; distinct from the "annuity-style" drawdown this app simulates, which is a level draw from your own portfolio with no insurer guarantee',
+    href: 'https://en.wikipedia.org/wiki/Life_annuity',
+  },
+  progressiveBrackets: {
+    label: 'progressive brackets',
+    title:
+      'Progressive income tax — successive slices of income are taxed at higher rates, rather than one flat rate; how most personal income-tax systems work',
+    href: 'https://en.wikipedia.org/wiki/Progressive_tax',
+  },
+  marginalRate: {
+    label: 'marginal rate',
+    title:
+      'Marginal tax rate — the rate on the next unit of income; used to value a deduction (a €100 deduction saves €100 × marginal rate in tax)',
+    href: 'https://en.wikipedia.org/wiki/Tax_rate#Marginal',
+  },
+  timeTest: {
+    label: 'time test',
+    title:
+      'Time test — holding-period rule that exempts long-held investments from capital gains tax (e.g. 2-year securities exemption in HR, 3-year in CZ)',
   },
 
   // Canada

@@ -40,7 +40,9 @@ export function AssumptionsView() {
             <li>
               <strong>State pension</strong> is provided by <strong>{provider}</strong>. The single
               monthly figure you enter is grown to retirement by your inflation assumption; we do
-              not model future changes to benefit law, valorisation rules, or political adjustments.
+              not model future changes to benefit law,{' '}
+              <GlossaryLink term="valorisation">valorisation</GlossaryLink> rules, or political
+              adjustments.
             </li>
             <li>
               <strong>Available products</strong>:{' '}
@@ -61,9 +63,11 @@ export function AssumptionsView() {
                   <GlossaryLink term="stateBonus">state bonuses</GlossaryLink>, and optional{' '}
                   <GlossaryLink term="employerMatch">employer matches</GlossaryLink> are{' '}
                   <strong>enforced in the projection</strong> when this country defines{' '}
-                  <code>contributionBenefits</code> rules (shared caps, marginal-rate refunds
-                  reinvested into pots). Early-exit clawback of deductions, employer DIP
-                  contributions, and full progressive PIT on draws are still simplified.
+                  <code>contributionBenefits</code> rules (shared caps,{' '}
+                  <GlossaryLink term="marginalRate">marginal-rate</GlossaryLink> refunds reinvested
+                  into pots). Early-exit clawback of deductions, employer DIP contributions, and
+                  full <GlossaryLink term="progressiveBrackets">progressive</GlossaryLink> PIT on
+                  draws are still simplified.
                 </>
               ) : (
                 <>
@@ -119,8 +123,9 @@ export function AssumptionsView() {
                 <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
               </strong>{' '}
               exercise that adds random yearly shocks on top of those means — that still does not
-              capture every real-world path dependency or sequence-of-returns detail in the headline
-              numbers.
+              capture every real-world path dependency or{' '}
+              <GlossaryLink term="sequenceOfReturns">sequence-of-returns</GlossaryLink> detail in
+              the headline numbers.
             </li>
             <li>
               <strong>
@@ -148,10 +153,10 @@ export function AssumptionsView() {
             </li>
             <li>
               After retirement, <strong>return during retirement</strong> is one annual rate applied
-              consistently while you draw down. There is no built-in{' '}
-              <GlossaryLink term="glidepath">glide path</GlossaryLink> that automatically shifts
-              from equities to bonds over time — you choose a conservative or aggressive rate to
-              reflect how you invest in drawdown.
+              consistently while you <GlossaryLink term="drawdown">draw down</GlossaryLink>. There
+              is no built-in <GlossaryLink term="glidepath">glide path</GlossaryLink> that
+              automatically shifts from equities to bonds over time — you choose a conservative or
+              aggressive rate to reflect how you invest in drawdown.
             </li>
             <li>
               <strong>Inflation</strong> is a single annual rate (your slider). We do not model
@@ -173,19 +178,21 @@ export function AssumptionsView() {
               pension is escalated to retirement by the same inflation factor.
             </li>
             <li>
-              Drawdown uses a level monthly{' '}
+              <GlossaryLink term="drawdown">Drawdown</GlossaryLink> uses a level monthly{' '}
               <GlossaryLink term="annuity">annuity-style</GlossaryLink> withdrawal: the portfolio at
-              retirement is converted to a steady monthly payment via standard amortisation maths,
-              and remaining balances earn the retirement return each period. That assumes smooth
-              draws and steady returns, not lumpy spending or cash buffers earning zero.
+              retirement is converted to a steady monthly payment via standard{' '}
+              <GlossaryLink term="amortisation">amortisation</GlossaryLink> maths, and remaining
+              balances earn the retirement return each period. That assumes smooth draws and steady
+              returns, not lumpy spending or cash buffers earning zero.
             </li>
             <li>
               <strong>Withdrawal sequencing.</strong> Which product the monthly draw comes from is
               an <em>advanced</em> assumption — choose the strategy in Inputs{' '}
               <strong>§5 Assumptions</strong> (pro-rata, taxable-first, or lowest-tax-first). The
               choice changes the lifetime tax bill and can affect whether the portfolio lasts to
-              life expectancy. See the (i) popover there for how PMT sizing interacts with
-              sequencing and why lowest-tax-first usually maximises lifetime tax.
+              life expectancy. See the (i) popover there for how{' '}
+              <GlossaryLink term="pmt">PMT</GlossaryLink> sizing interacts with sequencing and why
+              lowest-tax-first usually maximises lifetime tax.
             </li>
           </ul>
         </section>
@@ -198,9 +205,12 @@ export function AssumptionsView() {
               product has a <strong>withdrawal tax</strong> percentage that is applied to whatever
               that product contributes to the monthly draw under the chosen{' '}
               <strong>sequencing strategy</strong> (set in Inputs §5). That approximates rules like
-              equity time tests, deposit withholding, or 25%-tax-free lump-sum pension rules, but
-              not progressive brackets or interaction with other income. The realised effective tax
-              rate is shown in the dashboard summary as the lifetime-weighted average.
+              equity <GlossaryLink term="timeTest">time tests</GlossaryLink>, deposit{' '}
+              <GlossaryLink term="withholdingTax">withholding</GlossaryLink>, or 25%-tax-free
+              lump-sum pension rules, but not{' '}
+              <GlossaryLink term="progressiveBrackets">progressive brackets</GlossaryLink> or
+              interaction with other income. The realised effective tax rate is shown in the
+              dashboard summary as the lifetime-weighted average.
             </li>
             <li>
               Working-life net salary uses a simplified {country.name} payroll schedule (
@@ -227,10 +237,11 @@ export function AssumptionsView() {
             <li>
               Gross salary is used for net pay and benchmarking. Unless you turn off{' '}
               <strong>Show salary rising with inflation</strong> (defaults on under About you),
-              nominal-mode replacement compares retirement income to a net salary escalated toward
-              retirement like general inflation. This toggle does not change contribution or
-              portfolio simulation — it only adjusts salary paths shown in visuals and replacement
-              math in nominal mode.
+              nominal-mode <GlossaryLink term="replacementRate">replacement</GlossaryLink> compares
+              retirement income to a net salary escalated toward retirement like general inflation.
+              This toggle does not change contribution or portfolio simulation — it only adjusts
+              salary paths shown in visuals and{' '}
+              <GlossaryLink term="replacementRate">replacement</GlossaryLink> math in nominal mode.
             </li>
             <li>
               Product state subsidies and employer matches (where the active country profile defines
@@ -266,12 +277,16 @@ export function AssumptionsView() {
               jobs.
             </li>
             <li>
-              Means-tested or housing-related benefits that might support lower-income retirees in
-              practice are <strong>not</strong> modelled.
+              <GlossaryLink term="meansTested">Means-tested</GlossaryLink> or housing-related
+              benefits that might support lower-income retirees in practice are <strong>not</strong>{' '}
+              modelled.
             </li>
             <li>
-              There is no <strong>annuity purchase</strong> option — only drawing the invested
-              balance over life with fixed return assumptions.
+              There is no{' '}
+              <strong>
+                <GlossaryLink term="annuityPurchase">annuity purchase</GlossaryLink>
+              </strong>{' '}
+              option — only drawing the invested balance over life with fixed return assumptions.
             </li>
             <li>
               The retirement return assumes the <strong>remaining portfolio stays invested</strong>{' '}
