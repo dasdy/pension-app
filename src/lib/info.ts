@@ -44,8 +44,10 @@ export const INFO = {
     body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Does not include government pension - assumes you won't get/need one.",
   },
   returnRate: {
-    title: 'Expected annual return (gross)',
-    body: 'Long-run annualised return you expect from this product, <strong>before fees</strong> — the engine subtracts the TER on the next row. Rough historical real-return guideposts: <strong>global stocks 5–8%</strong>, <strong>balanced funds 3–5%</strong>, <strong>bonds 1–3%</strong>, <strong>deposits ~0%</strong> after inflation.',
+    title: 'Expected annual nominal return (gross)',
+    body:
+      `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the TER on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation).` +
+      `<p>Rough long-run ${gl('nominal')} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p>`,
   },
   fees: {
     title: 'Fees / Total Expense Ratio (TER)',
@@ -94,8 +96,8 @@ export const INFO = {
     body: 'When checked—only in effect in <strong>nominal mode</strong> for the replacement gauge—your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly.',
   },
   retirementReturn: {
-    title: 'Return during retirement',
-    body: `Expected annualised return on what's left of the portfolio while you're drawing it down. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability — a typical ${gl('glidepath')} assumes 2–4%.`,
+    title: 'Return during retirement (nominal)',
+    body: `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation).`,
   },
   withdrawalStrategy: {
     title: 'Withdrawal sequencing',

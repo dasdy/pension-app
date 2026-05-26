@@ -104,6 +104,15 @@ export function AssumptionsView() {
               annual return you enter directly.
             </li>
             <li>
+              All return sliders (per-product accumulation return and the retirement-phase return)
+              are interpreted as <GlossaryLink term="nominal">nominal</GlossaryLink> rates — i.e.
+              before inflation. Inflation is applied separately to deflate balances in real mode,
+              escalate the state pension, and scale contributions when the inflation-link checkbox
+              is on. If a source quotes a <em>real</em> return (e.g. &ldquo;global stocks ~5–7%
+              real&rdquo;), gross it up before entering it here:{' '}
+              <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.
+            </li>
+            <li>
               During working life, each product&apos;s return compounds year after year at that
               effective rate. The main dashboard path is deterministic; the Visuals tab can run a{' '}
               <strong>

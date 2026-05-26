@@ -76,7 +76,10 @@ export function ProductReturnFields({
   if (!supportsFx) {
     return (
       <>
-        <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
+        <InputRow
+          label="Return (nominal)"
+          info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
+        >
           <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
         </InputRow>
         <FeesRow prod={prod} onSet={onSet} />
@@ -116,7 +119,7 @@ export function ProductReturnFields({
       {fxActive ? (
         <>
           <InputRow
-            label={`Return (${fc})`}
+            label={`Return (${fc}, nominal)`}
             info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
           >
             <PctInput value01={prod.assetReturn} onChange={(v) => onSet('assetReturn', v)} />
@@ -145,7 +148,10 @@ export function ProductReturnFields({
         </>
       ) : (
         <>
-          <InputRow label="Return" info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}>
+          <InputRow
+            label="Return (nominal)"
+            info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
+          >
             <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
           </InputRow>
           <FeesRow prod={prod} onSet={onSet} />

@@ -13,6 +13,7 @@ export type GlossaryTerm =
   | 'rho'
   | 'ceterisParibus'
   | 'annuity'
+  | 'nominal'
   // Canada
   | 'cpp'
   | 'ei'
@@ -225,6 +226,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Level payment amortisation — fixed monthly draw so the pot is spent down by life expectancy',
     href: 'https://en.wikipedia.org/wiki/Annuity_(finance_theory)',
+  },
+  nominal: {
+    label: 'nominal',
+    title:
+      'Nominal value — money in then-current units, before adjusting for inflation. Real value strips inflation out. nominal ≈ (1 + real) × (1 + inflation) − 1',
+    href: 'https://en.wikipedia.org/wiki/Real_versus_nominal_value_(economics)',
   },
 
   // Canada
