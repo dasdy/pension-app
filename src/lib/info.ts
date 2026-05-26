@@ -17,8 +17,8 @@ export const INFO = {
   simulations: {
     title: 'How simulations work here',
     body:
-      '<p><strong>Deterministic charts</strong> use your slider inputs only: assumed returns compound monthly until retirement; drawdown maths is fixed.</p>' +
-      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on a <strong>simplified single balance</strong>: each year picks a normally-distributed portfolio return around your weighted-average product return with volatility tied to your stocks share (see chart footnote when crisis is off). Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
+      '<p><strong>Deterministic charts</strong> use your slider inputs only: during working life each product compounds <strong>once a year</strong>, with that year’s contributions added at year-end; drawdown then runs month-by-month.</p>' +
+      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
       `<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“${gl('ceterisParibus')}”).</p>`,
   },
   lifeExp: {
