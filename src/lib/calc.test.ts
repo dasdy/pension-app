@@ -9,6 +9,7 @@ import {
 } from './calc'
 import { productStateBonus } from './contributionBenefits'
 import { COUNTRIES, getCountry } from './countries'
+import { productSigmaFromMix, resolveFactorMix } from './factorModel'
 import { cumulativeInflationFactor } from './inflation'
 
 describe('calc', () => {
@@ -329,6 +330,9 @@ describe('calc', () => {
   })
 
   it('initialBalance seeds y=0 and grows by return only when monthly is zero', () => {
+    // Use `deposits` (cash factor mix, σ ≈ 0.01) so the σ²/2 variance drag is
+    // ~5e-5 per year — over 33y it shaves ≤0.2% off the balance, which is well
+    // within the "no growth" intent of this test.
     const s = defaultState('cz')
     for (const k of Object.keys(s.products)) {
       s.products[k].monthly = 0
@@ -337,14 +341,15 @@ describe('calc', () => {
       s.products[k].feesAnnual = 0
       s.products[k].returnModel = 'simple'
     }
-    s.products['stocks'].initialBalance = 1_000_000
+    s.products['deposits'].initialBalance = 1_000_000
     const { series } = calc.simulate(s)
     expect(series[0].total).toBe(1_000_000)
     const atRetire = series.find((r) => r.age === s.retireAge)!
-    expect(atRetire.total).toBe(1_000_000)
+    expect(atRetire.total / 1_000_000).toBeGreaterThan(0.99)
+    expect(atRetire.total / 1_000_000).toBeLessThanOrEqual(1)
   })
 
-  it('initialBalance compounds at the product return rate', () => {
+  it('initialBalance compounds at the geometric (variance-drag-adjusted) rate', () => {
     const s = defaultState('cz')
     s.currentAge = 40
     s.retireAge = 50
@@ -361,7 +366,10 @@ describe('calc', () => {
     s.products['stocks'].returnRate = 0.05
     const { series } = calc.simulate(s)
     const atRetire = series.find((r) => r.age === s.retireAge)!
-    expect(atRetire.total).toBeCloseTo(1_000_000 * Math.pow(1.05, 10), -1)
+    // Deterministic compounds at μ − σ²/2; CZ stocks factorMix is 100% equity → σ = 0.17.
+    const stocksDef = getCountry('cz').products.find((p) => p.key === 'stocks')!
+    const geo = 0.05 - 0.5 * Math.pow(productSigmaFromMix(resolveFactorMix(stocksDef)), 2)
+    expect(atRetire.total).toBeCloseTo(1_000_000 * Math.pow(1 + geo, 10), -1)
   })
 
   describe('yearsUntilFI', () => {
@@ -473,6 +481,69 @@ describe('calc', () => {
     // Also exercise per-product values include state bonuses (DPS row should exceed user monthly·12).
     const perProduct = calc.annualInvestedPerProductWithScale(s, 1)
     expect(perProduct['dps']).toBeGreaterThan(0)
+  })
+
+  describe('variance drag (geometric mean in deterministic projection)', () => {
+    it('all-equity single-product portfolio compounds at μ − σ²/2', () => {
+      // Verifies that simulate() applies the variance drag during accumulation.
+      // CZ stocks: 100%-equity factorMix → σ = 0.17. Setting an initial balance and
+      // zero monthly contributions makes the closed-form `(1 + r_geo)^years` exact.
+      const s = defaultState('cz')
+      s.currentAge = 30
+      s.retireAge = 60
+      s.lifeExp = 61
+      s.scaleContributionsWithInflation = false
+      for (const k of Object.keys(s.products)) {
+        s.products[k].monthly = 0
+        s.products[k].initialBalance = 0
+        s.products[k].returnRate = 0
+        s.products[k].feesAnnual = 0
+        s.products[k].returnModel = 'simple'
+      }
+      s.products['stocks'].initialBalance = 1_000_000
+      s.products['stocks'].returnRate = 0.08
+      const stocksDef = getCountry('cz').products.find((p) => p.key === 'stocks')!
+      const sigma = productSigmaFromMix(resolveFactorMix(stocksDef))
+      const rGeo = 0.08 - 0.5 * sigma * sigma
+      const expected = 1_000_000 * Math.pow(1 + rGeo, 30)
+      const atRetire = calc.simulate(s).series.find((r) => r.age === s.retireAge)!
+      expect(atRetire.total).toBeCloseTo(expected, -1)
+      // And the arithmetic-mean trajectory would have been materially higher:
+      const naiveArith = 1_000_000 * Math.pow(1.08, 30)
+      expect(naiveArith).toBeGreaterThan(expected * 1.3)
+    })
+
+    it('annual-lump FV with monthly contributions matches the closed-form geometric annuity', () => {
+      // simulate() uses annual lump-sum accumulation (12 × monthly added at year-end),
+      // compounding at the geometric rate. Closed form (initialBalance = 0):
+      //   FV = annual × ((1 + r_geo)^n − 1) / r_geo
+      const s = defaultState('cz')
+      s.currentAge = 30
+      s.retireAge = 40
+      s.lifeExp = 41
+      s.scaleContributionsWithInflation = false
+      for (const k of Object.keys(s.products)) {
+        s.products[k].monthly = 0
+        s.products[k].initialBalance = 0
+        s.products[k].returnRate = 0
+        s.products[k].feesAnnual = 0
+        s.products[k].returnModel = 'simple'
+      }
+      s.products['stocks'].monthly = 1000
+      s.products['stocks'].returnRate = 0.07
+      const stocksDef = getCountry('cz').products.find((p) => p.key === 'stocks')!
+      const sigma = productSigmaFromMix(resolveFactorMix(stocksDef))
+      const r = 0.07 - 0.5 * sigma * sigma
+      // CZ stocks has no bonus and no employer match → annual flow into the pot is 12 × 1000.
+      const annual = 12 * 1000
+      const years = 10
+      const expected = (annual * (Math.pow(1 + r, years) - 1)) / r
+      const atRetire = calc.simulate(s).series.find((row) => row.age === s.retireAge)!
+      expect(atRetire.total).toBeCloseTo(expected, -1)
+      // Sanity: an arithmetic-rate annuity would be materially larger.
+      const naive = (annual * (Math.pow(1.07, years) - 1)) / 0.07
+      expect(naive).toBeGreaterThan(atRetire.total * 1.05)
+    })
   })
 
   it('modelInflationVolatility raises deterministic deflator for high-σ country', () => {

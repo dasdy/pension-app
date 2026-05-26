@@ -26,6 +26,7 @@ export type GlossaryTerm =
   | 'progressiveBrackets'
   | 'marginalRate'
   | 'timeTest'
+  | 'volatilityDrag'
   // Canada
   | 'cpp'
   | 'ei'
@@ -315,6 +316,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'time test',
     title:
       'Time test — holding-period rule that exempts long-held investments from capital gains tax (e.g. 2-year securities exemption in HR, 3-year in CZ)',
+  },
+  volatilityDrag: {
+    label: 'volatility drag',
+    title:
+      'Volatility drag — bumpy returns compound to less than their simple average. A fund averaging μ with year-to-year swings of σ grows over the long run like roughly μ − σ²/2 (the geometric mean): +20% then −20% leaves you down 4%, not flat',
+    href: 'https://en.wikipedia.org/wiki/Geometric_mean',
   },
 
   // Canada

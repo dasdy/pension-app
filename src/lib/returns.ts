@@ -1,5 +1,6 @@
 import { getCountry } from './countries'
 import type { ProductDef } from './countries/types'
+import { productSigmaFromMix, resolveFactorMix } from './factorModel'
 import type { AppState, ProductConfig, ProductKey } from './types'
 
 export type ReturnModel = 'simple' | 'fxBlended'
@@ -29,6 +30,11 @@ export function grossReturnRate(row: ProductConfig, def: ProductDef, inflation: 
  * Annual return used in projections for this product row, net of fees.
  * Fees are subtracted linearly from the gross return (the "Bogle framing":
  * 1.5% TER eats 1.5 percentage points of long-run compound).
+ *
+ * This is the **arithmetic-mean** rate — the number the user enters and what
+ * Monte Carlo treats as the per-product mean before adding factor noise. For
+ * the **realised compounded** rate used by the deterministic projection, see
+ * `geometricReturnRate`.
  */
 export function effectiveReturnRate(
   row: ProductConfig,
@@ -36,6 +42,32 @@ export function effectiveReturnRate(
   inflation: number,
 ): number {
   return grossReturnRate(row, def, inflation) - (row.feesAnnual ?? 0)
+}
+
+/**
+ * Accumulation rate after the variance drag `σ²/2`.
+ *
+ * Users enter arithmetic-mean return expectations (e.g. "7% stocks"), but a
+ * process with volatility σ realises a compounded return ≈ μ − σ²/2 over long
+ * horizons (Itō / log-normal adjustment). Without this correction, the
+ * deterministic projection systematically over-shoots the Monte Carlo median —
+ * MC paths naturally land at the geometric mean because their `mean + noise`
+ * draws produce a log-normal-ish distribution. For 7% stocks at 17% σ that's
+ * `7% − 1.4% = 5.6%` realised, a meaningful gap over 30 years.
+ *
+ * σ comes from the product's `factorMix`, the same σ the Monte Carlo engine
+ * uses, so the deterministic line tracks the MC median structurally rather
+ * than by coincidence. Only the deterministic engine consumes this — MC keeps
+ * the arithmetic mean and lets noise produce geometric realisations.
+ */
+export function geometricReturnRate(
+  row: ProductConfig,
+  def: ProductDef,
+  inflation: number,
+): number {
+  const arith = effectiveReturnRate(row, def, inflation)
+  const sigma = productSigmaFromMix(resolveFactorMix(def))
+  return arith - 0.5 * sigma * sigma
 }
 
 /**

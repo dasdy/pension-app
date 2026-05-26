@@ -47,7 +47,8 @@ export const INFO = {
     title: 'Expected annual nominal return (gross)',
     body:
       `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the TER on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation).` +
-      `<p>Rough long-run ${gl('nominal')} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p>`,
+      `<p>Rough long-run ${gl('nominal')} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p>` +
+      `<p>Markets don't grow in a straight line, and the bumps quietly cost you: a year of +20% then −20% leaves you <em>down 4%</em>, not flat. So the dashboard grows your savings a little slower than the figure you type — about <strong>5.6% for a 7% stock fund</strong>. That haircut is called ${gl('volatilityDrag')}. It keeps the headline projection from looking rosier than a typical ${gl('monteCarlo', 'Monte Carlo')} run.</p>`,
   },
   fees: {
     title: 'Fees / Total Expense Ratio (TER)',

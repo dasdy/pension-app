@@ -7,7 +7,7 @@ import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
 import type { CountryProfile, ProductDef, TaxCategory } from './countries/types'
 import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
-import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
+import { effectiveRetirementReturn, geometricReturnRate } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export function cloneAppState(state: AppState): AppState {
@@ -373,7 +373,12 @@ export const calc = {
           const row = s.products[p.key]
           const mScaled = row.monthly * fContrib
           const eff = this.effectiveMonthly(p, mScaled, s, y)
-          const rate = effectiveReturnRate(row, p, s.inflation)
+          // Geometric (μ − σ²/2): the realised compounded return of a process with
+          // volatility σ undershoots its arithmetic mean. Using the arithmetic rate
+          // here produced a deterministic line that sat well above the MC median over
+          // long horizons (the headline KPI "over-promised"). σ comes from the same
+          // factor mix MC uses, so deterministic now tracks MC median structurally.
+          const rate = geometricReturnRate(row, p, s.inflation)
           const startBal = balances[p.key]
           balances[p.key] = startBal * (1 + rate) + eff * 12
           // Lifetime fees: charged against the year-average balance. Using start-of-year is

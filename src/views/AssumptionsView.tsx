@@ -129,6 +129,21 @@ export function AssumptionsView() {
             </li>
             <li>
               <strong>
+                <GlossaryLink term="volatilityDrag">Volatility drag.</GlossaryLink>
+              </strong>{' '}
+              Bumpy returns compound to less than their simple average, so the deterministic
+              dashboard grows each product a little slower than the return you enter: a fund
+              averaging <em>μ</em> with year-to-year swings of{' '}
+              <GlossaryLink term="sigma">σ</GlossaryLink> compounds at roughly <em>μ − σ²/2</em>{' '}
+              (the geometric mean — e.g. a 7% fund with ~17% swings grows at about 5.6%). The σ
+              comes from the same 3-factor mix the{' '}
+              <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> engine uses, so the
+              deterministic line tracks the middle of the simulated range rather than sitting above
+              it. Monte Carlo itself needs no such haircut — its random draws produce the slower
+              compounding on their own.
+            </li>
+            <li>
+              <strong>
                 <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> volatility
               </strong>{' '}
               uses a 3-factor model — equity, bonds, cash — with long-run realized annual{' '}

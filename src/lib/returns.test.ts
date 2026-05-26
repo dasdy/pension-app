@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { defaultState } from './calc'
 import { getCountry } from './countries'
+import { productSigmaFromMix, resolveFactorMix } from './factorModel'
 import {
   blendNominalReturn,
   effectiveReturnRate,
   effectiveRetirementReturn,
   fxDriftForRow,
+  geometricReturnRate,
   grossReturnRate,
 } from './returns'
 import type { ProductConfig } from './types'
@@ -63,6 +65,50 @@ describe('returns', () => {
     const grossExpected = blendNominalReturn(0.07, 0.05)
     expect(grossReturnRate(row, def, 0.1)).toBeCloseTo(grossExpected, 6)
     expect(effectiveReturnRate(row, def, 0.1)).toBeCloseTo(grossExpected - 0.01, 6)
+  })
+})
+
+describe('geometricReturnRate (variance drag)', () => {
+  it('all-equity product subtracts ~σ_equity² / 2 from arithmetic mean', () => {
+    // CZ `stocks` declares factorMix { equity: 1, bonds: 0, cash: 0 } → σ = FACTOR_SIGMAS.equity (0.17).
+    // For 7% gross arithmetic, geometric ≈ 0.07 − 0.5 × 0.17² ≈ 0.05555.
+    const def = getCountry('cz').products.find((p) => p.key === 'stocks')!
+    const row = stocksRow({ returnModel: 'simple', returnRate: 0.07, feesAnnual: 0 })
+    const sigma = productSigmaFromMix(resolveFactorMix(def))
+    expect(geometricReturnRate(row, def, 0.024)).toBeCloseTo(0.07 - 0.5 * sigma * sigma, 8)
+    expect(sigma).toBeCloseTo(0.17, 6)
+  })
+
+  it('all-cash product drag is essentially zero (σ ≈ 0.01)', () => {
+    // CZ `deposits` declares factorMix { 0, 0, 1 } → σ = FACTOR_SIGMAS.cash (0.01) → drag = 5e-5.
+    const def = getCountry('cz').products.find((p) => p.key === 'deposits')!
+    const row = stocksRow({ returnModel: 'simple', returnRate: 0.025, feesAnnual: 0 })
+    const arith = effectiveReturnRate(row, def, 0.024)
+    const geo = geometricReturnRate(row, def, 0.024)
+    expect(arith - geo).toBeCloseTo(0.00005, 6)
+  })
+
+  it('drag is applied AFTER fees (fees still subtract linearly from gross)', () => {
+    // Equivalence: 1% TER + arithmetic mean μ should produce the same geometric as
+    // 0% TER + arithmetic mean (μ − 0.01) — i.e. fees and drag commute.
+    const def = getCountry('cz').products.find((p) => p.key === 'stocks')!
+    const withFees = stocksRow({ returnModel: 'simple', returnRate: 0.07, feesAnnual: 0.01 })
+    const noFees = stocksRow({ returnModel: 'simple', returnRate: 0.06, feesAnnual: 0 })
+    expect(geometricReturnRate(withFees, def, 0.024)).toBeCloseTo(
+      geometricReturnRate(noFees, def, 0.024),
+      10,
+    )
+  })
+
+  it('geometric always lies below or equal to arithmetic', () => {
+    const country = getCountry('cz')
+    const s = defaultState('cz')
+    for (const p of country.products) {
+      const row = s.products[p.key]
+      const arith = effectiveReturnRate(row, p, s.inflation)
+      const geo = geometricReturnRate(row, p, s.inflation)
+      expect(geo).toBeLessThanOrEqual(arith)
+    }
   })
 })
 
