@@ -152,6 +152,12 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   // NB: `withdrawalRate` / `withdrawalMode` are deliberately NOT in the seed — the
   // return paths must stay identical as the rate varies so that success(rate) is
   // monotonic, which `maxSustainableWithdrawalRate` relies on for its binary search.
+  //
+  // `>>> 0` coerces the (possibly very large) sum into an UNSIGNED 32-bit integer.
+  // A signed `| 0` could leave the seed negative for large balances, and JS `%`
+  // keeps the sign of the dividend — so `rand()` could return a negative value and
+  // `gauss()` would take `Math.log` of a non-positive number, producing NaN bands.
+  // Forcing the seed non-negative keeps every subsequent LCG value in [0, 233280).
   let seed =
     (yearsTotal * 1009 +
       yearsToRetire * 37 +
@@ -169,7 +175,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
         : state.withdrawalStrategy === 'taxableFirst'
           ? 113
           : 0) +
-      (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) |
+      (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) >>>
     0
   const rand = () => {
     seed = (seed * 9301 + 49297) % 233280

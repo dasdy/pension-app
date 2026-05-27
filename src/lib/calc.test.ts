@@ -881,4 +881,107 @@ describe('calc', () => {
       if (depLow !== null) expect(depHigh!).toBeLessThanOrEqual(depLow)
     })
   })
+
+  describe('closed-form drawdown / tax (synthetic, inflation = 0)', () => {
+    // A deliberately tiny, fully analytic portfolio. Retirement starts today
+    // (currentAge === retireAge ⇒ no accumulation, so no variance drag and the at-retirement
+    // pot is exactly the seeded balances), inflation is exactly 0 (nominal === real and the
+    // monthly draw never escalates), and fees are 0. The drawdown then reduces to a textbook
+    // end-of-period annuity: each month the pot grows at r = retirementReturn / 12 and pays a
+    // constant PMT, depleting to ~0 after n = yearsInRetirement × 12 months. This lets us check
+    // the gross draw, after-tax income, lifetime tax, and depletion age against closed forms.
+    function synthState() {
+      const s = defaultState('cz')
+      s.currentAge = 60
+      s.retireAge = 60
+      s.lifeExp = 70 // 10 retirement years → n = 120 monthly draws
+      s.inflation = 0
+      s.modelInflationVolatility = false
+      s.scaleContributionsWithInflation = false
+      s.retirementReturn = 0.06
+      s.withdrawalStrategy = 'proRata'
+      for (const k of Object.keys(s.products)) {
+        s.products[k].monthly = 0
+        s.products[k].initialBalance = 0
+        s.products[k].returnRate = 0
+        s.products[k].feesAnnual = 0
+        s.products[k].returnModel = 'simple'
+      }
+      return s
+    }
+
+    // Documented PMT (calc.plannedMonthlyReal): with inflation 0 the real monthly rate equals
+    // the nominal monthly rate, so this is the plain end-of-period annuity payment.
+    function expectedPMT(portfolio: number, annualNominal: number, years: number) {
+      const r = annualNominal / 12
+      const n = Math.round(years * 12)
+      return (portfolio * r) / (1 - Math.pow(1 + r, -n))
+    }
+
+    it('single 15%-tax product: gross, after-tax, lifetime tax, and no early depletion match closed form', () => {
+      const s = synthState()
+      s.products['deposits'].initialBalance = 1_000_000
+      s.products['deposits'].taxRate = 0.15
+      const sim = calc.simulate(s)
+      const sum = calc.summary(s)
+
+      const pmt = expectedPMT(1_000_000, 0.06, 10)
+      // Planned real draw and headline gross (inflation 0 ⇒ nominal === real) equal the PMT.
+      expect(sim.plannedMonthlyReal).toBeCloseTo(pmt, 2)
+      expect(sum.monthlyGrossNom).toBeCloseTo(pmt, 2)
+      // After-tax = gross × (1 − 0.15) for a wholly 15%-taxed draw.
+      expect(sum.afterTaxReal).toBeCloseTo(pmt * 0.85, 2)
+      // Sized to deplete exactly at lifeExp ⇒ no mid-retirement depletion flag.
+      expect(sum.depletionAge).toBeNull()
+      // 120 funded monthly draws of PMT each; the lifeExp year draws ~0.
+      const totalDrawn = Object.values(sim.grossDrawsByProductNom).reduce((a, b) => a + b, 0)
+      expect(totalDrawn).toBeCloseTo(pmt * 120, -1)
+      // Every drawn Kč is taxed at 15%.
+      expect(sum.lifetimeWithdrawalTaxNom).toBeCloseTo(totalDrawn * 0.15, 4)
+      expect(sum.lifetimeWithdrawalTaxNom).toBeCloseTo(pmt * 120 * 0.15, -1)
+    })
+
+    it('mixed-tax pro-rata portfolio: after-tax is the balance-weighted net rate, tax tracks the taxed share', () => {
+      const s = synthState()
+      // 60% in a 0%-tax wrapper (dip), 40% in a 15%-tax product (deposits). Under pro-rata both
+      // grow at the same rate and are drawn proportionally, so the 60/40 split is invariant for
+      // the whole horizon — the draw mix never drifts.
+      s.products['dip'].initialBalance = 600_000
+      s.products['dip'].taxRate = 0
+      s.products['deposits'].initialBalance = 400_000
+      s.products['deposits'].taxRate = 0.15
+      const sim = calc.simulate(s)
+      const sum = calc.summary(s)
+
+      const pmt = expectedPMT(1_000_000, 0.06, 10)
+      expect(sim.plannedMonthlyReal).toBeCloseTo(pmt, 2)
+      // Share-weighted net rate: 0.6 × 1.0 + 0.4 × 0.85 = 0.94.
+      expect(sum.afterTaxReal).toBeCloseTo(pmt * 0.94, 2)
+      // The real draw ledger reflects the 60/40 split exactly.
+      const totReal = Object.values(sim.grossDrawsByProductReal).reduce((a, b) => a + b, 0)
+      expect(sim.grossDrawsByProductReal['dip'] / totReal).toBeCloseTo(0.6, 6)
+      expect(sim.grossDrawsByProductReal['deposits'] / totReal).toBeCloseTo(0.4, 6)
+      // Only the 40% taxed flow pays 15%: tax = (deposits gross) × 0.15 = 0.4 × PMT × 120 × 0.15.
+      expect(sum.lifetimeWithdrawalTaxNom).toBeCloseTo(
+        sim.grossDrawsByProductNom['deposits'] * 0.15,
+        4,
+      )
+      expect(sum.lifetimeWithdrawalTaxNom).toBeCloseTo(0.4 * pmt * 120 * 0.15, -1)
+    })
+
+    it('fixed-rate over-draw depletes at the closed-form age', () => {
+      // 20%/yr of a 1,000,000 pot held real = 16,666.67/mo. With a 6% nominal return and 0
+      // inflation the balance B_k = B0·(1+r)^k − d·((1+r)^k − 1)/r hits zero when
+      // (1+r)^−k = 1 − B0·r/d = 0.70, i.e. k = −ln(0.70)/ln(1.005) ≈ 71.5 months. Month 72 is the
+      // first short month, and months 61–72 all map to age 65 (age = 60 + floor((m−1)/12)), so
+      // the engine flags depletion at age 65.
+      const s = synthState()
+      s.lifeExp = 80 // room well past the analytic depletion month
+      s.products['deposits'].initialBalance = 1_000_000
+      s.products['deposits'].taxRate = 0.15
+      s.withdrawalMode = 'fixedRate'
+      s.withdrawalRate = 0.2
+      expect(calc.summary(s).depletionAge).toBe(65)
+    })
+  })
 })

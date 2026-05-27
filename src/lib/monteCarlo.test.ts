@@ -300,3 +300,90 @@ describe('maxSustainableWithdrawalRate', () => {
     expect(maxSustainableWithdrawalRate(s, 0.9).rate).toBeNull()
   })
 })
+
+function bandsAreFinite(mc: ReturnType<typeof runMonteCarlo>): boolean {
+  return mc.bands.every(
+    (b) =>
+      Number.isFinite(b.p05) &&
+      Number.isFinite(b.p25) &&
+      Number.isFinite(b.p50) &&
+      Number.isFinite(b.p75) &&
+      Number.isFinite(b.p95),
+  )
+}
+
+describe('runMonteCarlo — RNG seed robustness', () => {
+  // Regression for the LCG seed bug: the seed was coerced with a signed `| 0`, so a large
+  // starting balance could make it negative. JS `%` keeps the dividend's sign, so `rand()`
+  // could return a negative number and `gauss()` would take `Math.log` of a non-positive
+  // value → NaN propagating into every band. The fix coerces the seed to UNSIGNED (`>>> 0`).
+  it.each([1e9, 5e9, 1e10, 5e10, 1e11, 1e12, 9.9e12])(
+    'produces only finite bands for a very large starting balance (%d)',
+    (balance) => {
+      const s = defaultState('cz')
+      // Park the whole (huge) balance in one product; this is what feeds `startingBalanceTotal`
+      // into the seed, the term that used to overflow the signed coercion.
+      for (const k of Object.keys(s.products)) s.products[k].initialBalance = 0
+      s.products['stocks'].initialBalance = balance
+      const mc = runMonteCarlo(s)
+      expect(bandsAreFinite(mc)).toBe(true)
+      expect(Number.isFinite(mc.successRate)).toBe(true)
+      expect(Number.isFinite(mc.sd)).toBe(true)
+      // A pre-fix negative seed produced NaN medians; post-fix the peak pot is a real number.
+      expect(mc.bands[mc.yearsToRetire].p50).toBeGreaterThan(0)
+    },
+  )
+
+  it('stays deterministic at a large balance that previously overflowed the seed', () => {
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) s.products[k].initialBalance = 0
+    s.products['stocks'].initialBalance = 1e12
+    const a = runMonteCarlo(s)
+    const b = runMonteCarlo(s)
+    expect(a.bands[a.yearsToRetire].p50).toBe(b.bands[b.yearsToRetire].p50)
+  })
+})
+
+describe('runMonteCarlo — risk is contribution-weighted, not balance-aware (Phase D gap)', () => {
+  // Characterization (not aspiration): MC derives portfolio σ from the *contribution*-weighted
+  // factor mix only (`contributionWeightedMix`). So a portfolio funded entirely by a large
+  // starting balance — with no ongoing contributions — carries no equity risk in the σ readout,
+  // regardless of where that balance sits. Making σ balance-aware is filed under Phase D; these
+  // tests lock in today's behaviour so that change is a deliberate, visible diff.
+  function balanceOnly(productKey: string, balance: number) {
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+      s.products[k].initialBalance = 0
+    }
+    s.products[productKey].initialBalance = balance
+    return s
+  }
+
+  it('zero-contribution σ collapses to cash regardless of where the balance sits', () => {
+    const equityHeavy = runMonteCarlo(balanceOnly('stocks', 2_000_000))
+    const cashHeavy = runMonteCarlo(balanceOnly('deposits', 2_000_000))
+    // With no contributions the mix falls back to all-cash, so both report the cash σ (≈0.01) …
+    expect(equityHeavy.sd).toBeCloseTo(0.01, 2)
+    expect(cashHeavy.sd).toBeCloseTo(0.01, 2)
+    // … and the equity allocation does NOT raise σ above the cash floor.
+    expect(equityHeavy.sd).toBeCloseTo(cashHeavy.sd, 6)
+    expect(equityHeavy.portfolioMix.cash).toBeCloseTo(1, 6)
+    expect(cashHeavy.portfolioMix.cash).toBeCloseTo(1, 6)
+  })
+
+  it('contributions (not balances) are what move σ — the same equity pot funded by contributions is risky', () => {
+    // Contrast: identical equity exposure, but funded by contributions instead of a starting
+    // balance, IS reflected — confirming the weighting channel is contributions, not balances.
+    const fromBalance = runMonteCarlo(balanceOnly('stocks', 2_000_000))
+    const fromContrib = defaultState('cz')
+    for (const k of Object.keys(fromContrib.products)) {
+      fromContrib.products[k].monthly = k === 'stocks' ? 2000 : 0
+      fromContrib.products[k].initialBalance = 0
+    }
+    const mcContrib = runMonteCarlo(fromContrib)
+    expect(fromBalance.sd).toBeCloseTo(0.01, 2) // balance-funded equity → cash σ
+    expect(mcContrib.sd).toBeCloseTo(0.17, 2) // contribution-funded equity → equity σ
+    expect(mcContrib.sd).toBeGreaterThan(fromBalance.sd * 5)
+  })
+})
