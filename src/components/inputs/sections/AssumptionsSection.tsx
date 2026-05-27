@@ -1,7 +1,7 @@
 import { getCountry } from '../../../lib/countries'
 import { INFO } from '../../../lib/info'
-import type { WithdrawalStrategy } from '../../../lib/types'
-import { WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
+import type { WithdrawalMode, WithdrawalStrategy } from '../../../lib/types'
+import { WITHDRAWAL_MODE_LABELS, WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
@@ -57,6 +57,42 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
             onChange={(v) => state.setField('retirementReturn', v)}
           />
         </InputRow>
+        <div className="in-row">
+          <span>
+            Withdrawal sizing
+            <InfoBtn info={INFO.withdrawalMode} />
+          </span>
+          <div
+            className="withdrawal-strategy-mode"
+            role="radiogroup"
+            aria-label="Withdrawal sizing"
+          >
+            {(Object.keys(WITHDRAWAL_MODE_LABELS) as WithdrawalMode[]).map((key) => (
+              <label key={key} className="withdrawal-strategy-mode-opt">
+                <input
+                  type="radio"
+                  name="withdrawal-mode"
+                  checked={state.withdrawalMode === key}
+                  onChange={() => state.setField('withdrawalMode', key)}
+                />
+                <span>{WITHDRAWAL_MODE_LABELS[key]}</span>
+              </label>
+            ))}
+          </div>
+          {state.withdrawalMode === 'fixedRate' && (
+            <InputRow label="Withdrawal rate">
+              <PctInput
+                value01={state.withdrawalRate}
+                onChange={(v) => state.setField('withdrawalRate', v)}
+              />
+            </InputRow>
+          )}
+          <div className="in-hint">
+            {state.withdrawalMode === 'fixedRate'
+              ? 'Draw this % of the pot in year one, then hold that amount constant in real terms. Too high depletes early; the Monte Carlo card shows your max sustainable rate.'
+              : 'The draw is solved so the pot is fully spent by your life-expectancy age.'}
+          </div>
+        </div>
         <div className="in-row">
           <span>
             Withdrawal sequencing

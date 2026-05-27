@@ -765,4 +765,42 @@ describe('calc', () => {
       expect(sum.lifetimeWithdrawalTaxReal).toBeCloseTo(sum.lifetimeWithdrawalTaxNom / inflMult, 6)
     })
   })
+
+  describe('withdrawal sizing (fixedRate vs amortized)', () => {
+    it('fixedRate year-one real draw equals rate × real portfolio at retirement', () => {
+      const s = defaultState('cz')
+      s.withdrawalMode = 'fixedRate'
+      s.withdrawalRate = 0.04
+      const sum = calc.summary(s)
+      // The planned real-constant draw is the 4% rule applied to the real pot at retirement.
+      const expectedMonthlyReal = (0.04 * sum.portfolioReal) / 12
+      // afterTaxReal applies the lifetime-weighted net rate, so compare the gross planned draw
+      // via monthlyGrossNom deflated back to today's money (first-year nominal ÷ inflation factor).
+      const country = getCountry(s.countryId)
+      const inflMult = cumulativeInflationFactor(s, country, sum.yearsToRetire)
+      const plannedMonthlyRealGross = sum.monthlyGrossNom / inflMult
+      expect(plannedMonthlyRealGross).toBeCloseTo(expectedMonthlyReal, 4)
+    })
+
+    it('amortized remains the default (PMT depletes the pot at lifeExp, no early depletion)', () => {
+      const s = defaultState('cz')
+      expect(s.withdrawalMode).toBe('amortized')
+      const sum = calc.summary(s)
+      // The default plan is sized to deplete exactly at lifeExp — no mid-retirement depletion flag.
+      expect(sum.depletionAge).toBeNull()
+    })
+
+    it('a higher fixed withdrawal rate depletes the pot no later than a lower one', () => {
+      const low = defaultState('cz')
+      low.withdrawalMode = 'fixedRate'
+      low.withdrawalRate = 0.03
+      const high = { ...structuredClone(low), withdrawalRate: 0.12 }
+      const depLow = calc.summary(low).depletionAge
+      const depHigh = calc.summary(high).depletionAge
+      // A very high rate must deplete before lifeExp.
+      expect(depHigh).not.toBeNull()
+      // And it must do so no later than the lower rate (which may not deplete at all → null).
+      if (depLow !== null) expect(depHigh!).toBeLessThanOrEqual(depLow)
+    })
+  })
 })

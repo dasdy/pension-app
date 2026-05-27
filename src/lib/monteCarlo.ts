@@ -149,6 +149,9 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
 
   // Seed mixes in the portfolio factor shares so reallocating between products
   // (which changes diversification) produces a fresh RNG stream.
+  // NB: `withdrawalRate` / `withdrawalMode` are deliberately NOT in the seed — the
+  // return paths must stay identical as the rate varies so that success(rate) is
+  // monotonic, which `maxSustainableWithdrawalRate` relies on for its binary search.
   let seed =
     (yearsTotal * 1009 +
       yearsToRetire * 37 +
@@ -244,7 +247,8 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
           // balances, so different pre-retirement growth across paths produces slightly
           // different PMT-implied draws. Drawdown growth itself uses per-product returns
           // (which already include fees via productMeans), so this only affects PMT sizing.
-          plannedMonthlyReal = calc.plannedMonthlyReal(
+          plannedMonthlyReal = calc.plannedMonthlyRealForMode(
+            state,
             portfolio,
             cumInfl,
             effectiveRetirementReturn(state, balances),
@@ -342,4 +346,47 @@ function sumValues(balances: Record<ProductKey, number>): number {
   let t = 0
   for (const k in balances) t += balances[k]
   return t
+}
+
+/** Lowest and highest fixed withdrawal rates the SWR search will consider. */
+const SWR_SEARCH_FLOOR = 0.005
+const SWR_SEARCH_CEIL = 0.15
+
+export interface MaxSustainableRateResult {
+  /** Highest fixed withdrawal rate whose MC success rate ≥ `confidence`, or null if even the floor fails. */
+  rate: number | null
+  /** Confidence threshold used (e.g. 0.9). */
+  confidence: number
+}
+
+/**
+ * Highest fixed withdrawal rate (% of the at-retirement pot, real-constant) whose
+ * Monte Carlo plan-success rate still clears `confidence` — the "max sustainable
+ * withdrawal rate at 90% confidence" / 4%-rule headline.
+ *
+ * `successRate` is monotonically non-increasing in the withdrawal rate at fixed
+ * return paths (a larger draw can only deplete a path weakly sooner, never later),
+ * and the MC seed ignores the rate, so a binary search is exact up to its precision.
+ */
+export function maxSustainableWithdrawalRate(
+  state: AppState,
+  confidence = 0.9,
+): MaxSustainableRateResult {
+  const successAt = (rate: number) =>
+    runMonteCarlo({ ...state, withdrawalMode: 'fixedRate', withdrawalRate: rate }).successRate
+
+  // If even the floor rate can't clear the bar, there is no sustainable rate here.
+  if (successAt(SWR_SEARCH_FLOOR) < confidence) return { rate: null, confidence }
+  // If the ceiling still clears it, the plan is over-funded for this search range.
+  if (successAt(SWR_SEARCH_CEIL) >= confidence) return { rate: SWR_SEARCH_CEIL, confidence }
+
+  let lo = SWR_SEARCH_FLOOR
+  let hi = SWR_SEARCH_CEIL
+  for (let i = 0; i < 12; i++) {
+    const mid = (lo + hi) / 2
+    if (successAt(mid) >= confidence) lo = mid
+    else hi = mid
+  }
+  // `lo` is the highest tested rate known to clear `confidence`.
+  return { rate: lo, confidence }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultState } from './calc'
 import { getCountry } from './countries'
 import { countryInflationVolatility } from './inflation'
-import { runMonteCarlo } from './monteCarlo'
+import { maxSustainableWithdrawalRate, runMonteCarlo } from './monteCarlo'
 
 function bandWidthAt(bands: ReturnType<typeof runMonteCarlo>['bands'], idx: number) {
   return bands[idx].p95 - bands[idx].p05
@@ -213,5 +213,69 @@ describe('runMonteCarlo — 3-factor diversification', () => {
     expect(sum).toBeCloseTo(1, 6)
     expect(mc.portfolioMix.equity).toBeGreaterThan(0)
     expect(mc.portfolioMix.cash).toBeGreaterThan(0)
+  })
+})
+
+describe('runMonteCarlo — fixed withdrawal rate', () => {
+  it('a higher fixed withdrawal rate lowers the plan success rate', () => {
+    const low = {
+      ...defaultState('cz'),
+      withdrawalMode: 'fixedRate' as const,
+      withdrawalRate: 0.03,
+    }
+    const high = { ...low, withdrawalRate: 0.1 }
+    const sLow = runMonteCarlo(low).successRate
+    const sHigh = runMonteCarlo(high).successRate
+    expect(sHigh).toBeLessThan(sLow)
+  })
+
+  it('success rate is monotonically non-increasing across a sweep of rates', () => {
+    const base = { ...defaultState('cz'), withdrawalMode: 'fixedRate' as const }
+    const rates = [0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1]
+    const successes = rates.map((r) => runMonteCarlo({ ...base, withdrawalRate: r }).successRate)
+    for (let i = 1; i < successes.length; i++) {
+      expect(successes[i]).toBeLessThanOrEqual(successes[i - 1])
+    }
+  })
+})
+
+describe('maxSustainableWithdrawalRate', () => {
+  it('returns a rate whose success ≥ confidence while a notably higher rate fails it', () => {
+    const s = defaultState('cz')
+    const { rate, confidence } = maxSustainableWithdrawalRate(s, 0.9)
+    expect(confidence).toBe(0.9)
+    // CZ defaults are well-funded enough to have *some* sustainable rate.
+    expect(rate).not.toBeNull()
+    const at = runMonteCarlo({
+      ...s,
+      withdrawalMode: 'fixedRate',
+      withdrawalRate: rate!,
+    }).successRate
+    expect(at).toBeGreaterThanOrEqual(0.9)
+    // For an interior result, a meaningfully higher rate must drop below the bar (the binary
+    // search brackets the boundary tightly, so monotonicity guarantees this). If the result
+    // pinned at the search ceiling the plan is over-funded and there is no higher rate to test.
+    if (rate! < 0.15) {
+      const above = runMonteCarlo({
+        ...s,
+        withdrawalMode: 'fixedRate',
+        withdrawalRate: rate! + 0.02,
+      }).successRate
+      expect(above).toBeLessThan(0.9)
+    }
+  })
+
+  it('is deterministic for fixed inputs', () => {
+    const s = defaultState('cz')
+    expect(maxSustainableWithdrawalRate(s).rate).toBe(maxSustainableWithdrawalRate(s).rate)
+  })
+
+  it('returns null when even the floor rate cannot clear confidence (failing plan)', () => {
+    // Deeply negative returns destroy the pot in drawdown regardless of how small the draw is,
+    // so no fixed withdrawal rate — not even the 0.5% floor — sustains the plan at 90%.
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) s.products[k].returnRate = -0.2
+    s.retirementReturn = -0.2
+    expect(maxSustainableWithdrawalRate(s, 0.9).rate).toBeNull()
   })
 })

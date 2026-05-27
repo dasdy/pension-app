@@ -51,6 +51,16 @@ export type FiTargetMode = 'lifestyle' | 'lean'
  */
 export type WithdrawalStrategy = 'proRata' | 'taxableFirst' | 'taxEfficient'
 
+/**
+ * How the retirement draw is *sized* — distinct from `WithdrawalStrategy`, which
+ * decides *which product* the draw comes from.
+ * - `amortized`: solve a real-constant PMT so the pot depletes exactly at `lifeExp`
+ *    (the engine default; the monthly figure is whatever fully spends the pot).
+ * - `fixedRate`: draw a fixed % of the at-retirement pot in year one, then hold that
+ *    real amount constant for life (the "4% rule"). May deplete early or leave a bequest.
+ */
+export type WithdrawalMode = 'amortized' | 'fixedRate'
+
 export interface EmployerMatchConfig {
   enabled: boolean
   /** Share applied to the basis declared by the country profile's `EmployerMatchDef.basis` (gross salary by default, or employee contribution). E.g. 0.03 = 3%. */
@@ -87,8 +97,12 @@ export interface AppState {
   mcCrisis: McCrisis
   tornadoMode: TornadoMode
   fiTargetMode: FiTargetMode
-  /** Drawdown sequencing — see `WithdrawalStrategy`. */
+  /** Drawdown sequencing (which product) — see `WithdrawalStrategy`. */
   withdrawalStrategy: WithdrawalStrategy
+  /** Drawdown sizing (how much) — see `WithdrawalMode`. */
+  withdrawalMode: WithdrawalMode
+  /** Fixed withdrawal rate (decimal, e.g. 0.04) — used only when `withdrawalMode === 'fixedRate'`. */
+  withdrawalRate: number
   products: Record<ProductKey, ProductConfig>
   /**
    * Per-product employer match settings (countries with `contributionBenefits`

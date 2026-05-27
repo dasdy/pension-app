@@ -100,6 +100,15 @@ export const INFO = {
     title: 'Return during retirement (nominal)',
     body: `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation).`,
   },
+  withdrawalMode: {
+    title: 'Withdrawal sizing',
+    body:
+      '<p>How big the monthly draw is — separate from <em>sequencing</em> (which product it comes from).</p>' +
+      '<p><strong>Amortise to life expectancy:</strong> the draw is solved so the pot is fully spent exactly at your life-expectancy age. The monthly figure is whatever depletes the pot — it adapts to your portfolio and return assumptions.</p>' +
+      `<p><strong>Fixed rate (${gl('swr', 'the “4% rule”')}):</strong> you pick a percentage; year-one draw = that % of the pot at retirement, then held constant in real terms for life. Simple and well-known, but it ignores how big the pot needs to last — too high a rate can deplete early (you'll see a depletion warning), too low leaves money behind. The Monte Carlo readout shows your <strong>max sustainable rate at 90% confidence</strong> for comparison.</p>`,
+    link: 'https://en.wikipedia.org/wiki/Trinity_study',
+    linkText: 'The 4% rule / Trinity study',
+  },
   withdrawalStrategy: {
     title: 'Withdrawal sequencing',
     body:

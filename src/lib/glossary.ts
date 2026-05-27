@@ -13,6 +13,7 @@ export type GlossaryTerm =
   | 'rho'
   | 'ceterisParibus'
   | 'annuity'
+  | 'swr'
   | 'nominal'
   | 'drawdown'
   | 'sequenceOfReturns'
@@ -239,6 +240,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Level payment amortisation — fixed monthly draw so the pot is spent down by life expectancy',
     href: 'https://en.wikipedia.org/wiki/Annuity_(finance_theory)',
+  },
+  swr: {
+    label: 'safe withdrawal rate',
+    title:
+      'Safe withdrawal rate (the “4% rule”) — the % of the starting pot you draw in year one, then hold constant in real terms; the “safe” rate is the highest that survives a long retirement with high confidence',
+    href: 'https://en.wikipedia.org/wiki/Trinity_study',
   },
   nominal: {
     label: 'nominal',

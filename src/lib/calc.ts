@@ -122,6 +122,8 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     tornadoMode: 'portfolio',
     fiTargetMode: 'lean',
     withdrawalStrategy: 'taxableFirst',
+    withdrawalMode: 'amortized',
+    withdrawalRate: 0.04,
     products: productsFromCountry(c),
     employerMatches: defaultEmployerMatches(c),
   }
@@ -320,6 +322,36 @@ export const calc = {
     return (portfolioReal * rRealMonthly) / (1 - Math.pow(1 + rRealMonthly, -n))
   },
 
+  /**
+   * Planned real-constant monthly draw (today's money) under the state's
+   * `withdrawalMode`. Both engines size the draw exactly once at retirement
+   * through this helper; everything downstream (real escalation, sequencing,
+   * depletion tracking) is identical regardless of mode.
+   * - `fixedRate`: `withdrawalRate × portfolioReal / 12` — the "4% rule". The
+   *    return/inflation/years args are ignored (the rate is the policy).
+   * - `amortized`: delegates to `plannedMonthlyReal` (PMT that depletes at lifeExp).
+   */
+  plannedMonthlyRealForMode(
+    s: AppState,
+    portfolioNom: number,
+    inflMultAtRetire: number,
+    annualNominal: number,
+    annualInflation: number,
+    years: number,
+  ): number {
+    if (s.withdrawalMode === 'fixedRate') {
+      const portfolioReal = portfolioNom / Math.max(1e-9, inflMultAtRetire)
+      return (s.withdrawalRate * portfolioReal) / 12
+    }
+    return this.plannedMonthlyReal(
+      portfolioNom,
+      inflMultAtRetire,
+      annualNominal,
+      annualInflation,
+      years,
+    )
+  },
+
   simulate(s: AppState) {
     const country = getCountry(s.countryId)
     const yearsTotal = Math.max(1, s.lifeExp - s.currentAge)
@@ -397,7 +429,8 @@ export const calc = {
           // monthly compounding in the drawdown loop below.
           const rrAnnual = effectiveRetirementReturn(s, balances)
           retirementRateMonthly = rrAnnual / 12
-          plannedMonthlyRealDraw = this.plannedMonthlyReal(
+          plannedMonthlyRealDraw = this.plannedMonthlyRealForMode(
+            s,
             portfolio,
             inflMultRetireAtRet,
             rrAnnual,

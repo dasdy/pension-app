@@ -23,7 +23,7 @@ import { calc } from '../lib/calc'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
-import { runMonteCarlo } from '../lib/monteCarlo'
+import { maxSustainableWithdrawalRate, runMonteCarlo } from '../lib/monteCarlo'
 import { pickAppState, useAppStore } from '../store/useAppStore'
 
 export function VisualsView() {
@@ -42,6 +42,7 @@ export function VisualsView() {
     [appState, picked],
   )
   const mc = useMemo(() => runMonteCarlo(debouncedAppState), [debouncedAppState])
+  const swr = useMemo(() => maxSustainableWithdrawalRate(debouncedAppState), [debouncedAppState])
 
   const baselineNet = calc.baselineNetForReplacement(appState, summary)
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
@@ -225,6 +226,8 @@ export function VisualsView() {
             successRate={mc.successRate}
             medianDepletionAge={mc.medianDepletionAge}
             lifeExp={appState.lifeExp}
+            maxSafeRate={swr.rate}
+            confidence={swr.confidence}
           />
           <CrisisPanel mc={mc} />
         </ChartCard>

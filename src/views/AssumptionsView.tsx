@@ -193,12 +193,18 @@ export function AssumptionsView() {
               pension is escalated to retirement by the same inflation factor.
             </li>
             <li>
-              <GlossaryLink term="drawdown">Drawdown</GlossaryLink> uses a level monthly{' '}
-              <GlossaryLink term="annuity">annuity-style</GlossaryLink> withdrawal: the portfolio at
-              retirement is converted to a steady monthly payment via standard{' '}
-              <GlossaryLink term="amortisation">amortisation</GlossaryLink> maths, and remaining
-              balances earn the retirement return each period. That assumes smooth draws and steady
-              returns, not lumpy spending or cash buffers earning zero.
+              <GlossaryLink term="drawdown">Drawdown</GlossaryLink> sizing is an assumption you
+              choose in Inputs <strong>§5 Assumptions</strong>. The default{' '}
+              <em>amortise to life expectancy</em> converts the portfolio at retirement into a
+              steady real monthly payment via standard{' '}
+              <GlossaryLink term="amortisation">amortisation</GlossaryLink> /{' '}
+              <GlossaryLink term="pmt">PMT</GlossaryLink> maths so the pot is fully spent by then.
+              The alternative <em>fixed rate</em> draws a set % of the pot (the{' '}
+              <GlossaryLink term="swr">4% rule</GlossaryLink>), which may deplete early or leave a
+              bequest — the Monte Carlo card reports the max rate sustainable at 90% confidence.
+              Either way remaining balances earn the retirement return each period; the model
+              assumes smooth draws and steady returns, not lumpy spending or cash buffers earning
+              zero.
             </li>
             <li>
               <strong>Withdrawal sequencing.</strong> Which product the monthly draw comes from is
