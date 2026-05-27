@@ -373,6 +373,11 @@ export const calc = {
     // the UI can surface a depletion age when the strategy runs the portfolio dry.
     const grossDrawsByProduct: Record<ProductKey, number> = {}
     country.products.forEach((p) => (grossDrawsByProduct[p.key] = 0))
+    // Same draws deflated to today's money (start-of-projection). afterTaxReal weights each
+    // product's tax by where lifetime spend really came from, so it must use real draws — a
+    // nominal ledger over-weights products drained late in retirement (bigger inflated amounts).
+    const grossDrawsByProductReal: Record<ProductKey, number> = {}
+    country.products.forEach((p) => (grossDrawsByProductReal[p.key] = 0))
     let lifetimeWithdrawalTaxNom = 0
     let depletionAge: number | null = null
     let groups: ProductKey[][] = []
@@ -451,8 +456,11 @@ export const calc = {
           drawMonthIdx++
           // Apply monthly return to every product first.
           for (const p of country.products) balances[p.key] = balances[p.key] * (1 + rm)
-          const drawNomMonth =
-            plannedMonthlyRealDraw * inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
+          // Cumulative inflation from start-of-projection to this drawdown month. Dividing any
+          // nominal amount drawn this month by it yields today's-money (real) value; since the
+          // draw policy is real-constant, drawNomMonth / cumInflToMonth === plannedMonthlyRealDraw.
+          const cumInflToMonth = inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
+          const drawNomMonth = plannedMonthlyRealDraw * cumInflToMonth
           let remaining = drawNomMonth
           // Walk groups in priority order. Within an active group, pro-rata by balance.
           for (const group of groups) {
@@ -466,6 +474,7 @@ export const calc = {
               balances[k] -= taken
               if (balances[k] < 0) balances[k] = 0
               grossDrawsByProduct[k] += taken
+              grossDrawsByProductReal[k] += taken / cumInflToMonth
               lifetimeWithdrawalTaxNom += taken * s.products[k].taxRate
             }
             remaining -= take
@@ -491,6 +500,7 @@ export const calc = {
       plannedAnnualDrawFirstYear: firstYearMonthlyNominalDraw * 12,
       plannedMonthlyReal: plannedMonthlyRealDraw,
       grossDrawsByProductNom: grossDrawsByProduct,
+      grossDrawsByProductReal,
       lifetimeWithdrawalTaxNom,
       depletionAge,
     }
@@ -518,7 +528,7 @@ export const calc = {
     const afterTaxReal = afterTaxMonthlyFromPlannedReal(
       s,
       sim.plannedMonthlyReal,
-      sim.grossDrawsByProductNom,
+      sim.grossDrawsByProductReal,
     )
     const stateReal = statePensionMonthlyReal(s)
     const totalMonthlyReal = afterTaxReal + stateReal

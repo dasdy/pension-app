@@ -140,7 +140,7 @@ describe('calc', () => {
     expect(calc.retirementIncomeForRatio(s, sum)).toBe(sum.totalMonthlyReal)
     expect(calc.pick(s, sum).total).toBe(sum.totalMonthlyReal)
     expect(sum.afterTaxReal).toBeCloseTo(
-      afterTaxMonthlyFromPlannedReal(s, sim.plannedMonthlyReal, sim.grossDrawsByProductNom),
+      afterTaxMonthlyFromPlannedReal(s, sim.plannedMonthlyReal, sim.grossDrawsByProductReal),
       4,
     )
   })
@@ -755,6 +755,57 @@ describe('calc', () => {
       for (const k of Object.keys(s.products)) fromDip[k] = 0
       fromDip['dip'] = 1_000_000
       expect(afterTaxMonthlyFromPlannedReal(s, planned, fromDip)).toBeCloseTo(10_000, 4)
+    })
+
+    it('afterTaxReal weights tax by real draws, not inflation-inflated nominal draws', () => {
+      // taxableFirst drains products in tax order, so different (differently-taxed) products are
+      // active in different retirement years. With inflation, a nominal draw ledger over-weights
+      // products drained late (their nominal amounts are larger). The real ledger keeps every
+      // year's spend in today's money, so summary() must weight afterTaxReal by the real ledger.
+      const s = defaultState('cz')
+      s.withdrawalStrategy = 'taxableFirst'
+      s.inflation = 0.05
+      const sim = calc.simulate(s)
+      const sum = calc.summary(s)
+      const realWeighted = afterTaxMonthlyFromPlannedReal(
+        s,
+        sim.plannedMonthlyReal,
+        sim.grossDrawsByProductReal,
+      )
+      const nomWeighted = afterTaxMonthlyFromPlannedReal(
+        s,
+        sim.plannedMonthlyReal,
+        sim.grossDrawsByProductNom,
+      )
+      // summary() reports the real-weighted figure …
+      expect(sum.afterTaxReal).toBeCloseTo(realWeighted, 4)
+      // … and that genuinely differs from the old nominal-weighted value the bug used.
+      expect(Math.abs(realWeighted - nomWeighted)).toBeGreaterThan(1)
+      // Sanity: real draws are strictly smaller than nominal (inflation deflated away).
+      const totReal = Object.values(sim.grossDrawsByProductReal).reduce((a, b) => a + b, 0)
+      const totNom = Object.values(sim.grossDrawsByProductNom).reduce((a, b) => a + b, 0)
+      expect(totReal).toBeGreaterThan(0)
+      expect(totReal).toBeLessThan(totNom)
+    })
+
+    it('proRata makes real and nominal draw weighting agree (constant product mix)', () => {
+      // Under pro-rata every product is drained in proportion each month, so the draw mix is
+      // constant over time and the nominal/real deflator cancels — afterTaxReal is unaffected.
+      const s = defaultState('cz')
+      s.withdrawalStrategy = 'proRata'
+      s.inflation = 0.05
+      const sim = calc.simulate(s)
+      const realWeighted = afterTaxMonthlyFromPlannedReal(
+        s,
+        sim.plannedMonthlyReal,
+        sim.grossDrawsByProductReal,
+      )
+      const nomWeighted = afterTaxMonthlyFromPlannedReal(
+        s,
+        sim.plannedMonthlyReal,
+        sim.grossDrawsByProductNom,
+      )
+      expect(realWeighted).toBeCloseTo(nomWeighted, 4)
     })
 
     it('lifetimeWithdrawalTaxReal equals nom deflated to retirement', () => {
