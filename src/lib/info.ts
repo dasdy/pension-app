@@ -21,6 +21,10 @@ export const INFO = {
       `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
       `<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“${gl('ceterisParibus')}”).</p>`,
   },
+  currentAge: {
+    title: 'Current age',
+    body: 'Your age today — the starting point of the projection. Contributions run from here until your retirement age, and every figure is expressed in today’s money while the Real toggle is on.',
+  },
   lifeExp: {
     title: 'Life expectancy',
     body: 'Your retirement plan ends here — withdrawals are sized so the portfolio is fully depleted by this age. Planning 3–5 years above the national average is a common buffer against living longer than expected.',
@@ -105,7 +109,7 @@ export const INFO = {
     body:
       '<p>How big the monthly draw is — separate from <em>sequencing</em> (which product it comes from).</p>' +
       '<p><strong>Amortise to life expectancy:</strong> the draw is solved so the pot is fully spent exactly at your life-expectancy age. The monthly figure is whatever depletes the pot — it adapts to your portfolio and return assumptions.</p>' +
-      `<p><strong>Fixed rate (${gl('swr', 'the “4% rule”')}):</strong> you pick a percentage; year-one draw = that % of the pot at retirement, then held constant in real terms for life. Simple and well-known, but it ignores how big the pot needs to last — too high a rate can deplete early (you'll see a depletion warning), too low leaves money behind. The Monte Carlo readout shows your <strong>max sustainable rate at 90% confidence</strong> for comparison.</p>`,
+      `<p><strong>Fixed rate (${gl('swr', 'the “4% rule”')}):</strong> you pick a percentage; year-one draw = that % of the pot at retirement, then held constant in real terms for life. Simple and well-known, but it ignores how big the pot needs to last — too high a rate can deplete early (you'll see a depletion warning), too low leaves money behind. The Monte Carlo readout shows the <strong>highest rate that survived 90% of simulated paths</strong> for comparison — a model read, not a guarantee.</p>`,
     link: 'https://en.wikipedia.org/wiki/Trinity_study',
     linkText: 'The 4% rule / Trinity study',
   },

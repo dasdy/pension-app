@@ -161,14 +161,14 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: `12% + ${gl('hrPrirez', 'prirez')} on gains <2yr; 0% after 2yr`,
+      note: `12% + ${gl('hrPrirez', 'municipal surtax')} on gains <2yr; 0% after 2yr`,
       info: {
         title: 'UCITS investment fund',
-        body: `EU-passported ${gl('ucits')} offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}). After 2 years gains are tax-free.`,
+        body: `EU-passported ${gl('ucits')} offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}). After 2 years gains are tax-free.`,
       },
       infoWithdrawTax: {
         title: 'UCITS fond — withdrawal tax',
-        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Mirrors the equity-brokerage regime.`,
+        body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Mirrors the equity-brokerage regime.`,
       },
     },
     brokerageProduct({
@@ -178,10 +178,10 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.25,
-      note: `12% + ${gl('hrPrirez', 'prirez')} on gains <2yr; 0% after 2yr`,
+      note: `12% + ${gl('hrPrirez', 'municipal surtax')} on gains <2yr; 0% after 2yr`,
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
-        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Dividends taxed separately at 12% + ${gl('hrPrirez', 'prirez')}.`,
+        body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Dividends taxed separately at 12% + ${gl('hrPrirez', 'municipal surtax')}.`,
       },
     }),
     {
@@ -212,10 +212,10 @@ export const hr: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.1,
-      note: `12% + ${gl('hrPrirez', 'prirez')} on interest`,
+      note: `12% + ${gl('hrPrirez', 'municipal surtax')} on interest`,
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
-        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on interest, withheld by the bank. Principal is never taxed.`,
+        body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on interest, withheld by the bank. Principal is never taxed.`,
       },
     }),
     {
@@ -230,7 +230,7 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
-      note: `12% + ${gl('hrPrirez', 'prirez')} on coupon`,
+      note: `12% + ${gl('hrPrirez', 'municipal surtax')} on coupon`,
       info: {
         title: 'Državne obveznice (Croatian government bonds)',
         body: 'Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.',
@@ -243,7 +243,7 @@ export const hr: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Bonds — withdrawal tax',
-        body: `<strong>12% (+ ${gl('hrPrirez', 'prirez')})</strong> on coupon interest. Capital gains on secondary-market sales follow the ${gl('hrCgTwoYear')}.`,
+        body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on coupon interest. Capital gains on secondary-market sales follow the ${gl('hrCgTwoYear')}.`,
       },
     },
   ],

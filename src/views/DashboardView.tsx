@@ -163,7 +163,7 @@ export function DashboardView() {
 
         <ChartCard
           title="Compare products"
-          subtitle="edit monthly amounts — best efficiency highlighted"
+          subtitle="edit monthly amounts — highest projected value per contribution highlighted"
         >
           <div className="compare-grid">
             {country.products.map((p) => {
@@ -177,7 +177,14 @@ export function DashboardView() {
                     {p.shortName}
                   </div>
                   <div className="compare-card-body">
-                    {isBest && <div className="compare-badge">best value</div>}
+                    {isBest && (
+                      <div
+                        className="compare-badge"
+                        title="Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only — it ignores risk, liquidity, lock-ups, contribution caps, and any starting balance."
+                      >
+                        best value per contribution
+                      </div>
+                    )}
                     <label style={{ fontSize: 11, color: 'var(--muted)' }}>Monthly</label>
                     <div
                       className="num-wrap"

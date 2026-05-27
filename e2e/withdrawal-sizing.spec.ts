@@ -51,12 +51,14 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   ).toBeVisible()
 })
 
-test('Visuals Monte Carlo card surfaces the max sustainable withdrawal rate', async ({ page }) => {
+test('Visuals Monte Carlo card surfaces the highest fixed withdrawal rate', async ({ page }) => {
   await page.goto('/')
   await page
     .getByRole('navigation', { name: 'Main views' })
     .getByRole('button', { name: 'Visuals' })
     .click()
 
-  await expect(page.getByText(/Max sustainable withdrawal rate at 90% confidence/i)).toBeVisible()
+  await expect(
+    page.getByText(/Highest fixed rate that survived 90% of simulated paths/i),
+  ).toBeVisible()
 })

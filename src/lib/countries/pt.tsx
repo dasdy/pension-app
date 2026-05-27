@@ -207,10 +207,10 @@ export const pt: CountryProfile = {
       defaultTaxRate: 0.08,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
-      note: 'Deductible up to €400/yr (€300 if 35–50, €200 if 50+)',
+      note: '20% IRS credit, capped at €400/yr (model uses the under-35 cap)',
       info: {
         title: 'PPR — Plano Poupança Reforma',
-        body: `Long-term retirement plan (${gl('ppr')}), the headline tax-advantaged product in Portugal. Contributions get an <strong>${gl('irs')} credit of 20%</strong>, capped at <strong>€400/yr (under 35), €350/yr (35–50), or €300/yr (50+)</strong>. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.`,
+        body: `Long-term retirement plan (${gl('ppr')}), the headline tax-advantaged product in Portugal. Contributions get an <strong>${gl('irs')} credit of 20%</strong>. In law the cap falls with age — <strong>€400/yr (under 35), €350/yr (35–50), €300/yr (50+)</strong> — but the model applies the <strong>€400 under-35 cap at every age</strong>, so older users see a slightly generous credit. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.`,
         link: 'https://www.cmvm.pt/',
         linkText: 'CMVM',
       },

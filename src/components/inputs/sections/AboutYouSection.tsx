@@ -31,7 +31,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
     >
       <fieldset>
         <legend className="sr-only">1. About you</legend>
-        <InputRow label="Current age" info={<InfoBtn info={INFO.lifeExp} />}>
+        <InputRow label="Current age" info={<InfoBtn info={INFO.currentAge} />}>
           <NumInput
             value={state.currentAge}
             onChange={(v) => state.setField('currentAge', v)}

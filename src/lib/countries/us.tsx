@@ -222,10 +222,10 @@ export const us: CountryProfile = {
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: 'Pre-tax; deductible up to $7 000/yr (shared with Roth)',
+      note: 'Pre-tax; federal deduction capped at $7 000/yr',
       info: {
         title: gl('tradIra'),
-        body: `Individual retirement account (${gl('tradIra')}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with ${gl('rothIra')} contributions. The model treats the full $7 000/yr cap as ${gl('taxDeduction', 'deductible')} federally. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
+        body: `Individual retirement account (${gl('tradIra')}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is <strong>shared with ${gl('rothIra')}</strong> contributions. The model caps only this row's deduction at $7 000/yr and <strong>does not enforce the shared limit</strong> across both IRAs — split your total yourself. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/traditional-iras',
         linkText: 'IRS: Traditional IRA',
       },
@@ -253,7 +253,7 @@ export const us: CountryProfile = {
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
         title: gl('rothIra'),
-        body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 MAGI (single). No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
+        body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 MAGI (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong> — keep your own total within $7 000/yr across both IRAs. No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
         link: 'https://www.irs.gov/retirement-plans/roth-iras',
         linkText: 'IRS: Roth IRA',
       },

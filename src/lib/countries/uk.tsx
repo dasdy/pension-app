@@ -215,7 +215,7 @@ export const uk: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'SIPP — tax relief at source',
-        body: `Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (${gl('reliefAtSource')} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr ${gl('annualAllowance')}</strong>. Higher-rate relief above basic is automatically included.`,
+        body: `Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (${gl('reliefAtSource')} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr ${gl('annualAllowance')}</strong>. <strong>Simplification:</strong> in reality only basic-rate relief is added to the pot at source — higher-rate relief comes back as a <strong>tax refund</strong> (cash in hand) via Self Assessment, which you'd have to reinvest yourself. The model instead adds all relief straight into the pot, so higher-rate contributions grow a little faster here than they would by default.`,
       },
     },
     {

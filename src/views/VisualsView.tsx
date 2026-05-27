@@ -226,6 +226,7 @@ export function VisualsView() {
             successRate={mc.successRate}
             medianDepletionAge={mc.medianDepletionAge}
             lifeExp={appState.lifeExp}
+            paths={mc.N}
             maxSafeRate={swr.rate}
             confidence={swr.confidence}
           />
@@ -271,8 +272,8 @@ export function VisualsView() {
                   : ratio < 0.65
                     ? 'workable, room to grow'
                     : ratio < 0.85
-                      ? 'comfortable retirement'
-                      : "matching today's lifestyle"}
+                      ? "covers most of today's net income"
+                      : "≈ replaces today's net income"}
               </span>
             </div>
             <div className="gauge-footer">

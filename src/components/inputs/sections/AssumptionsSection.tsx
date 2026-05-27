@@ -89,7 +89,7 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
           )}
           <div className="in-hint">
             {state.withdrawalMode === 'fixedRate'
-              ? 'Draw this % of the pot in year one, then hold that amount constant in real terms. Too high depletes early; the Monte Carlo card shows your max sustainable rate.'
+              ? 'Draw this % of the pot in year one, then hold that amount constant in real terms. Too high depletes early; the Monte Carlo card shows the highest rate that survived 90% of simulated paths.'
               : 'The draw is solved so the pot is fully spent by your life-expectancy age.'}
           </div>
         </div>

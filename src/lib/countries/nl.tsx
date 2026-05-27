@@ -247,7 +247,7 @@ export const nl: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Brokerage — Box 3 tax',
-        body: `<strong>~36%</strong> on the assumed return (${gl('fictiefRendement')}) of your net ${gl('box3')} assets above the ${gl('heffingsvrijVermogen', 'threshold')}. Crude approximation of effective drag during accumulation.`,
+        body: `In reality ${gl('box3')} is an <strong>annual</strong> tax: ~36% on an assumed return (${gl('fictiefRendement')}) of your net assets above the ${gl('heffingsvrijVermogen', 'threshold')}. The model has no annual-wealth-tax channel, so it <strong>approximates the lifetime drag as a flat ~36% on the gross retirement draw</strong> instead — a crude stand-in, not the real annual mechanics.`,
       },
     }),
     {
@@ -285,7 +285,7 @@ export const nl: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Bank deposits — Box 3 tax',
-        body: `Cash savings are also in ${gl('box3')} but at a lower assumed return than investments. Effective drag is typically a fraction of a percent of the balance per year; modelled here as the same <strong>~36%</strong> on ${gl('fictiefRendement')} for simplicity.`,
+        body: `Cash savings are also in ${gl('box3')}, taxed annually at a lower assumed return than investments — real-world drag is typically a fraction of a percent of the balance per year. Like the brokerage row, the model can only apply a withdrawal tax, so it uses the same <strong>~36%</strong> on the gross draw as a simplification rather than the real annual ${gl('fictiefRendement')} mechanics.`,
       },
     }),
     {

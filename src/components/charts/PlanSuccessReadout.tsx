@@ -2,6 +2,8 @@ interface Props {
   successRate: number
   medianDepletionAge: number | null
   lifeExp: number
+  /** Number of Monte Carlo paths behind the rate (for honest framing of the share). */
+  paths: number
   /** Highest fixed withdrawal rate (decimal) that clears `confidence`, or null if none does. */
   maxSafeRate: number | null
   /** Confidence threshold behind `maxSafeRate` (e.g. 0.9). */
@@ -12,6 +14,7 @@ export function PlanSuccessReadout({
   successRate,
   medianDepletionAge,
   lifeExp,
+  paths,
   maxSafeRate,
   confidence,
 }: Props) {
@@ -26,19 +29,19 @@ export function PlanSuccessReadout({
           ? 'pill-warn'
           : 'pill-bad'
 
+  // This measures portfolio survival only — not whether the income is adequate,
+  // taxes are right, or the state pension fills the gap. Keep the language factual.
   const verdict =
-    successRate >= 0.95
-      ? `Plan lasts to age ${lifeExp} in ${pct}% of simulations — robust.`
-      : successRate >= 0.7
-        ? `Plan lasts to age ${lifeExp} in ${pct}% of simulations.`
-        : `Plan only lasts to ${lifeExp} in ${pct}% of simulations${
-            medianDepletionAge !== null ? ` — median depletion at age ${medianDepletionAge}` : ''
-          }.`
+    successRate >= 0.7
+      ? `Portfolio lasts to age ${lifeExp} in ${pct}% of ${paths} simulated paths.`
+      : `Portfolio lasts to age ${lifeExp} in only ${pct}% of ${paths} simulated paths${
+          medianDepletionAge !== null ? ` — median depletion at age ${medianDepletionAge}` : ''
+        }.`
 
   const swrText =
     maxSafeRate === null
       ? `No fixed withdrawal rate clears ${confPct}% confidence at these settings — the plan leans on a shrinking-but-not-zero draw.`
-      : `Max sustainable withdrawal rate at ${confPct}% confidence: ${(maxSafeRate * 100).toFixed(1)}% of the pot per year (the “4% rule”, computed for your plan).`
+      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${(maxSafeRate * 100).toFixed(1)}% of the pot per year — a Trinity-style “4% rule” read for your plan, not a guarantee.`
 
   return (
     <div
