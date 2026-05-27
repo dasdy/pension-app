@@ -470,6 +470,33 @@ describe('calc', () => {
     expect(sum.monthlyGrossNom).toBeCloseTo(sim.plannedMonthlyReal * inflMult, 4)
   })
 
+  it('plannedGrossDrawMonthly is the constant real draw in real mode, first-year nominal otherwise', () => {
+    // Regression for the Dashboard snapshot bug: real-mode display deflated the first-year
+    // nominal draw by each row's age, so real spending appeared to shrink over retirement.
+    // The drawdown policy is real-constant, so the displayed real draw must be a single
+    // constant (= planned real monthly draw), and nominal mode must show the first-year figure.
+    const s = defaultState('cz')
+    const sim = calc.simulate(s)
+
+    const nom = calc.summary({ ...s, realMode: false })
+    expect(calc.plannedGrossDrawMonthly({ ...s, realMode: false }, nom)).toBeCloseTo(
+      nom.monthlyGrossNom,
+      6,
+    )
+
+    const real = calc.summary({ ...s, realMode: true })
+    const country = getCountry(s.countryId)
+    const inflMult = cumulativeInflationFactor(s, country, real.yearsToRetire)
+    const displayedReal = calc.plannedGrossDrawMonthly({ ...s, realMode: true }, real)
+    // Equals the retirement-date-deflated first-year nominal draw …
+    expect(displayedReal).toBeCloseTo(real.monthlyGrossNom / inflMult, 6)
+    // … which is exactly the constant planned real draw — not a per-age declining figure.
+    expect(displayedReal).toBeCloseTo(sim.plannedMonthlyReal, 4)
+    // With positive inflation the real draw is strictly below the future nominal figure.
+    expect(inflMult).toBeGreaterThan(1)
+    expect(displayedReal).toBeLessThan(real.monthlyGrossNom)
+  })
+
   it('annualInvestedPerProductWithScale sums to the pooled annualInvestedWithScale', () => {
     const s = defaultState('cz')
     for (const scale of [1, 1.5, 2.7]) {

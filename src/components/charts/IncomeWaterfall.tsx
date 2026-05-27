@@ -1,5 +1,5 @@
+import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
-import { cumulativeInflationFactor } from '../../lib/inflation'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
@@ -7,10 +7,7 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
   const currency = getCountry(appState.countryId).currency
   const state = appState
   const real = state.realMode
-  const country = getCountry(state.countryId)
-  const gross = real
-    ? summary.monthlyGrossNom / cumulativeInflationFactor(state, country, summary.yearsToRetire)
-    : summary.monthlyGrossNom
+  const gross = calc.plannedGrossDrawMonthly(state, summary)
   const net = real ? summary.afterTaxReal : summary.afterTaxNom
   const tax = Math.max(0, gross - net)
   const statep = real ? summary.stateReal : summary.stateNom

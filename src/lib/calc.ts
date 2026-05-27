@@ -621,6 +621,21 @@ export const calc = {
     return { years: null, target }
   },
 
+  /**
+   * Gross monthly draw to *display* for the active mode. The drawdown policy is
+   * real-constant, so the planned real draw is identical in every retirement year:
+   * real mode therefore deflates the first-year nominal draw by the single
+   * retirement-date inflation factor (a constant), NOT by each row's age — deflating
+   * per age would wrongly show real spending shrinking over retirement. Nominal mode
+   * returns the first-year figure, matching the headline KPI. Shared by DashboardView,
+   * LifeRoadmap, and IncomeWaterfall so this convention can't drift between them.
+   */
+  plannedGrossDrawMonthly(s: AppState, summary: Summary): number {
+    if (!s.realMode) return summary.monthlyGrossNom
+    const country = getCountry(s.countryId)
+    return summary.monthlyGrossNom / cumulativeInflationFactor(s, country, summary.yearsToRetire)
+  },
+
   pick(s: AppState, summary: Summary): PickedSummary {
     if (s.realMode) {
       return {

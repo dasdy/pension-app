@@ -1,6 +1,5 @@
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
-import { cumulativeInflationFactor } from '../../lib/inflation'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
@@ -43,9 +42,7 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
   ) {
     investCaption = `${fmt.moneyShort(firstInvest, currency)}→${fmt.moneyShort(lastInvest, currency)}/yr (inflation path)`
   }
-  const annualDraw =
-    (summary.monthlyGrossNom * 12) /
-    (state.realMode ? cumulativeInflationFactor(state, country, summary.yearsToRetire) : 1)
+  const annualDraw = calc.plannedGrossDrawMonthly(state, summary) * 12
 
   const decadeTicks: number[] = []
   for (let a = Math.ceil(xMin / 10) * 10; a <= xMax; a += 10) {
