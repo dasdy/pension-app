@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import { brokerageProduct } from './_eu'
@@ -118,13 +117,7 @@ export const uk: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUk,
-  payrollBreakdownNote: (
-    <>
-      income tax 20%/40%/45% · <GlossaryLink term="niUk" /> 8%/2% ·{' '}
-      <GlossaryLink term="personalAllowance">personal allowance</GlossaryLink> £12 570/yr (tapered
-      above £100k)
-    </>
-  ),
+  payrollBreakdownNote: `income tax 20%/40%/45% · ${gl('niUk')} 8%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
   contractor: {
     checkboxLabel: 'Working as a sole trader (self-employed)',
     modes: [
@@ -132,13 +125,7 @@ export const uk: CountryProfile = {
         key: 'sole-trader',
         label: 'Sole trader — income tax + Class 4 NI',
         netSalary: netSoleTrader,
-        breakdownNote: (
-          <>
-            income tax 20%/40%/45% · <GlossaryLink term="class4Ni">Class 4 NI</GlossaryLink> 6%/2% ·{' '}
-            <GlossaryLink term="personalAllowance">personal allowance</GlossaryLink> £12 570/yr
-            (tapered above £100k)
-          </>
-        ),
+        breakdownNote: `income tax 20%/40%/45% · ${gl('class4Ni', 'Class 4 NI')} 6%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
       },
     ],
   },

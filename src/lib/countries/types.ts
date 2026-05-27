@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import type { FactorMix } from '../factorModel'
 import type { InfoContent } from '../info'
 import type { AppState } from '../types'
@@ -103,17 +102,20 @@ export interface ProductDef {
 export interface ContractorMode {
   /** Stable key, unique within a country (e.g. 'fop3', 'pausal-band-1'). */
   key: string
-  /** Dropdown label shown when IC is on (e.g. 'ФОП Group 3 (5%)'). */
-  label: ReactNode
+  /**
+   * Dropdown label shown when IC is on (e.g. 'ФОП Group 3 (5%)'). Plain text —
+   * it renders inside a native `<option>`, which strips markup, so no `gl()`.
+   */
+  label: string
   /** Pure: monthly revenue → monthly take-home under this regime. */
   netSalary: (gross: number) => number
   /**
    * Replaces `payrollBreakdownNote` under the Net widget when active. May be a
    * function of the current monthly gross — used by regimes whose effective
-   * tier depends on revenue (e.g. CZ paušál auto-banded). Use `<GlossaryLink>`
-   * for jargon rather than embedding HTML.
+   * tier depends on revenue (e.g. CZ paušál auto-banded). Glossary-HTML string:
+   * use `gl(term)` for jargon (rendered via `<GlossaryHtml>`), not raw HTML.
    */
-  breakdownNote: ReactNode | ((grossMonthly: number) => ReactNode)
+  breakdownNote: string | ((grossMonthly: number) => string)
 }
 
 export type StateSubsidyKind =
@@ -250,18 +252,21 @@ export interface CountryProfile {
   netSalary: (gross: number) => number
   /**
    * Short description of how `netSalary` works (rendered under the Net widget
-   * and in the Assumptions view). Use `<GlossaryLink>` for jargon rather than
-   * embedding HTML.
+   * and in the Assumptions view). Glossary-HTML string: use `gl(term)` for
+   * jargon (rendered via `<GlossaryHtml>`), not raw HTML.
    */
-  payrollBreakdownNote: ReactNode
+  payrollBreakdownNote: string
   /**
    * Optional individual-contractor configuration. Countries without an IC
    * regime worth modelling leave this undefined — the checkbox is then
    * hidden entirely.
    */
   contractor?: {
-    /** Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'. */
-    checkboxLabel: ReactNode
+    /**
+     * Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'.
+     * Glossary-HTML string (`gl(term)`), rendered via `<GlossaryHtml>`.
+     */
+    checkboxLabel: string
     /** Available IC sub-modes. First entry is the default when IC is flipped on. */
     modes: ContractorMode[]
   }

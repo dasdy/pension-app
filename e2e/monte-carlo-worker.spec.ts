@@ -1,0 +1,27 @@
+import { expect, test } from './coverage-fixture'
+
+// The Monte Carlo fan + SWR search run on a Web Worker (src/lib/mcWorker.ts) so
+// the ~15 stacked simulations per edit never block the main thread. The chart
+// only mounts once the worker posts its first bundle back (before that the card
+// shows a "Simulating…" skeleton), so a visible fan chart plus a populated
+// plan-success readout proves the worker round-trip works end to end.
+test('Monte Carlo fan renders from the worker and recomputes on input change', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Main views' })
+    .getByRole('button', { name: 'Visuals' })
+    .click()
+
+  const mcChart = page.locator('[aria-label="Monte Carlo fan chart"]')
+  await mcChart.scrollIntoViewIfNeeded()
+  // Visible only after the worker returns — the skeleton has no svg.
+  await expect(mcChart.locator('svg')).toBeVisible()
+  await expect(page.getByText(/Plan success \d+%/)).toBeVisible()
+
+  // A state change re-dispatches to the worker. Toggling the crisis switch is
+  // self-contained in this card; once the recompute lands the button flips to ON
+  // and the fan is still drawn.
+  await page.getByRole('button', { name: /Crisis OFF/ }).click()
+  await expect(page.getByRole('button', { name: /Crisis ON/ })).toBeVisible()
+  await expect(mcChart.locator('svg')).toBeVisible()
+})

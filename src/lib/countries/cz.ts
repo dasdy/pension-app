@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import type { CountryProfile } from './types'
@@ -67,15 +65,10 @@ function netOsvcPausalAuto(gross: number): number {
   return Math.max(0, gross - info.flat)
 }
 
-function pausalBreakdownNote(grossMonthly: number): ReactNode {
+function pausalBreakdownNote(grossMonthly: number): string {
   const info = pausalBandFor(grossMonthly)
   if (info.kind === 'overflow') {
-    return (
-      <>
-        ⚠ revenue exceeds 2 000 000 Kč/yr — <GlossaryLink term="pausal" /> not available; income tax
-        15% / 23% applied
-      </>
-    )
+    return `⚠ revenue exceeds 2 000 000 Kč/yr — ${gl('pausal')} not available; income tax 15% / 23% applied`
   }
   const capLabel =
     info.cap === PAUSAL_BAND_1_YEARLY_CAP
@@ -83,12 +76,7 @@ function pausalBreakdownNote(grossMonthly: number): ReactNode {
       : info.cap === PAUSAL_BAND_2_YEARLY_CAP
         ? '1.5M Kč/yr'
         : '2M Kč/yr'
-  return (
-    <>
-      <GlossaryLink term="pausal">paušální daň</GlossaryLink> · band {info.band} (revenue ≤{' '}
-      {capLabel}) · flat {info.flat.toLocaleString('cs-CZ')} Kč/mo
-    </>
-  )
+  return `${gl('pausal', 'paušální daň')} · band ${info.band} (revenue ≤ ${capLabel}) · flat ${info.flat.toLocaleString('cs-CZ')} Kč/mo`
 }
 
 /** Marginal PIT rate on the next Kč of deductible pension contributions. */
@@ -124,29 +112,17 @@ export const cz: CountryProfile = {
   netSalary: netSalaryCz,
   payrollBreakdownNote: 'social 7.1% · health 4.5% · income tax 15% − 2 570 Kč credit',
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="osvc" /> (individual contractor)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('osvc')} (individual contractor)`,
     modes: [
       {
         key: 'pausal',
-        label: (
-          <>
-            <GlossaryLink term="osvc" /> — paušální daň (auto-banded by yearly revenue)
-          </>
-        ),
+        label: 'OSVČ — paušální daň (auto-banded by yearly revenue)',
         netSalary: netOsvcPausalAuto,
         breakdownNote: pausalBreakdownNote,
       },
       {
         key: 'income-tax',
-        label: (
-          <>
-            <GlossaryLink term="osvc" /> — income tax (15% / 23% above 1.7M/yr)
-          </>
-        ),
+        label: 'OSVČ — income tax (15% / 23% above 1.7M/yr)',
         netSalary: netOsvcIncomeTax,
         breakdownNote: 'income tax 15% up to 1 700 000 Kč/yr revenue · 23% on the excess',
       },

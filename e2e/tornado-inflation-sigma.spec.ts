@@ -1,5 +1,9 @@
 import { expect, test } from './coverage-fixture'
 
+// The tornado's inflation-σ row is fed by two Monte Carlo runs computed on the Visuals
+// Web Worker (src/lib/mcWorker.ts → inflationVol), not on the main thread. The row only
+// appears once the worker posts its bundle back, so the auto-retrying `toBeVisible()` here
+// also asserts the worker round-trip lands; deltas are read after the row resolves.
 async function openVisualsTornado(page: import('@playwright/test').Page) {
   await page.goto('/')
   await page

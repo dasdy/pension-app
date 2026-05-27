@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import type { CountryProfile, CurrencyDef } from './types'
@@ -93,14 +91,9 @@ function netJdgRyczalt(gross: number): number {
   return Math.max(0, gross - pit - PL_JDG_ZUS_MONTHLY - health)
 }
 
-function ryczaltBreakdownNote(grossMonthly: number): ReactNode {
+function ryczaltBreakdownNote(grossMonthly: number): string {
   const info = ryczaltHealthBandFor(grossMonthly)
-  return (
-    <>
-      <GlossaryLink term="ryczalt" /> 12% · health band {info.band} (revenue {info.capLabel}) · ~
-      {info.flat.toLocaleString('pl-PL')} zł/mo
-    </>
-  )
+  return `${gl('ryczalt')} 12% · health band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
 }
 
 function netJdgLiniowy(gross: number): number {
@@ -151,58 +144,27 @@ export const pl: CountryProfile = {
   inflationVolatility: { sigma: 0.025, persistence: 0.6 },
   retirementReturnAnnual: 0.035,
   netSalary: netSalaryPl,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="zus" /> 13.71% · <GlossaryLink term="nfz" /> 9% ·{' '}
-      <GlossaryLink term="pit" /> 12%/32% · <GlossaryLink term="kwotaWolna" /> 30 000 zł/yr
-    </>
-  ),
+  payrollBreakdownNote: `${gl('zus')} 13.71% · ${gl('nfz')} 9% · ${gl('pit')} 12%/32% · ${gl('kwotaWolna')} 30 000 zł/yr`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="jdg">JDG</GlossaryLink> (jednoosobowa działalność)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('jdg', 'JDG')} (jednoosobowa działalność)`,
     modes: [
       {
         key: 'ryczalt-12',
-        label: (
-          <>
-            <GlossaryLink term="jdg">JDG</GlossaryLink> — ryczałt 12% (IT, auto-banded health)
-          </>
-        ),
+        label: 'JDG — ryczałt 12% (IT, auto-banded health)',
         netSalary: netJdgRyczalt,
         breakdownNote: ryczaltBreakdownNote,
       },
       {
         key: 'liniowy-19',
-        label: (
-          <>
-            <GlossaryLink term="jdg">JDG</GlossaryLink> — podatek liniowy (19% on profit)
-          </>
-        ),
+        label: 'JDG — podatek liniowy (19% on profit)',
         netSalary: netJdgLiniowy,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="liniowy">liniowy 19%</GlossaryLink> on profit ·{' '}
-            <GlossaryLink term="zus" /> ~1 600 zł/mo · health 4.9% of profit (min 314 zł)
-          </>
-        ),
+        breakdownNote: `${gl('liniowy', 'liniowy 19%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 4.9% of profit (min 314 zł)`,
       },
       {
         key: 'skala-12-32',
-        label: (
-          <>
-            <GlossaryLink term="jdg">JDG</GlossaryLink> — zasady ogólne (12% / 32% scale)
-          </>
-        ),
+        label: 'JDG — zasady ogólne (12% / 32% scale)',
         netSalary: netJdgSkala,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="skalaPodatkowa">scale 12% / 32%</GlossaryLink> on profit ·{' '}
-            <GlossaryLink term="zus" /> ~1 600 zł/mo · health 9% of profit (min 314 zł)
-          </>
-        ),
+        breakdownNote: `${gl('skalaPodatkowa', 'scale 12% / 32%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 9% of profit (min 314 zł)`,
       },
     ],
   },

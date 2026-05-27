@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import type { CountryProfile } from './types'
@@ -72,64 +71,27 @@ export const ua: CountryProfile = {
   inflationVolatility: { sigma: 0.07, persistence: 0.65 },
   retirementReturnAnnual: 0.04,
   netSalary: netSalaryUa,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="pit" /> 18% · <GlossaryLink term="militaryTax" /> 5% (
-      <GlossaryLink term="esv" /> is paid by employer on top of gross)
-    </>
-  ),
+  payrollBreakdownNote: `${gl('pit')} 18% · ${gl('militaryTax')} 5% (${gl('esv')} is paid by employer on top of gross)`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="fop">ФОП</GlossaryLink> (individual contractor)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('fop', 'ФОП')} (individual contractor)`,
     modes: [
       {
         key: 'fop-3',
-        label: (
-          <>
-            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 3 (5% єдиний податок)
-          </>
-        ),
+        label: 'ФОП Group 3 (5% єдиний податок)',
         netSalary: netFopGroup3,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="yedynyiPodatok" /> 5% · <GlossaryLink term="militaryTax" /> 5% · min{' '}
-            <GlossaryLink term="esv" /> 1 760 ₴/mo
-          </>
-        ),
+        breakdownNote: `${gl('yedynyiPodatok')} 5% · ${gl('militaryTax')} 5% · min ${gl('esv')} 1 760 ₴/mo`,
       },
       {
         key: 'fop-2',
-        label: (
-          <>
-            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 2 (fixed)
-          </>
-        ),
+        label: 'ФОП Group 2 (fixed)',
         netSalary: netFopGroup2,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="yedynyiPodatok" /> ~1 600 ₴/mo · min <GlossaryLink term="esv" /> 1
-            760 ₴/mo · <GlossaryLink term="militaryTax" /> 5%
-          </>
-        ),
+        breakdownNote: `${gl('yedynyiPodatok')} ~1 600 ₴/mo · min ${gl('esv')} 1 760 ₴/mo · ${gl('militaryTax')} 5%`,
       },
       {
         key: 'fop-1',
-        label: (
-          <>
-            <GlossaryLink term="fop">ФОП</GlossaryLink> Group 1 (fixed, small retail/services)
-          </>
-        ),
+        label: 'ФОП Group 1 (fixed, small retail/services)',
         netSalary: netFopGroup1,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="yedynyiPodatok" /> ~302 ₴/mo · <GlossaryLink term="militaryTax" />{' '}
-            5% (
-            <GlossaryLink term="esv" /> waived under wartime relief)
-          </>
-        ),
+        breakdownNote: `${gl('yedynyiPodatok')} ~302 ₴/mo · ${gl('militaryTax')} 5% (${gl('esv')} waived under wartime relief)`,
       },
     ],
   },

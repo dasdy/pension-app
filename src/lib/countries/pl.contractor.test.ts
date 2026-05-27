@@ -1,11 +1,9 @@
-import type { ReactNode } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { pl } from './pl'
 
-const renderNote = (note: ReactNode) => renderToStaticMarkup(note)
-
 const modeByKey = (key: string) => pl.contractor!.modes.find((m) => m.key === key)!
+const noteAt = (note: string | ((g: number) => string), gross: number) =>
+  typeof note === 'function' ? note(gross) : note
 
 describe('PL JDG ryczałt 12%', () => {
   const mode = modeByKey('ryczalt-12')
@@ -19,7 +17,7 @@ describe('PL JDG ryczałt 12%', () => {
     const net = mode.netSalary(5_000)
     // PIT 600 + ZUS 1600 + health 376 = 2576 deducted → 2424
     expect(net).toBeCloseTo(2_424, 0)
-    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(5_000))).toContain('band 1')
+    expect(noteAt(mode.breakdownNote, 5_000)).toContain('band 1')
   })
 
   it('band 2 between 60 000 and 300 000 zł/yr', () => {
@@ -27,7 +25,7 @@ describe('PL JDG ryczałt 12%', () => {
     const net = mode.netSalary(20_000)
     // PIT 2400 + ZUS 1600 + health 626 = 4626 → 15 374
     expect(net).toBeCloseTo(15_374, 0)
-    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(20_000))).toContain('band 2')
+    expect(noteAt(mode.breakdownNote, 20_000)).toContain('band 2')
   })
 
   it('band 3 above 300 000 zł/yr', () => {
@@ -35,7 +33,7 @@ describe('PL JDG ryczałt 12%', () => {
     const net = mode.netSalary(30_000)
     // PIT 3600 + ZUS 1600 + health 1128 = 6328 → 23 672
     expect(net).toBeCloseTo(23_672, 0)
-    expect(renderNote((mode.breakdownNote as (g: number) => ReactNode)(30_000))).toContain('band 3')
+    expect(noteAt(mode.breakdownNote, 30_000)).toContain('band 3')
   })
 
   it('returns 0 for zero revenue', () => {

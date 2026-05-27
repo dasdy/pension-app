@@ -1,3 +1,4 @@
+import { GlossaryHtml } from '../../GlossaryHtml'
 import { calc } from '../../../lib/calc'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
@@ -84,7 +85,9 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
               <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>/mo</span>
             </div>
           </div>
-          <div className="derived-breakdown">{payrollNote}</div>
+          <div className="derived-breakdown">
+            <GlossaryHtml html={payrollNote} />
+          </div>
           {contractor && (
             <div className="derived-contractor">
               <label className="derived-contractor-toggle">
@@ -98,7 +101,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                     )
                   }
                 />
-                <span>{contractor.checkboxLabel}</span>
+                <GlossaryHtml html={contractor.checkboxLabel} />
               </label>
               {isContractor && contractor.modes.length > 1 && (
                 <select

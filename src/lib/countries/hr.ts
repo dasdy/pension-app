@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
@@ -82,34 +81,15 @@ export const hr: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryHr,
-  payrollBreakdownNote: (
-    <>
-      pension 20% (<GlossaryLink term="croatianPensionPillars" />) · income tax 23%/35% ·{' '}
-      <GlossaryLink term="osobniOdbitak">osobni odbitak</GlossaryLink> €600/mo
-    </>
-  ),
+  payrollBreakdownNote: `pension 20% (${gl('croatianPensionPillars')}) · income tax 23%/35% · ${gl('osobniOdbitak', 'osobni odbitak')} €600/mo`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="pausalniObrt">paušalni obrt</GlossaryLink> (self-employed)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('pausalniObrt', 'paušalni obrt')} (self-employed)`,
     modes: [
       {
         key: 'pausal',
-        label: (
-          <>
-            <GlossaryLink term="pausalniObrt">Paušalni obrt</GlossaryLink> (flat-rate craft, ≤
-            €40k/yr)
-          </>
-        ),
+        label: 'Paušalni obrt (flat-rate craft, ≤ €40k/yr)',
         netSalary: netSalaryHrPausal,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="pausalniPorez" /> ~8% · <GlossaryLink term="stylisedSs" /> ~€200/mo
-            · revenue cap €40 000/yr
-          </>
-        ),
+        breakdownNote: `${gl('pausalniPorez')} ~8% · ${gl('stylisedSs')} ~€200/mo · revenue cap €40 000/yr`,
       },
     ],
   },

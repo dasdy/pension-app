@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
@@ -113,36 +112,15 @@ export const es: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
-  payrollBreakdownNote: (
-    <>
-      social security 6.35% · state <GlossaryLink term="irpf" /> 19%/24%/30%/37%/45%/47% · personal
-      allowance €5 550/yr · <GlossaryLink term="comunidadAutonoma">comunidad autónoma</GlossaryLink>{' '}
-      surcharge not modelled
-    </>
-  ),
+  payrollBreakdownNote: `social security 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="autonomo">autónomo</GlossaryLink> (self-employed)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('autonomo', 'autónomo')} (self-employed)`,
     modes: [
       {
         key: 'reta',
-        label: (
-          <>
-            <GlossaryLink term="reta">RETA</GlossaryLink> —{' '}
-            <GlossaryLink term="autonomo">autónomo</GlossaryLink> (progressive cuota)
-          </>
-        ),
+        label: 'RETA — autónomo (progressive cuota)',
         netSalary: netSalaryEsAutonomos,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="cuota" /> €230–590/mo based on income band · 5%{' '}
-            <GlossaryLink term="gastosAutonomo">gastos</GlossaryLink> · <GlossaryLink term="irpf" />{' '}
-            brackets
-          </>
-        ),
+        breakdownNote: `${gl('cuota')} €230–590/mo based on income band · 5% ${gl('gastosAutonomo', 'gastos')} · ${gl('irpf')} brackets`,
       },
     ],
   },

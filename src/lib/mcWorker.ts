@@ -1,0 +1,49 @@
+import {
+  inflationVolatilityTornado,
+  maxSustainableWithdrawalRate,
+  runMonteCarlo,
+  type InflationVolTornado,
+  type MaxSustainableRateResult,
+  type MonteCarloResult,
+} from './monteCarlo'
+import type { AppState } from './types'
+
+export interface McRequest {
+  id: number
+  state: AppState
+}
+
+/** The full Monte Carlo payload the Visuals tab needs from one settled input. */
+export interface McBundle {
+  /** Fan chart + plan-success readout + crisis panel. */
+  run: MonteCarloResult
+  /** Max sustainable withdrawal rate (its own internal binary search of ~14 runs). */
+  swr: MaxSustainableRateResult
+  /** Tornado inflation-σ row (2 extra runs); null unless real-mode volatility modeling is on. */
+  inflationVol: InflationVolTornado | null
+}
+
+export interface McResponse {
+  id: number
+  result: McBundle
+}
+
+// In this project's tsconfig `self` is typed as `Window` (the app ships the DOM
+// lib, not the webworker lib, and adding the latter collides with DOM globals).
+// Narrow it to the dedicated-worker surface we use so `postMessage` takes a
+// single structured-clonable argument.
+const ctx = self as unknown as {
+  onmessage: ((event: MessageEvent<McRequest>) => void) | null
+  postMessage: (message: McResponse) => void
+}
+
+ctx.onmessage = ({ data: { id, state } }) => {
+  const result: McBundle = {
+    run: runMonteCarlo(state),
+    swr: maxSustainableWithdrawalRate(state),
+    // Mirror the tornado's display gate so we don't spend two runs on a hidden row.
+    inflationVol:
+      state.realMode && state.modelInflationVolatility ? inflationVolatilityTornado(state) : null,
+  }
+  ctx.postMessage({ id, result })
+}

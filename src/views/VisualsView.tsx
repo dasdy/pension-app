@@ -18,12 +18,11 @@ import {
 import { GlossaryLink } from '../components/GlossaryLink'
 import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
-import { useDebouncedValue } from '../hooks/useDebouncedValue'
+import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
-import { maxSustainableWithdrawalRate, runMonteCarlo } from '../lib/monteCarlo'
 import { pickAppState, useAppStore } from '../store/useAppStore'
 
 export function VisualsView() {
@@ -32,7 +31,6 @@ export function VisualsView() {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const appState = useMemo(() => pickAppState(state), [state])
-  const debouncedAppState = useDebouncedValue(appState, 150)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const summary = useMemo(() => calc.summary(appState), [appState])
@@ -41,8 +39,7 @@ export function VisualsView() {
     () => stackedPortfolioOption(appState, picked),
     [appState, picked],
   )
-  const mc = useMemo(() => runMonteCarlo(debouncedAppState), [debouncedAppState])
-  const swr = useMemo(() => maxSustainableWithdrawalRate(debouncedAppState), [debouncedAppState])
+  const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
 
   const baselineNet = calc.baselineNetForReplacement(appState, summary)
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
@@ -217,20 +214,64 @@ export function VisualsView() {
           title="What if markets misbehave?"
           subtitle="200 simulated futures across your whole life — accumulation, then drawdown. The bands show where you probably land; the readout below shows how often the plan survives to life expectancy."
         >
-          <EChart
-            option={monteCarloOption(appState, mc.bands, summary)}
-            height={340}
-            ariaLabel="Monte Carlo fan chart"
-          />
-          <PlanSuccessReadout
-            successRate={mc.successRate}
-            medianDepletionAge={mc.medianDepletionAge}
-            lifeExp={appState.lifeExp}
-            paths={mc.N}
-            maxSafeRate={swr.rate}
-            confidence={swr.confidence}
-          />
-          <CrisisPanel mc={mc} />
+          {mc === null ? (
+            <div
+              aria-busy="true"
+              style={{
+                height: 340,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--muted)',
+                fontSize: 13,
+                background: 'var(--bg-2)',
+                border: '1px dashed var(--hair)',
+                borderRadius: 6,
+              }}
+            >
+              Simulating 200 futures…
+            </div>
+          ) : (
+            <div style={{ position: 'relative' }}>
+              {mcStale && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: 4,
+                    right: 4,
+                    zIndex: 1,
+                    fontSize: 10,
+                    color: 'var(--muted)',
+                    background: 'var(--paper)',
+                    border: '1px solid var(--hair)',
+                    borderRadius: 4,
+                    padding: '2px 6px',
+                  }}
+                >
+                  recalculating…
+                </span>
+              )}
+              <div
+                aria-busy={mcStale}
+                style={{ opacity: mcStale ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
+              >
+                <EChart
+                  option={monteCarloOption(appState, mc.run.bands, summary)}
+                  height={340}
+                  ariaLabel="Monte Carlo fan chart"
+                />
+                <PlanSuccessReadout
+                  successRate={mc.run.successRate}
+                  medianDepletionAge={mc.run.medianDepletionAge}
+                  lifeExp={appState.lifeExp}
+                  paths={mc.run.N}
+                  maxSafeRate={mc.swr.rate}
+                  confidence={mc.swr.confidence}
+                />
+                <CrisisPanel mc={mc.run} />
+              </div>
+            </div>
+          )}
         </ChartCard>
 
         <div
@@ -359,6 +400,7 @@ export function VisualsView() {
             baseSum={summary}
             tornadoMode={tornadoMode}
             setTornadoMode={setTornadoMode}
+            inflationVol={mc?.inflationVol ?? null}
           />
         </ChartCard>
 

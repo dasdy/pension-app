@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
@@ -161,15 +160,7 @@ export const de: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryDe,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="gkv" /> ~8.55% + <GlossaryLink term="pflegeversicherung" /> ~2.30% (capped
-      at €5 512/mo) · <GlossaryLink term="rv" /> 9.30% + <GlossaryLink term="av" /> 1.30% (capped at
-      €8 050/mo) · <GlossaryLink term="est" /> progressive formula (
-      <GlossaryLink term="grundfreibetrag" /> €12 096/yr) · <GlossaryLink term="soli" /> 5.5% above
-      €19 950/yr ESt
-    </>
-  ),
+  payrollBreakdownNote: `${gl('gkv')} ~8.55% + ${gl('pflegeversicherung')} ~2.30% (capped at €5 512/mo) · ${gl('rv')} 9.30% + ${gl('av')} 1.30% (capped at €8 050/mo) · ${gl('est')} progressive formula (${gl('grundfreibetrag')} €12 096/yr) · ${gl('soli')} 5.5% above €19 950/yr ESt`,
   contractor: {
     checkboxLabel: 'Working as Freiberufler (self-employed)',
     modes: [
@@ -177,13 +168,7 @@ export const de: CountryProfile = {
         key: 'freiberufler',
         label: 'Freiberufler — liberal profession',
         netSalary: netSalaryDeFreiberufler,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="freiberufler" /> · 20% expense lump · private/voluntary{' '}
-            <GlossaryLink term="gkv" /> ~15% (capped) · <GlossaryLink term="est" /> brackets +{' '}
-            <GlossaryLink term="soli" />
-          </>
-        ),
+        breakdownNote: `${gl('freiberufler')} · 20% expense lump · private/voluntary ${gl('gkv')} ~15% (capped) · ${gl('est')} brackets + ${gl('soli')}`,
       },
     ],
   },

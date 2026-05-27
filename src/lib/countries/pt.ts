@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
@@ -120,74 +119,39 @@ export const pt: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryPt,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="segurancaSocial">Segurança Social</GlossaryLink> 11% ·{' '}
-      <GlossaryLink term="irs" /> 13%–48% (9 brackets, 2025) · stylised €100/mo credit
-    </>
-  ),
+  payrollBreakdownNote: `${gl('segurancaSocial', 'Segurança Social')} 11% · ${gl('irs')} 13%–48% (9 brackets, 2025) · stylised €100/mo credit`,
   contractor: {
     checkboxLabel: 'Self-employed or IRS-Jovem (special regime)',
     modes: [
       {
         key: 'simplificado',
-        label: (
-          <>
-            <GlossaryLink term="recibosVerdes">Recibos verdes</GlossaryLink> — regime simplificado
-            (cat. B)
-          </>
-        ),
+        label: 'Recibos verdes — regime simplificado (cat. B)',
         netSalary: netSalaryPtSimplificado,
-        breakdownNote: (
-          <>
-            75% of revenue taxable · SS 21.4% on 70% of revenue · <GlossaryLink term="irs" />{' '}
-            brackets
-          </>
-        ),
+        breakdownNote: `75% of revenue taxable · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
       },
       {
         key: 'jovem-y1',
         label: 'IRS-Jovem — year 1 (100% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 1.0),
-        breakdownNote: (
-          <>
-            100% <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> relief on labour income up
-            to 55× <GlossaryLink term="ias" /> (~€28 738/yr) · SS 11%
-          </>
-        ),
+        breakdownNote: `100% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} (~€28 738/yr) · SS 11%`,
       },
       {
         key: 'jovem-y2-4',
         label: 'IRS-Jovem — years 2–4 (75% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.75),
-        breakdownNote: (
-          <>
-            75% <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> relief on labour income up to
-            55× <GlossaryLink term="ias" /> · SS 11%
-          </>
-        ),
+        breakdownNote: `75% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
       },
       {
         key: 'jovem-y5-7',
         label: 'IRS-Jovem — years 5–7 (50% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.5),
-        breakdownNote: (
-          <>
-            50% <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> relief on labour income up to
-            55× <GlossaryLink term="ias" /> · SS 11%
-          </>
-        ),
+        breakdownNote: `50% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
       },
       {
         key: 'jovem-y8-10',
         label: 'IRS-Jovem — years 8–10 (25% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.25),
-        breakdownNote: (
-          <>
-            25% <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> relief on labour income up to
-            55× <GlossaryLink term="ias" /> · SS 11%
-          </>
-        ),
+        breakdownNote: `25% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
       },
     ],
   },

@@ -2,7 +2,7 @@ import { calc, cloneAppState } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import { countryInflationVolatility } from '../../lib/inflation'
-import { runMonteCarlo } from '../../lib/monteCarlo'
+import type { InflationVolTornado } from '../../lib/monteCarlo'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
 import { balanceTornadoSingleSidedDeltas } from './tornadoLayout'
 
@@ -85,11 +85,14 @@ export function SensitivityTornado({
   baseSum,
   tornadoMode,
   setTornadoMode,
+  inflationVol,
 }: {
   appState: AppState
   baseSum: Summary
   tornadoMode: TornadoMode
   setTornadoMode: (mode: TornadoMode) => void
+  /** MC inputs for the inflation-σ row, computed off-thread by the Visuals worker; null until it lands. */
+  inflationVol: InflationVolTornado | null
 }) {
   const currency = getCountry(appState.countryId).currency
   const pickValue = (sm: Summary) => {
@@ -201,23 +204,16 @@ export function SensitivityTornado({
   })
 
   // Inflation-volatility row (real mode only): compares the MC 5th-percentile real
-  // portfolio at retirement under σ = 0 vs σ = 2× the country default, both vs the
-  // MC baseline at the country's default σ. Other rows' deltas are vs the deterministic
-  // baseline, so we render this row's bars on their own MC-p5 scale.
+  // portfolio at retirement under σ = 0 vs σ = 2× the country default. The two MC runs
+  // are computed off the main thread (Visuals worker → `inflationVol`); until they land
+  // the row is simply omitted. Other rows' deltas are vs the deterministic baseline, so
+  // we render this row's bars on their own MC-p5 scale.
   const countryProfile = getCountry(appState.countryId)
   const defaultInflSigma = countryInflationVolatility(countryProfile).sigma
   const showInflationVolRow =
     appState.realMode && appState.modelInflationVolatility && defaultInflSigma > 0
   let inflationVolRow: (typeof tests)[number] | null = null
-  if (showInflationVolRow) {
-    const mcOpts = { isolateInflationSigma: true } as const
-    const mcDefault = runMonteCarlo(appState, mcOpts)
-    const mcLowSigma = runMonteCarlo(appState, { inflationSigma: 0, ...mcOpts })
-    const mcHighSigma = runMonteCarlo(appState, {
-      inflationSigma: defaultInflSigma * 2,
-      ...mcOpts,
-    })
-    const retireIdx = mcDefault.yearsToRetire
+  if (showInflationVolRow && inflationVol) {
     // For the pension metric we scale the portfolio-derived income linearly; state pension is fixed.
     const toMetric = (portfolioReal: number) => {
       if (tornadoMode === 'portfolio') return portfolioReal
@@ -225,8 +221,8 @@ export function SensitivityTornado({
       if (baseP <= 0) return baseSum.stateReal
       return baseSum.afterTaxReal * (portfolioReal / baseP) + baseSum.stateReal
     }
-    const lowP5 = toMetric(mcLowSigma.bands[retireIdx].p05)
-    const highP5 = toMetric(mcHighSigma.bands[retireIdx].p05)
+    const lowP5 = toMetric(inflationVol.lowSigmaP05)
+    const highP5 = toMetric(inflationVol.highSigmaP05)
     // Compare σ extremes on the same return paths (isolateInflationSigma); right = σ off, left = ×2σ.
     inflationVolRow = {
       label: `Inflation σ (off / ×2) — downside p5`,

@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import type { CountryProfile } from './types'
@@ -150,31 +149,15 @@ export const us: CountryProfile = {
   inflationVolatility: { sigma: 0.015, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryUs,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="fica" /> 7.65% · federal 10–37% · <GlossaryLink term="caStateTax" />{' '}
-      1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)
-    </>
-  ),
+  payrollBreakdownNote: `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as a sole proprietor (<GlossaryLink term="scheduleC">Schedule C</GlossaryLink> /
-        1099)
-      </>
-    ),
+    checkboxLabel: `Working as a sole proprietor (${gl('scheduleC', 'Schedule C')} / 1099)`,
     modes: [
       {
         key: 'schedule-c',
         label: 'Sole proprietor — SE tax + federal + CA',
         netSalary: netSelfEmployedUs,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="seTax" /> 15.3% (on 92.35% of net earnings, SS capped at $168 600) ·
-            federal 10–37% · <GlossaryLink term="caStateTax" /> 1–12.3% · ½ SE tax deductible
-            federally
-          </>
-        ),
+        breakdownNote: `${gl('seTax')} 15.3% (on 92.35% of net earnings, SS capped at $168 600) · federal 10–37% · ${gl('caStateTax')} 1–12.3% · ½ SE tax deductible federally`,
       },
     ],
   },

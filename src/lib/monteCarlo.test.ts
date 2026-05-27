@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { defaultState } from './calc'
 import { getCountry } from './countries'
 import { countryInflationVolatility } from './inflation'
-import { maxSustainableWithdrawalRate, runMonteCarlo } from './monteCarlo'
+import {
+  inflationVolatilityTornado,
+  maxSustainableWithdrawalRate,
+  runMonteCarlo,
+} from './monteCarlo'
 
 function bandWidthAt(bands: ReturnType<typeof runMonteCarlo>['bands'], idx: number) {
   return bands[idx].p95 - bands[idx].p05
@@ -298,6 +302,33 @@ describe('maxSustainableWithdrawalRate', () => {
     for (const k of Object.keys(s.products)) s.products[k].returnRate = -0.2
     s.retirementReturn = -0.2
     expect(maxSustainableWithdrawalRate(s, 0.9).rate).toBeNull()
+  })
+})
+
+describe('inflationVolatilityTornado', () => {
+  it('keys off the country default σ, not the display toggle (gating lives in the worker)', () => {
+    // CZ has a positive default σ, so the helper returns a row even with the toggle off —
+    // the worker, not this pure helper, is responsible for the real-mode / toggle display gate.
+    const off = { ...defaultState('cz'), modelInflationVolatility: false }
+    expect(countryInflationVolatility(getCountry('cz')).sigma).toBeGreaterThan(0)
+    expect(inflationVolatilityTornado(off)).not.toBeNull()
+  })
+
+  it('downside p05 falls as inflation σ rises (σ=0 leg ≥ ×2σ leg) on fixed return paths', () => {
+    const s = defaultState('ua') // UA has a large default inflation σ → a clear gap
+    const row = inflationVolatilityTornado(s)
+    expect(row).not.toBeNull()
+    expect(row!.retireIdx).toBe(Math.max(0, s.retireAge - s.currentAge))
+    expect(row!.defaultSigma).toBeCloseTo(countryInflationVolatility(getCountry('ua')).sigma, 6)
+    // More inflation volatility can only widen real downside, never improve it.
+    expect(row!.lowSigmaP05).toBeGreaterThan(row!.highSigmaP05)
+  })
+
+  it('is deterministic for fixed inputs', () => {
+    const s = defaultState('cz')
+    const a = inflationVolatilityTornado(s)
+    const b = inflationVolatilityTornado(s)
+    expect(a).toEqual(b)
   })
 })
 

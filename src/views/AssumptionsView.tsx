@@ -1,3 +1,4 @@
+import { GlossaryHtml } from '../components/GlossaryHtml'
 import { GlossaryLink } from '../components/GlossaryLink'
 import { getCountry } from '../lib/countries'
 import { useAppStore } from '../store/useAppStore'
@@ -235,7 +236,8 @@ export function AssumptionsView() {
             </li>
             <li>
               Working-life net salary uses a simplified {country.name} payroll schedule (
-              {country.payrollBreakdownNote}). Not every edge case is covered.
+              <GlossaryHtml html={country.payrollBreakdownNote} />
+              ). Not every edge case is covered.
             </li>
             <li>
               Each product's withdrawal tax rate is held <strong>constant</strong> across

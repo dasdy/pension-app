@@ -9,7 +9,11 @@ import {
   resolveFactorMix,
   type FactorMix,
 } from './factorModel'
-import { nextAr1InflationRate, resolveInflationParams } from './inflation'
+import {
+  countryInflationVolatility,
+  nextAr1InflationRate,
+  resolveInflationParams,
+} from './inflation'
 import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
 import type { AppState, ProductKey } from './types'
 
@@ -379,6 +383,42 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     medianDepletionAge,
     depletionAges,
     portfolioMix,
+  }
+}
+
+export interface InflationVolTornado {
+  /** p05 real portfolio at retirement with inflation σ = 0 (the upside leg). */
+  lowSigmaP05: number
+  /** p05 real portfolio at retirement with inflation σ = 2× the country default (downside leg). */
+  highSigmaP05: number
+  /** The active country's default annual inflation σ (drives the row label). */
+  defaultSigma: number
+  /** Band index at retirement (= yearsToRetire); identical across σ settings. */
+  retireIdx: number
+}
+
+/**
+ * Inputs for the tornado's inflation-σ row: the 5th-percentile *real* portfolio at
+ * retirement with inflation volatility turned off vs doubled, on the *same* return
+ * paths (`isolateInflationSigma`, so only inflation shocks differ). Two 200-path runs;
+ * the Visuals worker runs them off the main thread. Returns null when the active
+ * country has no inflation-volatility model (σ = 0), where the row is meaningless.
+ *
+ * `yearsToRetire` is independent of σ, so the at-retirement band index is taken from the
+ * low-σ run — a third "baseline σ" run only to read that index would be redundant.
+ */
+export function inflationVolatilityTornado(state: AppState): InflationVolTornado | null {
+  const defaultSigma = countryInflationVolatility(getCountry(state.countryId)).sigma
+  if (defaultSigma <= 0) return null
+  const opts = { isolateInflationSigma: true } as const
+  const low = runMonteCarlo(state, { inflationSigma: 0, ...opts })
+  const high = runMonteCarlo(state, { inflationSigma: defaultSigma * 2, ...opts })
+  const retireIdx = low.yearsToRetire
+  return {
+    lowSigmaP05: low.bands[retireIdx].p05,
+    highSigmaP05: high.bands[retireIdx].p05,
+    defaultSigma,
+    retireIdx,
   }
 }
 

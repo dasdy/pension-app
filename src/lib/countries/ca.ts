@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import type { CountryProfile, TaxDeductionPoolCapCtx } from './types'
@@ -149,12 +148,7 @@ export const ca: CountryProfile = {
   inflationVolatility: { sigma: 0.013, persistence: 0.5 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCa,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="cpp" /> 5.95% · <GlossaryLink term="ei" /> 1.66% · federal 15–33% ·
-      Ontario 5.05–13.16% · basic personal amounts credited
-    </>
-  ),
+  payrollBreakdownNote: `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited`,
   contractor: {
     checkboxLabel: 'Working as self-employed (sole proprietor)',
     modes: [
@@ -162,12 +156,7 @@ export const ca: CountryProfile = {
         key: 'self-employed',
         label: 'Self-employed — CPP both halves + federal + Ontario',
         netSalary: netSelfEmployedCa,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="cppSelfEmployed" /> 11.9% (on $3 500–$68 500/yr) · federal 15–33% ·
-            Ontario 5.05–13.16% · ½ CPP deductible · no <GlossaryLink term="ei" /> (opt-in)
-          </>
-        ),
+        breakdownNote: `${gl('cppSelfEmployed')} 11.9% (on $3 500–$68 500/yr) · federal 15–33% · Ontario 5.05–13.16% · ½ CPP deductible · no ${gl('ei')} (opt-in)`,
       },
     ],
   },

@@ -1,4 +1,3 @@
-import { GlossaryLink } from '../../components/GlossaryLink'
 import { gl } from '../glossary'
 import type { AppState } from '../types'
 import {
@@ -141,36 +140,15 @@ export const nl: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
-  payrollBreakdownNote: (
-    <>
-      <GlossaryLink term="ib" /> + <GlossaryLink term="niNl" /> bundled 35.82% / 37.48% / 49.5% ·{' '}
-      <GlossaryLink term="heffingskorting" /> (max €280/mo) + <GlossaryLink term="arbeidskorting" />{' '}
-      (max €467/mo, both phase out)
-    </>
-  ),
+  payrollBreakdownNote: `${gl('ib')} + ${gl('niNl')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} (max €280/mo) + ${gl('arbeidskorting')} (max €467/mo, both phase out)`,
   contractor: {
-    checkboxLabel: (
-      <>
-        Working as <GlossaryLink term="zzp">ZZP</GlossaryLink> (self-employed)
-      </>
-    ),
+    checkboxLabel: `Working as ${gl('zzp', 'ZZP')} (self-employed)`,
     modes: [
       {
         key: 'zzp',
-        label: (
-          <>
-            <GlossaryLink term="zzp">ZZP</GlossaryLink> —{' '}
-            <GlossaryLink term="eenmanszaak">eenmanszaak</GlossaryLink> (self-employed)
-          </>
-        ),
+        label: 'ZZP — eenmanszaak (self-employed)',
         netSalary: netSalaryNlZzp,
-        breakdownNote: (
-          <>
-            <GlossaryLink term="zelfstandigenaftrek" /> €2 470/yr ·{' '}
-            <GlossaryLink term="mkbWinstvrijstelling" /> 12.7% · <GlossaryLink term="zvw" /> 5.32% ·{' '}
-            <GlossaryLink term="ib" /> brackets
-          </>
-        ),
+        breakdownNote: `${gl('zelfstandigenaftrek')} €2 470/yr · ${gl('mkbWinstvrijstelling')} 12.7% · ${gl('zvw')} 5.32% · ${gl('ib')} brackets`,
       },
     ],
   },

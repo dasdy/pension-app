@@ -26,4 +26,38 @@ export default defineConfig([
       },
     },
   },
+  {
+    // src/lib is the pure calculation/data layer and feeds the Monte Carlo Web
+    // Worker (src/lib/mcWorker.ts). It must stay React-free: any React import
+    // there drags the framework + Fast-Refresh runtime into the worker bundle
+    // (the reason the old mcWorkerShim window-aliasing hack existed). Country
+    // profile labels are glossary-HTML strings via gl(), rendered by
+    // <GlossaryHtml> in components/ — not JSX. Keep it that way.
+    //
+    // Tests are exempt: they run in Node (vitest), never in the worker bundle,
+    // and a few lib tests legitimately import pure chart-option helpers that
+    // happen to live under components/.
+    files: ['src/lib/**/*.{ts,tsx}'],
+    ignores: ['src/lib/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': 'off',
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['react', 'react-dom', 'react/*', 'react-dom/*'],
+              message:
+                'src/lib must stay React-free so the Monte Carlo worker never pulls in React. Render labels in components/views with <GlossaryHtml>/<GlossaryLink> instead.',
+            },
+            {
+              group: ['**/components/**'],
+              message:
+                'src/lib must not import UI components (it feeds the React-free MC worker). Keep shared logic in lib; do the rendering in components/views.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ])
