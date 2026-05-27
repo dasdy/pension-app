@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from '../../../lib/calc'
 import { stackedPortfolioOption } from './stackedPortfolio'
 
-interface LineSeries { name?: string; data?: (number | null)[] }
+interface LineSeries {
+  name?: string
+  data?: (number | null)[]
+}
 
 describe('stackedPortfolioOption', () => {
   it('extends salary and investment overlay lines to retirement age', () => {

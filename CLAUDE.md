@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `npm run dev` — Vite dev server.
 - `npm run build` — `tsc -b && vite build` (type-check is part of build; do not skip it).
+- `npm run typecheck` — `tsc -b` only (type-check without the `vite build` step).
+- `npm run ci` — Rails-style aggregate (`scripts/ci.mjs`): runs typecheck, format:check, lint, unit + e2e tests in sequence, never stops at the first failure, and exits non-zero listing which task(s) failed. Tests use the `dot` reporter for minimal output. Run this before declaring a change green.
 - `npm run lint` — ESLint flat config across `**/*.{ts,tsx}`, `dist/` ignored.
 - `npm run test` — Vitest one-shot. `npm run test:watch` for TDD. Single test: `npx vitest run src/lib/calc.test.ts -t "name"`.
 - `npm run test:e2e` — Playwright end-to-end suite under `e2e/`. Auto-starts Vite via `webServer` in `playwright.config.ts` (uses `localhost:5173`; reuses an already-running dev server outside CI). `test:e2e:ui` opens the Playwright UI runner; `test:e2e:headed` shows the browser. Single spec: `npx playwright test e2e/tabs.spec.ts`.
