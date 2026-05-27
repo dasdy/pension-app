@@ -20,8 +20,9 @@ test('CrisisPanel shows portfolio factor mix and factor-derived σ', async ({ pa
   const mixLine = page.getByText(/% equity\s*·\s*\d+% bonds\s*·\s*\d+% cash/)
   await expect(mixLine).toBeVisible()
 
-  // Per-product copy replaced the legacy "one combined balance" note.
+  // Accumulation uses per-product factor returns; drawdown switches to the single
+  // retirement-return assumption (kept consistent with the deterministic engine).
   await expect(
-    page.getByText(/Per-product balances evolve with their own factor-driven returns/),
+    page.getByText(/each product evolves with its own factor-driven returns/),
   ).toBeVisible()
 })

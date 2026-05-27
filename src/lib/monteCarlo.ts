@@ -194,6 +194,11 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     const row = [totalStart]
     const dRow = [1]
     let plannedMonthlyReal = 0
+    // Set once at the retirement transition (per path): the scalar nominal return the
+    // portfolio grows at during drawdown (= retirementReturn − fees, the same rate the
+    // deterministic engine uses) and the glidepath volatility scaler. See that block below.
+    let rDrawAnnual = state.retirementReturn
+    let drawNoiseScale = 1
     let depletionAge: number | null = null
 
     for (let y = 1; y <= yearsTotal; y++) {
@@ -207,30 +212,49 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
       const u = applyCholesky(FACTOR_CHOLESKY, z)
 
       const crisisE: number | undefined = crisisOverride[y]
+      const ageNow = state.currentAge + y
+      const inDrawdown = ageNow > state.retireAge
 
-      // Per-product returns this year. In a normal year the noise term is
+      // Returns this year. The mean-zero noise term is
       //   w_eq·σ_eq·u_e + w_bd·σ_bd·u_b + w_cash·σ_cash·u_c
-      // around the product mean. In a crisis year the equity factor delivers `crisisE`
-      // directly; we subtract the product's equity-share of the mean to avoid double-
-      // counting and add `w_eq * crisisE` instead. A 100%-equity product gets exactly
-      // crisisE; a 100%-cash product is essentially unaffected.
+      // (in a crisis year the equity factor delivers `crisisE` directly, expressed as a
+      // deviation from the accumulation mean so a 100%-equity weight lands on crisisE).
+      //
+      // ACCUMULATION: each product grows around its own mean with its own factor noise.
+      // DRAWDOWN: every product instead grows at the single scalar retirement return
+      // `rDrawAnnual` (= retirementReturn − fees) plus one portfolio-level shock, mirroring
+      // the deterministic engine's single `retirementRateMonthly`. So lowering
+      // `retirementReturn` now slows the simulated pot in MC exactly as it does deterministically,
+      // and `drawNoiseScale` shrinks the shock to model the implied glidepath de-risking.
       const r_p: Record<ProductKey, number> = {}
-      for (const p of country.products) {
-        const mix = productMixes[p.key]
-        const mean = productMeans[p.key]
-        let noise = 0
+      if (inDrawdown) {
+        let pNoise = 0
         if (crisisE !== undefined) {
-          noise += mix.equity * (crisisE - mean)
+          pNoise += portfolioMix.equity * (crisisE - avgReturn)
         } else {
-          noise += mix.equity * FACTOR_SIGMAS.equity * u[0]
+          pNoise += portfolioMix.equity * FACTOR_SIGMAS.equity * u[0]
         }
-        noise += mix.bonds * FACTOR_SIGMAS.bonds * u[1]
-        noise += mix.cash * FACTOR_SIGMAS.cash * u[2]
-        r_p[p.key] = mean + noise
+        pNoise += portfolioMix.bonds * FACTOR_SIGMAS.bonds * u[1]
+        pNoise += portfolioMix.cash * FACTOR_SIGMAS.cash * u[2]
+        const rDraw = rDrawAnnual + drawNoiseScale * pNoise
+        for (const k of productKeys) r_p[k] = rDraw
+      } else {
+        for (const p of country.products) {
+          const mix = productMixes[p.key]
+          const mean = productMeans[p.key]
+          let noise = 0
+          if (crisisE !== undefined) {
+            noise += mix.equity * (crisisE - mean)
+          } else {
+            noise += mix.equity * FACTOR_SIGMAS.equity * u[0]
+          }
+          noise += mix.bonds * FACTOR_SIGMAS.bonds * u[1]
+          noise += mix.cash * FACTOR_SIGMAS.cash * u[2]
+          r_p[p.key] = mean + noise
+        }
       }
 
-      const ageNow = state.currentAge + y
-      if (ageNow <= state.retireAge) {
+      if (!inDrawdown) {
         // Accumulation. Contributions use the prior year's cumulative inflation —
         // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
         const contribs = calc.annualInvestedPerProductWithScale(
@@ -243,23 +267,33 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
         }
         if (ageNow === state.retireAge) {
           const portfolio = sumValues(balances)
-          // Per-path fee-adjusted retirement return: weights this path's at-retirement
-          // balances, so different pre-retirement growth across paths produces slightly
-          // different PMT-implied draws. Drawdown growth itself uses per-product returns
-          // (which already include fees via productMeans), so this only affects PMT sizing.
+          // Per-path fee-adjusted retirement return (retirementReturn − balance-weighted fees).
+          // Drives BOTH the PMT-implied draw AND the drawdown growth above, so each path's
+          // pre-retirement luck feeds through consistently.
+          rDrawAnnual = effectiveRetirementReturn(state, balances)
+          // Glidepath de-risking scaler for drawdown volatility. We treat the retirement
+          // portfolio as a blend of the accumulation portfolio and (≈zero-real-return) cash
+          // that reproduces `rDrawAnnual`; the same blend weight scales the return shock. A
+          // retirement return at the cash floor (≈ inflation) ⇒ ~no volatility; one equal to
+          // the accumulation mean ⇒ full accumulation volatility. Clamped to [0, 1].
+          const excess = avgReturn - inflMean
+          drawNoiseScale =
+            excess > 1e-6 ? Math.min(1, Math.max(0, (rDrawAnnual - inflMean) / excess)) : 1
           plannedMonthlyReal = calc.plannedMonthlyRealForMode(
             state,
             portfolio,
             cumInfl,
-            effectiveRetirementReturn(state, balances),
+            rDrawAnnual,
             inflMean,
             yearsInRet,
           )
         }
       } else {
-        // Drawdown. Apply per-product return first, then withdraw following the user-chosen
-        // sequencing strategy (proRata / taxableFirst / taxEfficient). Annual-step vs. the
-        // monthly inner loop in calc.simulate — intentional speed trade-off for MC.
+        // Drawdown. `r_p[k]` is the same scalar retirement return + de-risked shock for every
+        // product this year (mirroring the deterministic engine's single rate). Grow first,
+        // then withdraw following the user-chosen sequencing strategy (proRata / taxableFirst /
+        // taxEfficient). Annual-step vs. the monthly inner loop in calc.simulate — intentional
+        // speed trade-off for MC.
         for (const k of productKeys) {
           balances[k] = balances[k] * (1 + r_p[k])
           if (balances[k] < 0) balances[k] = 0

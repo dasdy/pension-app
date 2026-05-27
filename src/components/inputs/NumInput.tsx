@@ -76,10 +76,10 @@ export function InputRow({
 
   return (
     <div className="in-row">
-      <label htmlFor={inputId}>
-        {label}
+      <div className="in-label">
+        <label htmlFor={inputId}>{label}</label>
         {info}
-      </label>
+      </div>
       {control}
       {hint && <div className="in-hint">{hint}</div>}
     </div>

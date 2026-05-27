@@ -18,7 +18,7 @@ export const INFO = {
     title: 'How simulations work here',
     body:
       '<p><strong>Deterministic charts</strong> use your slider inputs only: during working life each product compounds <strong>once a year</strong>, with that year’s contributions added at year-end; drawdown then runs month-by-month.</p>' +
-      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
+      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
       `<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“${gl('ceterisParibus')}”).</p>`,
   },
   lifeExp: {
@@ -98,7 +98,7 @@ export const INFO = {
   },
   retirementReturn: {
     title: 'Return during retirement (nominal)',
-    body: `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation).`,
+    body: `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation). Both the projection and the Monte Carlo simulation grow the pot at this rate after retirement, and lowering it narrows the simulated return swings — the model reads a lower retirement return as a more de-risked, bond/cash-heavy portfolio.`,
   },
   withdrawalMode: {
     title: 'Withdrawal sizing',

@@ -30,18 +30,18 @@ describe('runMonteCarlo — AR(1) inflation', () => {
     expect(mc.inflationSigma).toBe(0)
   })
 
-  it('with σ = 0 produces identical real bands to the legacy deterministic deflation', () => {
+  it('produces sensible real-mode bands with σ = 0 (deterministic deflation)', () => {
     // When inflation noise is off, every path has the same deflator (1 + mean)^y, so the
     // per-path deflation in `realMode` is equivalent to a single end-of-run deflator.
     const ua = { ...defaultState('ua'), realMode: true }
     const mc = runMonteCarlo(ua, { inflationSigma: 0 })
-    const last = mc.bands.length - 1
-    const expectedDefl = Math.pow(1 + ua.inflation, last)
-    // p50 should be a sensible positive real number, and p05/p95 form a meaningful spread.
-    expect(mc.bands[last].p50).toBeGreaterThan(0)
-    expect(mc.bands[last].p95).toBeGreaterThan(mc.bands[last].p05)
-    // Sanity: bands stayed in plausible real range (i.e. were deflated, not raw nominal).
-    expect(mc.bands[last].p50).toBeLessThan(mc.bands[last].p50 * expectedDefl + 1)
+    // Probe at retirement (peak pot): the amortised draw now depletes the median to ~0 by
+    // lifeExp (drawdown grows at retirementReturn, matching the PMT assumption), so the terminal
+    // year carries no band signal. At retirement the real p50 is a sensible positive number with
+    // a meaningful return-driven p05–p95 spread.
+    const retireIdx = mc.yearsToRetire
+    expect(mc.bands[retireIdx].p50).toBeGreaterThan(0)
+    expect(mc.bands[retireIdx].p95).toBeGreaterThan(mc.bands[retireIdx].p05)
   })
 
   it('inflation σ > 0 widens real-mode bands vs σ = 0 (UA defaults)', () => {
@@ -203,7 +203,9 @@ describe('runMonteCarlo — 3-factor diversification', () => {
     const mc1 = runMonteCarlo(mostlyStocks)
     const mc2 = runMonteCarlo(mostlyDeposits)
     // Both σ and the underlying noise sequence change → bands at retirement must differ.
-    expect(mc1.bands[mc1.bands.length - 1].p50).not.toBe(mc2.bands[mc2.bands.length - 1].p50)
+    // (Probe the retirement peak, not lifeExp, where the amortised median depletes to ~0 for both.)
+    const retireIdx = mc1.yearsToRetire
+    expect(mc1.bands[retireIdx].p50).not.toBe(mc2.bands[retireIdx].p50)
   })
 
   it('reports the portfolioMix used for σ derivation', () => {
@@ -227,6 +229,25 @@ describe('runMonteCarlo — fixed withdrawal rate', () => {
     const sLow = runMonteCarlo(low).successRate
     const sHigh = runMonteCarlo(high).successRate
     expect(sHigh).toBeLessThan(sLow)
+  })
+
+  it('retirementReturn drives drawdown growth (fixed-rate draw is independent of it)', () => {
+    // In fixedRate mode the planned draw = withdrawalRate × pot-at-retirement, so it does NOT
+    // depend on retirementReturn. The ONLY remaining channel is post-retirement growth — which
+    // (post-alignment) now grows the pot at retirementReturn. So a higher retirementReturn must
+    // leave a materially larger pot at life expectancy. Pre-alignment MC grew the drawdown pot at
+    // per-product accumulation returns and ignored retirementReturn here, so this would fail.
+    const base = {
+      ...defaultState('cz'),
+      withdrawalMode: 'fixedRate' as const,
+      withdrawalRate: 0.04,
+    }
+    const lowRet = runMonteCarlo({ ...base, retirementReturn: 0.0 })
+    const highRet = runMonteCarlo({ ...base, retirementReturn: 0.08 })
+    const last = lowRet.bands.length - 1
+    expect(highRet.bands[last].p50).toBeGreaterThan(lowRet.bands[last].p50 * 1.5)
+    // And a higher sustained drawdown return should improve plan survival at a fixed draw.
+    expect(highRet.successRate).toBeGreaterThanOrEqual(lowRet.successRate)
   })
 
   it('success rate is monotonically non-increasing across a sweep of rates', () => {

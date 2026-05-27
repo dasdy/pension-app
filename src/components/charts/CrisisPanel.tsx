@@ -199,8 +199,10 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               <span className="num">{mc.N}</span> paths
             </li>
             <li>
-              Per-product balances evolve with their own factor-driven returns; drawdown withdraws
-              pro-rata across products.
+              While accumulating, each product evolves with its own factor-driven returns (so
+              diversification shows in the spread). After retirement the whole pot grows at your{' '}
+              <em>return during retirement</em> assumption and the draw is taken using your chosen
+              withdrawal sequencing.
             </li>
           </ul>
         </div>
