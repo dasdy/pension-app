@@ -52,11 +52,11 @@ test('Today’s vs Future money: nominal total exceeds real total under positive
   await page.goto('/')
 
   await setMoneyMode(page, "Today's")
-  await expect(page.getByText("in today's Kč")).toBeVisible()
+  await expect(page.getByText(/in today's Kč/)).toBeVisible()
   const realTotal = parseMoney(await kpiValue(page, 'Total / month').textContent())
 
   await setMoneyMode(page, 'Future')
-  await expect(page.getByText('at retirement, future Kč')).toBeVisible()
+  await expect(page.getByText(/first retirement year, future Kč/)).toBeVisible()
   const nominalTotal = parseMoney(await kpiValue(page, 'Total / month').textContent())
 
   // CZ default inflation is positive, so future-Kč income is strictly larger than today's-Kč.

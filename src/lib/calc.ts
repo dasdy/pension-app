@@ -122,9 +122,10 @@ export function statePensionMonthlyNominalAtRetire(state: AppState, yearsToRetir
  *
  * `grossDrawsRealByProduct` is the per-product lifetime gross drawn, in
  * today's money (i.e. nominal draws deflated to the start of retirement).
- * Falling back to balances-at-retirement when no draws have been recorded —
- * e.g. callers that haven't run the new sequencing engine — preserves the
- * legacy "share at retirement × (1 − tax)" semantics.
+ * When no draws have been recorded (e.g. portfolio empty at retirement, or a
+ * caller wiring up the helper before running `simulate`), we return the gross
+ * draw unchanged rather than guessing a tax mix — the prior balance-weighted
+ * fallback was removed when the per-product draw ledger landed in `simulate`.
  */
 export function afterTaxMonthlyFromPlannedReal(
   state: AppState,

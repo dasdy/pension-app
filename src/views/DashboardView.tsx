@@ -52,8 +52,8 @@ export function DashboardView() {
             </h1>
             <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
               {state.realMode
-                ? `in today's ${currency.symbol}`
-                : `at retirement, future ${currency.symbol}`}
+                ? `in today's ${currency.symbol} — real-constant across retirement`
+                : `first retirement year, future ${currency.symbol} — nominal payments rise with inflation thereafter`}
             </p>
           </header>
           <dl
@@ -70,7 +70,9 @@ export function DashboardView() {
                 {fmt.money(ttl, currency)}
               </dd>
               <dd className="kpi-sub" style={{ margin: 0 }}>
-                after tax + state pension
+                {state.realMode
+                  ? 'after tax + state pension'
+                  : 'after tax + state pension · year 1'}
               </dd>
             </div>
             <div>

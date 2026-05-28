@@ -117,8 +117,9 @@ export function VisualsView() {
               </li>
               <li>
                 <strong style={{ color: 'var(--ink)' }}>Risk &amp; levers</strong> — a{' '}
-                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan (200 paths, optional
-                crisis windows) and a tornado that ranks which input moves your outcome most.
+                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan of 200 simulated
+                portfolio-balance paths (state pension not included; optional crisis windows) and a
+                tornado that ranks which input moves your outcome most.
               </li>
             </ul>
             <div style={{ marginTop: 10 }}>
@@ -212,7 +213,7 @@ export function VisualsView() {
 
         <ChartCard
           title="What if markets misbehave?"
-          subtitle="200 simulated futures across your whole life — accumulation, then drawdown. The bands show where you probably land; the readout below shows how often the plan survives to life expectancy."
+          subtitle="200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The readout below shows how often the portfolio survives to life expectancy."
         >
           {mc === null ? (
             <div
@@ -267,6 +268,7 @@ export function VisualsView() {
                   paths={mc.run.N}
                   maxSafeRate={mc.swr.rate}
                   confidence={mc.swr.confidence}
+                  withdrawalMode={appState.withdrawalMode}
                 />
                 <CrisisPanel mc={mc.run} />
               </div>

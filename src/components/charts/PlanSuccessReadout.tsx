@@ -1,3 +1,5 @@
+import type { WithdrawalMode } from '../../lib/types'
+
 interface Props {
   successRate: number
   medianDepletionAge: number | null
@@ -8,6 +10,22 @@ interface Props {
   maxSafeRate: number | null
   /** Confidence threshold behind `maxSafeRate` (e.g. 0.9). */
   confidence: number
+  /**
+   * The user's currently selected drawdown sizing. The SWR search always runs in
+   * fixed-rate mode, so when the user is in `amortized` we frame it as a
+   * comparison number rather than "for your plan".
+   */
+  withdrawalMode: WithdrawalMode
+}
+
+/**
+ * MC sampling noise on the SWR at N=200 paths is roughly ±0.5pp (binomial SE on
+ * success rate ≈ 2pp at p=0.9, divided by the local slope of success-vs-rate).
+ * Round the display to that resolution so we don't imply 0.1pp precision the
+ * search can't actually deliver.
+ */
+function roundSwrPct(rateDec: number): number {
+  return Math.round(rateDec * 200) / 2 // → percent rounded to 0.5
 }
 
 export function PlanSuccessReadout({
@@ -17,6 +35,7 @@ export function PlanSuccessReadout({
   paths,
   maxSafeRate,
   confidence,
+  withdrawalMode,
 }: Props) {
   const pct = Math.round(successRate * 100)
   const confPct = Math.round(confidence * 100)
@@ -38,10 +57,14 @@ export function PlanSuccessReadout({
           medianDepletionAge !== null ? ` — median depletion at age ${medianDepletionAge}` : ''
         }.`
 
+  const swrFrame =
+    withdrawalMode === 'fixedRate'
+      ? 'a Trinity-style “4% rule” read for your plan'
+      : 'a Trinity-style “4% rule” comparison if you switched to fixed-rate'
   const swrText =
     maxSafeRate === null
       ? `No fixed withdrawal rate clears ${confPct}% confidence at these settings — the plan leans on a shrinking-but-not-zero draw.`
-      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${(maxSafeRate * 100).toFixed(1)}% of the pot per year — a Trinity-style “4% rule” read for your plan, not a guarantee.`
+      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${roundSwrPct(maxSafeRate).toFixed(1)}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at ${paths} paths) — ${swrFrame}, not a guarantee.`
 
   return (
     <div
@@ -70,7 +93,7 @@ export function PlanSuccessReadout({
         }}
       >
         <span className={`pill ${maxSafeRate === null ? 'pill-warn' : 'pill-info'}`}>
-          {maxSafeRate === null ? 'SWR n/a' : `SWR ${(maxSafeRate * 100).toFixed(1)}%`}
+          {maxSafeRate === null ? 'SWR n/a' : `SWR ${roundSwrPct(maxSafeRate).toFixed(1)}%`}
         </span>
         <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{swrText}</span>
       </div>

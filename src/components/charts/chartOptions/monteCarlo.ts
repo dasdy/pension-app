@@ -66,6 +66,10 @@ export function monteCarloOption(
     xAxis: { type: 'category', data: ages, ...xAxisAge },
     yAxis: {
       type: 'value',
+      name: 'portfolio balance',
+      nameLocation: 'middle',
+      nameGap: 48,
+      nameTextStyle: { fontFamily: font, fontSize: 11, color: '#8a7f6a' },
       axisLabel: {
         fontFamily: font,
         fontSize: 10,

@@ -66,7 +66,10 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
               borderTop: '1px dashed var(--rule)',
             }}
           >
-            <span>Lifetime fees paid (accumulation)</span>
+            <span>
+              Lifetime fees paid (accumulation
+              {real ? ', deflated to retirement-day money' : ''})
+            </span>
             <span className="num" style={{ fontWeight: 500 }}>
               −{fmt.moneyShort(lifetimeFees, currency)}
             </span>

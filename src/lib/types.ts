@@ -151,11 +151,20 @@ export interface Summary {
   grossDrawsByProductReal: Record<ProductKey, number>
   /** Cumulative fees paid across all products during accumulation, nominal. */
   lifetimeFeesNom: number
-  /** Same, in today's money (deflated by inflation to retirement). */
+  /**
+   * `lifetimeFeesNom` divided by the cumulative inflation factor at the *retirement*
+   * date — i.e. expressed in retirement-day money, not a true PV of the per-year
+   * payment stream. Fees paid early in accumulation are under-deflated by this
+   * convention; treat as "retirement-date deflated total", not "today's money".
+   */
   lifetimeFeesReal: number
   /** Cumulative withdrawal tax paid across retirement, nominal. */
   lifetimeWithdrawalTaxNom: number
-  /** Same, deflated to today's money. */
+  /**
+   * `lifetimeWithdrawalTaxNom` divided by the cumulative inflation factor at the
+   * *retirement* date. Same caveat as `lifetimeFeesReal`: taxes paid later in
+   * retirement are under-deflated here; not a true PV of the payment stream.
+   */
   lifetimeWithdrawalTaxReal: number
   /**
    * First age at which the portfolio is exhausted mid-retirement, or `null`
