@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { TopBar } from './components/layout/TopBar'
+import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
 import { DashboardView } from './views/DashboardView'
 import { useAppStore } from './store/useAppStore'
 
@@ -40,6 +41,7 @@ export default function App() {
           {activeTab === 'faq' && <FaqView />}
         </Suspense>
       </div>
+      <GlossaryPopoverHost />
     </div>
   )
 }

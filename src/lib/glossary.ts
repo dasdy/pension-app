@@ -1127,20 +1127,17 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   },
 }
 
-function escapeAttr(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-}
-
-/** Inline glossary link for HTML info bodies (`dangerouslySetInnerHTML`). */
+/**
+ * Inline glossary term for HTML info bodies (`dangerouslySetInnerHTML`).
+ * Emits a `<button data-glossary-term>` whose click is handled by the singleton
+ * `GlossaryPopoverHost`; the definition and any external link are looked up
+ * there from `GLOSSARY[term]`, so only the term key travels in the markup.
+ * `type="button"` keeps it from submitting the inputs form it can sit inside.
+ */
 export function gl(term: GlossaryTerm, text?: string): string {
-  const entry = GLOSSARY[term]
-  const label = text ?? entry.label
-  const title = escapeAttr(entry.title)
-  if (entry.href) {
-    return (
-      `<a class="glossary-link" href="${entry.href}" target="_blank" rel="noopener noreferrer" ` +
-      `title="${title}">${label}</a>`
-    )
-  }
-  return `<span class="glossary-link" title="${title}">${label}</span>`
+  const label = text ?? GLOSSARY[term].label
+  return (
+    `<button type="button" class="glossary-link" data-glossary-term="${term}" ` +
+    `aria-haspopup="dialog">${label}</button>`
+  )
 }

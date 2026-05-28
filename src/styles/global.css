@@ -1414,32 +1414,30 @@ body {
   font-weight: 500;
 }
 
-.info-pop-body .glossary-link,
-.assumptions-list .glossary-link,
-.mc-meta .glossary-link,
-.derived-breakdown .glossary-link,
-.product-cap-readout .glossary-link {
+/*
+ * Glossary term — inline <button> that opens a definition popover (handled by
+ * GlossaryPopoverHost). Reset the native button so it flows as inline text;
+ * every term looks the same (terracotta, solid underline) regardless of
+ * whether its popover carries an external link.
+ */
+.glossary-link {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  vertical-align: baseline;
   color: var(--terracotta);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--terracotta) 45%, transparent);
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
-/* Tooltip-only spans (no external href): dotted underline + help cursor. */
-.info-pop-body span.glossary-link,
-.assumptions-list span.glossary-link,
-.mc-meta span.glossary-link,
-.derived-breakdown span.glossary-link,
-.product-cap-readout span.glossary-link {
-  text-decoration-style: dotted;
-  cursor: help;
-}
-
-.info-pop-body .glossary-link:hover,
-.assumptions-list .glossary-link:hover,
-.mc-meta .glossary-link:hover,
-.derived-breakdown .glossary-link:hover,
-.product-cap-readout .glossary-link:hover {
+.glossary-link:hover {
   text-decoration-color: var(--terracotta);
 }
 

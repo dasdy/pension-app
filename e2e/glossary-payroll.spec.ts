@@ -2,9 +2,10 @@ import { expect, test } from './coverage-fixture'
 
 /**
  * Each country's payroll breakdown note in the Net Salary widget should expose
- * at least one glossary entry — either a Wikipedia <a class="glossary-link">
- * for well-known acronyms, or a tooltip-only <span class="glossary-link"> for
- * project-specific phrasing.
+ * at least one glossary entry. Glossary terms render as inline
+ * <button class="glossary-link" data-glossary-term="…"> — clicking one opens a
+ * definition popover (see GlossaryPopoverHost); there is no longer a native
+ * title tooltip.
  *
  * CZ is intentionally excluded: its employee note ("social 7.1% · health 4.5%
  * · income tax 15% − 2 570 Kč credit") is plain English with no abbreviations
@@ -21,14 +22,18 @@ test.describe('payroll breakdown glossary links', () => {
       const note = page.locator('.derived-breakdown')
       await expect(note).toBeVisible()
 
-      // At least one glossary marker (anchor or tooltip span) in the note.
+      // At least one glossary term in the note, and it carries the term key
+      // that the popover host resolves on click.
       const links = note.locator('.glossary-link')
       await expect(links.first()).toBeVisible()
       expect(await links.count()).toBeGreaterThan(0)
 
-      // The first link must carry a tooltip explanation.
-      const title = await links.first().getAttribute('title')
-      expect(title && title.length > 0).toBe(true)
+      const term = await links.first().getAttribute('data-glossary-term')
+      expect(term && term.length > 0).toBe(true)
+
+      // Clicking opens the definition popover.
+      await links.first().click()
+      await expect(page.locator('.glossary-pop')).toBeVisible()
     })
   }
 
@@ -43,22 +48,27 @@ test.describe('payroll breakdown glossary links', () => {
 
   test('assumptions tab renders payroll note as JSX, not raw HTML', async ({ page }) => {
     await page.goto('/')
-    // Pick a country whose note has a glossary anchor — PT references IRS.
+    // Pick a country whose note has a glossary term — PT references IRS.
     await page.getByLabel('Country').selectOption('pt')
     await page
       .getByRole('navigation', { name: 'Main views' })
       .getByRole('button', { name: 'Assumptions' })
       .click()
 
-    // The Assumptions sentence used to interpolate the HTML string as text,
-    // which would render literal <a> markup. After the fix it renders an
-    // actual anchor with the IRS title tooltip.
+    // The Assumptions sentence interpolates the HTML string; after rendering it
+    // must be a real <button> term, not literal markup leaking as text.
     const li = page.getByText('Working-life net salary uses a simplified Portugal payroll')
-    const link = li.locator('a.glossary-link', { hasText: 'IRS' })
-    await expect(link).toBeVisible()
-    await expect(link).toHaveAttribute('title', /Imposto sobre o Rendimento/)
-
-    // And there's no literal `<a class=` markup leaking into the rendered text.
+    const term = li.locator('button.glossary-link', { hasText: 'IRS' })
+    await expect(term).toBeVisible()
+    await expect(term).toHaveAttribute('data-glossary-term', 'irs')
+    await expect(li).not.toContainText('<button class=')
     await expect(li).not.toContainText('<a class=')
+
+    // Clicking surfaces the definition + the external link in the popover.
+    await term.click()
+    const pop = page.locator('.glossary-pop')
+    await expect(pop).toBeVisible()
+    await expect(pop).toContainText(/Imposto sobre o Rendimento/)
+    await expect(pop.locator('.info-pop-link')).toBeVisible()
   })
 })

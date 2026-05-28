@@ -6,25 +6,22 @@ interface GlossaryLinkProps {
   children?: ReactNode
 }
 
-/** Glossary link for JSX (Assumptions page, chart footnotes). */
+/**
+ * Glossary term for JSX (Assumptions page, chart footnotes). Renders an inline
+ * `<button data-glossary-term>` — clicks are handled by the singleton
+ * `GlossaryPopoverHost` via event delegation, the same markup `gl()` emits for
+ * React-free HTML strings. No `href`/`title` here: the definition and any
+ * external link are looked up from `GLOSSARY` and shown in the popover.
+ */
 export function GlossaryLink({ term, children }: GlossaryLinkProps) {
-  const entry = GLOSSARY[term]
-  if (!entry.href) {
-    return (
-      <span className="glossary-link" title={entry.title}>
-        {children ?? entry.label}
-      </span>
-    )
-  }
   return (
-    <a
+    <button
+      type="button"
       className="glossary-link"
-      href={entry.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={entry.title}
+      data-glossary-term={term}
+      aria-haspopup="dialog"
     >
-      {children ?? entry.label}
-    </a>
+      {children ?? GLOSSARY[term].label}
+    </button>
   )
 }
