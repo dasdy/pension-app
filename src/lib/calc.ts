@@ -5,10 +5,13 @@ import {
 } from './contributionBenefits'
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
-import type { CountryProfile, ProductDef, TaxCategory } from './countries/types'
+import type { CountryProfile, ProductDef } from './countries/types'
+import { drainFromGroups, withdrawalGroups } from './drawdown'
 import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
 import { effectiveRetirementReturn, geometricReturnRate } from './returns'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
+
+export { withdrawalGroups } from './drawdown'
 
 export function cloneAppState(state: AppState): AppState {
   return structuredClone(state)
@@ -33,53 +36,6 @@ function productsFromCountry(country: CountryProfile): Record<ProductKey, Produc
     }
   }
   return out
-}
-
-/**
- * Order in which product balances are drained under the state's withdrawal
- * strategy. Returns an ordered array of groups; products inside a group are
- * drained pro-rata together, and the next group only starts to drain once
- * the prior group is empty.
- */
-export function withdrawalGroups(state: AppState): ProductKey[][] {
-  const country = getCountry(state.countryId)
-  const strategy = state.withdrawalStrategy
-  if (strategy === 'proRata') return [country.products.map((p) => p.key)]
-  if (strategy === 'taxableFirst') {
-    const buckets: Record<TaxCategory, ProductKey[]> = {
-      taxable: [],
-      taxDeferred: [],
-      taxFree: [],
-    }
-    for (const p of country.products) buckets[p.taxCategory].push(p.key)
-    return [buckets.taxable, buckets.taxDeferred, buckets.taxFree].filter((g) => g.length > 0)
-  }
-  // taxEfficient: explicit `withdrawalPriority` always sorts before any tax-rate-derived
-  // value (offset into a separate negative range), so a country setting
-  // `withdrawalPriority: 0` reliably puts that product ahead of all 0%-tax products that
-  // are implicitly assigned priority 0 via their `taxRate`. Products at the same final
-  // priority are pooled into a single group (drained pro-rata among themselves).
-  const EXPLICIT_OFFSET = -1_000_000
-  const rows = country.products.map((p) => {
-    const taxRate = state.products[p.key]?.taxRate ?? p.defaultTaxRate
-    const priority =
-      p.withdrawalPriority !== undefined
-        ? EXPLICIT_OFFSET + p.withdrawalPriority
-        : Math.round(taxRate * 10000)
-    return { key: p.key, priority }
-  })
-  rows.sort((a, b) => a.priority - b.priority)
-  const groups: ProductKey[][] = []
-  let lastPriority: number | null = null
-  for (const r of rows) {
-    if (lastPriority === null || r.priority !== lastPriority) {
-      groups.push([r.key])
-      lastPriority = r.priority
-    } else {
-      groups[groups.length - 1].push(r.key)
-    }
-  }
-  return groups
 }
 
 function applyInvestmentRate(state: AppState, fractionOfNet: number): void {
@@ -445,30 +401,17 @@ export const calc = {
           // draw policy is real-constant, drawNomMonth / cumInflToMonth === plannedMonthlyRealDraw.
           const cumInflToMonth = inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
           const drawNomMonth = plannedMonthlyRealDraw * cumInflToMonth
-          let remaining = drawNomMonth
-          // Walk groups in priority order. Within an active group, pro-rata by balance.
-          for (const group of groups) {
-            if (remaining <= 1e-9) break
-            let groupTotal = 0
-            for (const k of group) groupTotal += balances[k]
-            if (groupTotal <= 1e-9) continue
-            const take = Math.min(remaining, groupTotal)
-            for (const k of group) {
-              const taken = take * (balances[k] / groupTotal)
-              balances[k] -= taken
-              if (balances[k] < 0) balances[k] = 0
-              grossDrawsByProduct[k] += taken
-              grossDrawsByProductReal[k] += taken / cumInflToMonth
-              lifetimeWithdrawalTaxNom += taken * s.products[k].taxRate
-            }
-            remaining -= take
-          }
+          const shortfall = drainFromGroups(balances, groups, drawNomMonth, (k, taken) => {
+            grossDrawsByProduct[k] += taken
+            grossDrawsByProductReal[k] += taken / cumInflToMonth
+            lifetimeWithdrawalTaxNom += taken * s.products[k].taxRate
+          })
           // We couldn't fill the month. Only flag mid-retirement depletion — the PMT formula
           // is sized to consume the real balance exactly at `lifeExp`, so a last-year shortfall
           // is by design rather than a planning failure. The threshold is relative to the
           // monthly draw so it works at any currency scale (Kč vs UAH vs €).
           if (
-            remaining > Math.max(1e-6, drawNomMonth * 1e-6) &&
+            shortfall > Math.max(1e-6, drawNomMonth * 1e-6) &&
             depletionAge === null &&
             age < s.lifeExp
           ) {

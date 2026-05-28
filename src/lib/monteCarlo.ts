@@ -1,5 +1,6 @@
-import { calc, withdrawalGroups } from './calc'
+import { calc } from './calc'
 import { getCountry } from './countries'
+import { drainFromGroups, withdrawalGroups } from './drawdown'
 import {
   applyCholesky,
   contributionWeightedMix,
@@ -309,24 +310,11 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
           if (balances[k] < 0) balances[k] = 0
         }
         const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
-        let remaining = annualDrawNom
-        for (const group of drawdownGroups) {
-          if (remaining <= 1e-9) break
-          let groupTotal = 0
-          for (const k of group) groupTotal += balances[k]
-          if (groupTotal <= 1e-9) continue
-          const take = Math.min(remaining, groupTotal)
-          const ratio = take / groupTotal
-          for (const k of group) {
-            balances[k] -= balances[k] * ratio
-            if (balances[k] < 0) balances[k] = 0
-          }
-          remaining -= take
-        }
+        const shortfall = drainFromGroups(balances, drawdownGroups, annualDrawNom)
         // Only flag mid-retirement depletion. MC is annual-step, so a shortfall in the
         // lifeExp year just means PMT consumed the balance as designed. Threshold is
         // relative to the annual draw so it works at any currency scale.
-        if (remaining > Math.max(1e-6, annualDrawNom * 1e-6) && ageNow < state.lifeExp) {
+        if (shortfall > Math.max(1e-6, annualDrawNom * 1e-6) && ageNow < state.lifeExp) {
           depletionAge ??= ageNow
         }
       }
