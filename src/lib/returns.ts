@@ -3,8 +3,6 @@ import type { ProductDef } from './countries/types'
 import { productSigmaFromMix, resolveFactorMix } from './factorModel'
 import type { AppState, ProductConfig, ProductKey } from './types'
 
-export type ReturnModel = 'simple' | 'fxBlended'
-
 /** Nominal local-currency return from foreign asset return and UAH/USD drift. */
 export function blendNominalReturn(assetReturn: number, fxDrift: number): number {
   return (1 + assetReturn) * (1 + fxDrift) - 1

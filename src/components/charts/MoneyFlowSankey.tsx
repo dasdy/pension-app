@@ -44,13 +44,17 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   )
   const totalBonus = Object.values(bonusByProduct).reduce((a, b) => a + b, 0)
 
-  const portfolioForShare = state.realMode ? summary.portfolioReal : summary.portfolioNom
   const afterTax = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
   const fvMap = state.realMode ? summary.fvByProductReal : summary.fvByProduct
+  // Split income ribbons by actual lifetime draws, not retirement-day balance
+  // share — under taxableFirst / taxEfficient the two diverge.
+  const drawByProduct = state.realMode
+    ? summary.grossDrawsByProductReal
+    : summary.grossDrawsByProductNom
+  const totalDraw = Object.values(drawByProduct).reduce((a, b) => a + b, 0)
 
   const incomeByProd = country.products.map((p) => {
-    const fv = fvMap[p.key] ?? 0
-    const share = portfolioForShare > 0 ? fv / portfolioForShare : 0
+    const share = totalDraw > 0 ? (drawByProduct[p.key] ?? 0) / totalDraw : 0
     return { key: p.key, p, value: share * afterTax }
   })
   const stateIncome = state.realMode ? summary.stateReal : summary.stateNom

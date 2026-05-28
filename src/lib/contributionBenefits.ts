@@ -385,22 +385,6 @@ export function defaultEmployerMatches(country: CountryProfile): AppState['emplo
   return out
 }
 
-/** Annual out-of-pocket (own contributions only) for findBestProduct denominator. */
-export function annualOutOfPocketForYear(state: AppState, yearOffset: number): number {
-  const country = getCountry(state.countryId)
-  const capScale = contribScaleFactor(state, yearOffset)
-  if (!benefitsProfile(country)) {
-    let t = 0
-    for (const p of country.products) {
-      t += (state.products[p.key]?.monthly ?? 0) * capScale * 12
-    }
-    return t
-  }
-  const benefits = resolveYearBenefits(state, yearOffset)
-  if (!benefits) return 0
-  return Object.values(benefits.byProduct).reduce((a, b) => a + b.outOfPocketMonthly * 12, 0)
-}
-
 /** Per-product annual out-of-pocket at year offset. */
 export function annualOutOfPocketPerProduct(
   state: AppState,

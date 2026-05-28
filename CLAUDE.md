@@ -22,11 +22,11 @@ Vitest is configured in `vite.config.ts` with `environment: 'node'` and only pic
 
 ## Architecture
 
-Single-page React 19 + TypeScript app (Vite). Four tabs (`dashboard`, `visuals`, `assumptions`, `faq`) selected by a single Zustand store; `App.tsx` is a switch on `activeTab`. `DashboardView` is eager; the other three are `React.lazy` (so don't import them statically without a reason).
+Single-page React 19 + TypeScript app (Vite). Five tabs (`dashboard`, `inputs`, `visuals`, `assumptions`, `faq`) selected by a single Zustand store; `App.tsx` is a switch on `activeTab`. `DashboardView` is eager; the other four are `React.lazy` (so don't import them statically without a reason).
 
 ### State flow
 
-`src/store/useAppStore.ts` is the only store. It holds the user-editable `AppState` (demographics, salary, inflation, six product rows, Monte Carlo crisis config, real/nominal toggle) plus UI state (`activeTab`). Persisted to `localStorage` under key `pension-app-state` via `zustand/middleware`'s `persist`; the `partialize` allowlist (`persistedKeys`) is what determines what survives a reload — add new persisted fields there. `merge` re-overlays defaults for `mcCrisis` and `products` so newly-added product keys / crisis fields appear after an upgrade.
+`src/store/useAppStore.ts` is the only store. It holds the user-editable `AppState` (demographics, salary, inflation, per-country product rows, Monte Carlo crisis config, real/nominal toggle) plus UI state (`activeTab`). Persisted to `localStorage` under key `pension-app-state-v2` via `zustand/middleware`'s `persist`; the `partialize` allowlist determines what survives a reload — add new persisted fields there. Country-specific inputs live in `statesByCountry` keyed by country id and are restored on `setCountry`; `COUNTRY_SLICE_KEYS` is the source of truth for which fields are per-country (so a UA contractor mode doesn't leak into CZ). `merge` re-overlays defaults for `mcCrisis` and `products` so newly-added product keys / crisis fields appear after an upgrade.
 
 `pickAppState()` extracts a structured-clonable slice (no functions) — required for any code that wants to `structuredClone` the state for what-if simulations (e.g. tornado/Monte Carlo runs that mutate a copy without touching the live store).
 
@@ -34,7 +34,7 @@ Single-page React 19 + TypeScript app (Vite). Four tabs (`dashboard`, `visuals`,
 
 All projections funnel through the `calc` object. Key invariants:
 
-- `simulate(state)` produces a year-by-year `series` from `currentAge` → `lifeExp`, switching from accumulation to drawdown at `retireAge`. Drawdown compounds **monthly** (12 inner steps per year) because `monthlyDraw` returns a monthly annuity — annual one-step compounding would systematically undervalue withdrawals. Don't "simplify" this loop.
+- `simulate(state)` produces a year-by-year `series` from `currentAge` → `lifeExp`, switching from accumulation to drawdown at `retireAge`. Drawdown compounds **monthly** (12 inner steps per year) — the planned real draw is a monthly annuity, and annual one-step compounding would systematically undervalue withdrawals. Don't "simplify" this loop.
 - `annualInvestedForYear(state, yearOffset)` applies `contribScaleFactor` (inflation-scaled contributions if `scaleContributionsWithInflation`) and adds DPS / stavební spoření state bonuses via `effectiveMonthly`.
 - `summary(state)` returns both nominal and real-terms figures. The Real toggle never re-runs the simulation; it picks fields via `calc.pick(state, summary)`, which deflates the nominal series in place. UI components should consume `pick()` rather than computing real values themselves.
 - `calc.netSalary(state, gross)` delegates to the active country's `country.netSalary(gross)`. Each country's payroll is intentionally _simplified_ (not statutory-complete) — see the comment in that country's file (e.g. `countries/cz.ts`).
@@ -42,22 +42,23 @@ All projections funnel through the `calc` object. Key invariants:
 
 ### Country profiles (`src/lib/countries/`)
 
-The app is multi-country. `src/lib/countries/index.ts` exports `COUNTRIES` (registry), `DEFAULT_COUNTRY_ID = 'cz'`, and `getCountry(id)` / `getCountryFromState(state)`. Each country is one file (`cz.ts`, `uk.ts`, `ua.ts`, …) that exports a `CountryProfile` (see `countries/types.ts`).
+The app is multi-country. `src/lib/countries/index.ts` exports `COUNTRIES` (registry), `DEFAULT_COUNTRY_ID = 'cz'`, and `getCountry(id)`. Each country is one file (`cz.ts`, `uk.ts`, `ua.ts`, …) that exports a `CountryProfile` (see `countries/types.ts`).
 
 Country files (and all of `src/lib/`) are **React-free** — an ESLint `no-restricted-imports` rule (see `eslint.config.js`) forbids importing `react`/`react-dom`/`components/*` there. This keeps the Monte Carlo Web Worker (`src/lib/mcWorker.ts`, which imports `getCountry`) from dragging React + Fast-Refresh into its bundle. Consequently, profile label fields (`payrollBreakdownNote`, `contractor.checkboxLabel`, `modes[].breakdownNote`) are **glossary-HTML strings** built with `gl(term)` and rendered via `<GlossaryHtml>` — not JSX. The exception is `modes[].label`, which is plain text (it renders inside a native `<option>`).
 
-A `CountryProfile` is the single source of truth for: default demographics, salary, inflation (incl. optional `inflationVolatility` AR(1) params used by Monte Carlo), `netSalary(gross)` payroll function, `payrollBreakdownNote`, optional `contractor` regime, the country's `products: ProductDef[]` (ordered, with accent colours and `bonus()` for state subsidies), `livingStandardsMonthly` bands, and `currency: CurrencyDef` (code/symbol/symbolPosition/locale). Edit defaults in the country file, not in components or calc.
+A `CountryProfile` is the single source of truth for: default demographics, salary, inflation (incl. optional `inflationVolatility` AR(1) params used by Monte Carlo), `netSalary(gross)` payroll function, `payrollBreakdownNote`, optional `contractor` regime, the country's `products: ProductDef[]` (ordered, with accent colours and per-product factor mix), `contributionBenefits` (tax-deduction pools, employer matches, state subsidies — drives both the engine and the per-product UI notes), `livingStandardsMonthly` bands, and `currency: CurrencyDef` (code/symbol/symbolPosition/locale). Edit defaults in the country file, not in components or calc.
 
 Product iteration goes through `getCountry(state.countryId).products` — there is no global `PRODUCTS` list. Per-country payroll has dedicated tests (`hr.netSalary.test.ts`, `nl.netSalary.test.ts`, `pt.netSalary.test.ts`, `uk.netSalary.test.ts`, `pl.contractor.test.ts`, `uk.contractor.test.ts`).
 
-`src/lib/monteCarlo.ts` is independent of `simulate`. It uses a deterministic LCG seeded from inputs (so identical inputs produce identical bands across renders), 200 paths, σ scaled by stocks share, with optional crisis-window overrides from `CRISIS_PRESETS`. Real-mode deflation is applied to the bands at the end.
+`src/lib/monteCarlo.ts` is independent of `simulate`. It uses a deterministic LCG seeded from inputs (so identical inputs produce identical bands across renders), 200 paths, a three-factor correlated-shock model (equity / bonds / cash via `src/lib/factorModel.ts`) applied per product using each product's `factorMix`, with optional crisis-window overrides from `CRISIS_PRESETS`. Drawdown grows the pot at the same scalar `retirementReturn − fees` the deterministic engine uses (so cutting `retirementReturn` slows the simulated pot the same way), with a glidepath-derived noise scale. Real-mode deflation is applied to the bands at the end.
 
 ### Views and components
 
 - `views/DashboardView.tsx` — KPI summary, breakdown, product comparison.
-- `views/VisualsView.tsx` — all charts (trajectory, gauges, waterfall, life roadmap, Monte Carlo, tornado sensitivities).
+- `views/InputsView.tsx` — full-page inputs editor (the same `InputsPanel` content surfaced as a dedicated tab).
+- `views/VisualsView.tsx` — all charts (trajectory, gauges, waterfall, life roadmap, Monte Carlo, tornado sensitivities, money-flow Sankey).
 - `views/FaqView.tsx` — static FAQ; lazy-loaded.
-- `views/AssumptionsView.tsx` — narrative + the `ASSUMPTION_DEFAULTS` table.
+- `views/AssumptionsView.tsx` — narrative of what is and isn't modelled per country.
 - `components/inputs/InputsPanel.tsx` is the sidebar shared by Dashboard/Visuals; mutations go through store actions (`setField`, `setProduct`, `setInvestmentRate`).
 - `components/charts/EChart.tsx` is a thin `echarts-for-react` wrapper. Use it for new charts; raw ECharts imports elsewhere are unusual.
 

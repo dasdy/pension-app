@@ -14,9 +14,6 @@ export const EUR = (locale: string): CurrencyDef => ({
   locale,
 })
 
-/** ECB medium-term inflation target — sensible default for all eurozone countries. */
-export const EU_INFLATION_DEFAULT = 0.02
-
 /** Conservative drawdown-phase return assumption — shared across EUR profiles. */
 export const EU_RETIREMENT_RETURN_DEFAULT = 0.03
 

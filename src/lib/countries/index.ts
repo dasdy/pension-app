@@ -1,4 +1,3 @@
-import type { AppState } from '../types'
 import { ca } from './ca'
 import { cz } from './cz'
 import { de } from './de'
@@ -27,8 +26,4 @@ export const DEFAULT_COUNTRY_ID = 'cz'
 
 export function getCountry(id: string): CountryProfile {
   return BY_ID[id] ?? BY_ID[DEFAULT_COUNTRY_ID]
-}
-
-export function getCountryFromState(state: Pick<AppState, 'countryId'>): CountryProfile {
-  return getCountry(state.countryId)
 }

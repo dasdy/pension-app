@@ -79,13 +79,13 @@ describe('contributionBenefits (CZ)', () => {
     noDed.products['stocks'].feesAnnual = 0
     const fvDed = calc.summary(withDed).fvByProduct['dip']
     const fvStocks = calc.summary(noDed).fvByProduct['stocks']
-    expect(fvDed).toBeGreaterThan(
-      calc.fvAnnuity(
-        4000,
-        noDed.products['stocks'].returnRate,
-        withDed.retireAge - withDed.currentAge,
-      ),
-    )
+    // Future value of a 4 000 Kč/mo annuity at the stocks return for `years` months
+    // (closed-form FV of an end-of-period monthly annuity).
+    const years = withDed.retireAge - withDed.currentAge
+    const rMonthly = noDed.products['stocks'].returnRate / 12
+    const n = years * 12
+    const annuityFv = 4000 * ((Math.pow(1 + rMonthly, n) - 1) / rMonthly)
+    expect(fvDed).toBeGreaterThan(annuityFv)
     expect(fvDed).toBeGreaterThan(fvStocks * 0.95)
   })
 

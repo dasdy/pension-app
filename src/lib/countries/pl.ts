@@ -234,10 +234,10 @@ export const pl: CountryProfile = {
       defaultTaxRate: 0.1,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: 'PIT-deductible; 9 388.80 zł/yr (2024); 10% flat at 65',
+      note: 'PIT-deductible; 10 407.60 zł/yr (2025); 10% flat at 65',
       info: {
         title: 'IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego',
-        body: `Individual pension-protection account (${gl('ikze')}). Contributions are <strong>${gl('taxDeduction', 'deductible')} from ${gl('pit')} taxable income</strong> (immediate tax saving at 12% or 32%). 2024 limit <strong>9 388.80 PLN/yr</strong> (employees) or 14 083.20 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% ${gl('pit')}</strong> — much lower than the marginal rate at retirement.`,
+        body: `Individual pension-protection account (${gl('ikze')}). Contributions are <strong>${gl('taxDeduction', 'deductible')} from ${gl('pit')} taxable income</strong> (immediate tax saving at 12% or 32%). 2025 limit <strong>10 407.60 PLN/yr</strong> (employees) or 15 611.40 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% ${gl('pit')}</strong> — much lower than the marginal rate at retirement.`,
       },
       infoWithdrawTax: {
         title: 'IKZE — withdrawal tax',

@@ -139,6 +139,16 @@ export interface Summary {
   stateReal: number
   totalMonthlyReal: number
   fvByProductReal: Record<ProductKey, number>
+  /**
+   * Lifetime gross withdrawals taken from each product across retirement,
+   * nominal. Reflects the actual draining order under the active
+   * `withdrawalStrategy` (so under `taxableFirst` / `taxEfficient` this is
+   * typically NOT proportional to `fvByProduct`). Use this for "where does
+   * my retirement cheque actually come from?" displays.
+   */
+  grossDrawsByProductNom: Record<ProductKey, number>
+  /** Same lifetime gross withdrawals, deflated month-by-month to today's money. */
+  grossDrawsByProductReal: Record<ProductKey, number>
   /** Cumulative fees paid across all products during accumulation, nominal. */
   lifetimeFeesNom: number
   /** Same, in today's money (deflated by inflation to retirement). */

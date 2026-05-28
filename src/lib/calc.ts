@@ -279,22 +279,6 @@ export const calc = {
     return out
   },
 
-  fvAnnuity(monthly: number, annualRate: number, years: number): number {
-    if (years <= 0) return 0
-    const r = annualRate / 12
-    const n = Math.round(years * 12)
-    if (Math.abs(r) < 1e-9) return monthly * n
-    return monthly * ((Math.pow(1 + r, n) - 1) / r)
-  },
-
-  monthlyDraw(portfolio: number, annualRate: number, years: number): number {
-    if (years <= 0) return 0
-    const r = annualRate / 12
-    const n = Math.round(years * 12)
-    if (Math.abs(r) < 1e-9) return portfolio / n
-    return (portfolio * r) / (1 - Math.pow(1 + r, -n))
-  },
-
   /**
    * Real-constant monthly draw (today's money) sustainable for `years` from
    * `portfolioNom`, given nominal return `r` and assumed inflation `i`.
@@ -566,6 +550,8 @@ export const calc = {
       stateReal: s.statePension,
       totalMonthlyReal,
       fvByProductReal,
+      grossDrawsByProductNom: sim.grossDrawsByProductNom,
+      grossDrawsByProductReal: sim.grossDrawsByProductReal,
       lifetimeFeesNom: sim.lifetimeFeesNom,
       lifetimeFeesReal: sim.lifetimeFeesNom / inflMult,
       lifetimeWithdrawalTaxNom: sim.lifetimeWithdrawalTaxNom,

@@ -969,6 +969,36 @@ describe('calc', () => {
       expect(sum.lifetimeWithdrawalTaxNom).toBeCloseTo(0.4 * pmt * 120 * 0.15, -1)
     })
 
+    it('summary surfaces grossDrawsByProduct{Nom,Real}; under taxableFirst draw-share ≠ balance-share', () => {
+      // Regression guard for the MoneyFlowSankey fix: under any non-proRata sequencing the
+      // retirement-day balance share of a product does NOT match the share of withdrawals it
+      // actually funds, so income visualisations must use grossDrawsByProduct, not fvByProduct.
+      const s = synthState()
+      s.products['dip'].initialBalance = 600_000 // 0%-tax wrapper
+      s.products['dip'].taxRate = 0
+      s.products['deposits'].initialBalance = 400_000 // 15%-tax wrapper
+      s.products['deposits'].taxRate = 0.15
+      s.withdrawalStrategy = 'taxableFirst'
+      const sum = calc.summary(s)
+      // The new Summary fields exist and equal the engine-internal ledgers.
+      const sim = calc.simulate(s)
+      expect(sum.grossDrawsByProductNom).toEqual(sim.grossDrawsByProductNom)
+      expect(sum.grossDrawsByProductReal).toEqual(sim.grossDrawsByProductReal)
+      const totDraw = Object.values(sum.grossDrawsByProductNom).reduce((a, b) => a + b, 0)
+      const totFv = Object.values(sum.fvByProduct).reduce((a, b) => a + b, 0)
+      const drawShareDeposits = sum.grossDrawsByProductNom['deposits'] / totDraw
+      const balShareDeposits = sum.fvByProduct['deposits'] / totFv
+      // Balance share at retirement is 40% (initialBalance ratio, zero growth, zero contributions).
+      expect(balShareDeposits).toBeCloseTo(0.4, 6)
+      // Under taxableFirst the smaller taxed wrapper is drained first → it hits zero a few years
+      // in, after which the tax-free wrapper funds the rest of retirement. Total lifetime draws
+      // from the taxed wrapper end up materially BELOW its retirement-day balance share. The
+      // Sankey previously used balance share for income ribbons — this gap is exactly the
+      // misrepresentation the fix removes.
+      expect(Math.abs(drawShareDeposits - balShareDeposits)).toBeGreaterThan(0.05)
+      expect(drawShareDeposits).toBeLessThan(balShareDeposits)
+    })
+
     it('fixed-rate over-draw depletes at the closed-form age', () => {
       // 20%/yr of a 1,000,000 pot held real = 16,666.67/mo. With a 6% nominal return and 0
       // inflation the balance B_k = B0·(1+r)^k − d·((1+r)^k − 1)/r hits zero when
