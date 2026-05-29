@@ -21,7 +21,7 @@ export const fmt = {
   numberShort(n: number): string {
     if (!Number.isFinite(n)) return '—'
     const abs = Math.abs(n)
-    if (abs >= 1e6) return (n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + ' M'
+    if (abs >= 1e6) return (n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M'
     if (abs >= 1e3) return Math.round(n / 1000) + ' k'
     return Math.round(n).toString()
   },
@@ -31,7 +31,7 @@ export const fmt = {
     const abs = Math.abs(n)
     if (opts.compact && abs >= 1e6) {
       const v = (n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '')
-      return withCurrency(`${v} M`, currency)
+      return withCurrency(`${v}M`, currency)
     }
     if (opts.compact && abs >= 1e3) {
       return withCurrency(`${Math.round(n / 1000)} k`, currency)

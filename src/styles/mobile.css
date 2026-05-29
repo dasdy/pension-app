@@ -1,0 +1,665 @@
+/* ============================================================
+   Mobile live-sheet layout (Approach A).
+   Activated by <MobileLiveSheetView/>; uses tokens from tokens.css.
+   ============================================================ */
+
+.m-shell {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  overflow: hidden;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- app bar ---- */
+.m-appbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: env(safe-area-inset-top) 14px 10px;
+  background: linear-gradient(180deg, var(--bg) 64%, rgba(250, 248, 243, 0));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.m-appbar-inner {
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.m-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.m-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--bg-2);
+  border: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.m-brand-title {
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-appbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.m-menu-btn {
+  appearance: none;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  border-radius: 9px;
+  width: 36px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink-2);
+  cursor: pointer;
+  padding: 0;
+}
+.m-menu-btn:active {
+  background: var(--bg-2);
+}
+
+/* The mobile app bar uses the smaller RealToggle layout from global.css.
+   Compact override: tighten the segmented control so it fits beside the menu. */
+.m-appbar .real-toggle {
+  padding: 2px;
+}
+.m-appbar .rt-btn {
+  padding: 6px 9px;
+  font-size: 12px;
+}
+
+/* ---- canvas (scrolls behind the sheet) ---- */
+.m-canvas {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(56px + env(safe-area-inset-top)) 14px 0;
+}
+.m-canvas-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  /* leave room below for the bottom sheet's peek height */
+  padding-bottom: calc(var(--m-peek, 140px) + env(safe-area-inset-bottom) + 12px);
+}
+
+/* dim/scrim while sheet is expanded */
+.m-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 29, 26, 0.34);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  z-index: 35;
+}
+.m-shell[data-detent='half'] .m-scrim {
+  opacity: 0.55;
+  pointer-events: auto;
+}
+.m-shell[data-detent='full'] .m-scrim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- hero scoreboard ---- */
+.m-hero {
+  padding: 4px 2px 2px;
+}
+.m-hero-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.m-hero-total {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin: 4px 0 2px;
+}
+.m-hero-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.m-hero-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.m-hero-chip {
+  flex: 1;
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+.m-hero-chip .v {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-hero-chip .l {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ---- chart card on mobile ---- */
+.m-card {
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: var(--shadow, 0 1px 2px rgba(30, 25, 15, 0.04), 0 4px 14px rgba(30, 25, 15, 0.05));
+}
+.m-card-head {
+  margin-bottom: 10px;
+}
+.m-card-title {
+  font-weight: 600;
+  font-size: 15.5px;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.m-card-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+
+/* ---- mobile tornado (single centered bar per lever) ---- */
+.m-tornado-row {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--hair);
+}
+.m-tornado-row:last-of-type {
+  border-bottom: none;
+}
+.m-tornado-label {
+  font-size: 12.5px;
+  color: var(--ink);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.m-tornado-bar-track {
+  position: relative;
+  height: 20px;
+  background: var(--bg);
+  border-radius: 6px;
+}
+.m-tornado-axis {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hair-2);
+}
+.m-tornado-bar {
+  position: absolute;
+  top: 3px;
+  height: 14px;
+  opacity: 0.82;
+}
+.m-tornado-bar-lo {
+  right: 50%;
+  border-radius: 4px 0 0 4px;
+}
+.m-tornado-bar-hi {
+  left: 50%;
+  border-radius: 0 4px 4px 0;
+}
+.m-tornado-deltas {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 10.5px;
+  gap: 8px;
+}
+
+/* ---- mobile income waterfall (label above full-width bar) ---- */
+.m-waterfall-row {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--hair);
+}
+.m-waterfall-row:last-of-type {
+  border-bottom: none;
+}
+.m-waterfall-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+}
+.m-waterfall-label {
+  flex: 1;
+  min-width: 0;
+}
+.m-waterfall-amount {
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.m-waterfall-bar-track {
+  position: relative;
+  height: 14px;
+  background: var(--bg);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.m-waterfall-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 4px;
+}
+.m-waterfall-foot {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px dashed var(--rule);
+}
+.m-waterfall-foot-italic {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 12px;
+  font-style: italic;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* ---- mobile year-by-year milestone list ---- */
+.m-year-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--hair);
+}
+.m-year-row:last-of-type {
+  border-bottom: none;
+}
+.m-year-age {
+  width: 38px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.m-year-age-num {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.m-year-age-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.m-year-meat {
+  flex: 1;
+  min-width: 0;
+}
+.m-year-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.m-year-port {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.m-year-bar {
+  height: 5px;
+  background: var(--bg);
+  border-radius: 100px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+.m-year-bar-fill {
+  height: 100%;
+  opacity: 0.72;
+}
+.m-year-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ---- bottom sheet ---- */
+.m-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--paper);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  box-shadow:
+    0 -2px 10px rgba(30, 25, 15, 0.06),
+    0 -18px 50px rgba(30, 25, 15, 0.16);
+  height: 88dvh;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+  --m-peek: 140px;
+  transform: translateY(calc(100% - var(--m-peek)));
+}
+.m-shell[data-detent='half'] .m-sheet {
+  transform: translateY(46dvh);
+}
+.m-shell[data-detent='full'] .m-sheet {
+  transform: translateY(8px);
+}
+
+.m-sheet-handle {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-sheet-handle .grip {
+  width: 40px;
+  height: 5px;
+  border-radius: 100px;
+  background: var(--hair-2);
+}
+
+.m-sheet-peek {
+  padding: 0 16px 16px;
+  flex-shrink: 0;
+}
+.m-sheet-peek-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.m-sheet-peek-title {
+  font-weight: 600;
+  font-size: 15.5px;
+}
+.m-sheet-peek-title .sub {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 1px;
+}
+.m-sheet-adjust {
+  appearance: none;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--terracotta);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.m-sheet-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.m-sheet-chips::-webkit-scrollbar {
+  display: none;
+}
+.m-sheet-chip {
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: 100px;
+  padding: 6px 11px;
+  font-size: 12px;
+  color: var(--ink-2);
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.m-sheet-chip .num {
+  font-weight: 600;
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.m-sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 16px calc(env(safe-area-inset-bottom) + 24px);
+  /* hidden at peek so input touches don't go through */
+}
+.m-sheet-body::-webkit-scrollbar {
+  width: 0;
+}
+.m-shell[data-detent='peek'] .m-sheet-body {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Mobile-tuned styling for the reused <details>-based input sections */
+.m-sheet-body .sec {
+  border-top: 1px solid var(--hair);
+  padding: 4px 0;
+}
+.m-sheet-body .sec:last-of-type {
+  border-bottom: 1px solid var(--hair);
+}
+.m-sheet-body .sec > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 2px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.m-sheet-body .sec > summary::-webkit-details-marker {
+  display: none;
+}
+.m-sheet-body .sec .sec-caret {
+  color: var(--muted);
+  transition: transform 0.2s;
+  display: inline-block;
+}
+.m-sheet-body .sec[open] .sec-caret {
+  transform: rotate(90deg);
+}
+.m-sheet-body .sec-body {
+  padding: 4px 2px 16px;
+}
+
+/* ---- menu sheet (secondary nav) ---- */
+.m-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(31, 29, 26, 0.36);
+  z-index: 60;
+}
+.m-menu-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  background: var(--paper);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 18px);
+  box-shadow: 0 -12px 30px rgba(30, 25, 15, 0.18);
+  animation: m-menu-rise 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes m-menu-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.m-menu-grip {
+  width: 40px;
+  height: 5px;
+  border-radius: 100px;
+  background: var(--hair-2);
+  margin: 0 auto 8px;
+}
+.m-menu-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--hair);
+}
+.m-menu-row:first-of-type {
+  border-top: none;
+}
+.m-menu-row .label {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.m-menu-row button {
+  appearance: none;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.m-menu-row button:active {
+  background: var(--bg-2);
+}
+.m-menu-row .country-picker select {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 8px;
+  border: 1px solid var(--hair-2);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---- sub-view overlay for Assumptions / FAQ ---- */
+.m-subview {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--bg);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.m-subview-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  border-bottom: 1px solid var(--hair);
+  padding: env(safe-area-inset-top) 14px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-subview-bar button {
+  appearance: none;
+  border: 1px solid var(--hair);
+  background: var(--paper);
+  border-radius: 9px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.m-subview-title {
+  font-weight: 600;
+  font-size: 15px;
+  margin: 0;
+}
+.m-subview-body {
+  padding: 16px;
+}

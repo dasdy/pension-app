@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from 'react'
 import { TopBar } from './components/layout/TopBar'
 import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
 import { DashboardView } from './views/DashboardView'
+import { MobileLiveSheetView } from './views/MobileLiveSheetView'
+import { useIsMobile } from './hooks/useIsMobile'
 import { useAppStore } from './store/useAppStore'
 
 const VisualsView = lazy(() =>
@@ -23,11 +25,25 @@ const TAB_TITLES: Record<string, string> = {
 
 export default function App() {
   const activeTab = useAppStore((s) => s.activeTab)
+  const isMobile = useIsMobile()
 
   useEffect(() => {
+    if (isMobile) {
+      document.title = 'Pension Calculator'
+      return
+    }
     const label = TAB_TITLES[activeTab] ?? 'Pension Calculator'
     document.title = `${label} · Pension Calculator`
-  }, [activeTab])
+  }, [activeTab, isMobile])
+
+  if (isMobile) {
+    return (
+      <>
+        <MobileLiveSheetView />
+        <GlossaryPopoverHost />
+      </>
+    )
+  }
 
   return (
     <div className="app-frame">
