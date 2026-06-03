@@ -141,6 +141,8 @@ export const ca: CountryProfile = {
   retirementTaxBrackets: CA_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryCa,
   payrollBreakdownNote: `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited`,
+  subnationalNote:
+    'Provincial tax is modelled as Ontario even though the default salary and CPI figures are national. A lower-tax province (e.g. Alberta) would keep more net pay; Quebec and the Atlantic provinces slightly less.',
   contractor: {
     checkboxLabel: 'Working as self-employed (sole proprietor)',
     modes: [

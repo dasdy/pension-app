@@ -262,6 +262,12 @@ export function AssumptionsView() {
               Working-life net salary uses a simplified {country.name} payroll schedule (
               <GlossaryHtml html={country.payrollBreakdownNote} />
               ). Not every edge case is covered.
+              {country.subnationalNote && (
+                <>
+                  {' '}
+                  <strong>{country.subnationalNote}</strong>
+                </>
+              )}
             </li>
             <li>
               Each product's withdrawal tax rate is held <strong>constant</strong> across

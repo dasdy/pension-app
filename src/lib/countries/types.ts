@@ -268,6 +268,13 @@ export interface CountryProfile {
    */
   payrollBreakdownNote: string
   /**
+   * Optional note flagging that the payroll/tax model is pinned to one
+   * sub-national jurisdiction even though the headline defaults look national
+   * (e.g. US = California, CA = Ontario). Rendered as a caveat in the
+   * Assumptions view when set. Plain text (no glossary HTML).
+   */
+  subnationalNote?: string
+  /**
    * Optional individual-contractor configuration. Countries without an IC
    * regime worth modelling leave this undefined — the checkbox is then
    * hidden entirely.

@@ -145,6 +145,8 @@ export const us: CountryProfile = {
   retirementTaxBrackets: US_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryUs,
   payrollBreakdownNote: `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)`,
+  subnationalNote:
+    'State tax is modelled as California even though the default salary and CPI figures are national. A no-income-tax state (e.g. Texas, Florida) would keep more net pay; another high-tax state slightly less.',
   contractor: {
     checkboxLabel: `Working as a sole proprietor (${gl('scheduleC', 'Schedule C')} / 1099)`,
     modes: [

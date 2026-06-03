@@ -218,7 +218,11 @@ export function VisualsView() {
 
         <ChartCard
           title="What if markets misbehave?"
-          subtitle="200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. The readout below shows how often the portfolio survives to life expectancy."
+          subtitle={`200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median.${
+            appState.realMode && mc?.inflationVol
+              ? " In today's-money mode each path is deflated by its own simulated inflation while the dashed line uses your average inflation, so with inflation volatility on it need not land on the median."
+              : ''
+          } The readout below shows how often the portfolio survives to life expectancy.`}
         >
           {mc === null ? (
             <div
@@ -303,13 +307,13 @@ export function VisualsView() {
         >
           <ChartCard
             title="Will it actually be enough?"
-            subtitle={
+            subtitle={`${
               appState.realMode
                 ? "Replacement rate: % of today's net salary that your retirement income covers."
                 : appState.scaleSalaryWithInflation
                   ? `Replacement rate: retirement income vs estimated net salary at retirement (future ${currency.symbol}).`
                   : `Replacement rate: retirement income vs flat nominal salary (net unchanged in nominal ${currency.symbol}).`
-            }
+            } Net pay uses the simplified single-person ${country.name} payroll model.`}
           >
             <EChart
               option={replacementGaugeOption(ratio)}
