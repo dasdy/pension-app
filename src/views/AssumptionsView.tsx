@@ -139,9 +139,12 @@ export function AssumptionsView() {
               (the geometric mean — e.g. a 7% fund with ~17% swings grows at about 5.6%). The σ
               comes from the same 3-factor mix the{' '}
               <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> engine uses, so the
-              deterministic line tracks the middle of the simulated range rather than sitting above
-              it. Monte Carlo itself needs no such haircut — its random draws produce the slower
-              compounding on their own.
+              deterministic line tracks the middle of the simulated range{' '}
+              <strong>during accumulation</strong> rather than sitting above it. Monte Carlo itself
+              needs no such haircut — its random draws produce the slower compounding on their own.
+              This centring is an accumulation-phase property only: after retirement the two engines
+              step differently (see the drawdown note below), so the dashed deterministic line is no
+              longer centred in the fan and can sit slightly above the median.
             </li>
             <li>
               <strong>
@@ -172,7 +175,16 @@ export function AssumptionsView() {
               consistently while you <GlossaryLink term="drawdown">draw down</GlossaryLink>. There
               is no built-in <GlossaryLink term="glidepath">glide path</GlossaryLink> that
               automatically shifts from equities to bonds over time — you choose a conservative or
-              aggressive rate to reflect how you invest in drawdown.
+              aggressive rate to reflect how you invest in drawdown. One stepping caveat when you
+              compare the two engines: the deterministic dashboard draws <strong>monthly</strong>{' '}
+              (12 withdrawals a year), while{' '}
+              <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> draws{' '}
+              <strong>annually</strong> (one withdrawal after a full year&apos;s growth) for speed.
+              Because the Monte Carlo paths let the whole year&apos;s return compound before taking
+              that year&apos;s draw, they credit a little extra growth and read{' '}
+              <em>mildly optimistic</em> in the drawdown phase relative to the monthly engine —
+              which is why the dashed deterministic line can sit slightly above the simulated median
+              after retirement even though it is centred during accumulation.
             </li>
             <li>
               <strong>Inflation</strong> is a single annual rate (your slider). We do not model

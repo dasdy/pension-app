@@ -216,7 +216,7 @@ export function VisualsView() {
 
         <ChartCard
           title="What if markets misbehave?"
-          subtitle="200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The readout below shows how often the portfolio survives to life expectancy."
+          subtitle="200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. The readout below shows how often the portfolio survives to life expectancy."
         >
           {mc === null ? (
             <div
