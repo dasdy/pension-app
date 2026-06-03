@@ -21,6 +21,11 @@ export function DashboardView() {
   const fromInv = picked.afterTax
   const fromState = picked.state
   const portfolio = picked.portfolio
+  // The headline draw is the first-/every-surviving-year figure. If the chosen draw runs the
+  // pot dry before lifeExp, this level does NOT hold "across retirement": income collapses to
+  // the state pension alone from `depletesAt`. Surface that next to the number so the headline
+  // can't read as a guaranteed-for-life annuity.
+  const depletesAt = picked.depletionAge
   const bestKey = findBestProductKey(state, summary)
   const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])
 
@@ -52,9 +57,13 @@ export function DashboardView() {
               Your projected retirement income
             </h1>
             <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
-              {state.realMode
-                ? `in today's ${currency.symbol} — real-constant across retirement`
-                : `first retirement year, future ${currency.symbol} — nominal payments rise with inflation thereafter`}
+              {depletesAt !== null
+                ? state.realMode
+                  ? `in today's ${currency.symbol} — holds only until age ${depletesAt}, then the state pension alone`
+                  : `first retirement year, future ${currency.symbol} — holds until age ${depletesAt}, then the state pension alone`
+                : state.realMode
+                  ? `in today's ${currency.symbol} — real-constant across retirement`
+                  : `first retirement year, future ${currency.symbol} — nominal payments rise with inflation thereafter`}
             </p>
           </header>
           <dl
@@ -71,9 +80,11 @@ export function DashboardView() {
                 {fmt.money(ttl, currency)}
               </dd>
               <dd className="kpi-sub" style={{ margin: 0 }}>
-                {state.realMode
-                  ? 'after tax + state pension'
-                  : 'after tax + state pension · year 1'}
+                {depletesAt !== null
+                  ? `after tax + state pension · until age ${depletesAt}`
+                  : state.realMode
+                    ? 'after tax + state pension'
+                    : 'after tax + state pension · year 1'}
               </dd>
             </div>
             <div>

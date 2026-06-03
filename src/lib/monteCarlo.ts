@@ -158,11 +158,8 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   // return paths must stay identical as the rate varies so that success(rate) is
   // monotonic, which `maxSustainableWithdrawalRate` relies on for its binary search.
   //
-  // `>>> 0` coerces the (possibly very large) sum into an UNSIGNED 32-bit integer.
-  // A signed `| 0` could leave the seed negative for large balances, and JS `%`
-  // keeps the sign of the dividend — so `rand()` could return a negative value and
-  // `gauss()` would take `Math.log` of a non-positive number, producing NaN bands.
-  // Forcing the seed non-negative keeps every subsequent LCG value in [0, 233280).
+  // `>>> 0` coerces the (possibly very large) sum into an UNSIGNED 32-bit integer —
+  // the clean state mulberry32 expects (and a signed `| 0` could otherwise leave negative).
   let seed =
     (yearsTotal * 1009 +
       yearsToRetire * 37 +
@@ -182,11 +179,33 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
           : 0) +
       (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) >>>
     0
+  // mulberry32: a fast, well-distributed 32-bit PRNG (full 2^32 period). Replaces the old
+  // 16-bit LCG (`% 233280`), whose ~233k period was a real risk across the ~10^5 uniforms a
+  // full run consumes and whose low bits were barely random. Deterministic given the seed,
+  // so identical inputs still reproduce identical bands (and the SWR/tornado reruns stay stable).
   const rand = () => {
-    seed = (seed * 9301 + 49297) % 233280
-    return seed / 233280
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
-  const gauss = () => Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand())
+  // Box–Muller producing TWO independent normals per uniform pair. The old form used only the
+  // cosine output and discarded the sine, so it both halved entropy use and paired consecutive
+  // low-period LCG outputs (correlated). Cache the spare normal for the next call. gauss() is
+  // invoked a constant number of times per simulated year (3 factor shocks + 1 inflation,
+  // crisis or not), so the cached-spare cadence stays deterministic and the stream aligned.
+  let spareNormal: number | null = null
+  const gauss = () => {
+    if (spareNormal !== null) {
+      const v = spareNormal
+      spareNormal = null
+      return v
+    }
+    const r = Math.sqrt(-2 * Math.log(rand() + 1e-9))
+    const theta = 2 * Math.PI * rand()
+    spareNormal = r * Math.sin(theta)
+    return r * Math.cos(theta)
+  }
 
   const N = 200
   const sims: number[][] = []

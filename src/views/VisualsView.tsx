@@ -132,8 +132,10 @@ export function VisualsView() {
                   <strong style={{ color: 'var(--ink)' }}>
                     <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
                   </strong>{' '}
-                  rolls a new random annual return each year around your weighted-average product
-                  return until retirement; optional crisis years use fixed shocks instead.
+                  draws correlated equity/bonds/cash shocks each working year and grows every
+                  product by its own factor mix, so diversification shows up in the spread; after
+                  retirement the whole pot grows at your single return-during-retirement assumption.
+                  Optional crisis years use fixed shocks instead.
                 </li>
                 <li>
                   <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one

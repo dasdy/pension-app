@@ -49,6 +49,15 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   await expect(
     page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i }),
   ).toBeVisible()
+
+  // Headline honesty: once the pot depletes, the income KPI must not read as a
+  // lasts-forever figure. Both the header subtitle and the Total/month sub-label
+  // qualify it with the depletion age instead of "real-constant across retirement".
+  const income = page.getByRole('main')
+  await expect(
+    income.getByText(/holds only until age \d+, then the state pension alone/),
+  ).toBeVisible()
+  await expect(income.getByText(/after tax \+ state pension · until age \d+/)).toBeVisible()
 })
 
 test('Visuals Monte Carlo card surfaces the highest fixed withdrawal rate', async ({ page }) => {
