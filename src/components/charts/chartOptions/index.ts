@@ -1,6 +1,7 @@
 export { stackedPortfolioOption } from './stackedPortfolio'
 export { compoundWedgeOption } from './compoundWedge'
 export { monteCarloOption } from './monteCarlo'
+export { survivalCurveOption } from './survivalCurve'
 export { replacementGaugeOption } from './replacementGauge'
 export { livingStandardGaugeOption } from './livingStandardGauge'
 export { contributionsPieOption } from './contributionsPie'

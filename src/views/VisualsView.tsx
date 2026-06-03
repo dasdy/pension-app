@@ -2,10 +2,12 @@ import { useId, useMemo } from 'react'
 import { CrisisPanel } from '../components/charts/CrisisPanel'
 import { EChart } from '../components/charts/EChart'
 import { IncomeWaterfall } from '../components/charts/IncomeWaterfall'
+import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
+import { StrategyComparison } from '../components/charts/StrategyComparison'
 import {
   compoundWedgeOption,
   contributionsPieOption,
@@ -14,6 +16,7 @@ import {
   replacementGaugeOption,
   retirementFvPieOption,
   stackedPortfolioOption,
+  survivalCurveOption,
 } from '../components/charts/chartOptions'
 import { GlossaryLink } from '../components/GlossaryLink'
 import { ChartCard } from '../components/layout/ChartCard'
@@ -276,6 +279,19 @@ export function VisualsView() {
           )}
         </ChartCard>
 
+        {mc !== null && (
+          <ChartCard
+            title="Will the money still be there at each age?"
+            subtitle="Share of the simulated paths whose portfolio still has money left at each retirement age — it ends at the plan-success rate above. Portfolio only; the state pension is not in these paths."
+          >
+            <EChart
+              option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N)}
+              height={260}
+              ariaLabel="Portfolio survival by age"
+            />
+          </ChartCard>
+        )}
+
         <div
           style={{
             display: 'grid',
@@ -384,6 +400,15 @@ export function VisualsView() {
               <IncomeWaterfall appState={appState} summary={summary} />
             </ChartCard>
           </div>
+
+          <div style={{ gridColumn: '1 / -1' }}>
+            <ChartCard
+              title="What it costs — and what you got for free"
+              subtitle="Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
+            >
+              <LifetimeTotals appState={appState} summary={summary} />
+            </ChartCard>
+          </div>
         </div>
 
         <ChartCard
@@ -391,6 +416,13 @@ export function VisualsView() {
           subtitle={`Salary → products → retirement income. Flow widths reflect monthly ${currency.symbol}; product labels show totals in and FV at retirement.`}
         >
           <MoneyFlowSankey state={appState} summary={summary} />
+        </ChartCard>
+
+        <ChartCard
+          title="Does the draining order change your tax bill?"
+          subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
+        >
+          <StrategyComparison appState={appState} />
         </ChartCard>
 
         <ChartCard
