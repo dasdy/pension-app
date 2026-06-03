@@ -234,6 +234,18 @@ export function AssumptionsView() {
               interaction with other income. The realised effective tax rate is shown in the
               dashboard summary as the lifetime-weighted average.
             </li>
+            {country.retirementTaxBrackets && (
+              <li>
+                <strong>{country.name} is an exception for tax-deferred withdrawals:</strong> they
+                are taxed on a{' '}
+                <GlossaryLink term="progressiveBrackets">progressive schedule</GlossaryLink> applied
+                to each year&rsquo;s combined tax-deferred draw, with thresholds inflation-indexed
+                so a level real income isn&rsquo;t dragged into higher bands over a long retirement.
+                Sub-national tax (US state, Canadian provincial) and your state pension are excluded
+                from this schedule; tax-free and taxable products still use their flat per-product
+                rate.
+              </li>
+            )}
             <li>
               Working-life net salary uses a simplified {country.name} payroll schedule (
               <GlossaryHtml html={country.payrollBreakdownNote} />

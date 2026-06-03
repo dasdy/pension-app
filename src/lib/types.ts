@@ -97,6 +97,11 @@ export interface AppState {
   mcCrisis: McCrisis
   tornadoMode: TornadoMode
   fiTargetMode: FiTargetMode
+  /**
+   * Custom goal-seek target monthly income (today's money). `null` means "use the
+   * default" — the current lifestyle/lean spend derived from `fiTargetMode`.
+   */
+  goalSeekTargetOverride: number | null
   /** Drawdown sequencing (which product) — see `WithdrawalStrategy`. */
   withdrawalStrategy: WithdrawalStrategy
   /** Drawdown sizing (how much) — see `WithdrawalMode`. */

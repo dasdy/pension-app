@@ -1,4 +1,5 @@
 import { gl } from '../glossary'
+import { bracketRate, bracketTax, type TaxBracket } from '../tax'
 import type { AppState } from '../types'
 import type { CountryProfile } from './types'
 
@@ -20,7 +21,7 @@ const US_SS_RATE = 0.062
 const US_SS_CAP_MONTHLY = 168_600 / 12
 const US_MEDICARE_RATE = 0.0145
 const US_FED_DEDUCTION_MONTHLY = 14_600 / 12
-const US_FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
+const US_FED_BRACKETS: readonly TaxBracket[] = [
   { ceiling: 11_600 / 12, rate: 0.1 },
   { ceiling: 47_150 / 12, rate: 0.12 },
   { ceiling: 100_525 / 12, rate: 0.22 },
@@ -30,7 +31,7 @@ const US_FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: Infinity, rate: 0.37 },
 ]
 const CA_STATE_DEDUCTION_MONTHLY = 5_363 / 12
-const CA_STATE_BRACKETS: readonly { ceiling: number; rate: number }[] = [
+const CA_STATE_BRACKETS: readonly TaxBracket[] = [
   { ceiling: 10_412 / 12, rate: 0.01 },
   { ceiling: 24_684 / 12, rate: 0.02 },
   { ceiling: 38_959 / 12, rate: 0.04 },
@@ -42,30 +43,23 @@ const CA_STATE_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: Infinity, rate: 0.123 },
 ]
 
-function bracketTax(
-  taxable: number,
-  brackets: readonly { ceiling: number; rate: number }[],
-): number {
-  let tax = 0
-  let prevCeil = 0
-  for (const { ceiling, rate } of brackets) {
-    if (taxable <= prevCeil) break
-    const band = Math.min(taxable, ceiling) - prevCeil
-    tax += band * rate
-    prevCeil = ceiling
-  }
-  return tax
-}
-
-function bracketRate(
-  taxable: number,
-  brackets: readonly { ceiling: number; rate: number }[],
-): number {
-  for (const { ceiling, rate } of brackets) {
-    if (taxable <= ceiling) return rate
-  }
-  return brackets[brackets.length - 1]?.rate ?? 0
-}
+// Annual ordinary-income schedule for tax-deferred (401k / Traditional IRA)
+// withdrawals: the federal standard deduction modelled as a 0%-rate first band,
+// then the 2024 single-filer federal brackets shifted up by that deduction so
+// the schedule reads on *gross* annual income. State income tax is excluded from
+// the retirement schedule (states vary widely on pension treatment) — documented
+// in AssumptionsView. Thresholds are inflation-indexed by the engine.
+const US_FED_STD_DEDUCTION_ANNUAL = 14_600
+export const US_RETIREMENT_TAX_BRACKETS: readonly TaxBracket[] = [
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL, rate: 0 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 11_600, rate: 0.1 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 47_150, rate: 0.12 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 100_525, rate: 0.22 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 191_950, rate: 0.24 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 243_725, rate: 0.32 },
+  { ceiling: US_FED_STD_DEDUCTION_ANNUAL + 609_350, rate: 0.35 },
+  { ceiling: Infinity, rate: 0.37 },
+]
 
 function netSalaryUs(gross: number): number {
   if (gross <= 0) return 0
@@ -148,6 +142,7 @@ export const us: CountryProfile = {
   inflationAnnual: 0.029,
   inflationVolatility: { sigma: 0.015, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
+  retirementTaxBrackets: US_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryUs,
   payrollBreakdownNote: `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)`,
   contractor: {

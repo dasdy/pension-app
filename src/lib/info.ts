@@ -47,6 +47,10 @@ export const INFO = {
     title: 'Years until FI',
     body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Does not include government pension - assumes you won't get/need one.",
   },
+  goalSeek: {
+    title: 'Reach your target',
+    body: "Reverse-solver: given a target monthly retirement income (private after-tax + state pension, in today's money), we bisect the total monthly contribution across your products needed to hit it. The default target is your current spending from the FI baseline — <strong>Lifestyle</strong> (net minus contributions) or <strong>Lean</strong> (necessary expenses only). Type your own to override; reset returns to the default. Always computed in today's money, so it doesn't move with the real/nominal toggle.",
+  },
   returnRate: {
     title: 'Expected annual nominal return (gross)',
     body:

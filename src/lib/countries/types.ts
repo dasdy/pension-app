@@ -1,5 +1,6 @@
 import type { FactorMix } from '../factorModel'
 import type { InfoContent } from '../info'
+import type { TaxBracket } from '../tax'
 import type { AppState } from '../types'
 
 export interface CurrencyDef {
@@ -248,6 +249,16 @@ export interface CountryProfile {
     persistence: number
   }
   retirementReturnAnnual: number
+  /**
+   * Optional progressive schedule for ordinary-income (`taxDeferred`) withdrawals,
+   * with **annual** thresholds in today's money (a 0%-rate first band models the
+   * personal allowance / standard deduction). When set, the drawdown engine taxes
+   * each year's combined tax-deferred draws on this schedule (thresholds inflation-
+   * indexed) instead of the flat per-product `taxRate`. When absent, withdrawals
+   * use the flat per-product rate — unchanged behaviour. `taxable`/`taxFree`
+   * products are unaffected either way. See `bracketTax` in `src/lib/tax.ts`.
+   */
+  retirementTaxBrackets?: readonly TaxBracket[]
   /** Pure payroll function: gross monthly → net monthly */
   netSalary: (gross: number) => number
   /**

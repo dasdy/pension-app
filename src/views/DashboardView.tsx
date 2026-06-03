@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { findBestProductKey } from '../components/charts/chartOptions/findBestProduct'
 import { InfoBtn } from '../components/inputs/InfoBtn'
 import { ChartCard } from '../components/layout/ChartCard'
+import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { calc } from '../lib/calc'
 import { getCountry } from '../lib/countries'
@@ -126,6 +127,8 @@ export function DashboardView() {
             </div>
           </dl>
         </section>
+
+        <GoalSeekCard />
 
         <ChartCard title="By product at retirement" subtitle="where your wealth comes from">
           {country.products.map((p) => {

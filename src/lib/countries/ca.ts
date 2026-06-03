@@ -1,4 +1,5 @@
 import { gl } from '../glossary'
+import { bracketRate, bracketTax, type TaxBracket } from '../tax'
 import type { AppState } from '../types'
 import type { CountryProfile, TaxDeductionPoolCapCtx } from './types'
 
@@ -29,14 +30,14 @@ const FED_BPA_CREDIT_MONTHLY = (FED_BPA_ANNUAL / 12) * 0.15
 const ON_BPA_ANNUAL = 12_399
 const ON_BPA_CREDIT_MONTHLY = (ON_BPA_ANNUAL / 12) * 0.0505
 
-const FED_BRACKETS: readonly { ceiling: number; rate: number }[] = [
+const FED_BRACKETS: readonly TaxBracket[] = [
   { ceiling: 55_867 / 12, rate: 0.15 },
   { ceiling: 111_733 / 12, rate: 0.205 },
   { ceiling: 173_205 / 12, rate: 0.26 },
   { ceiling: 246_752 / 12, rate: 0.29 },
   { ceiling: Infinity, rate: 0.33 },
 ]
-const ON_BRACKETS: readonly { ceiling: number; rate: number }[] = [
+const ON_BRACKETS: readonly TaxBracket[] = [
   { ceiling: 51_446 / 12, rate: 0.0505 },
   { ceiling: 102_894 / 12, rate: 0.0915 },
   { ceiling: 150_000 / 12, rate: 0.1116 },
@@ -44,30 +45,20 @@ const ON_BRACKETS: readonly { ceiling: number; rate: number }[] = [
   { ceiling: Infinity, rate: 0.1316 },
 ]
 
-function bracketTax(
-  taxable: number,
-  brackets: readonly { ceiling: number; rate: number }[],
-): number {
-  let tax = 0
-  let prevCeil = 0
-  for (const { ceiling, rate } of brackets) {
-    if (taxable <= prevCeil) break
-    const band = Math.min(taxable, ceiling) - prevCeil
-    tax += band * rate
-    prevCeil = ceiling
-  }
-  return tax
-}
-
-function bracketRate(
-  taxable: number,
-  brackets: readonly { ceiling: number; rate: number }[],
-): number {
-  for (const { ceiling, rate } of brackets) {
-    if (taxable <= ceiling) return rate
-  }
-  return brackets[brackets.length - 1]?.rate ?? 0
-}
+// Annual ordinary-income schedule for tax-deferred (RRSP) withdrawals: the federal
+// basic personal amount modelled as a 0%-rate first band, then the 2024 federal
+// brackets shifted up by the BPA so the schedule reads on *gross* annual income.
+// Provincial (Ontario) tax is excluded from the retirement schedule for simplicity,
+// matching the US federal-only treatment — documented in AssumptionsView. Thresholds
+// are inflation-indexed by the engine.
+export const CA_RETIREMENT_TAX_BRACKETS: readonly TaxBracket[] = [
+  { ceiling: FED_BPA_ANNUAL, rate: 0 },
+  { ceiling: FED_BPA_ANNUAL + 55_867, rate: 0.15 },
+  { ceiling: FED_BPA_ANNUAL + 111_733, rate: 0.205 },
+  { ceiling: FED_BPA_ANNUAL + 173_205, rate: 0.26 },
+  { ceiling: FED_BPA_ANNUAL + 246_752, rate: 0.29 },
+  { ceiling: Infinity, rate: 0.33 },
+]
 
 function netSalaryCa(gross: number): number {
   if (gross <= 0) return 0
@@ -147,6 +138,7 @@ export const ca: CountryProfile = {
   inflationAnnual: 0.022,
   inflationVolatility: { sigma: 0.013, persistence: 0.5 },
   retirementReturnAnnual: 0.03,
+  retirementTaxBrackets: CA_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryCa,
   payrollBreakdownNote: `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited`,
   contractor: {

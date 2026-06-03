@@ -1078,6 +1078,82 @@ body {
   margin-top: 4px;
 }
 
+.goalseek-card {
+  border-left: 3px solid var(--sage);
+}
+
+.goalseek-target-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.goalseek-target-label {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.goalseek-target-unit {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  font-style: italic;
+}
+
+.goalseek-reset {
+  border: 1px solid var(--hair);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.goalseek-reset:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.goalseek-result {
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.kpi-value-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 2px;
+}
+
+.goalseek-ok {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sage);
+  margin-left: 8px;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.goalseek-unreachable {
+  font-size: 13px;
+  color: var(--warn);
+  line-height: 1.5;
+}
+
+.goalseek-hint {
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  margin: 0;
+}
+
 .panel-title-wrap {
   display: flex;
   align-items: center;

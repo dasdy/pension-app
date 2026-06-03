@@ -1,4 +1,5 @@
 import { gl } from '../glossary'
+import type { TaxBracket } from '../tax'
 import type { AppState } from '../types'
 import { brokerageProduct } from './_eu'
 import type { CountryProfile } from './types'
@@ -16,6 +17,17 @@ const PA_TAPER_START_MONTHLY = 8_333.33 // £100 000 / 12 — PA starts shrinkin
 const TAX_BASIC = 0.2
 const TAX_HIGHER = 0.4
 const TAX_ADDITIONAL = 0.45
+
+// Annual ordinary-income schedule for tax-deferred (SIPP / workplace pension)
+// withdrawals: personal allowance as a 0%-rate first band, then the three income-tax
+// bands on total income. PA taper above £100k and NI (not levied on pensions) are
+// omitted for the retirement schedule. Thresholds are inflation-indexed by the engine.
+export const UK_RETIREMENT_TAX_BRACKETS: readonly TaxBracket[] = [
+  { ceiling: 12_570, rate: 0 },
+  { ceiling: 50_270, rate: TAX_BASIC },
+  { ceiling: 125_140, rate: TAX_HIGHER },
+  { ceiling: Infinity, rate: TAX_ADDITIONAL },
+]
 const NI_MAIN = 0.08
 const NI_UPPER = 0.02
 // Class 4 NI (sole-trader) replaces employee NI: 6% main band, 2% above UEL.
@@ -116,6 +128,7 @@ export const uk: CountryProfile = {
   inflationAnnual: 0.028,
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
+  retirementTaxBrackets: UK_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryUk,
   payrollBreakdownNote: `income tax 20%/40%/45% · ${gl('niUk')} 8%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
   contractor: {

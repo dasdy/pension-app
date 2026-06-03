@@ -32,6 +32,26 @@ describe('calc', () => {
     expect(net).toBeLessThan(3_120)
   })
 
+  it('spendTargetMonthly: lean uses necessary expenses, lifestyle uses net minus contributions', () => {
+    const s = defaultState('cz')
+    const lean = calc.spendTargetMonthly({ ...s, fiTargetMode: 'lean' })
+    expect(lean).toBe(s.necessaryExpenses)
+
+    const lifestyle = calc.spendTargetMonthly({ ...s, fiTargetMode: 'lifestyle' })
+    const net = calc.netSalary(s, s.salary)
+    expect(lifestyle).toBeCloseTo(net - calc.totalMonthlyContrib(s), 6)
+    // Take-home spend exceeds the necessities floor when there's discretionary room.
+    expect(lifestyle).toBeGreaterThan(lean)
+  })
+
+  it('spendTargetMonthly: lifestyle never goes negative when contributions exceed net', () => {
+    const s = defaultState('cz')
+    const products = Object.fromEntries(
+      Object.entries(s.products).map(([k, p]) => [k, { ...p, monthly: 1_000_000 }]),
+    ) as typeof s.products
+    expect(calc.spendTargetMonthly({ ...s, fiTargetMode: 'lifestyle', products })).toBe(0)
+  })
+
   it('CZ DPS bonus applies above 1700 only', () => {
     const country = getCountry('cz')
     expect(productStateBonus(country, 'dps', 1600, 1)).toBe(0)
@@ -1012,6 +1032,56 @@ describe('calc', () => {
       s.withdrawalMode = 'fixedRate'
       s.withdrawalRate = 0.2
       expect(calc.summary(s).depletionAge).toBe(65)
+    })
+  })
+
+  describe('bracket-aware withdrawal tax (B5)', () => {
+    // Effective lifetime tax rate on tax-deferred + taxable draws (nominal).
+    function effectiveTaxRate(countryId: string, contribScale: number): number {
+      const s = defaultState(countryId)
+      for (const k of Object.keys(s.products)) {
+        s.products[k] = { ...s.products[k], monthly: s.products[k].monthly * contribScale }
+      }
+      const sum = calc.summary(s)
+      const gross = Object.values(sum.grossDrawsByProductNom).reduce((a, b) => a + b, 0)
+      return gross > 0 ? sum.lifetimeWithdrawalTaxNom / gross : 0
+    }
+
+    it('CZ has no progressive schedule (flat path, unchanged behaviour)', () => {
+      expect(getCountry('cz').retirementTaxBrackets).toBeUndefined()
+    })
+
+    it('UK/US/CA define a progressive retirement schedule starting at a 0% band', () => {
+      for (const id of ['uk', 'us', 'ca']) {
+        const brackets = getCountry(id).retirementTaxBrackets
+        expect(brackets, id).toBeDefined()
+        expect(brackets![0].rate, id).toBe(0) // personal allowance / standard deduction
+      }
+    })
+
+    it('UK effective tax rate rises with draw size (progressive, not flat)', () => {
+      // A flat per-product model gives the same effective rate at any scale; brackets push
+      // larger annual tax-deferred draws into higher bands, so the rate must strictly rise.
+      const small = effectiveTaxRate('uk', 0.4)
+      const large = effectiveTaxRate('uk', 6)
+      expect(large).toBeGreaterThan(small + 0.02)
+    })
+
+    it('UK income headline stays consistent with the bracket-aware lifetime tax', () => {
+      const s = defaultState('uk')
+      const sum = calc.summary(s)
+      // afterTax must be strictly below the gross planned draw (tax was levied) and positive.
+      expect(sum.afterTaxNom).toBeGreaterThan(0)
+      expect(sum.afterTaxNom).toBeLessThan(sum.monthlyGrossNom)
+    })
+
+    it('UK withdrawal sequencing produces a non-trivial lifetime-tax spread', () => {
+      const s = defaultState('uk')
+      const taxes = (['proRata', 'taxableFirst', 'taxEfficient'] as const).map(
+        (withdrawalStrategy) => calc.summary({ ...s, withdrawalStrategy }).lifetimeWithdrawalTaxNom,
+      )
+      const spread = Math.max(...taxes) - Math.min(...taxes)
+      expect(spread).toBeGreaterThan(0)
     })
   })
 })

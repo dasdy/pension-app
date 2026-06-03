@@ -5,10 +5,11 @@ import {
 } from './contributionBenefits'
 import { DEFAULT_COUNTRY_ID, getCountry } from './countries'
 import { DEFAULT_INVESTMENT_RATE, roundMonthlyContrib } from './countries/_macro'
-import type { CountryProfile, ProductDef } from './countries/types'
+import type { CountryProfile, ProductDef, TaxCategory } from './countries/types'
 import { drainFromGroups, withdrawalGroups } from './drawdown'
 import { cumulativeInflationFactor, projectionInflationRate } from './inflation'
 import { effectiveRetirementReturn, geometricReturnRate } from './returns'
+import { bracketTax } from './tax'
 import type { AppState, PickedSummary, ProductConfig, ProductKey, Summary } from './types'
 
 export { withdrawalGroups } from './drawdown'
@@ -77,6 +78,7 @@ export function defaultState(countryId: string = DEFAULT_COUNTRY_ID): AppState {
     mcCrisis: { enabled: false, type: 'severe', age: 50 },
     tornadoMode: 'portfolio',
     fiTargetMode: 'lean',
+    goalSeekTargetOverride: null,
     withdrawalStrategy: 'taxableFirst',
     withdrawalMode: 'amortized',
     withdrawalRate: 0.04,
@@ -322,6 +324,20 @@ export const calc = {
     let lifetimeWithdrawalTaxNom = 0
     let depletionAge: number | null = null
     let groups: ProductKey[][] = []
+    // Bracket-aware withdrawal tax (B5). When the country defines a progressive
+    // `retirementTaxBrackets` schedule, taxDeferred draws are taxed on the combined
+    // *annual* draw at year-end (thresholds inflation-indexed) rather than the flat
+    // per-product rate. taxable/taxFree products keep the flat per-month path. When
+    // the schedule is absent every product uses the flat path — byte-identical to before.
+    const brackets = country.retirementTaxBrackets
+    const taxCatByKey: Record<ProductKey, TaxCategory> = {}
+    country.products.forEach((p) => (taxCatByKey[p.key] = p.taxCategory))
+    let annualTaxDeferredDrawNom = 0
+    let annualTaxDeferredDrawReal = 0
+    // Lifetime withdrawal tax deflated per-month (consistent with grossDrawsByProductReal),
+    // used only on the bracket path to derive the realised effective net rate for afterTax income.
+    let lifetimeWithdrawalTaxRealBracket = 0
+    let yearEndCumInfl = 1
 
     for (let y = 0; y <= yearsTotal; y++) {
       const age = s.currentAge + y
@@ -401,11 +417,21 @@ export const calc = {
           // nominal amount drawn this month by it yields today's-money (real) value; since the
           // draw policy is real-constant, drawNomMonth / cumInflToMonth === plannedMonthlyRealDraw.
           const cumInflToMonth = inflMultRetireAtRet * Math.pow(monthlyInflStep, drawMonthIdx)
+          yearEndCumInfl = cumInflToMonth
           const drawNomMonth = plannedMonthlyRealDraw * cumInflToMonth
           const shortfall = drainFromGroups(balances, groups, drawNomMonth, (k, taken) => {
             grossDrawsByProduct[k] += taken
-            grossDrawsByProductReal[k] += taken / cumInflToMonth
-            lifetimeWithdrawalTaxNom += taken * s.products[k].taxRate
+            const takenReal = taken / cumInflToMonth
+            grossDrawsByProductReal[k] += takenReal
+            if (brackets && taxCatByKey[k] === 'taxDeferred') {
+              // Defer to the year-end progressive calc on the combined annual draw.
+              annualTaxDeferredDrawNom += taken
+              annualTaxDeferredDrawReal += takenReal
+            } else {
+              const tax = taken * s.products[k].taxRate
+              lifetimeWithdrawalTaxNom += tax
+              if (brackets) lifetimeWithdrawalTaxRealBracket += tax / cumInflToMonth
+            }
           })
           // We couldn't fill the month. Only flag mid-retirement depletion — the PMT formula
           // is sized to consume the real balance exactly at `lifeExp`, so a last-year shortfall
@@ -419,12 +445,38 @@ export const calc = {
             depletionAge = age
           }
         }
+        // Year-end progressive tax on this year's combined taxDeferred draws. Bracket
+        // thresholds (today's money) are scaled by cumulative inflation to this year so
+        // a level real income doesn't get dragged into higher bands purely by inflation.
+        if (brackets && annualTaxDeferredDrawNom > 0) {
+          const scaled = brackets.map((b) => ({
+            ceiling: b.ceiling === Infinity ? Infinity : b.ceiling * yearEndCumInfl,
+            rate: b.rate,
+          }))
+          const annualTax = bracketTax(annualTaxDeferredDrawNom, scaled)
+          lifetimeWithdrawalTaxNom += annualTax
+          lifetimeWithdrawalTaxRealBracket +=
+            (annualTax / annualTaxDeferredDrawNom) * annualTaxDeferredDrawReal
+        }
+        annualTaxDeferredDrawNom = 0
+        annualTaxDeferredDrawReal = 0
       }
     }
+    let totalGrossDrawsReal = 0
+    for (const k of Object.keys(grossDrawsByProductReal))
+      totalGrossDrawsReal += grossDrawsByProductReal[k]
+    // Realised effective net-of-tax rate, defined only on the bracket path; lets summary()
+    // keep afterTax income consistent with the bracket-aware lifetime tax (instead of the
+    // flat share-weighted rate). Undefined ⇒ summary falls back to the flat computation.
+    const effectiveWithdrawalNetRate =
+      brackets && totalGrossDrawsReal > 0
+        ? 1 - lifetimeWithdrawalTaxRealBracket / totalGrossDrawsReal
+        : undefined
     return {
       series,
       stateContribCum,
       lifetimeFeesNom,
+      effectiveWithdrawalNetRate,
       plannedAnnualDrawFirstYear: firstYearMonthlyNominalDraw * 12,
       plannedMonthlyReal: plannedMonthlyRealDraw,
       grossDrawsByProductNom: grossDrawsByProduct,
@@ -453,11 +505,13 @@ export const calc = {
     // Effective tax is weighted by where lifetime gross draws actually came from — so
     // sequencing strategies that drain heavily-taxed products first show a lower lifetime
     // tax than pro-rata, and vice versa.
-    const afterTaxReal = afterTaxMonthlyFromPlannedReal(
-      s,
-      sim.plannedMonthlyReal,
-      sim.grossDrawsByProductReal,
-    )
+    // Bracket-aware countries (B5): derive after-tax income from the realised effective
+    // net rate so the income headline agrees with the progressive lifetime tax. Flat-rate
+    // countries (effectiveWithdrawalNetRate undefined) keep the share-weighted computation.
+    const afterTaxReal =
+      sim.effectiveWithdrawalNetRate !== undefined
+        ? sim.plannedMonthlyReal * sim.effectiveWithdrawalNetRate
+        : afterTaxMonthlyFromPlannedReal(s, sim.plannedMonthlyReal, sim.grossDrawsByProductReal)
     const stateReal = statePensionMonthlyReal(s)
     const totalMonthlyReal = afterTaxReal + stateReal
 
@@ -527,17 +581,19 @@ export const calc = {
     return bn > 0 ? ri / bn : 0
   },
 
+  /**
+   * Today's-money monthly spend the user is targeting, per `fiTargetMode`:
+   * lean ⇒ necessary expenses only; lifestyle ⇒ current take-home (net − contributions).
+   * Drives both the FI target and the goal-seek default.
+   */
+  spendTargetMonthly(state: AppState): number {
+    if (state.fiTargetMode === 'lean') return state.necessaryExpenses
+    return Math.max(0, this.netSalary(state, state.salary) - this.totalMonthlyContrib(state))
+  },
+
   yearsUntilFI(state: AppState, summary: Summary): { years: number | null; target: number } {
     const country = getCountry(state.countryId)
-    let spendMonthly: number
-    if (state.fiTargetMode === 'lean') {
-      spendMonthly = state.necessaryExpenses
-    } else {
-      const netNow = this.netSalary(state, state.salary)
-      const contribNow = Object.values(state.products).reduce((a, p) => a + p.monthly, 0)
-      spendMonthly = netNow - contribNow
-    }
-    const target = spendMonthly * 12 * 25
+    const target = this.spendTargetMonthly(state) * 12 * 25
     if (target <= 0) return { years: null, target }
 
     const maxAge = state.retireAge
