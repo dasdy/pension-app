@@ -1087,3 +1087,51 @@ describe('calc', () => {
     })
   })
 })
+
+describe('edge cases — currentAge === retireAge and depletion (T3.8)', () => {
+  // Retirement starts today: zero accumulation years. The engine should skip accumulation
+  // entirely and drop straight into drawdown.
+  it('currentAge === retireAge ⇒ no accumulation years, series is drawdown from age 0', () => {
+    const s = defaultState('cz')
+    s.currentAge = 60
+    s.retireAge = 60
+    s.lifeExp = 80
+    const sum = calc.summary(s)
+    const sim = calc.simulate(s)
+
+    expect(sum.yearsToRetire).toBe(0)
+    // Series spans currentAge → lifeExp inclusive (one row per year).
+    expect(sim.series).toHaveLength(s.lifeExp - s.currentAge + 1)
+    expect(sim.series[0].age).toBe(s.currentAge)
+    expect(sim.series[sim.series.length - 1].age).toBe(s.lifeExp)
+    // The very first row is already drawdown — there is no accumulation phase at all.
+    expect(sim.series[0].phase).toBe('drawdown')
+    expect(sim.series.some((pt) => pt.phase === 'accumulation')).toBe(false)
+  })
+
+  // A fixed-rate draw far larger than the pot can sustain must exhaust it mid-retirement and
+  // report a finite depletion age strictly inside (retireAge, lifeExp).
+  it('an over-sized fixed-rate draw reports a finite mid-retirement depletion age', () => {
+    const s = defaultState('cz')
+    s.currentAge = 60
+    s.retireAge = 60
+    s.lifeExp = 80
+    s.inflation = 0
+    s.modelInflationVolatility = false
+    s.retirementReturn = 0
+    s.withdrawalMode = 'fixedRate'
+    s.withdrawalRate = 0.5 // 50%/yr of a non-growing pot ⇒ depleted in ~2 years
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+      s.products[k].initialBalance = 0
+      s.products[k].returnRate = 0
+      s.products[k].feesAnnual = 0
+    }
+    s.products['deposits'].initialBalance = 1_000_000
+    const sum = calc.summary(s)
+
+    expect(sum.depletionAge).not.toBeNull()
+    expect(sum.depletionAge!).toBeGreaterThan(s.retireAge)
+    expect(sum.depletionAge!).toBeLessThan(s.lifeExp)
+  })
+})

@@ -375,6 +375,28 @@ describe('runMonteCarlo — RNG seed robustness', () => {
   })
 })
 
+describe('runMonteCarlo — currentAge === retireAge edge case (T3.8)', () => {
+  // Retirement starts today: yearsToRetire === 0 and the engine drops straight into drawdown
+  // (inDrawdown = ageNow > retireAge, true from year 1). Bands must still span to lifeExp with
+  // finite, non-negative values.
+  it('handles zero accumulation years with finite, non-negative bands to lifeExp', () => {
+    const s = defaultState('cz')
+    s.currentAge = 60
+    s.retireAge = 60
+    s.lifeExp = 80
+    // Seed a pot so there is something to draw from (no contribution years to accumulate one).
+    for (const k of Object.keys(s.products)) s.products[k].initialBalance = 0
+    s.products['stocks'].initialBalance = 1_000_000
+    const mc = runMonteCarlo(s)
+
+    expect(mc.yearsToRetire).toBe(0)
+    expect(mc.bands[0].age).toBe(s.currentAge)
+    expect(mc.bands[mc.bands.length - 1].age).toBe(s.lifeExp)
+    expect(bandsAreFinite(mc)).toBe(true)
+    expect(mc.bands.every((b) => b.p05 >= 0)).toBe(true)
+  })
+})
+
 describe('runMonteCarlo — accumulation balance floor (T3.1)', () => {
   // A product return worse than −100% (r_p < −1) would otherwise push a balance negative
   // during accumulation. Drawdown already clamps balances to ≥0; this locks in the matching
