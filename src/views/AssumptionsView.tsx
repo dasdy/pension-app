@@ -211,13 +211,18 @@ export function AssumptionsView() {
               <em>amortise to life expectancy</em> converts the portfolio at retirement into a
               steady real monthly payment via standard{' '}
               <GlossaryLink term="amortisation">amortisation</GlossaryLink> /{' '}
-              <GlossaryLink term="pmt">PMT</GlossaryLink> maths so the pot is fully spent by then.
-              The alternative <em>fixed rate</em> draws a set % of the pot (the{' '}
-              <GlossaryLink term="swr">4% rule</GlossaryLink>), which may deplete early or leave a
-              bequest — the Monte Carlo card reports the max rate sustainable at 90% confidence.
-              Either way remaining balances earn the retirement return each period; the model
-              assumes smooth draws and steady returns, not lumpy spending or cash buffers earning
-              zero.
+              <GlossaryLink term="pmt">PMT</GlossaryLink> maths so the{' '}
+              <strong>deterministic projection</strong> spends the pot down to zero exactly by then.
+              That exactness is a property of the single fixed return assumption: actual returns
+              vary, so in practice — and in the{' '}
+              <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> paths — the pot can run out
+              earlier or leave a balance (the survival curve and depletion-age readout on the
+              Visuals tab show that spread). The alternative <em>fixed rate</em> draws a set % of
+              the pot (the <GlossaryLink term="swr">4% rule</GlossaryLink>), which may deplete early
+              or leave a bequest — the Monte Carlo card reports the max rate sustainable at 90%
+              confidence. Either way remaining balances earn the retirement return each period; the
+              model assumes smooth draws and steady returns, not lumpy spending or cash buffers
+              earning zero.
             </li>
             <li>
               <strong>Withdrawal sequencing.</strong> Which product the monthly draw comes from is
@@ -286,6 +291,14 @@ export function AssumptionsView() {
               your inflation rate while sliders show starting monthlies. Uncheck for flat nominal
               contributions every month until retirement — no gaps, career breaks, or contribution
               holidays in either mode.
+            </li>
+            <li>
+              During working life the deterministic engine compounds each product{' '}
+              <strong>once a year</strong> and adds that year&apos;s twelve contributions as a
+              single <strong>end-of-year lump</strong> — so a given year&apos;s deposits earn no
+              growth in the year they are paid in. This is deliberately conservative (it slightly{' '}
+              <em>under</em>-states a real monthly-investing schedule rather than flattering it).
+              Only the drawdown phase steps month-by-month.
             </li>
             <li>
               Gross salary is used for net pay and benchmarking. Unless you turn off{' '}

@@ -90,7 +90,7 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
           <div className="in-hint">
             {state.withdrawalMode === 'fixedRate'
               ? 'Draw this % of the pot in year one, then hold that amount constant in real terms. Too high depletes early; the Monte Carlo card shows the highest rate that survived 90% of simulated paths.'
-              : 'The draw is solved so the pot is fully spent by your life-expectancy age.'}
+              : 'The draw is solved so the deterministic projection spends the pot down to zero exactly at your life-expectancy age. Actual returns vary, so the Monte Carlo paths can run out earlier or leave a balance.'}
           </div>
         </div>
         <div className="in-row">

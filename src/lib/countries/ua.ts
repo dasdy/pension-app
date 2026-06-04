@@ -96,7 +96,7 @@ export const ua: CountryProfile = {
     ],
   },
   statePensionLabel: 'пенсія',
-  statePensionProvider: 'PFU',
+  statePensionProvider: 'ПФУ',
   livingStandardsMonthly: { modest: 14_000, middle: 20_500, comfortable: 28_000, ceiling: 38_000 },
   products: [
     {
@@ -257,7 +257,7 @@ export const ua: CountryProfile = {
       note: '18% PIT + 5% military tax on gains (proposed regime)',
       info: {
         title: 'Cryptocurrency',
-        body: `Crypto holdings are widely used in Ukraine for cross-border savings. The 2022 "On Virtual Assets" law set the legal framework but the tax regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong>. Treat numbers here as a placeholder; verify before relying on them.`,
+        body: `<strong>Not a pension product.</strong> Cryptocurrency is a speculative, highly volatile asset with no guaranteed return — it is offered here only because it is widely used in Ukraine for cross-border savings, not as a retirement vehicle, and should be sized accordingly (see the return note). The tax treatment is also <strong>not settled law</strong>: the 2022 "On Virtual Assets" law set a framework but the regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong>. Treat every number here as a placeholder and verify against current Ukrainian law before relying on it.`,
       },
       infoReturnRate: {
         title: 'Crypto — expected return',

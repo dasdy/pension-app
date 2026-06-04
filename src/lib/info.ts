@@ -112,7 +112,7 @@ export const INFO = {
     title: 'Withdrawal sizing',
     body:
       '<p>How big the monthly draw is — separate from <em>sequencing</em> (which product it comes from).</p>' +
-      '<p><strong>Amortise to life expectancy:</strong> the draw is solved so the pot is fully spent exactly at your life-expectancy age. The monthly figure is whatever depletes the pot — it adapts to your portfolio and return assumptions.</p>' +
+      '<p><strong>Amortise to life expectancy:</strong> the draw is solved so the <strong>deterministic projection</strong> spends the pot down to zero exactly at your life-expectancy age. The monthly figure is whatever depletes the pot — it adapts to your portfolio and return assumptions. Because it assumes one fixed return, the real pot can finish earlier or leave a balance when returns vary (the Monte Carlo survival curve shows that spread).</p>' +
       `<p><strong>Fixed rate (${gl('swr', 'the “4% rule”')}):</strong> you pick a percentage; year-one draw = that % of the pot at retirement, then held constant in real terms for life. Simple and well-known, but it ignores how big the pot needs to last — too high a rate can deplete early (you'll see a depletion warning), too low leaves money behind. The Monte Carlo readout shows the <strong>highest rate that survived 90% of simulated paths</strong> for comparison — a model read, not a guarantee.</p>`,
     link: 'https://en.wikipedia.org/wiki/Trinity_study',
     linkText: 'The 4% rule / Trinity study',

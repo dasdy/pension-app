@@ -4,6 +4,13 @@ import type { AppState } from './types'
 /** Fallback when a country profile omits `inflationVolatility`. */
 export const DEFAULT_INFLATION_VOLATILITY = { sigma: 0.015, persistence: 0.5 }
 
+/**
+ * Hard lower bound on a single year's inflation rate (−2%). Caps mild deflation in both the
+ * conservative deterministic rate and each Monte Carlo AR(1) draw. Note this truncates the left
+ * tail of the AR(1) distribution, so realised mean inflation is biased very slightly upward and
+ * realised σ slightly downward — i.e. mildly conservative on real balances. Deep deflationary
+ * spirals (e.g. −5%) are intentionally excluded as out-of-scope for a long-horizon planning tool.
+ */
 export const INFLATION_FLOOR = -0.02
 
 /** Additive bump on annual inflation for deterministic projections when volatility is on. */

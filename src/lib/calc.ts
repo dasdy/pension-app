@@ -403,11 +403,14 @@ export const calc = {
           groups = withdrawalGroups(s)
         }
         // Real-constant policy: nominal draw escalates each month by (1+inflRate)^(1/12), so the
-        // real value of every withdrawal stays exactly = plannedMonthlyRealDraw. This matches the
-        // monthly-PMT depletion of the real balance at lifeExp when sequencing is pro-rata; under
-        // taxableFirst / taxEfficient the realised geometric return diverges from PMT's
-        // balance-weighted assumption, so the portfolio may undershoot or overshoot lifeExp —
-        // any undershoot is surfaced via `depletionAge`.
+        // real value of every withdrawal stays exactly = plannedMonthlyRealDraw, which matches the
+        // monthly-PMT depletion of the real balance at lifeExp. Every product grows at the same
+        // frozen `retirementRateMonthly` here, so withdrawal sequencing (taxableFirst /
+        // taxEfficient) only changes *which* product funds each draw — and therefore the lifetime
+        // tax bill — not the total-balance trajectory: the pot still lands on lifeExp regardless of
+        // strategy. (Per-product return divergence, where the surviving mix actually changes the
+        // realised growth rate, is a Monte-Carlo-only effect — see monteCarlo.ts.) `depletionAge`
+        // exists mainly for fixedRate mode, where the chosen % can exhaust the pot before lifeExp.
         const rm = retirementRateMonthly
         for (let m = 0; m < 12; m++) {
           drawMonthIdx++

@@ -238,7 +238,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   annuity: {
     label: 'annuity-style',
     title:
-      'Level payment amortisation — fixed monthly draw so the pot is spent down by life expectancy',
+      'Level payment amortisation — fixed real monthly draw sized so the deterministic projection spends the pot down to zero exactly at life expectancy. Actual returns vary, so in practice (and in Monte Carlo) the pot can run out earlier or leave a balance',
     href: 'https://en.wikipedia.org/wiki/Annuity_(finance_theory)',
   },
   swr: {
@@ -947,7 +947,7 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Податкова соціальна пільга — Ukrainian tax social benefit; refunds 18% PIT on qualifying NPF/НСЖ premiums up to annual cap',
   },
   pfu: {
-    label: 'PFU',
+    label: 'ПФУ',
     title: 'Пенсійний фонд України — Ukrainian state pension fund administrator',
     href: 'https://www.pfu.gov.ua/',
   },
