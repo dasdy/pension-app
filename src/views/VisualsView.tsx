@@ -6,12 +6,14 @@ import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
+import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
 import {
   compoundWedgeOption,
   contributionsPieOption,
   livingStandardGaugeOption,
+  endingBalanceHistogramOption,
   monteCarloOption,
   replacementGaugeOption,
   retirementFvPieOption,
@@ -294,6 +296,27 @@ export function VisualsView() {
               option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N)}
               height={260}
               ariaLabel="Portfolio survival by age"
+            />
+          </ChartCard>
+        )}
+
+        {mc !== null && (
+          <ChartCard
+            title={`What might be left at age ${appState.lifeExp}?`}
+            subtitle={`Distribution of each simulated path's ending balance — the cushion (or bequest) left after a lifetime of drawdown. Paths that ran the pot dry sit in the red leftmost bar. Portfolio only; the state pension is not in these balances. Shown in ${
+              appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
+            }.`}
+          >
+            <EChart
+              option={endingBalanceHistogramOption(appState, mc.run.endingBalances)}
+              height={300}
+              ariaLabel="Ending-balance distribution"
+            />
+            <EndingWealthReadout
+              endingBalances={mc.run.endingBalances}
+              realMode={appState.realMode}
+              lifeExp={appState.lifeExp}
+              currency={currency}
             />
           </ChartCard>
         )}

@@ -1,5 +1,5 @@
 import * as echarts from 'echarts/core'
-import { GaugeChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts'
 import {
   GridComponent,
   LegendComponent,
@@ -10,6 +10,7 @@ import { SVGRenderer } from 'echarts/renderers'
 
 echarts.use([
   LineChart,
+  BarChart,
   PieChart,
   GaugeChart,
   GridComponent,
