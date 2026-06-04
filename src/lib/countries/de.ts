@@ -251,7 +251,7 @@ export const de: CountryProfile = {
       note: 'Deductible up to ~€29 344/yr (2025)',
       info: {
         title: 'Basisrente / Rürup-Rente',
-        body: `Tax-deductible private annuity targeted at <strong>self-employed</strong> workers who lack the bAV/Riester options. Contributions are deductible as ${gl('sonderausgaben')} up to ~<strong>€29 344/yr</strong> (single, 2025). Strict rules: paid as a lifetime ${gl('annuity', 'annuity')} from age 62, no lump sum, not transferable, not inheritable except to surviving spouses/children. Payouts taxed as income; the taxable share rises each cohort year (100% from cohort 2058).`,
+        body: `Tax-deductible private ${gl('annuity', 'annuity')} (${gl('ruerup', 'Rürup')}) targeted at <strong>self-employed</strong> workers who lack the bAV/Riester options. Contributions are deductible as ${gl('sonderausgaben')} up to ~<strong>€29 344/yr</strong> (single, 2025). Strict rules: paid as a lifetime ${gl('annuity', 'annuity')} from age 62, no lump sum, not transferable, not inheritable except to surviving spouses/children. Payouts taxed as income; the taxable share rises each cohort year (100% from cohort 2058).`,
         link: 'https://www.bmf.de/',
         linkText: 'BMF — Altersvorsorgeprodukte',
       },

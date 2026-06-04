@@ -111,7 +111,7 @@ export function productSigmaFromMix(mix: FactorMix): number {
  * `weightFn(productKey)` returns the (non-normalised) weight for that product;
  * the returned mix sums to 1.
  */
-export function portfolioFactorMix(
+function portfolioFactorMix(
   _state: AppState,
   country: CountryProfile,
   weightFn: (key: ProductKey) => number,

@@ -1,5 +1,5 @@
+import { contribScaleFactor, salaryNominalAtAge } from './calc'
 import { getCountry } from './countries'
-import { cumulativeInflationFactor } from './inflation'
 import type {
   ContributionBenefitsProfile,
   CountryProfile,
@@ -44,18 +44,6 @@ export interface YearBenefits {
 
 function benefitsProfile(country: CountryProfile): ContributionBenefitsProfile | undefined {
   return country.contributionBenefits
-}
-
-function contribScaleFactor(state: AppState, yearOffset: number): number {
-  if (!state.scaleContributionsWithInflation) return 1
-  return cumulativeInflationFactor(state, getCountry(state.countryId), yearOffset)
-}
-
-function salaryNominalAtAge(state: AppState, age: number): number {
-  const y = Math.max(0, age - state.currentAge)
-  const country = getCountry(state.countryId)
-  const f = state.scaleSalaryWithInflation ? cumulativeInflationFactor(state, country, y) : 1
-  return state.salary * f
 }
 
 function stateSubsidyMonthly(
@@ -213,7 +201,7 @@ export function productStateBonus(
 }
 
 /** Monthly employer match for a product. */
-export function productEmployerMatch(
+function productEmployerMatch(
   country: CountryProfile,
   state: AppState,
   productKey: ProductKey,

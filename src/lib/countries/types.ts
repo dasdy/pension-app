@@ -1,4 +1,5 @@
 import type { FactorMix } from '../factorModel'
+import type { GlossaryTerm } from '../glossary'
 import type { InfoContent } from '../info'
 import type { TaxBracket } from '../tax'
 import type { AppState } from '../types'
@@ -299,8 +300,12 @@ export interface CountryProfile {
   }
   /** Label for the state-pension input row (e.g. 'důchod', 'State Pension') */
   statePensionLabel: string
+  /** Optional glossary term for the program label (e.g. 'oas', 'duchod', 'socialSecurity') */
+  statePensionLabelGloss?: GlossaryTerm
   /** Provider name for the state-pension info panel (e.g. 'ČSSZ', 'DWP') */
   statePensionProvider: string
+  /** Optional glossary term for the provider/agency (e.g. 'cssz', 'dwp', 'svb') */
+  statePensionProviderGloss?: GlossaryTerm
   /**
    * Optional rules for tax-deductible contributions, state subsidies, and employer
    * matches. When set, the engine uses `contributionBenefits.ts` instead of legacy

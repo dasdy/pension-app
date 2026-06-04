@@ -129,7 +129,9 @@ export const cz: CountryProfile = {
     ],
   },
   statePensionLabel: 'důchod',
+  statePensionLabelGloss: 'duchod',
   statePensionProvider: 'ČSSZ',
+  statePensionProviderGloss: 'cssz',
   livingStandardsMonthly: { modest: 20_000, middle: 41_000, comfortable: 55_000, ceiling: 76_000 },
   products: [
     {
@@ -237,7 +239,7 @@ export const cz: CountryProfile = {
       note: '5% subsidy on deposits up to 20 000 Kč/yr',
       info: {
         title: 'Stavební spoření',
-        body: `Building-savings account. Earn a <strong>5% ${gl('stateBonus', 'state subsidy')}</strong> on ${gl('eligibleDeposit', 'eligible deposits')} up to <strong>20 000 Kč/yr</strong> (max <strong>1 000 Kč/yr</strong> subsidy). Deposits above that cap still earn interest but get no extra state top-up. 6-year lock-in.`,
+        body: `${gl('stavebniSporeni', 'Building-savings account')}. Earn a <strong>5% ${gl('stateBonus', 'state subsidy')}</strong> on ${gl('eligibleDeposit', 'eligible deposits')} up to <strong>20 000 Kč/yr</strong> (max <strong>1 000 Kč/yr</strong> subsidy). Deposits above that cap still earn interest but get no extra state top-up. 6-year lock-in.`,
         link: 'https://www.stavebky.cz/statni-podpora-historie-vyvoje-podminek/',
         linkText: 'Stavebky.cz: historie podpory',
       },

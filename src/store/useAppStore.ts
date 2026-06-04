@@ -2,14 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { calc, defaultState } from '../lib/calc'
 import { COUNTRIES, DEFAULT_COUNTRY_ID, getCountry } from '../lib/countries'
-import type {
-  AppState,
-  CrisisType,
-  McCrisis,
-  ProductConfig,
-  ProductKey,
-  TornadoMode,
-} from '../lib/types'
+import type { AppState, McCrisis, ProductConfig, ProductKey, TornadoMode } from '../lib/types'
 
 /** Top-level keys that make up the per-country slice (everything the user can edit per country). */
 const COUNTRY_SLICE_KEYS = [
@@ -213,5 +206,3 @@ export const useAppStore = create<AppStore>()(
     },
   ),
 )
-
-export type { CrisisType }

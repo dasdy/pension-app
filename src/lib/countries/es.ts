@@ -120,7 +120,7 @@ export const es: CountryProfile = {
         key: 'reta',
         label: 'RETA — autónomo (progressive cuota)',
         netSalary: netSalaryEsAutonomos,
-        breakdownNote: `${gl('cuota')} €230–590/mo based on income band · 5% ${gl('gastosAutonomo', 'gastos')} · ${gl('irpf')} brackets`,
+        breakdownNote: `${gl('reta', 'RETA')} · ${gl('cuota')} €230–590/mo based on income band · 5% ${gl('gastosAutonomo', 'gastos')} · ${gl('irpf')} brackets`,
       },
     ],
   },

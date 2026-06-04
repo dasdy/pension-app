@@ -39,9 +39,24 @@ export function AssumptionsView() {
               edits for each country are saved separately, so switching back restores prior inputs.
             </li>
             <li>
-              <strong>State pension</strong> is provided by <strong>{provider}</strong>. The single
-              monthly figure you enter is grown to retirement by your inflation assumption; we do
-              not model future changes to benefit law,{' '}
+              <strong>State pension</strong> (your{' '}
+              {country.statePensionLabelGloss ? (
+                <GlossaryLink term={country.statePensionLabelGloss}>
+                  {country.statePensionLabel}
+                </GlossaryLink>
+              ) : (
+                country.statePensionLabel
+              )}
+              ) is provided by{' '}
+              {country.statePensionProviderGloss ? (
+                <strong>
+                  <GlossaryLink term={country.statePensionProviderGloss}>{provider}</GlossaryLink>
+                </strong>
+              ) : (
+                <strong>{provider}</strong>
+              )}
+              . The single monthly figure you enter is grown to retirement by your inflation
+              assumption; we do not model future changes to benefit law,{' '}
               <GlossaryLink term="valorisation">valorisation</GlossaryLink> rules, or political
               adjustments.
             </li>
@@ -58,25 +73,15 @@ export function AssumptionsView() {
               inputs panel for the exact rule.
             </li>
             <li>
-              {country.contributionBenefits ? (
-                <>
-                  Product <GlossaryLink term="taxDeduction">tax deductions</GlossaryLink>,{' '}
-                  <GlossaryLink term="stateBonus">state bonuses</GlossaryLink>, and optional{' '}
-                  <GlossaryLink term="employerMatch">employer matches</GlossaryLink> are{' '}
-                  <strong>enforced in the projection</strong> when this country defines{' '}
-                  <code>contributionBenefits</code> rules (shared caps,{' '}
-                  <GlossaryLink term="marginalRate">marginal-rate</GlossaryLink> refunds reinvested
-                  into pots). Early-exit clawback of deductions, employer DIP contributions, and
-                  full <GlossaryLink term="progressiveBrackets">progressive</GlossaryLink> PIT on
-                  draws are still simplified.
-                </>
-              ) : (
-                <>
-                  Product-level deduction <GlossaryLink term="cap">caps</GlossaryLink> and tax rules
-                  are explained in the UI notes. They are <strong>not</strong> enforced in the
-                  projection math — you remain responsible for staying within real limits.
-                </>
-              )}
+              Product <GlossaryLink term="taxDeduction">tax deductions</GlossaryLink>,{' '}
+              <GlossaryLink term="stateBonus">state bonuses</GlossaryLink>, and optional{' '}
+              <GlossaryLink term="employerMatch">employer matches</GlossaryLink> are{' '}
+              <strong>enforced in the projection</strong> when this country defines{' '}
+              <code>contributionBenefits</code> rules (shared caps,{' '}
+              <GlossaryLink term="marginalRate">marginal-rate</GlossaryLink> refunds reinvested into
+              pots). Early-exit clawback of deductions, employer DIP contributions, and full{' '}
+              <GlossaryLink term="progressiveBrackets">progressive</GlossaryLink> PIT on draws are
+              still simplified.
             </li>
           </ul>
         </section>

@@ -148,12 +148,13 @@ export const nl: CountryProfile = {
         key: 'zzp',
         label: 'ZZP — eenmanszaak (self-employed)',
         netSalary: netSalaryNlZzp,
-        breakdownNote: `${gl('zelfstandigenaftrek')} €2 470/yr · ${gl('mkbWinstvrijstelling')} 12.7% · ${gl('zvw')} 5.32% · ${gl('ib')} brackets`,
+        breakdownNote: `${gl('eenmanszaak')} · ${gl('zelfstandigenaftrek')} €2 470/yr · ${gl('mkbWinstvrijstelling')} 12.7% · ${gl('zvw')} 5.32% · ${gl('ib')} brackets`,
       },
     ],
   },
   statePensionLabel: 'AOW',
   statePensionProvider: 'SVB',
+  statePensionProviderGloss: 'svb',
   livingStandardsMonthly: { modest: 1_700, middle: 3_600, comfortable: 4_900, ceiling: 6_700 },
   products: [
     {

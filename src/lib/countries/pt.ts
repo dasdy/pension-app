@@ -127,7 +127,7 @@ export const pt: CountryProfile = {
         key: 'simplificado',
         label: 'Recibos verdes — regime simplificado (cat. B)',
         netSalary: netSalaryPtSimplificado,
-        breakdownNote: `75% of revenue taxable · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
+        breakdownNote: `${gl('recibosVerdes')} · ${gl('regimeSimplificado', '75% of revenue taxable')} · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
       },
       {
         key: 'jovem-y1',

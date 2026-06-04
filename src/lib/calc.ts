@@ -659,8 +659,4 @@ export const calc = {
       series: summary.series,
     }
   },
-
-  statePensionMonthlyReal,
-  statePensionMonthlyNominalAtRetire,
-  afterTaxMonthlyFromPlannedReal,
 }

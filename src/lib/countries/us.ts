@@ -159,6 +159,7 @@ export const us: CountryProfile = {
     ],
   },
   statePensionLabel: 'Social Security',
+  statePensionLabelGloss: 'socialSecurity',
   statePensionProvider: 'SSA',
   livingStandardsMonthly: { modest: 2_800, middle: 3_900, comfortable: 5_300, ceiling: 7_200 },
   products: [

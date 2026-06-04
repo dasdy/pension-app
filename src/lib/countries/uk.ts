@@ -144,6 +144,7 @@ export const uk: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'DWP',
+  statePensionProviderGloss: 'dwp',
   livingStandardsMonthly: { modest: 1_500, middle: 2_500, comfortable: 3_400, ceiling: 4_600 },
   products: [
     {

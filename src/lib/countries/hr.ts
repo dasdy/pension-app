@@ -95,6 +95,7 @@ export const hr: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'HZMO',
+  statePensionProviderGloss: 'hzmo',
   livingStandardsMonthly: { modest: 750, middle: 1_250, comfortable: 1_700, ceiling: 2_300 },
   products: [
     {

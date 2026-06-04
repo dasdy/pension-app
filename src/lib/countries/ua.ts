@@ -97,6 +97,7 @@ export const ua: CountryProfile = {
   },
   statePensionLabel: 'пенсія',
   statePensionProvider: 'ПФУ',
+  statePensionProviderGloss: 'pfu',
   livingStandardsMonthly: { modest: 14_000, middle: 20_500, comfortable: 28_000, ceiling: 38_000 },
   products: [
     {

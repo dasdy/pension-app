@@ -1,4 +1,5 @@
 import { getCountry } from '../../../lib/countries'
+import { gl } from '../../../lib/glossary'
 import { INFO } from '../../../lib/info'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
@@ -9,9 +10,12 @@ export function StatePensionSection({ layout }: { layout: InputsLayout }) {
   const state = useAppStore()
   const country = getCountry(state.countryId)
   const currency = country.currency
+  const providerHtml = country.statePensionProviderGloss
+    ? gl(country.statePensionProviderGloss, country.statePensionProvider)
+    : `<strong>${country.statePensionProvider}</strong>`
   const statePensionInfo = {
     title: INFO.statePension.title,
-    body: INFO.statePension.body + ` Provider: <strong>${country.statePensionProvider}</strong>.`,
+    body: INFO.statePension.body + ` Provider: ${providerHtml}.`,
   }
 
   return (
