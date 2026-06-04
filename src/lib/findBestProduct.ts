@@ -1,7 +1,13 @@
-import { annualOutOfPocketPerProduct } from '../../../lib/contributionBenefits'
-import { getCountry } from '../../../lib/countries'
-import type { AppState, ProductKey, Summary } from '../../../lib/types'
+import { annualOutOfPocketPerProduct } from './contributionBenefits'
+import { getCountry } from './countries'
+import type { AppState, ProductKey, Summary } from './types'
 
+/**
+ * The product with the highest projected future value per dollar of out-of-pocket
+ * contribution (`fvByProduct / (year-0 out-of-pocket × yearsToRetire)`). This is a
+ * specific efficiency metric — "best bang per contributed buck" — not an overall
+ * recommendation: it ignores risk, liquidity, and the user's own allocation.
+ */
 export function findBestProductKey(state: AppState, summary: Summary): ProductKey | null {
   let bestKey: ProductKey | null = null
   let bestRatio = 0

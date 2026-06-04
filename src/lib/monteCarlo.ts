@@ -76,6 +76,13 @@ export interface MonteCarloResult {
   medianDepletionAge: number | null
   /** Per-path depletion age (null = survived to lifeExp). Length = N. */
   depletionAges: (number | null)[]
+  /**
+   * Per-path ending balance at lifeExp (the final simulated column), in real terms
+   * when `state.realMode` is set (deflated by each path's own cumulative inflation),
+   * nominal otherwise. Length = N, in path order (aligns with `depletionAges`).
+   * Feeds an ending-balance distribution / retirement-wealth table.
+   */
+  endingBalances: number[]
   /** Contribution-weighted portfolio factor mix (equity/bonds/cash) used for σ derivation. */
   portfolioMix: FactorMix
 }
@@ -367,6 +374,9 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     })
   }
 
+  // Final simulated column (lifeExp) per path — already deflated above when realMode.
+  const endingBalances = sims.map((s) => s[yearsTotal])
+
   const survivedCount = depletionAges.filter((a) => a === null).length
   const successRate = survivedCount / N
   const depletedAges = depletionAges.filter((a): a is number => a !== null).sort((a, b) => a - b)
@@ -389,6 +399,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     successRate,
     medianDepletionAge,
     depletionAges,
+    endingBalances,
     portfolioMix,
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findBestProductKey } from '../components/charts/chartOptions/findBestProduct'
+import { findBestProductKey } from './findBestProduct'
 import { calc, defaultState } from './calc'
 import { getCountry } from './countries'
 import { pitMarginalRateCa, rrspRoomAnnual } from './countries/ca'

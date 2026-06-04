@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { findBestProductKey } from '../components/charts/chartOptions/findBestProduct'
+import { findBestProductKey } from '../lib/findBestProduct'
 import { InfoBtn } from '../components/inputs/InfoBtn'
 import { ChartCard } from '../components/layout/ChartCard'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
