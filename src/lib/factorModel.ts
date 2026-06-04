@@ -31,7 +31,7 @@ export interface FactorMix {
 
 export const FACTOR_SIGMAS: FactorMix = { equity: 0.17, bonds: 0.06, cash: 0.01 }
 
-export const FACTOR_CORR: readonly (readonly number[])[] = [
+const FACTOR_CORR: readonly (readonly number[])[] = [
   [1.0, 0.15, 0.0],
   [0.15, 1.0, 0.4],
   [0.0, 0.4, 1.0],
@@ -83,7 +83,7 @@ function normalize(mix: FactorMix): FactorMix {
  *   - 8%+ → all equity
  *   - in between → equity ramps up linearly; remainder split 70/30 bonds/cash
  */
-export function defaultFactorMixFromRate(rate: number): FactorMix {
+function defaultFactorMixFromRate(rate: number): FactorMix {
   const equity = clamp01((rate - 0.02) / 0.06)
   const rest = 1 - equity
   return { equity, bonds: rest * 0.7, cash: rest * 0.3 }

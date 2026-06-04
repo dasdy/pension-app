@@ -501,6 +501,10 @@ export const calc = {
     // Real-constant policy: headline "gross monthly" is the first-year nominal draw at retirement
     // (= planned real monthly × inflation factor to retirement). In subsequent years the nominal
     // payment grows with inflation so real spending stays constant — see calc.simulate.
+    // Note: this is the value *at* the retirement boundary; the simulate loop escalates each draw
+    // by (1+inflRate)^(1/12), so the first month actually paid is one inflation-step higher than
+    // this headline. The gap is sub-one-month of inflation (cosmetic) and the boundary value is the
+    // cleaner thing to display, so we intentionally don't shift it forward a month.
     const monthlyGrossNom = sim.plannedAnnualDrawFirstYear / 12
     const inflMult = cumulativeInflationFactor(s, country, yearsToRetire)
 

@@ -150,7 +150,15 @@ export type StateSubsidyKind =
       type: 'pensionRelief'
       /** Optional annual contribution cap (e.g. UK annual allowance). */
       maxAnnualContribution?: number
-      /** Whether the cap is inflation-linked. */
+      /**
+       * Whether `maxAnnualContribution` is inflation-linked (scaled by
+       * `capScale` in `contributionBenefits.ts`). No country sets this today —
+       * the only `pensionRelief` user (UK SIPP) leaves its £60k allowance
+       * frozen, matching the real annual allowance. Kept as the deliberate
+       * parallel of the exercised `TaxDeductionPool.inflationLinkedCap` and
+       * `annualDeposit.inflationLinkedCaps`, so all three cap-bearing subsidy
+       * shapes support inflation-linking uniformly.
+       */
       inflationLinkedCap?: boolean
     }
 
