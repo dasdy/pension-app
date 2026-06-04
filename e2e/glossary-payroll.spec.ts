@@ -54,6 +54,10 @@ test.describe('payroll breakdown glossary links', () => {
       .getByRole('navigation', { name: 'Main views' })
       .getByRole('button', { name: 'Assumptions' })
       .click()
+    // Assumptions is React.lazy; wait for the bottom-most section so the chunk
+    // is fully laid out and a late reflow can't fire a scroll that dismisses the
+    // popover (the intended scroll-to-close behaviour — see glossary.spec.ts).
+    await expect(page.getByRole('heading', { name: 'General limitations' })).toBeVisible()
 
     // The Assumptions sentence interpolates the HTML string; after rendering it
     // must be a real <button> term, not literal markup leaking as text.
@@ -64,7 +68,9 @@ test.describe('payroll breakdown glossary links', () => {
     await expect(li).not.toContainText('<button class=')
     await expect(li).not.toContainText('<a class=')
 
-    // Clicking surfaces the definition + the external link in the popover.
+    // Pre-scroll so the click itself doesn't scroll (which would close the
+    // popover), then clicking surfaces the definition + external link.
+    await term.scrollIntoViewIfNeeded()
     await term.click()
     const pop = page.locator('.glossary-pop')
     await expect(pop).toBeVisible()
