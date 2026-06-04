@@ -375,6 +375,31 @@ describe('runMonteCarlo — RNG seed robustness', () => {
   })
 })
 
+describe('runMonteCarlo — accumulation balance floor (T3.1)', () => {
+  // A product return worse than −100% (r_p < −1) would otherwise push a balance negative
+  // during accumulation. Drawdown already clamps balances to ≥0; this locks in the matching
+  // accumulation floor so a deep shock can't bias the lower percentile bands negative.
+  it('floors accumulation balances at zero under a worse-than-−100% return', () => {
+    const s = defaultState('cz')
+    for (const k of Object.keys(s.products)) {
+      s.products[k].monthly = 0
+      s.products[k].initialBalance = 0
+    }
+    // Park a large balance in a cash-like product (tiny σ, so r_p ≈ returnRate on every path
+    // and year) and set the return below −100%. Pre-fix, year-1 balances go deeply negative;
+    // post-fix every accumulation-phase band stays at the zero floor.
+    s.products['deposits'].initialBalance = 1_000_000
+    s.products['deposits'].returnRate = -1.5
+    const mc = runMonteCarlo(s)
+    for (let i = 0; i <= mc.yearsToRetire; i++) {
+      expect(mc.bands[i].p05).toBeGreaterThanOrEqual(0)
+      expect(mc.bands[i].p50).toBeGreaterThanOrEqual(0)
+      expect(mc.bands[i].p95).toBeGreaterThanOrEqual(0)
+    }
+    expect(bandsAreFinite(mc)).toBe(true)
+  })
+})
+
 describe('runMonteCarlo — risk is contribution-weighted, not balance-aware (Phase D gap)', () => {
   // Characterization (not aspiration): MC derives portfolio σ from the *contribution*-weighted
   // factor mix only (`contributionWeightedMix`). So a portfolio funded entirely by a large

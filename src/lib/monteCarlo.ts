@@ -301,6 +301,10 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
         )
         for (const k of productKeys) {
           balances[k] = balances[k] * (1 + r_p[k]) + (contribs[k] ?? 0)
+          // Floor the post-contribution balance, mirroring the drawdown clamp below: a single
+          // crisis year with r_p < −1 would otherwise push a product balance negative and bias
+          // the lower percentile bands. A liability-free pension pot can't go below zero.
+          if (balances[k] < 0) balances[k] = 0
         }
         if (ageNow === state.retireAge) {
           const portfolio = sumValues(balances)
