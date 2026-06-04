@@ -5,7 +5,11 @@ import type { CountryProfile } from './types'
 // Simplified Czech payroll → net; not statutory-complete. Tuned for UI defaults.
 const SOCIAL_RATE = 0.071
 const HEALTH_RATE = 0.045
-const INCOME_TAX_THRESHOLD = 140_000
+// 23% rate applies above ≈ 36× the average wage per year (≈ 1 680 000 Kč/yr,
+// i.e. 140 000 Kč/mo). One constant for both the employee and OSVČ regimes so
+// the two payroll paths can't drift apart.
+const INCOME_TAX_23_THRESHOLD_MONTHLY = 140_000
+const INCOME_TAX_THRESHOLD = INCOME_TAX_23_THRESHOLD_MONTHLY
 const INCOME_TAX_LOW = 0.15
 const INCOME_TAX_HIGH = 0.23
 const MONTHLY_TAX_CREDIT = 2_570
@@ -32,8 +36,9 @@ const PAUSAL_BAND_3_MONTHLY = 27_139
 const PAUSAL_BAND_1_YEARLY_CAP = 1_000_000
 const PAUSAL_BAND_2_YEARLY_CAP = 1_500_000
 const PAUSAL_BAND_3_YEARLY_CAP = 2_000_000
-// Income-tax regime: 15% up to 1 700 000 Kč/yr revenue (≈ 141 667 Kč/mo), 23% above.
-const OSVC_INCOME_TAX_MONTHLY_THRESHOLD = 1_700_000 / 12
+// Income-tax regime: 15% up to ≈ 1 680 000 Kč/yr revenue (≈ 36× average wage,
+// 140 000 Kč/mo), 23% above — same statutory threshold as the employee path.
+const OSVC_INCOME_TAX_MONTHLY_THRESHOLD = INCOME_TAX_23_THRESHOLD_MONTHLY
 
 type PausalBandInfo =
   | { kind: 'band'; band: 1 | 2 | 3; flat: number; cap: number }

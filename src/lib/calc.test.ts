@@ -271,7 +271,8 @@ describe('calc', () => {
     const s = defaultState('cz')
     s.contractorMode = 'pausal'
     // 200 000 Kč/mo → 2.4M Kč/yr — above the paušál cap → income-tax formula.
-    const threshold = 1_700_000 / 12
+    // 23%-rate threshold is unified with the employee path at 140 000 Kč/mo.
+    const threshold = 140_000
     const tax = threshold * 0.15 + (200_000 - threshold) * 0.23
     expect(calc.netSalary(s, 200_000)).toBeCloseTo(200_000 - tax, 0)
   })
@@ -279,11 +280,12 @@ describe('calc', () => {
   it('CZ OSVČ income-tax mode applies 15% below threshold and 23% above', () => {
     const s = defaultState('cz')
     s.contractorMode = 'income-tax'
-    // Monthly equivalent of 1.7M Kč/yr ≈ 141 667 Kč/mo.
+    // 23%-rate threshold unified with the employee path at 140 000 Kč/mo
+    // (≈ 1 680 000 Kč/yr ≈ 36× average wage).
     // At 100k/mo (below threshold): tax = 100k * 0.15 = 15k → net 85k.
     expect(calc.netSalary(s, 100_000)).toBeCloseTo(85_000, 0)
-    // At 200k/mo (above threshold): tax = 141 666.67 * 0.15 + 58 333.33 * 0.23.
-    const threshold = 1_700_000 / 12
+    // At 200k/mo (above threshold): tax = 140 000 * 0.15 + 60 000 * 0.23.
+    const threshold = 140_000
     const tax = threshold * 0.15 + (200_000 - threshold) * 0.23
     expect(calc.netSalary(s, 200_000)).toBeCloseTo(200_000 - tax, 0)
   })

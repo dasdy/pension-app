@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 
@@ -13,6 +15,7 @@ export function MobileMenuSheet({
   const countryId = useAppStore((s) => s.countryId)
   const setCountry = useAppStore((s) => s.setCountry)
   const reset = useAppStore((s) => s.reset)
+  const [confirmReset, setConfirmReset] = useState(false)
 
   return (
     <>
@@ -62,17 +65,24 @@ export function MobileMenuSheet({
 
         <div className="m-menu-row">
           <span className="label">Start over</span>
-          <button
-            type="button"
-            onClick={() => {
-              reset()
-              onClose()
-            }}
-          >
+          <button type="button" onClick={() => setConfirmReset(true)}>
             Reset
           </button>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmReset}
+        destructive
+        title="Reset all inputs?"
+        message="This clears your saved values for this country and can't be undone."
+        confirmLabel="Reset"
+        onConfirm={() => {
+          reset()
+          setConfirmReset(false)
+          onClose()
+        }}
+        onCancel={() => setConfirmReset(false)}
+      />
     </>
   )
 }

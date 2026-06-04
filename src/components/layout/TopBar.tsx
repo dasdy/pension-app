@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { RealToggle } from '../inputs/RealToggle'
+import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 
@@ -8,6 +10,7 @@ export function TopBar() {
   const reset = useAppStore((s) => s.reset)
   const countryId = useAppStore((s) => s.countryId)
   const setCountry = useAppStore((s) => s.setCountry)
+  const [confirmReset, setConfirmReset] = useState(false)
 
   return (
     <header className="topbar">
@@ -32,11 +35,23 @@ export function TopBar() {
             </select>
           </label>
           <RealToggle />
-          <button type="button" className="btn ghost" onClick={reset}>
+          <button type="button" className="btn ghost" onClick={() => setConfirmReset(true)}>
             Reset
           </button>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmReset}
+        destructive
+        title="Reset all inputs?"
+        message="This clears your saved values for this country and can't be undone."
+        confirmLabel="Reset"
+        onConfirm={() => {
+          reset()
+          setConfirmReset(false)
+        }}
+        onCancel={() => setConfirmReset(false)}
+      />
       <nav className="tab-bar" aria-label="Main views">
         <button
           type="button"

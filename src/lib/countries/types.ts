@@ -45,6 +45,11 @@ export interface ProductDef {
    * are drawn down first. When absent the strategy falls back to ascending
    * `defaultTaxRate`. Use this to break ties or to force e.g. a long-locked
    * wrapper to be drawn last regardless of its 0% withdrawal rate.
+   *
+   * No country profile currently sets this — the engine relies on the
+   * `defaultTaxRate` fallback. It is a deliberate, live extension point:
+   * consumed by `withdrawalGroups()` in `../drawdown.ts` and covered by
+   * `calc.test.ts` ("explicit withdrawalPriority sorts ahead"). Keep it.
    */
   withdrawalPriority?: number
   /** Default monthly contribution shown on first load */
