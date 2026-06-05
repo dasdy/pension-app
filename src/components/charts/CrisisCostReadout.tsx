@@ -1,0 +1,78 @@
+import type { MonteCarloResult } from '../../lib/monteCarlo'
+
+interface Props {
+  /** Crisis-on Monte Carlo run (`mc.run`). */
+  crisis: MonteCarloResult
+  /** Crisis-off baseline sharing the same RNG seed (`mc.runNoCrisis`). */
+  baseline: MonteCarloResult
+  lifeExp: number
+}
+
+/**
+ * Quantifies what the modelled crisis costs by diffing the crisis-on run against a same-seed
+ * crisis-off baseline (so the difference is a pure crisis effect, not Monte-Carlo sampling noise).
+ * Reports the drop in portfolio-survival rate and any shift in the median depletion age. Like
+ * `PlanSuccessReadout`, this is portfolio-survival only — not income adequacy or the state pension.
+ */
+export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
+  const n = crisis.N
+  const basePct = Math.round(baseline.successRate * 100)
+  const crisisPct = Math.round(crisis.successRate * 100)
+  // Each path is 1/N of the rate (0.5pp at N=200); round the gap to that native resolution.
+  const dropPp = Math.round((baseline.successRate - crisis.successRate) * n) / (n / 100)
+  const negligible = dropPp < 0.5
+  const dropLabel = dropPp.toFixed(dropPp % 1 === 0 ? 0 : 1)
+
+  const pillClass = negligible ? 'pill-info' : dropPp >= 10 ? 'pill-bad' : 'pill-warn'
+
+  const verdict = negligible
+    ? `The ${crisis.preset.label} barely moves this plan — portfolio survival to age ${lifeExp} stays near ${basePct}% of ${n} simulated paths.`
+    : `The ${crisis.preset.label} cuts portfolio survival to age ${lifeExp} from ${basePct}% to ${crisisPct}% of ${n} simulated paths — a ${dropLabel}pp hit, all else equal.`
+
+  // Median-depletion-age shift, only when the crisis pushes the median path into (earlier) depletion.
+  let depletionNote: string | null = null
+  if (!negligible && crisis.medianDepletionAge !== null) {
+    if (baseline.medianDepletionAge === null) {
+      depletionNote = `It also drops the median path into depletion before age ${lifeExp}, at age ${crisis.medianDepletionAge}.`
+    } else if (crisis.medianDepletionAge < baseline.medianDepletionAge) {
+      depletionNote = `Median depletion moves earlier, from age ${baseline.medianDepletionAge} to age ${crisis.medianDepletionAge}.`
+    }
+  }
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        marginTop: 12,
+        padding: '10px 12px',
+        background: 'var(--bg-2)',
+        border: '1px solid var(--hair)',
+        borderRadius: 6,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <span className={`pill ${pillClass}`}>
+          {negligible ? 'Crisis cost ~0pp' : `Crisis cost −${dropLabel}pp`}
+        </span>
+        <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
+      </div>
+      {depletionNote && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            borderTop: '1px dashed var(--hair)',
+            paddingTop: 8,
+          }}
+        >
+          <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>
+            {depletionNote}
+          </span>
+        </div>
+      )}
+    </div>
+  )
+}

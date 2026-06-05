@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Git
+
+- **Never** put a `Co-Authored-By` / "Co-authored" trailer (or any similar co-author attribution) in commit messages. It must never appear in this repository.
+
 ## Commands
 
 - `npm run dev` — Vite dev server.

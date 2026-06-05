@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react'
+import { CrisisCostReadout } from '../components/charts/CrisisCostReadout'
 import { CrisisPanel } from '../components/charts/CrisisPanel'
 import { EChart } from '../components/charts/EChart'
 import { IncomeWaterfall } from '../components/charts/IncomeWaterfall'
@@ -9,6 +10,7 @@ import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
+import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import {
   compoundWedgeOption,
   contributionsPieOption,
@@ -282,6 +284,13 @@ export function VisualsView() {
                   withdrawalMode={appState.withdrawalMode}
                 />
                 <CrisisPanel mc={mc.run} />
+                {mc.runNoCrisis !== null && (
+                  <CrisisCostReadout
+                    crisis={mc.run}
+                    baseline={mc.runNoCrisis}
+                    lifeExp={appState.lifeExp}
+                  />
+                )}
               </div>
             </div>
           )}
@@ -452,6 +461,13 @@ export function VisualsView() {
           subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
         >
           <StrategyComparison appState={appState} />
+        </ChartCard>
+
+        <ChartCard
+          title="Spend the pot by your last year, or take a fixed %?"
+          subtitle="Same plan, two ways to size each year's draw — amortized lands the pot on zero at your planning age, a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
+        >
+          <WithdrawalModeComparison appState={appState} />
         </ChartCard>
 
         <ChartCard

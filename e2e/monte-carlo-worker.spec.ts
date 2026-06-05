@@ -24,4 +24,12 @@ test('Monte Carlo fan renders from the worker and recomputes on input change', a
   await page.getByRole('button', { name: /Crisis OFF/ }).click()
   await expect(page.getByRole('button', { name: /Crisis ON/ })).toBeVisible()
   await expect(mcChart.locator('svg')).toBeVisible()
+
+  // Turning the crisis on triggers the second (crisis-off baseline) worker run that powers the
+  // quantified crisis-cost readout (T3.14). It must appear with the crisis on…
+  await expect(page.getByText(/Crisis cost/)).toBeVisible()
+  // …and disappear again when the crisis is switched back off.
+  await page.getByRole('button', { name: /Crisis ON/ }).click()
+  await expect(page.getByRole('button', { name: /Crisis OFF/ })).toBeVisible()
+  await expect(page.getByText(/Crisis cost/)).toHaveCount(0)
 })

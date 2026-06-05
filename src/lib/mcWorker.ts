@@ -17,6 +17,12 @@ export interface McRequest {
 export interface McBundle {
   /** Fan chart + plan-success readout + crisis panel. */
   run: MonteCarloResult
+  /**
+   * The same plan with the crisis window disabled — the baseline to diff `run` against so the UI can
+   * quantify the crisis cost. Null unless `state.mcCrisis.enabled` (no point spending a second ~200-path
+   * run when there's no crisis to subtract).
+   */
+  runNoCrisis: MonteCarloResult | null
   /** Max sustainable withdrawal rate (its own internal binary search of ~14 runs). */
   swr: MaxSustainableRateResult
   /** Tornado inflation-σ row (2 extra runs); null unless real-mode volatility modeling is on. */
@@ -40,6 +46,8 @@ const ctx = self as unknown as {
 ctx.onmessage = ({ data: { id, state } }) => {
   const result: McBundle = {
     run: runMonteCarlo(state),
+    // Same seed/preset, shock suppressed → a noise-free baseline to subtract the crisis from.
+    runNoCrisis: state.mcCrisis.enabled ? runMonteCarlo(state, { disableCrisisShock: true }) : null,
     swr: maxSustainableWithdrawalRate(state),
     // Mirror the tornado's display gate so we don't spend two runs on a hidden row.
     inflationVol:

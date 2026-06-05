@@ -96,6 +96,13 @@ export interface RunMonteCarloOptions {
    * paths stay fixed while only inflation shocks change (tornado σ row).
    */
   isolateInflationSigma?: boolean
+  /**
+   * When true, run as if the crisis were enabled (same seed, same preset) but DON'T apply the
+   * crisis shock — yielding a baseline whose RNG stream is identical to the crisis run save for the
+   * forced equity years. Lets the UI diff crisis-on vs crisis-off as a pure crisis effect with no
+   * Monte-Carlo sampling noise. No-op unless `state.mcCrisis.enabled`.
+   */
+  disableCrisisShock?: boolean
 }
 
 export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
@@ -153,7 +160,9 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     Math.min(yearsTotal - preset.shocks.length, crisis.age - state.currentAge),
   )
   const crisisOverride: Record<number, number> = {}
-  if (crisis.enabled) {
+  // `crisis.enabled` still drives the seed (below) even when the shock is suppressed, so the
+  // disableCrisisShock baseline shares the crisis run's exact RNG stream.
+  if (crisis.enabled && !opts.disableCrisisShock) {
     preset.shocks.forEach((shock, i) => {
       crisisOverride[crisisStartY + i] = shock
     })

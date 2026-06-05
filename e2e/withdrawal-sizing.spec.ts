@@ -60,6 +60,20 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   await expect(income.getByText(/after tax \+ state pension · until age \d+/)).toBeVisible()
 })
 
+test('Visuals contrasts amortized vs fixed-rate draw side-by-side (T2.7)', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Main views' })
+    .getByRole('button', { name: 'Visuals' })
+    .click()
+
+  // The sizing-comparison card shows one row per mode; the default (amortized) is flagged active
+  // and the fixed-rate row is labelled with the user's own rate (4% default).
+  await expect(page.getByRole('heading', { name: /take a fixed %/i })).toBeVisible()
+  await expect(page.getByText('Amortized · active', { exact: true })).toBeVisible()
+  await expect(page.getByText('Fixed 4%', { exact: true })).toBeVisible()
+})
+
 test('Visuals Monte Carlo card surfaces the highest fixed withdrawal rate', async ({ page }) => {
   await page.goto('/')
   await page

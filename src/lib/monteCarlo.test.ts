@@ -212,6 +212,30 @@ describe('runMonteCarlo — 3-factor diversification', () => {
     expect(mc1.bands[retireIdx].p50).not.toBe(mc2.bands[retireIdx].p50)
   })
 
+  it('disableCrisisShock yields a same-seed baseline (T3.14 crisis cost)', () => {
+    // The crisis-off baseline used to quantify crisis cost shares the crisis run's seed and skips
+    // ONLY the equity shock, so the diff is a pure crisis effect — no Monte-Carlo sampling noise.
+    const crisisState = allInto('cz', 'stocks', 2000)
+    crisisState.mcCrisis = { enabled: true, type: 'severe', age: crisisState.retireAge - 1 }
+
+    const onRun = runMonteCarlo(crisisState)
+    const baseline = runMonteCarlo(crisisState, { disableCrisisShock: true })
+
+    // The shock is genuinely applied in the crisis run → bands differ at retirement.
+    const retireIdx = onRun.yearsToRetire
+    expect(baseline.bands[retireIdx].p50).not.toBe(onRun.bands[retireIdx].p50)
+    // Crisis can only hurt (or be neutral): survival is no higher with the shock than without it.
+    expect(onRun.successRate).toBeLessThanOrEqual(baseline.successRate)
+    // Pre-crisis years are untouched by the shock, so the seed match leaves them byte-identical.
+    expect(baseline.bands[1].p50).toBe(onRun.bands[1].p50)
+
+    // No-op unless a crisis is enabled: disableCrisisShock on a crisis-off plan changes nothing.
+    const calm = allInto('cz', 'stocks', 2000)
+    expect(runMonteCarlo(calm, { disableCrisisShock: true }).bands[retireIdx].p50).toBe(
+      runMonteCarlo(calm).bands[retireIdx].p50,
+    )
+  })
+
   it('reports the portfolioMix used for σ derivation', () => {
     const s = defaultState('cz')
     const mc = runMonteCarlo(s)
