@@ -615,6 +615,48 @@ export const calc = {
   },
 
   /**
+   * Coast-FIRE: have you already saved enough that, with **zero further
+   * contributions**, your existing balances still coast to the FI target by
+   * retirement? Re-runs the projection on a clone with every product's monthly
+   * contribution set to 0 and employer matches disabled — so own deposits, state
+   * bonuses, reinvested refunds, and matches all stop, leaving only growth on the
+   * `initialBalance` already in each pot. The FI `target` is unchanged from
+   * `yearsUntilFI`: it's derived from today's spending and doesn't depend on
+   * whether you keep saving, so Coast-FIRE asks "is the same number already in
+   * reach without me?". Returns the age the coasting balance first clears the
+   * target (capped at `retireAge`), or `reached:false`/`age:null` when it never
+   * does — meaning ongoing saving is still required.
+   */
+  coastFI(
+    state: AppState,
+    summary: Summary,
+  ): { reached: boolean; age: number | null; target: number } {
+    const { target } = this.yearsUntilFI(state, summary)
+    if (target <= 0) return { reached: false, age: null, target }
+
+    const country = getCountry(state.countryId)
+    const coastState: AppState = {
+      ...state,
+      products: Object.fromEntries(
+        Object.entries(state.products).map(([k, p]) => [k, { ...p, monthly: 0 }]),
+      ),
+      employerMatches: Object.fromEntries(
+        Object.entries(state.employerMatches).map(([k, m]) => [k, { ...m, enabled: false }]),
+      ),
+    }
+
+    const coastSummary = this.summary(coastState)
+    for (const pt of coastSummary.series) {
+      if (pt.age > state.retireAge) break
+      const yearOffset = pt.age - state.currentAge
+      const deflator = cumulativeInflationFactor(state, country, yearOffset)
+      const balanceReal = pt.total / deflator
+      if (balanceReal >= target) return { reached: true, age: pt.age, target }
+    }
+    return { reached: false, age: null, target }
+  },
+
+  /**
    * Gross monthly draw to *display* for the active mode. The drawdown policy is
    * real-constant, so the planned real draw is identical in every retirement year:
    * real mode therefore deflates the first-year nominal draw by the single

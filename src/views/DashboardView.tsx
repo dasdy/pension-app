@@ -28,6 +28,7 @@ export function DashboardView() {
   const depletesAt = picked.depletionAge
   const bestKey = findBestProductKey(state, summary)
   const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])
+  const coast = useMemo(() => calc.coastFI(state, summary), [state, summary])
 
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
 
@@ -135,6 +136,15 @@ export function DashboardView() {
                           : "today's spending"
                     }`}
               </dd>
+              {fi.target > 0 && (
+                <dd className="kpi-sub" style={{ margin: '2px 0 0' }}>
+                  <span style={{ fontWeight: 600 }}>Coast-FIRE:</span>{' '}
+                  {coast.reached
+                    ? `reached — savings coast to target by ${coast.age}`
+                    : 'not yet — needs ongoing saving'}
+                  <InfoBtn info={INFO.coastFi} />
+                </dd>
+              )}
             </div>
           </dl>
         </section>

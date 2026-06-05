@@ -464,6 +464,53 @@ describe('calc', () => {
     })
   })
 
+  describe('coastFI', () => {
+    it('shares the FI target with yearsUntilFI', () => {
+      const s = defaultState('cz')
+      const summary = calc.summary(s)
+      expect(calc.coastFI(s, summary).target).toBe(calc.yearsUntilFI(s, summary).target)
+    })
+
+    it('returns not-reached with a non-positive target (lean, zero necessities)', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lean'
+      s.necessaryExpenses = 0
+      const out = calc.coastFI(s, calc.summary(s))
+      expect(out.reached).toBe(false)
+      expect(out.age).toBeNull()
+      expect(out.target).toBe(0)
+    })
+
+    it('reports reached at the current age when existing balances already exceed the target', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      for (const k of Object.keys(s.products)) s.products[k].monthly = 0
+      // With contributions zeroed the lifestyle target is net × 12 × 25.
+      const target = calc.yearsUntilFI(s, calc.summary(s)).target
+      s.products['stocks'].initialBalance = target * 2
+      const out = calc.coastFI(s, calc.summary(s))
+      expect(out.reached).toBe(true)
+      expect(out.age).toBe(s.currentAge)
+    })
+
+    it('ignores ongoing contributions — a zero-starting-balance plan never coasts however large the deposits', () => {
+      const s = defaultState('cz')
+      s.fiTargetMode = 'lifestyle'
+      s.currentAge = 30
+      s.retireAge = 65
+      for (const k of Object.keys(s.products)) s.products[k].initialBalance = 0
+      // Material contributions: these DO build a real portfolio…
+      s.products['stocks'].monthly = 5000
+      const summary = calc.summary(s)
+      expect(summary.portfolioNom).toBeGreaterThan(0)
+      // …but Coast-FIRE drops them, so a pot seeded only by contributions can't coast.
+      const out = calc.coastFI(s, summary)
+      expect(out.reached).toBe(false)
+      expect(out.age).toBeNull()
+      expect(out.target).toBeGreaterThan(0)
+    })
+  })
+
   it('real-constant drawdown keeps real spending flat (planned monthly real ≈ afterTaxReal / (1-tax))', () => {
     // Under the real-constant policy the deterministic engine pays a constant real monthly draw;
     // afterTaxReal divided by the share-weighted (1 − tax) should recover that planned real value.

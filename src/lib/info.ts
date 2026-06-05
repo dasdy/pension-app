@@ -48,6 +48,10 @@ export const INFO = {
     title: 'Years until FI',
     body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Counts only the years up to your retirement age — if the private pot doesn't reach the target by then, it shows &ldquo;&mdash;&rdquo;. Does not include government pension - assumes you won't get/need one.",
   },
+  coastFi: {
+    title: 'Coast-FIRE',
+    body: 'Coast-FIRE asks a different question from <strong>Years until FI</strong>: not "when do you hit the number", but "could you <strong>stop contributing today</strong> and still reach it by retirement on growth alone?". We re-run the projection with every monthly contribution set to zero and employer matches off — so only the money <strong>already</strong> in your products keeps compounding — and check whether that coasting balance clears the same FI target (today\'s spending × 12 × 25) by your retirement age. <strong>Reached</strong> means your existing pot is already enough; further saving just brings the date forward or builds a buffer (the gap to "Barista-FIRE", where light part-time work covers the rest). <strong>Not yet</strong> means ongoing saving is still required. Computed in today\'s money, like the FI figure.',
+  },
   goalSeek: {
     title: 'Reach your target',
     body: "Reverse-solver: given a target monthly retirement income (private after-tax + state pension, in today's money), we bisect the total monthly contribution across your products needed to hit it. The default target is your current spending from the FI baseline — <strong>Lifestyle</strong> (net minus contributions) or <strong>Lean</strong> (necessary expenses only). Type your own to override; reset returns to the default. Always computed in today's money, so it doesn't move with the real/nominal toggle.",
