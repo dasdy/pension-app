@@ -1,4 +1,5 @@
 import type { WithdrawalMode } from '../../lib/types'
+import { binomialSePp } from '../../lib/stats'
 
 interface Props {
   successRate: number
@@ -38,6 +39,10 @@ export function PlanSuccessReadout({
   withdrawalMode,
 }: Props) {
   const pct = Math.round(successRate * 100)
+  // Binomial sampling error on the success share at this path count, rounded to whole
+  // pp (the resolution the verdict already implies). Honest framing: the headline % is
+  // an estimate from a finite simulation, not an exact figure.
+  const sePp = Math.round(binomialSePp(successRate, paths))
   const confPct = Math.round(confidence * 100)
   const pillClass =
     successRate >= 0.85
@@ -81,6 +86,15 @@ export function PlanSuccessReadout({
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span className={`pill ${pillClass}`}>Plan success {pct}%</span>
+        {sePp > 0 && (
+          <span
+            className="num"
+            style={{ fontSize: 11, color: 'var(--muted)' }}
+            title={`Binomial sampling error from ${paths} simulated paths`}
+          >
+            ±{sePp}pp
+          </span>
+        )}
         <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
       </div>
       <div

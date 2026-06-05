@@ -17,6 +17,9 @@ test('Monte Carlo fan renders from the worker and recomputes on input change', a
   // Visible only after the worker returns — the skeleton has no svg.
   await expect(mcChart.locator('svg')).toBeVisible()
   await expect(page.getByText(/Plan success \d+%/)).toBeVisible()
+  // The success % carries its binomial sampling-error band (T3.16) unless the rate
+  // pins to 0/100% (no sampling variance). At default inputs it sits mid-range.
+  await expect(page.getByText(/±\d+pp/)).toBeVisible()
 
   // A state change re-dispatches to the worker. Toggling the crisis switch is
   // self-contained in this card; once the recompute lands the button flips to ON
