@@ -8,6 +8,7 @@ import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
+import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
@@ -51,6 +52,7 @@ export function VisualsView() {
     [appState, picked],
   )
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
+  const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
 
   const baselineNet = calc.baselineNetForReplacement(appState, summary)
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
@@ -305,6 +307,24 @@ export function VisualsView() {
             </div>
           )}
         </ChartCard>
+
+        {mc !== null && retireBand && (
+          <ChartCard
+            title={`How big might the pot be at age ${appState.retireAge}?`}
+            subtitle={`Spread of the portfolio at the retirement date across the ${mc.run.N} simulated paths — how much uncertainty sits in the starting pot before any drawdown. Portfolio only; the state pension is not in these paths. Shown in ${
+              appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
+            }.`}
+          >
+            <RetirementWealthReadout
+              band={retireBand}
+              retireAge={appState.retireAge}
+              paths={mc.run.N}
+              deterministic={picked.portfolio}
+              realMode={appState.realMode}
+              currency={currency}
+            />
+          </ChartCard>
+        )}
 
         {mc !== null && (
           <ChartCard
