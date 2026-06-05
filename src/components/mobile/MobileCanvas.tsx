@@ -1,6 +1,7 @@
 import { useMemo, useId, type ReactNode } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
+import { MC_PATH_COUNT } from '../../lib/mcConfig'
 import { pickAppState, useAppStore } from '../../store/useAppStore'
 import { useMonteCarlo } from '../../hooks/useMonteCarlo'
 import { EChart } from '../charts/EChart'
@@ -84,7 +85,10 @@ export function MobileCanvas() {
           <MobileContribDonut appState={appState} picked={picked} mode="retirementFv" />
         </MobileCard>
 
-        <MobileCard title="If markets misbehave" subtitle="200 simulated futures around your mix.">
+        <MobileCard
+          title="If markets misbehave"
+          subtitle={`${MC_PATH_COUNT} simulated futures around your mix.`}
+        >
           {mc === null ? (
             <div
               aria-busy="true"
@@ -97,7 +101,7 @@ export function MobileCanvas() {
                 fontSize: 13,
               }}
             >
-              Simulating 200 futures…
+              Simulating {MC_PATH_COUNT} futures…
             </div>
           ) : (
             <div

@@ -10,6 +10,7 @@ import {
   resolveFactorMix,
   type FactorMix,
 } from './factorModel'
+import { MC_PATH_COUNT } from './mcConfig'
 import {
   countryInflationVolatility,
   nextAr1InflationRate,
@@ -223,7 +224,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     return r * Math.cos(theta)
   }
 
-  const N = 200
+  const N = MC_PATH_COUNT
   const sims: number[][] = []
   // Per-path cumulative inflation factor at each year-end (index 0 = today = 1).
   // Used to scale contributions (when `scaleContributionsWithInflation`) and to deflate
@@ -431,7 +432,7 @@ export interface InflationVolTornado {
 /**
  * Inputs for the tornado's inflation-σ row: the 5th-percentile *real* portfolio at
  * retirement with inflation volatility turned off vs doubled, on the *same* return
- * paths (`isolateInflationSigma`, so only inflation shocks differ). Two 200-path runs;
+ * paths (`isolateInflationSigma`, so only inflation shocks differ). Two `MC_PATH_COUNT`-path runs;
  * the Visuals worker runs them off the main thread. Returns null when the active
  * country has no inflation-volatility model (σ = 0), where the row is meaningless.
  *

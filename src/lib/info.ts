@@ -1,4 +1,5 @@
 import { gl, GLOSSARY } from './glossary'
+import { MC_PATH_COUNT } from './mcConfig'
 
 export interface InfoContent {
   title: string
@@ -18,7 +19,7 @@ export const INFO = {
     title: 'How simulations work here',
     body:
       '<p><strong>Deterministic charts</strong> use your slider inputs only: during working life each product compounds <strong>once a year</strong>, with that year’s contributions added at year-end; drawdown then runs month-by-month.</p>' +
-      `<p><strong>${gl('monteCarlo')}</strong> runs 200 futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
+      `<p><strong>${gl('monteCarlo')}</strong> runs ${MC_PATH_COUNT} futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix — so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p>` +
       `<p><strong>Sensitivity tornado</strong>: each row tweaks <strong>one</strong> thing while holding everything else at your baseline (“${gl('ceterisParibus')}”).</p>`,
   },
   currentAge: {

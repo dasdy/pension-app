@@ -32,6 +32,7 @@ import { calc } from '../lib/calc'
 import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
+import { MC_PATH_COUNT } from '../lib/mcConfig'
 import { fmt } from '../lib/format'
 import { pickAppState, useAppStore } from '../store/useAppStore'
 
@@ -127,9 +128,9 @@ export function VisualsView() {
               </li>
               <li>
                 <strong style={{ color: 'var(--ink)' }}>Risk &amp; levers</strong> — a{' '}
-                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan of 200 simulated
-                portfolio-balance paths (state pension not included; optional crisis windows) and a
-                tornado that ranks which input moves your outcome most.
+                <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan of {MC_PATH_COUNT}{' '}
+                simulated portfolio-balance paths (state pension not included; optional crisis
+                windows) and a tornado that ranks which input moves your outcome most.
               </li>
             </ul>
             <div style={{ marginTop: 10 }}>
@@ -231,7 +232,7 @@ export function VisualsView() {
 
         <ChartCard
           title="What if markets misbehave?"
-          subtitle={`200 simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median.${
+          subtitle={`${MC_PATH_COUNT} simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median.${
             appState.realMode && mc?.inflationVol
               ? " In today's-money mode each path is deflated by its own simulated inflation while the dashed line uses your average inflation, so with inflation volatility on it need not land on the median."
               : ''
@@ -252,7 +253,7 @@ export function VisualsView() {
                 borderRadius: 6,
               }}
             >
-              Simulating 200 futures…
+              Simulating {MC_PATH_COUNT} futures…
             </div>
           ) : (
             <div style={{ position: 'relative' }}>
