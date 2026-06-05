@@ -196,8 +196,7 @@ export function productStateBonus(
     )
     if (def) return stateSubsidyMonthly(def, monthlyScaled, capScale, marginalRate)
   }
-  const p = country.products.find((x) => x.key === productKey)
-  return p?.bonus ? p.bonus(monthlyScaled) : 0
+  return 0
 }
 
 /** Monthly employer match for a product. */
@@ -326,12 +325,6 @@ export function effectiveMonthlyInPot(
   monthlyScaled: number,
   yearOffset: number,
 ): number {
-  const country = getCountry(state.countryId)
-  if (!benefitsProfile(country)) {
-    const p = country.products.find((x) => x.key === productKey)
-    const bonus = p?.bonus ? p.bonus(monthlyScaled) : 0
-    return monthlyScaled + bonus
-  }
   const benefits = resolveYearBenefits(state, yearOffset)
   return benefits?.byProduct[productKey]?.totalInPotMonthly ?? monthlyScaled
 }
@@ -340,14 +333,8 @@ export function effectiveMonthlyInPot(
 export function externalBonusMonthly(
   state: AppState,
   productKey: ProductKey,
-  monthlyScaled: number,
   yearOffset: number,
 ): number {
-  const country = getCountry(state.countryId)
-  if (!benefitsProfile(country)) {
-    const p = country.products.find((x) => x.key === productKey)
-    return p?.bonus ? p.bonus(monthlyScaled) : 0
-  }
   const b = resolveYearBenefits(state, yearOffset)?.byProduct[productKey]
   if (!b) return 0
   return b.stateBonusMonthly + b.employerMatchMonthly

@@ -1,4 +1,3 @@
-import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
@@ -61,7 +60,7 @@ export function MobileSankey({ appState, summary }: Props) {
       bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
       taxRefundByProduct[p.key] = b.taxRefundMonthly
     } else {
-      bonusByProduct[p.key] = calc.productBonus(p, monthly, appState, 0)
+      bonusByProduct[p.key] = 0
       taxRefundByProduct[p.key] = 0
     }
   }

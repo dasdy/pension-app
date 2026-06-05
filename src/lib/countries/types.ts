@@ -92,12 +92,6 @@ export interface ProductDef {
   /** Optional popover for contribution benefits (deduction, match, state subsidy caps) */
   infoContributionBenefits?: InfoContent
   /**
-   * Optional state subsidy / employer match added on top of the user's `monthly`.
-   * Returns the bonus amount (per month). The total contribution into the pot is
-   * `monthly + bonus(monthly)`.
-   */
-  bonus?: (monthly: number) => number
-  /**
    * Optional factor exposure used by Monte Carlo. Weights need not sum to 1 —
    * `resolveFactorMix` normalises. When absent, a heuristic mix is derived from
    * `defaultReturnRate`. See `src/lib/factorModel.ts` for the model.
@@ -326,8 +320,8 @@ export interface CountryProfile {
   statePensionProviderGloss?: GlossaryTerm
   /**
    * Optional rules for tax-deductible contributions, state subsidies, and employer
-   * matches. When set, the engine uses `contributionBenefits.ts` instead of legacy
-   * per-product `bonus` alone.
+   * matches, driving the `contributionBenefits.ts` engine and the per-product UI notes.
+   * Every shipped country sets this; absent it, products receive no state/employer top-up.
    */
   contributionBenefits?: ContributionBenefitsProfile
 }

@@ -172,27 +172,18 @@ export const calc = {
   },
 
   /** Monthly bonus (state subsidy / employer match) for one product, excluding tax reinvest. */
-  productBonus(productDef: ProductDef, monthly: number, state?: AppState, yearOffset = 0): number {
-    if (state) {
-      const country = getCountry(state.countryId)
-      if (country.contributionBenefits) {
-        return externalBonusMonthly(state, productDef.key, monthly, yearOffset)
-      }
-    }
-    return productDef.bonus ? productDef.bonus(monthly) : 0
+  productBonus(productDef: ProductDef, state: AppState, yearOffset = 0): number {
+    return externalBonusMonthly(state, productDef.key, yearOffset)
   },
 
   /** Total monthly inflow to the pot (own + subsidies + match + tax reinvest). */
   effectiveMonthly(
     productDef: ProductDef,
     monthly: number,
-    state?: AppState,
+    state: AppState,
     yearOffset = 0,
   ): number {
-    if (state) {
-      return effectiveMonthlyInPot(state, productDef.key, monthly, yearOffset)
-    }
-    return monthly + this.productBonus(productDef, monthly)
+    return effectiveMonthlyInPot(state, productDef.key, monthly, yearOffset)
   },
 
   /** Total own + state bonus invested in one full year at `yearOffset` from current age. */
@@ -379,7 +370,7 @@ export const calc = {
           // simpler and close enough for the headline number; contribution-side fees in the
           // year of deposit are negligible. Documented in Assumptions.
           lifetimeFeesNom += startBal * (row.feesAnnual ?? 0)
-          stateContribCum += this.productBonus(p, mScaled, s, y) * 12
+          stateContribCum += this.productBonus(p, s, y) * 12
         }
       } else {
         if (age === s.retireAge) {

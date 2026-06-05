@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
@@ -28,13 +27,12 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
   const bonusByProduct: Record<string, number> = {}
   const taxRefundByProduct: Record<string, number> = {}
   for (const p of country.products) {
-    const monthly = state.products[p.key]?.monthly ?? 0
     if (yearBenefits?.byProduct[p.key]) {
       const b = yearBenefits.byProduct[p.key]
       bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
       taxRefundByProduct[p.key] = b.taxRefundMonthly
     } else {
-      bonusByProduct[p.key] = calc.productBonus(p, monthly, state, 0)
+      bonusByProduct[p.key] = 0
       taxRefundByProduct[p.key] = 0
     }
   }
