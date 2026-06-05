@@ -280,6 +280,16 @@ export function AssumptionsView() {
               )}
             </li>
             <li>
+              Where a product's real tax treatment is complex, its single withdrawal-tax % is a
+              deliberate <strong>blended stand-in</strong>, not a statutory calculation. For
+              example, Germany's <GlossaryLink term="bav">bAV</GlossaryLink> payouts carry full
+              KV/PV social contributions on top of income tax (the <em>doppelte Verbeitragung</em>),
+              folded into one blended assumption; Portugal's{' '}
+              <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> gives tiered, time-limited
+              relief that the model flattens to a level rate. Each product's (i) popover states the
+              blended figure it uses.
+            </li>
+            <li>
               Each product's withdrawal tax rate is held <strong>constant</strong> across
               retirement; we do not project future tax law or changes in your other income.
             </li>
@@ -320,6 +330,16 @@ export function AssumptionsView() {
               rules, caps and thresholds are enforced in the engine; others use stylised{' '}
               <GlossaryLink term="cap">caps</GlossaryLink> in bonus formulas — see each product's
               info popover.
+            </li>
+            <li>
+              <strong>Tax refunds are assumed reinvested.</strong> Where contributions are
+              tax-deductible, the model estimates the refund at your{' '}
+              <GlossaryLink term="marginalRate">marginal rate</GlossaryLink> and feeds it straight
+              back into the same products every year (shown as <em>+&hellip; tax reinvest</em> on
+              the inputs row). This flatters the headline: it assumes you actually receive that
+              refund and reinvest <strong>all</strong> of it rather than spending it, and it ignores
+              early-exit clawback of past deductions. If you spend your refund in practice, lower
+              the contribution to match.
             </li>
             <li>
               All product pots belong to one plan. They grow at the return you assign per product,
