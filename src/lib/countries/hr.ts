@@ -81,7 +81,7 @@ export const hr: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryHr,
-  payrollBreakdownNote: `pension 20% (${gl('croatianPensionPillars')}) · income tax 23%/35% · ${gl('osobniOdbitak', 'osobni odbitak')} €600/mo`,
+  payrollBreakdownNote: `mandatory pension 20% (${gl('croatianPensionPillars')}) · ${gl('pit', 'income tax')} 23%/35% · ${gl('osobniOdbitak', 'osobni odbitak')} €600/mo`,
   contractor: {
     checkboxLabel: `Working as ${gl('pausalniObrt', 'paušalni obrt')} (self-employed)`,
     modes: [

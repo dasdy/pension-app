@@ -96,6 +96,7 @@ export const ua: CountryProfile = {
     ],
   },
   statePensionLabel: 'пенсія',
+  statePensionLabelGloss: 'derzhavnaPensiya',
   statePensionProvider: 'ПФУ',
   statePensionProviderGloss: 'pfu',
   livingStandardsMonthly: { modest: 14_000, middle: 20_500, comfortable: 28_000, ceiling: 38_000 },
@@ -115,7 +116,7 @@ export const ua: CountryProfile = {
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.35,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
-      note: '18% PIT + 5% military tax on realised gains',
+      note: '23% on gains (18% ПДФО + 5% військовий збір)',
       info: {
         title: 'Stocks / foreign brokerage',
         body: `Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default.`,
@@ -144,7 +145,7 @@ export const ua: CountryProfile = {
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
-        body: `Voluntary private pension scheme (${gl('npf')}) regulated by the ${gl('nkcpfr')} (NSSMC). Personal contributions qualify for a <strong>${gl('psp', 'tax social benefit')}</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus ${gl('militaryTax')}.`,
+        body: `Voluntary private pension scheme (${gl('npf')}) regulated by the ${gl('nkcpfr')}. Personal contributions qualify for a <strong>${gl('psp')}</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus ${gl('militaryTax')}.`,
         link: 'https://www.nssmc.gov.ua/en/for-market-participants/profuchasnykam/1177147-2/',
         linkText: 'NSSMC: NPF administrators',
       },
@@ -173,7 +174,7 @@ export const ua: CountryProfile = {
       defaultTaxRate: 0.05,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
-      note: 'Coupon exempt from PIT, only 5% military tax',
+      note: 'Coupon exempt from ПДФО; 5% військовий збір only',
       info: {
         title: 'ОВДП — облігації внутрішньої державної позики',
         body: `Domestic government bonds (${gl('ovdp')}) issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from ${gl('pit')} (18%)</strong> — only the <strong>5% ${gl('militaryTax')}</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).`,
@@ -204,7 +205,7 @@ export const ua: CountryProfile = {
       note: 'Premiums deductible up to a salary-based cap',
       info: {
         title: 'Накопичувальне страхування життя (НСЖ)',
-        body: `Endowment-style life insurance (${gl('nsz')}) with a savings component. Premiums qualify for the same <strong>${gl('psp', 'tax social benefit')}</strong> as ${gl('npf')} contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with ${gl('npf')}.`,
+        body: `Endowment-style life insurance (${gl('nsz')}) with a savings component. Premiums qualify for the same <strong>${gl('psp')}</strong> as ${gl('npf')} contributions (shared ${gl('cap')}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with ${gl('npf')}.`,
       },
       infoReturnRate: {
         title: 'НСЖ — expected return',
@@ -212,7 +213,7 @@ export const ua: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'НСЖ — tax social benefit',
-        body: `${gl('nsz')} premiums share the same <strong>50 400 ₴/yr</strong> annual ${gl('cap')} with ${gl('npf')} for the ${gl('psp', 'tax credit')}, refunding <strong>18% ${gl('pit')}</strong>. The cap is inflation-linked. If you also pay into ${gl('npf')}, the model splits the cap pro-rata between the two.`,
+        body: `${gl('nsz')} premiums share the same <strong>50 400 ₴/yr</strong> annual ${gl('cap')} with ${gl('npf')} for the ${gl('psp')}, refunding <strong>18% ${gl('pit')}</strong>. The cap is inflation-linked. If you also pay into ${gl('npf')}, the model splits the cap pro-rata between the two.`,
       },
     },
     {
@@ -227,7 +228,7 @@ export const ua: CountryProfile = {
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-      note: '18% PIT + 5% military tax on interest',
+      note: '23% on interest (18% ПДФО + 5% військовий збір)',
       info: {
         title: 'Bank deposits',
         body: `Standard UAH or hard-currency deposits at a licensed Ukrainian bank. Deposits up to <strong>600 000 ₴</strong> are protected by the Deposit Guarantee Fund (DGF). Interest is taxed at <strong>23%</strong> (18% ${gl('pit')} + 5% ${gl('militaryTax')}), withheld automatically by the bank.`,
@@ -255,7 +256,7 @@ export const ua: CountryProfile = {
       defaultTaxRate: 0.23,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
-      note: '18% PIT + 5% military tax on gains (proposed regime)',
+      note: '23% on gains if proposed regime passes',
       info: {
         title: 'Cryptocurrency',
         body: `<strong>Not a pension product.</strong> Cryptocurrency is a speculative, highly volatile asset with no guaranteed return — it is offered here only because it is widely used in Ukraine for cross-border savings, not as a retirement vehicle, and should be sized accordingly (see the return note). The tax treatment is also <strong>not settled law</strong>: the 2022 "On Virtual Assets" law set a framework but the regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% ${gl('pit')} + 5% ${gl('militaryTax')} = 23%</strong>. Treat every number here as a placeholder and verify against current Ukrainian law before relying on it.`,

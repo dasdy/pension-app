@@ -46,11 +46,11 @@ export const INFO = {
   },
   fi: {
     title: 'Years until FI',
-    body: "Financial Independence: portfolio large enough that 4% drawn per year covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Counts only the years up to your retirement age — if the private pot doesn't reach the target by then, it shows &ldquo;&mdash;&rdquo;. Does not include government pension - assumes you won't get/need one.",
+    body: `${gl('fi', 'Financial Independence')}: portfolio large enough that a ${gl('swr', '4% withdrawal rate')} covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money — invariant under the real/nominal toggle. Counts only the years up to your retirement age — if the private pot doesn't reach the target by then, it shows &ldquo;&mdash;&rdquo;. Does not include government pension - assumes you won't get/need one.`,
   },
   coastFi: {
     title: 'Coast-FIRE',
-    body: 'Coast-FIRE asks a different question from <strong>Years until FI</strong>: not "when do you hit the number", but "could you <strong>stop contributing today</strong> and still reach it by retirement on growth alone?". We re-run the projection with every monthly contribution set to zero and employer matches off — so only the money <strong>already</strong> in your products keeps compounding — and check whether that coasting balance clears the same FI target (today\'s spending × 12 × 25) by your retirement age. <strong>Reached</strong> means your existing pot is already enough; further saving just brings the date forward or builds a buffer (the gap to "Barista-FIRE", where light part-time work covers the rest). <strong>Not yet</strong> means ongoing saving is still required. Computed in today\'s money, like the FI figure.',
+    body: `${gl('coastFi')} asks a different question from <strong>Years until FI</strong>: not "when do you hit the number", but "could you <strong>stop contributing today</strong> and still reach it by retirement on growth alone?". We re-run the projection with every monthly contribution set to zero and ${gl('employerMatch', 'employer matches')} off — so only the money <strong>already</strong> in your products keeps compounding — and check whether that coasting balance clears the same ${gl('fi', 'FI')} target (today's spending × 12 × 25) by your retirement age. <strong>Reached</strong> means your existing pot is already enough; further saving just brings the date forward or builds a buffer (the gap to "Barista-FIRE", where light part-time work covers the rest). <strong>Not yet</strong> means ongoing saving is still required. Computed in today's money, like the FI figure.`,
   },
   goalSeek: {
     title: 'Reach your target',
@@ -59,13 +59,13 @@ export const INFO = {
   returnRate: {
     title: 'Expected annual nominal return (gross)',
     body:
-      `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the TER on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation).` +
+      `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the ${gl('ter')} on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation).` +
       `<p>Rough long-run ${gl('nominal')} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p>` +
       `<p>Markets don't grow in a straight line, and the bumps quietly cost you: a year of +20% then −20% leaves you <em>down 4%</em>, not flat. So the dashboard grows your savings a little slower than the figure you type — about <strong>5.6% for a 7% stock fund</strong>. That haircut is called ${gl('volatilityDrag')}. It keeps the headline projection from looking rosier than a typical ${gl('monteCarlo', 'Monte Carlo')} run.</p>`,
   },
   fees: {
     title: 'Fees / Total Expense Ratio (TER)',
-    body: `Annual fees charged by the fund or wrapper — fund TER, platform/admin fees, insurance loads. Subtracted from the gross return everywhere it's used (accumulation, ${gl('monteCarlo', 'Monte Carlo')}, drawdown). Rough guide: passive index ETFs <strong>0.05–0.30%</strong>, workplace pensions <strong>0.30–0.80%</strong>, regulated 3rd-pillar funds <strong>0.50–1.20%</strong>, investment life insurance <strong>1.5–2.5%</strong>. Over 30 years at 7% gross return, a 1.5% TER eats roughly <strong>30% of your terminal wealth</strong> — small numbers, large compounding cost.`,
+    body: `Annual fees charged by the fund or wrapper — fund ${gl('ter')}, platform/admin fees, insurance loads. Subtracted from the gross return everywhere it's used (accumulation, ${gl('monteCarlo', 'Monte Carlo')}, ${gl('drawdown')}). Rough guide: passive index ETFs <strong>0.05–0.30%</strong>, workplace pensions <strong>0.30–0.80%</strong>, regulated 3rd-pillar funds <strong>0.50–1.20%</strong>, investment life insurance <strong>1.5–2.5%</strong>. Over 30 years at 7% gross return, a 1.5% ${gl('ter')} eats roughly <strong>30% of your terminal wealth</strong> — small numbers, large compounding cost.`,
     link: 'https://en.wikipedia.org/wiki/Total_expense_ratio',
     linkText: 'Total Expense Ratio (Wikipedia)',
   },
@@ -77,7 +77,7 @@ export const INFO = {
     title: 'State pension',
     body:
       "Estimated monthly state pension in <strong>today's money</strong> (real purchasing power). " +
-      'In <strong>Real</strong> mode totals use this figure as-is — it stays constant in real terms, like a CPI-indexed pension. ' +
+      `In <strong>Real</strong> mode totals use this figure as-is — it stays constant in real terms, like a ${gl('cpi')}-indexed pension. ` +
       'In <strong>Nominal</strong> mode the same input is escalated to the start of retirement using your inflation assumption.',
   },
   inflation: {
@@ -99,7 +99,7 @@ export const INFO = {
   },
   taxDeductionRefund: {
     title: 'Tax deduction refund (working years)',
-    body: `Qualifying pension premiums reduce your ${gl('pit')} base up to the legal annual cap. The model estimates your marginal tax rate from gross salary and <strong>reinvests the refund into the same products</strong> (pro-rata to deductible amounts). Early-exit clawback of past deductions is <strong>not</strong> modelled.`,
+    body: `Qualifying pension premiums reduce your ${gl('pit')} base up to the legal annual ${gl('cap')}. The model estimates your ${gl('marginalRate', 'marginal tax rate')} from gross salary and <strong>reinvests the refund into the same products</strong> (pro-rata to deductible amounts). Early-exit clawback of past deductions is <strong>not</strong> modelled.`,
   },
   employerMatch: {
     title: 'Employer pension match',
@@ -107,7 +107,7 @@ export const INFO = {
   },
   scaleSalary: {
     title: 'Inflation-linked salary path (display)',
-    body: 'When checked—only in effect in <strong>nominal mode</strong> for the replacement gauge—your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly.',
+    body: `When checked—only in effect in <strong>nominal mode</strong> for the ${gl('replacementRate', 'replacement')} gauge—your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly.`,
   },
   retirementReturn: {
     title: 'Return during retirement (nominal)',
@@ -126,7 +126,7 @@ export const INFO = {
     title: 'Withdrawal sequencing',
     body:
       '<p>Which product the monthly draw comes from. Three strategies: <strong>pro-rata</strong> (every product gives the same share), <strong>taxable → tax-deferred → tax-free</strong> (standard advisor heuristic), and <strong>lowest-tax bucket first</strong>.</p>' +
-      '<p>The PMT formula sizes the monthly draw from the balance-weighted retirement return. Sequencing can leave that assumption slightly stale — if the remaining portfolio ends up more equity-heavy than at retirement, the realised return is higher and the plan over-shoots life expectancy; the opposite leaves a depletion-age warning on the dashboard.</p>' +
+      `<p>The ${gl('pmt')} formula sizes the monthly draw from the balance-weighted retirement return. Sequencing can leave that assumption slightly stale — if the remaining portfolio ends up more equity-heavy than at retirement, the realised return is higher and the plan over-shoots life expectancy; the opposite leaves a depletion-age warning on the dashboard.</p>` +
       '<p><strong>Lowest-tax-first is counter-intuitive:</strong> draining 0%-tax products first lets the high-tax product compound across all retirement years, so more cumulative money flows through the taxed bucket — usually a <em>higher</em> lifetime tax bill than pro-rata. Choose <strong>taxable → tax-deferred → tax-free</strong> if minimising lifetime tax is your goal.</p>',
   },
 } satisfies Record<string, InfoContent>

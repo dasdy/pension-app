@@ -7,11 +7,10 @@ import { expect, test } from './coverage-fixture'
  * definition popover (see GlossaryPopoverHost); there is no longer a native
  * title tooltip.
  *
- * CZ is intentionally excluded: its employee note ("social 7.1% · health 4.5%
- * · income tax 15% − 2 570 Kč credit") is plain English with no abbreviations
- * to link. The CZ paušál contractor mode is covered by its own coverage below.
+ * CZ employee payroll links sociální/zdravotní pojištění and daňový kredit; the
+ * paušál contractor mode is covered by its own test below.
  */
-const COUNTRIES_WITH_GLOSSARY = ['pl', 'uk', 'us', 'ca', 'nl', 'es', 'pt', 'hr', 'ua']
+const COUNTRIES_WITH_GLOSSARY = ['pl', 'uk', 'us', 'ca', 'nl', 'es', 'pt', 'hr', 'ua', 'cz']
 
 test.describe('payroll breakdown glossary links', () => {
   for (const id of COUNTRIES_WITH_GLOSSARY) {

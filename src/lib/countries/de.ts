@@ -173,7 +173,9 @@ export const de: CountryProfile = {
     ],
   },
   statePensionLabel: 'Gesetzliche Rente',
+  statePensionLabelGloss: 'gesetzlicheRente',
   statePensionProvider: 'Deutsche Rentenversicherung',
+  statePensionProviderGloss: 'deutscheRentenversicherung',
   livingStandardsMonthly: { modest: 1_600, middle: 2_800, comfortable: 4_000, ceiling: 5_500 },
   products: [
     {

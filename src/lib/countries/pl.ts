@@ -93,7 +93,7 @@ function netJdgRyczalt(gross: number): number {
 
 function ryczaltBreakdownNote(grossMonthly: number): string {
   const info = ryczaltHealthBandFor(grossMonthly)
-  return `${gl('ryczalt')} 12% · health band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
+  return `${gl('ryczalt')} 12% · ${gl('nfz')} band ${info.band} (revenue ${info.capLabel}) · ~${info.flat.toLocaleString('pl-PL')} zł/mo`
 }
 
 function netJdgLiniowy(gross: number): number {
@@ -158,17 +158,18 @@ export const pl: CountryProfile = {
         key: 'liniowy-19',
         label: 'JDG — podatek liniowy (19% on profit)',
         netSalary: netJdgLiniowy,
-        breakdownNote: `${gl('liniowy', 'liniowy 19%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 4.9% of profit (min 314 zł)`,
+        breakdownNote: `${gl('liniowy', 'liniowy 19%')} on profit · ${gl('zus')} ~1 600 zł/mo · ${gl('nfz')} 4.9% of profit (min 314 zł)`,
       },
       {
         key: 'skala-12-32',
         label: 'JDG — zasady ogólne (12% / 32% scale)',
         netSalary: netJdgSkala,
-        breakdownNote: `${gl('skalaPodatkowa', 'scale 12% / 32%')} on profit · ${gl('zus')} ~1 600 zł/mo · health 9% of profit (min 314 zł)`,
+        breakdownNote: `${gl('skalaPodatkowa', 'scale 12% / 32%')} on profit · ${gl('zus')} ~1 600 zł/mo · ${gl('nfz')} 9% of profit (min 314 zł)`,
       },
     ],
   },
   statePensionLabel: 'Emerytura',
+  statePensionLabelGloss: 'emerytura',
   statePensionProvider: 'ZUS',
   statePensionProviderGloss: 'zus',
   livingStandardsMonthly: { modest: 3_500, middle: 5_900, comfortable: 8_000, ceiling: 11_000 },
@@ -188,7 +189,7 @@ export const pl: CountryProfile = {
       note: 'Employer 1.5% + state bonus (250 zł welcome + 240 zł/yr)',
       info: {
         title: 'PPK — Pracownicze Plany Kapitałowe',
-        body: `Workplace capital plan (${gl('ppk')}), auto-enrolled. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr ${gl('stateBonus', 'state top-up')}</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.`,
+        body: `Workplace capital plan (${gl('ppk')}), ${gl('autoEnrolment', 'auto-enrolled')}. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr ${gl('stateBonus', 'state top-up')}</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.`,
         link: 'https://www.mojeppk.pl/',
         linkText: 'MojePPK',
       },
@@ -246,7 +247,7 @@ export const pl: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'IKZE — PIT deduction',
-        body: `Contributions are ${gl('taxDeduction', 'deducted')} from your ${gl('pit')} taxable income up to <strong>10 407 zł/yr</strong> (employees; self-employed cap is higher but not modelled separately here). The refund is computed at your marginal rate (12% or 32%) and reinvested into the pot in the same year — slightly optimistic compared to spending the refund.`,
+        body: `Contributions are ${gl('taxDeduction', 'deducted')} from your ${gl('pit')} taxable income up to <strong>10 407 zł/yr</strong> (employees; self-employed cap is higher but not modelled separately here). The refund is computed at your ${gl('marginalRate', 'marginal rate')} (12% or 32%) and reinvested into the pot in the same year — slightly optimistic compared to spending the refund.`,
       },
     },
     {
@@ -294,7 +295,7 @@ export const pl: CountryProfile = {
       },
       infoReturnRate: {
         title: 'Lokaty — expected return',
-        body: 'Polish deposit rates track the NBP reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons.',
+        body: `Polish deposit rates track the ${gl('nbp')} reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons.`,
       },
       infoWithdrawTax: {
         title: 'Lokaty — Belka tax',
@@ -316,7 +317,7 @@ export const pl: CountryProfile = {
       note: 'Retail treasuries: TOS, ROR, COI, EDO, ROS, ROD',
       info: {
         title: 'Obligacje skarbowe (Polish retail treasuries)',
-        body: 'State-issued retail bonds sold via PKO BP and Bank Pekao. Popular series: <strong>3M (TOS)</strong>, <strong>1Y (ROR)</strong>, <strong>4Y inflation-indexed (COI)</strong>, <strong>10Y inflation-indexed (EDO)</strong>, plus 6Y/12Y "family" bonds (ROS/ROD) for 800+ programme recipients. Inflation-indexed series offer real-rate protection over multi-year horizons.',
+        body: `State-issued retail bonds (${gl('obligacjeSkarbowe')}) sold via PKO BP and Bank Pekao. Popular series: <strong>3M (TOS)</strong>, <strong>1Y (ROR)</strong>, <strong>4Y inflation-indexed (COI)</strong>, <strong>10Y inflation-indexed (EDO)</strong>, plus 6Y/12Y "family" bonds (ROS/ROD) for 800+ programme recipients. Inflation-indexed series offer real-rate protection over multi-year horizons.`,
         link: 'https://www.obligacjeskarbowe.pl/',
         linkText: 'obligacjeskarbowe.pl',
       },

@@ -115,7 +115,7 @@ export const cz: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCz,
-  payrollBreakdownNote: `social 7.1% · health 4.5% · ${gl('pit', 'income tax')} 15% − 2 570 Kč credit`,
+  payrollBreakdownNote: `${gl('socialniPojisteni')} 7.1% · ${gl('zdravotniPojisteni')} 4.5% · ${gl('pit', 'income tax')} 15% − ${gl('danovyKredit', '2 570 Kč credit')}`,
   contractor: {
     checkboxLabel: `Working as ${gl('osvc')} (individual contractor)`,
     modes: [

@@ -130,7 +130,7 @@ export const uk: CountryProfile = {
   retirementReturnAnnual: 0.03,
   retirementTaxBrackets: UK_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryUk,
-  payrollBreakdownNote: `income tax 20%/40%/45% · ${gl('niUk')} 8%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
+  payrollBreakdownNote: `${gl('pit', 'income tax')} 20%/40%/45% · ${gl('niUk')} 8%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
   contractor: {
     checkboxLabel: 'Working as a sole trader (self-employed)',
     modes: [
@@ -138,11 +138,12 @@ export const uk: CountryProfile = {
         key: 'sole-trader',
         label: 'Sole trader — income tax + Class 4 NI',
         netSalary: netSoleTrader,
-        breakdownNote: `income tax 20%/40%/45% · ${gl('class4Ni', 'Class 4 NI')} 6%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
+        breakdownNote: `${gl('pit', 'income tax')} 20%/40%/45% · ${gl('class4Ni', 'Class 4 NI')} 6%/2% · ${gl('personalAllowance', 'personal allowance')} £12 570/yr (tapered above £100k)`,
       },
     ],
   },
   statePensionLabel: 'State Pension',
+  statePensionLabelGloss: 'statePensionUk',
   statePensionProvider: 'DWP',
   statePensionProviderGloss: 'dwp',
   livingStandardsMonthly: { modest: 1_500, middle: 2_500, comfortable: 3_400, ceiling: 4_600 },

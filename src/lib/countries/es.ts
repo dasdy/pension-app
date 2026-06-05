@@ -112,7 +112,7 @@ export const es: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
-  payrollBreakdownNote: `${gl('segurancaSocial', 'Seguridad Social')} 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
+  payrollBreakdownNote: `${gl('seguridadSocial')} 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
   contractor: {
     checkboxLabel: `Working as ${gl('autonomo', 'autónomo')} (self-employed)`,
     modes: [
@@ -126,7 +126,7 @@ export const es: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'Seguridad Social',
-  statePensionProviderGloss: 'segurancaSocial',
+  statePensionProviderGloss: 'seguridadSocial',
   livingStandardsMonthly: { modest: 1_100, middle: 1_750, comfortable: 2_400, ceiling: 3_300 },
   products: [
     {
@@ -200,7 +200,7 @@ export const es: CountryProfile = {
       note: 'Tax-free if held 5+ years & paid as annuity',
       info: {
         title: 'PIAS — Plan Individual de Ahorro Sistemático',
-        body: `Long-term savings insurance product (${gl('pias')}). If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>${gl('annuity', 'life annuity')}</strong>, the investment returns are exempt from ${gl('irpf')}. Annual contribution cap €8 000, cumulative cap €240 000. No upfront ${gl('taxDeduction', 'tax deduction')} — the benefit is at withdrawal.`,
+        body: `Long-term savings insurance product (${gl('pias')}). If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>${gl('annuityPurchase', 'life annuity')}</strong>, the investment returns are exempt from ${gl('irpf')}. Annual contribution cap €8 000, cumulative cap €240 000. No upfront ${gl('taxDeduction', 'tax deduction')} — the benefit is at withdrawal.`,
       },
       infoReturnRate: {
         title: 'PIAS — expected return',
@@ -208,7 +208,7 @@ export const es: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'PIAS — withdrawal tax',
-        body: `<strong>0%</strong> on returns if held 5+ years and converted to a ${gl('annuity', 'life annuity')}. Lump-sum or early withdrawals taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} (19%/21%/23%/27%/30% from 2025; top bracket was 28% through 2024).`,
+        body: `<strong>0%</strong> on returns if held 5+ years and converted to a ${gl('annuityPurchase', 'life annuity')}. Lump-sum or early withdrawals taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} (19%/21%/23%/27%/30% from 2025; top bracket was 28% through 2024).`,
       },
     },
     brokerageProduct({

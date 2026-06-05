@@ -82,12 +82,13 @@ export function AssumptionsView() {
               Product <GlossaryLink term="taxDeduction">tax deductions</GlossaryLink>,{' '}
               <GlossaryLink term="stateBonus">state bonuses</GlossaryLink>, and optional{' '}
               <GlossaryLink term="employerMatch">employer matches</GlossaryLink> are{' '}
-              <strong>enforced in the projection</strong> when this country defines{' '}
-              <code>contributionBenefits</code> rules (shared caps,{' '}
+              <strong>enforced in the projection</strong> when this country defines
+              contribution-benefit rules (shared caps,{' '}
               <GlossaryLink term="marginalRate">marginal-rate</GlossaryLink> refunds reinvested into
-              pots). Early-exit clawback of deductions, employer DIP contributions, and full{' '}
-              <GlossaryLink term="progressiveBrackets">progressive</GlossaryLink> PIT on draws are
-              still simplified.
+              pots). Early-exit clawback of deductions, employer{' '}
+              <GlossaryLink term="dip">DIP</GlossaryLink> contributions, and full{' '}
+              <GlossaryLink term="progressiveBrackets">progressive</GlossaryLink>{' '}
+              <GlossaryLink term="pit">PIT</GlossaryLink> on draws are still simplified.
             </li>
           </ul>
         </section>
@@ -256,8 +257,8 @@ export function AssumptionsView() {
               that product contributes to the monthly draw under the chosen{' '}
               <strong>sequencing strategy</strong> (set in Inputs §5). That approximates rules like
               equity <GlossaryLink term="timeTest">time tests</GlossaryLink>, deposit{' '}
-              <GlossaryLink term="withholdingTax">withholding</GlossaryLink>, or 25%-tax-free
-              lump-sum pension rules, but not{' '}
+              <GlossaryLink term="withholdingTax">withholding</GlossaryLink>, or{' '}
+              <GlossaryLink term="sipp">25%-tax-free lump-sum</GlossaryLink> pension rules, but not{' '}
               <GlossaryLink term="progressiveBrackets">progressive brackets</GlossaryLink> or
               interaction with other income. The realised effective tax rate is shown in the
               dashboard summary as the lifetime-weighted average.
@@ -288,8 +289,10 @@ export function AssumptionsView() {
             <li>
               Where a product's real tax treatment is complex, its single withdrawal-tax % is a
               deliberate <strong>blended stand-in</strong>, not a statutory calculation. For
-              example, Germany's <GlossaryLink term="bav">bAV</GlossaryLink> payouts carry full
-              KV/PV social contributions on top of income tax (the{' '}
+              example, Germany's <GlossaryLink term="bav">bAV</GlossaryLink> payouts carry full{' '}
+              <GlossaryLink term="gkv">KV</GlossaryLink>/
+              <GlossaryLink term="pflegeversicherung">PV</GlossaryLink> social contributions on top
+              of income tax (the{' '}
               <GlossaryLink term="doppelteVerbeitragung">doppelte Verbeitragung</GlossaryLink>),
               folded into one blended assumption; Portugal's{' '}
               <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> gives tiered, time-limited

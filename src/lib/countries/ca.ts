@@ -140,7 +140,7 @@ export const ca: CountryProfile = {
   retirementReturnAnnual: 0.03,
   retirementTaxBrackets: CA_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryCa,
-  payrollBreakdownNote: `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · basic personal amounts credited`,
+  payrollBreakdownNote: `${gl('cpp')} 5.95% · ${gl('ei')} 1.66% · federal 15–33% · Ontario 5.05–13.16% · ${gl('basicPersonalAmount', 'basic personal amount')} credited`,
   subnationalNote:
     'Provincial tax is modelled as Ontario even though the default salary and CPI figures are national. A lower-tax province (e.g. Alberta) would keep more net pay; Quebec and the Atlantic provinces slightly less.',
   contractor: {
@@ -156,6 +156,7 @@ export const ca: CountryProfile = {
   },
   statePensionLabel: 'CPP + OAS',
   statePensionProvider: 'Service Canada',
+  statePensionProviderGloss: 'serviceCanada',
   livingStandardsMonthly: { modest: 2_200, middle: 4_150, comfortable: 5_600, ceiling: 7_700 },
   products: [
     {
@@ -277,11 +278,11 @@ export const ca: CountryProfile = {
       note: 'Interest taxed at full marginal rate',
       info: {
         title: 'High-interest savings & GICs',
-        body: `${gl('cdic')}-insured savings accounts and ${gl('gic', 'GICs')}, covered up to <strong>$100 000</strong> per account category per institution. HISA rates track the Bank of Canada overnight rate; GICs lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.`,
+        body: `${gl('cdic')}-insured savings accounts and ${gl('gic', 'GICs')}, covered up to <strong>$100 000</strong> per deposit type per bank. ${gl('hisa')} rates track the Bank of Canada overnight rate; ${gl('gic', 'GICs')} lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades.`,
       },
       infoReturnRate: {
         title: 'HISA / GICs — expected return',
-        body: 'HISA: <strong>2–5%</strong> in recent years. GICs add a small term premium; non-redeemable GICs pay more than cashable.',
+        body: `${gl('hisa')}: <strong>2–5%</strong> in recent years. ${gl('gic', 'GICs')} add a small term premium; locked-in GICs pay more than ones you can cash out early.`,
       },
       infoWithdrawTax: {
         title: 'HISA / GICs — withdrawal tax',

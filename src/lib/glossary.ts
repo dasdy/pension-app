@@ -28,7 +28,14 @@ export type GlossaryTerm =
   | 'marginalRate'
   | 'timeTest'
   | 'volatilityDrag'
+  | 'ter'
+  | 'cpi'
+  | 'fi'
+  | 'coastFi'
   // Canada
+  | 'hisa'
+  | 'basicPersonalAmount'
+  | 'serviceCanada'
   | 'cpp'
   | 'ei'
   | 'rrsp'
@@ -69,6 +76,7 @@ export type GlossaryTerm =
   | 'autoEnrolment'
   | 'dwp'
   | 'selfAssessment'
+  | 'statePensionUk'
   // Netherlands
   | 'niNl'
   | 'ib'
@@ -103,6 +111,9 @@ export type GlossaryTerm =
   | 'ikze'
   | 'pit38'
   | 'bfg'
+  | 'emerytura'
+  | 'obligacjeSkarbowe'
+  | 'nbp'
   // Portugal
   | 'irs'
   | 'recibosVerdes'
@@ -122,6 +133,7 @@ export type GlossaryTerm =
   | 'traspasos'
   | 'gastosAutonomo'
   | 'comunidadAutonoma'
+  | 'seguridadSocial'
   // Czech Republic
   | 'osvc'
   | 'pausal'
@@ -136,6 +148,9 @@ export type GlossaryTerm =
   | 'stavebniSporeni'
   | 'cssz'
   | 'duchod'
+  | 'socialniPojisteni'
+  | 'zdravotniPojisteni'
+  | 'danovyKredit'
   // Ukraine
   | 'fop'
   | 'esv'
@@ -147,6 +162,7 @@ export type GlossaryTerm =
   | 'psp'
   | 'pfu'
   | 'nkcpfr'
+  | 'derzhavnaPensiya'
   // Croatia
   | 'stylisedSs'
   | 'pausalniPorez'
@@ -180,6 +196,8 @@ export type GlossaryTerm =
   | 'sparerpauschbetrag'
   | 'nachgelagerteBesteuerung'
   | 'doppelteVerbeitragung'
+  | 'gesetzlicheRente'
+  | 'deutscheRentenversicherung'
 
 export interface GlossaryEntry {
   /** External reference; if omitted, the term renders as a tooltip-only span. */
@@ -334,6 +352,30 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Volatility drag — bumpy returns compound to less than their simple average. A fund averaging μ with year-to-year swings of σ grows over the long run like roughly μ − σ²/2 (the geometric mean): +20% then −20% leaves you down 4%, not flat',
     href: 'https://en.wikipedia.org/wiki/Geometric_mean',
   },
+  ter: {
+    label: 'TER',
+    title:
+      'Total Expense Ratio — annual fund and platform fees charged as a percentage of assets; subtracted from gross return in the projection',
+    href: 'https://en.wikipedia.org/wiki/Total_expense_ratio',
+  },
+  cpi: {
+    label: 'CPI',
+    title:
+      'Consumer Price Index — measures inflation in a basket of goods and services; used to index pensions and deflate nominal figures into today’s money',
+    href: 'https://en.wikipedia.org/wiki/Consumer_price_index',
+  },
+  fi: {
+    label: 'FI',
+    title:
+      'Financial Independence — portfolio large enough that withdrawals cover spending; often approximated as 25× annual expenses (the inverse of a 4% withdrawal rate)',
+    href: 'https://en.wikipedia.org/wiki/FIRE_movement',
+  },
+  coastFi: {
+    label: 'Coast-FIRE',
+    title:
+      'Coast-FIRE — stopping new contributions today but letting existing savings compound until they reach a retirement target by a set age',
+    href: 'https://en.wikipedia.org/wiki/FIRE_movement',
+  },
 
   // Canada
   cpp: {
@@ -483,6 +525,22 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Capital gains inclusion rate — only 50% of a realised capital gain is added to taxable income (proposed increase to 66.67% on gains above $250k)',
     href: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about.html',
   },
+  hisa: {
+    label: 'HISA',
+    title:
+      'High-interest savings account — bank savings paying a variable rate, often tied to central-bank policy; interest fully taxable',
+  },
+  basicPersonalAmount: {
+    label: 'basic personal amount',
+    title:
+      'Basic personal amount (BPA) — tax-free income threshold; modelled here as flat credits against federal and Ontario income tax',
+    href: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjusted-basic-personal-amount.html',
+  },
+  serviceCanada: {
+    label: 'Service Canada',
+    title: 'Service Canada — federal agency delivering CPP, OAS, and EI benefits',
+    href: 'https://www.canada.ca/en/employment-social-development/corporate/portfolio/service-canada.html',
+  },
 
   // UK
   niUk: {
@@ -560,6 +618,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'UK annual tax return for income not fully taxed at source — used to claim higher-rate pension tax relief above the basic rate added automatically at source',
     href: 'https://www.gov.uk/self-assessment-tax-returns',
+  },
+  statePensionUk: {
+    label: 'State Pension',
+    title:
+      'UK State Pension — flat-rate contributory pension from the government, based on National Insurance record',
+    href: 'https://www.gov.uk/state-pension',
   },
 
   // Netherlands
@@ -738,6 +802,23 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Bankowy Fundusz Gwarancyjny — Polish deposit guarantee fund covering up to €100 000 per institution',
     href: 'https://www.bfg.pl/',
   },
+  emerytura: {
+    label: 'emerytura',
+    title: 'Emerytura — Polish statutory old-age pension paid by ZUS from the pay-as-you-go system',
+    href: 'https://pl.wikipedia.org/wiki/Emerytura',
+  },
+  obligacjeSkarbowe: {
+    label: 'obligacje skarbowe',
+    title:
+      'Obligacje skarbowe — Polish retail government bonds sold via designated banks (TOS, ROR, COI, EDO, ROS, ROD series)',
+    href: 'https://www.obligacjeskarbowe.pl/',
+  },
+  nbp: {
+    label: 'NBP',
+    title:
+      'Narodowy Bank Polski — Polish central bank; its reference rate anchors deposit and short-bond yields',
+    href: 'https://www.nbp.pl/',
+  },
 
   // Portugal
   irs: {
@@ -842,6 +923,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Comunidad autónoma — Spanish autonomous region; sets a regional IRPF surcharge on top of state rates',
     href: 'https://es.wikipedia.org/wiki/Comunidad_aut%C3%B3noma',
   },
+  seguridadSocial: {
+    label: 'Seguridad Social',
+    title:
+      'Spanish social-security system — funds pensions, unemployment, and healthcare; employee pays ~6.35% on labour income under the general regime',
+    href: 'https://www.seg-social.es/',
+  },
 
   // Czech Republic
   osvc: {
@@ -915,6 +1002,24 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title: 'Czech state old-age pension (důchod) — funded via mandatory social contributions',
     href: 'https://cs.wikipedia.org/wiki/D%C5%AFchod',
   },
+  socialniPojisteni: {
+    label: 'sociální pojištění',
+    title:
+      'Sociální pojištění — Czech social insurance (pension, sickness, unemployment); employee pays 7.1% on capped earnings',
+    href: 'https://cs.wikipedia.org/wiki/Soci%C3%A1ln%C3%AD_poji%C5%A1t%C4%9Bn%C3%AD',
+  },
+  zdravotniPojisteni: {
+    label: 'zdravotní pojištění',
+    title:
+      'Zdravotní pojištění — Czech public health insurance; employee pays 4.5% on capped earnings',
+    href: 'https://cs.wikipedia.org/wiki/Zdravotn%C3%AD_poji%C5%A1t%C4%9Bn%C3%AD',
+  },
+  danovyKredit: {
+    label: 'daňový kredit',
+    title:
+      'Daňový kredit / sleva na poplatníka — flat monthly tax credit (2 570 Kč/mo) reducing PIT for employees',
+    href: 'https://cs.wikipedia.org/wiki/Da%C5%88ov%C3%BD_kredit',
+  },
 
   // Ukraine
   fop: {
@@ -971,6 +1076,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Національна комісія з цінних паперів та фондового ринку — Ukrainian securities regulator supervising private pension funds (НПФ)',
     href: 'https://www.nssmc.gov.ua/',
+  },
+  derzhavnaPensiya: {
+    label: 'державна пенсія',
+    title:
+      'Державна пенсія — Ukrainian statutory old-age pension administered by the Pension Fund of Ukraine (ПФУ)',
+    href: 'https://www.pfu.gov.ua/',
   },
 
   // Croatia / generic
@@ -1150,6 +1261,18 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'doppelte Verbeitragung',
     title:
       'German "double contribution" — occupational pension (bAV) payouts are taxed as income and also subject to full statutory health (KV) and long-term-care (PV) contributions, unlike most private savings',
+  },
+  gesetzlicheRente: {
+    label: 'Gesetzliche Rente',
+    title:
+      'Gesetzliche Rente — German statutory old-age pension benefit from the pay-as-you-go system (1st pillar)',
+    href: 'https://de.wikipedia.org/wiki/Gesetzliche_Rentenversicherung',
+  },
+  deutscheRentenversicherung: {
+    label: 'Deutsche Rentenversicherung',
+    title:
+      'Deutsche Rentenversicherung — German statutory pension insurer administering Gesetzliche Rente',
+    href: 'https://www.deutsche-rentenversicherung.de/',
   },
 }
 
