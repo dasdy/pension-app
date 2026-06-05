@@ -44,8 +44,13 @@ describe('runMonteCarlo — AR(1) inflation', () => {
     // year carries no band signal. At retirement the real p50 is a sensible positive number with
     // a meaningful return-driven p05–p95 spread.
     const retireIdx = mc.yearsToRetire
-    expect(mc.bands[retireIdx].p50).toBeGreaterThan(0)
-    expect(mc.bands[retireIdx].p95).toBeGreaterThan(mc.bands[retireIdx].p05)
+    const b = mc.bands[retireIdx]
+    expect(Number.isFinite(b.p50)).toBe(true)
+    expect(b.p50).toBeGreaterThan(0)
+    // Percentiles must be ordered, not just p95 > p05.
+    expect(b.p05).toBeLessThanOrEqual(b.p50)
+    expect(b.p50).toBeLessThanOrEqual(b.p95)
+    expect(b.p95).toBeGreaterThan(b.p05)
   })
 
   it('inflation σ > 0 widens real-mode bands vs σ = 0 (UA defaults)', () => {

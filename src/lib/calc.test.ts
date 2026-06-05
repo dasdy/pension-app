@@ -775,20 +775,30 @@ describe('calc', () => {
       expect(calc.summary(s).depletionAge).toBeNull()
     })
 
-    it('depletionAge fires when contributions are tiny', () => {
+    it('depletionAge fires (finite, mid-retirement) when a fixed draw overshoots the pot', () => {
+      // Deterministically force an overshoot: a real starting pot drawn at a high fixed rate
+      // with no growth must run dry strictly before lifeExp (and strictly after retireAge,
+      // since the first draw can't empty a positive pot). The old version of this test only
+      // asserted `typeof x === 'number' || x === null`, which is always true.
       const s = defaultState('cz')
+      s.inflation = 0
+      s.modelInflationVolatility = false
+      s.retirementReturn = 0
+      s.withdrawalMode = 'fixedRate'
+      s.withdrawalRate = 0.2 // 20%/yr of a flat pot ⇒ depleted well before lifeExp
       for (const k of Object.keys(s.products)) {
-        s.products[k].monthly = 1
+        s.products[k].monthly = 0
         s.products[k].initialBalance = 0
+        s.products[k].returnRate = 0
+        s.products[k].feesAnnual = 0
       }
-      // Use a higher retirement return to give the PMT-implied draw a positive value that the
-      // portfolio can't sustain across the full lifeExp horizon.
-      s.retirementReturn = 0.1
-      const sum = calc.summary(s)
-      // With near-zero contributions the planned monthly draw is essentially zero too, but
-      // the engine still produces a tiny PMT; the portfolio either depletes immediately or
-      // survives with negligible balance. Either way the test exercises the depletion path.
-      expect(typeof sum.depletionAge === 'number' || sum.depletionAge === null).toBe(true)
+      s.products['deposits'].initialBalance = 1_000_000
+
+      const dep = calc.summary(s).depletionAge
+      expect(dep).not.toBeNull()
+      expect(Number.isFinite(dep!)).toBe(true)
+      expect(dep!).toBeGreaterThan(s.retireAge)
+      expect(dep!).toBeLessThan(s.lifeExp)
     })
 
     it('afterTaxMonthlyFromPlannedReal weights tax by lifetime gross draws, not balance', () => {

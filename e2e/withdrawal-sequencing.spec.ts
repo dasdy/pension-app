@@ -40,7 +40,9 @@ test('Inputs §5 exposes withdrawal sequencing radios and changing the strategy 
   await expect(proRata).toBeChecked()
 })
 
-test('depletion warning fires when contributions are negligible', async ({ page }) => {
+test('negligible contributions show a zero pot, not a false depletion warning', async ({
+  page,
+}) => {
   await page.goto('/')
 
   // Zero out all monthly contributions. The default CZ profile starts with 5 product rows;
@@ -53,11 +55,16 @@ test('depletion warning fires when contributions are negligible', async ({ page 
     await monthlyInputs.nth(i).blur()
   }
 
-  // With no contributions and no starting balance, the planned monthly draw is zero
-  // — depletion does NOT fire (there is nothing to draw, hence nothing to deplete).
-  // The warning is for plans that genuinely overshoot their resources. Sanity-check the
-  // headline reads zero rather than asserting on the alert.
+  // With no contributions and no starting balance the pot at retirement is zero, the planned
+  // draw is zero, and there is nothing to deplete — so the depletion alert must NOT fire.
+  // (The positive case, a fixed-rate overshoot that DOES trip the alert, is covered in
+  // withdrawal-sizing.spec.ts.) This locks in that an empty plan reads as zero, not a warning.
   const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
   const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
-  await expect.poll(async () => (await portfolioValue.textContent())?.trim()).toMatch(/Kč/)
+  await expect
+    .poll(async () => Number((await portfolioValue.textContent())?.replace(/[^\d-]/g, '') ?? ''))
+    .toBe(0)
+  await expect(
+    page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i }),
+  ).toHaveCount(0)
 })
