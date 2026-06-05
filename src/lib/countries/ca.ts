@@ -162,6 +162,7 @@ export const ca: CountryProfile = {
     {
       key: 'rrsp',
       name: 'RRSP',
+      nameGloss: 'rrsp',
       shortName: 'RRSP',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -190,6 +191,7 @@ export const ca: CountryProfile = {
     {
       key: 'tfsa',
       name: 'TFSA',
+      nameGloss: 'tfsa',
       shortName: 'TFSA',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',

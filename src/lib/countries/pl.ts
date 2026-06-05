@@ -177,6 +177,7 @@ export const pl: CountryProfile = {
     {
       key: 'ppk',
       name: 'PPK (workplace)',
+      nameGloss: 'ppk',
       shortName: 'PPK',
       accent: '#c8553d',
       taxCategory: 'taxFree',
@@ -205,6 +206,7 @@ export const pl: CountryProfile = {
     {
       key: 'ike',
       name: 'IKE',
+      nameGloss: 'ike',
       shortName: 'IKE',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',
@@ -227,6 +229,7 @@ export const pl: CountryProfile = {
     {
       key: 'ikze',
       name: 'IKZE',
+      nameGloss: 'ikze',
       shortName: 'IKZE',
       accent: '#d9a441',
       taxCategory: 'taxDeferred',

@@ -172,6 +172,7 @@ export const cz: CountryProfile = {
     {
       key: 'dip',
       name: 'DIP',
+      nameGloss: 'dip',
       shortName: 'DIP',
       accent: '#c8553d',
       taxCategory: 'taxFree',
@@ -200,6 +201,7 @@ export const cz: CountryProfile = {
     {
       key: 'dps',
       name: 'DPS (supplem. pension)',
+      nameGloss: 'dps',
       shortName: 'DPS',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',

@@ -151,6 +151,7 @@ export const uk: CountryProfile = {
     {
       key: 'isa',
       name: 'Stocks & shares ISA',
+      nameGloss: 'isa',
       shortName: 'ISA',
       accent: '#4a6b8a',
       taxCategory: 'taxFree',
@@ -175,6 +176,7 @@ export const uk: CountryProfile = {
     brokerageProduct({
       key: 'gia',
       name: 'General Investment Account (GIA)',
+      nameGloss: 'gia',
       shortName: 'GIA',
       defaultMonthly: 150,
       defaultReturnRate: 0.07,
@@ -195,6 +197,7 @@ export const uk: CountryProfile = {
     {
       key: 'sipp',
       name: 'SIPP (personal pension)',
+      nameGloss: 'sipp',
       shortName: 'SIPP',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -223,6 +226,7 @@ export const uk: CountryProfile = {
     {
       key: 'lisa',
       name: 'Lifetime ISA',
+      nameGloss: 'lisa',
       shortName: 'LISA',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',

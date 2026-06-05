@@ -161,6 +161,7 @@ export const nl: CountryProfile = {
     {
       key: 'workplace',
       name: 'Workplace pension (2nd pillar)',
+      nameGloss: 'pensioenfonds',
       shortName: 'Workplace',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -187,6 +188,7 @@ export const nl: CountryProfile = {
     {
       key: 'lijfrente',
       name: 'Lijfrente (3rd pillar)',
+      nameGloss: 'lijfrente',
       shortName: 'Lijfrente',
       accent: '#6b8e4e',
       taxCategory: 'taxDeferred',

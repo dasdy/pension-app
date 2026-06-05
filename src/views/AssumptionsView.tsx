@@ -70,7 +70,13 @@ export function AssumptionsView() {
               <strong>Available products</strong>:{' '}
               {country.products.map((p, i) => (
                 <span key={p.key}>
-                  <strong>{p.name}</strong>
+                  <strong>
+                    {p.nameGloss ? (
+                      <GlossaryLink term={p.nameGloss}>{p.name}</GlossaryLink>
+                    ) : (
+                      p.name
+                    )}
+                  </strong>
                   {i < country.products.length - 1 ? ', ' : ''}
                 </span>
               ))}

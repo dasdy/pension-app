@@ -181,6 +181,7 @@ export const de: CountryProfile = {
     {
       key: 'bav',
       name: 'Betriebliche Altersvorsorge (bAV)',
+      nameGloss: 'bav',
       shortName: 'bAV',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -209,6 +210,7 @@ export const de: CountryProfile = {
     {
       key: 'riester',
       name: 'Riester-Rente',
+      nameGloss: 'riester',
       shortName: 'Riester',
       accent: '#6b8e4e',
       taxCategory: 'taxDeferred',
@@ -241,6 +243,7 @@ export const de: CountryProfile = {
     {
       key: 'ruerup',
       name: 'Basisrente (Rürup)',
+      nameGloss: 'ruerup',
       shortName: 'Rürup',
       accent: '#4a6b8a',
       taxCategory: 'taxDeferred',
@@ -281,6 +284,7 @@ export const de: CountryProfile = {
     bankDepositsProduct({
       key: 'tagesgeld',
       name: 'Tagesgeld / Festgeld',
+      nameGloss: 'tagesgeld',
       shortName: 'Tagesgeld',
       defaultMonthly: 100,
       defaultReturnRate: 0.025,

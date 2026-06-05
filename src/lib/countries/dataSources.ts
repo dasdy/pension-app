@@ -1,19 +1,21 @@
 /**
- * Recommended data sources for the Assumptions tab.
+ * Recommended data sources for the FAQ tab.
  *
  * Kept out of `CountryProfile` so per-country profile files stay focused on
- * numeric/math defaults. Links are presentation-only — used by AssumptionsView
- * to show users where the bundled defaults came from and where to look for
- * fresher figures (inflation, life expectancy, retirement age, average salary,
- * average pension, tax rates).
+ * numeric/math defaults. Links are presentation-only — used by FaqView to show
+ * users where the bundled defaults came from and where to look for fresher
+ * figures (inflation, life expectancy, retirement age, average salary, average
+ * pension, tax rates).
  */
+
+import { gl } from '../glossary'
 
 export interface DataSourceLink {
   /** Anchor text, e.g. "ČSÚ — Average gross wage". */
   label: string
   /** Absolute URL. Opened in a new tab. */
   url: string
-  /** Short muted-text clarifier shown beneath the link. */
+  /** Short muted-text clarifier shown beneath the link. May use `gl(term)` for jargon. */
   note?: string
 }
 
@@ -812,12 +814,12 @@ export const DATA_SOURCES_BY_COUNTRY: Record<string, DataSourceCategory[]> = {
         {
           label: 'Agencia Tributaria — IRPF (general base)',
           url: 'https://sede.agenciatributaria.gob.es/',
-          note: 'State IRPF schedule; comunidad autónoma surcharges add several points in many regions.',
+          note: `State ${gl('irpf')} schedule; ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharges add several points in many regions.`,
         },
         {
           label: 'Agencia Tributaria — Base del ahorro (2025 scale)',
           url: 'https://www3.agenciatributaria.gob.es/Sede/irpf/novedades-impuesto/novedades-normativa-2024.html',
-          note: 'Savings-income brackets 19/21/23/27/30% (top rate 30% from 1 Jan 2025, Ley 7/2024).',
+          note: `${gl('rendimientosCapitalMobiliario', 'Savings-income')} brackets 19/21/23/27/30% (top rate 30% from 1 Jan 2025, Ley 7/2024).`,
         },
         {
           label: 'Agencia Tributaria — Pension contribution deduction limits',

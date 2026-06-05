@@ -167,6 +167,7 @@ export const us: CountryProfile = {
     {
       key: 'k401',
       name: '401(k)',
+      nameGloss: 'k401',
       shortName: '401(k)',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -178,7 +179,7 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; deductible up to $23 000/yr · employer match',
       info: {
-        title: `${gl('k401')} — workplace retirement plan`,
+        title: '401(k) — workplace retirement plan',
         body: `Employer-sponsored retirement plan (${gl('k401')}). Contributions are <strong>pre-tax</strong> (traditional ${gl('k401')}) and ${gl('taxDeduction', 'reduce current taxable income')} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an ${gl('employerMatch', 'employer match')} — modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/401k-plans',
         linkText: 'IRS: 401(k) plans',
@@ -195,6 +196,7 @@ export const us: CountryProfile = {
     {
       key: 'traditionalira',
       name: 'Traditional IRA',
+      nameGloss: 'tradIra',
       shortName: 'Trad. IRA',
       accent: '#6b8e4e',
       taxCategory: 'taxDeferred',
@@ -206,7 +208,7 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'Pre-tax; federal deduction capped at $7 000/yr',
       info: {
-        title: gl('tradIra'),
+        title: 'Traditional IRA',
         body: `Individual retirement account (${gl('tradIra')}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is <strong>shared with ${gl('rothIra')}</strong> contributions. The model caps only this row's deduction at $7 000/yr and <strong>does not enforce the shared limit</strong> across both IRAs — split your total yourself. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
         link: 'https://www.irs.gov/retirement-plans/traditional-iras',
         linkText: 'IRS: Traditional IRA',
@@ -223,6 +225,7 @@ export const us: CountryProfile = {
     {
       key: 'rothira',
       name: 'Roth IRA',
+      nameGloss: 'rothIra',
       shortName: 'Roth IRA',
       accent: '#d9a441',
       taxCategory: 'taxFree',
@@ -234,7 +237,7 @@ export const us: CountryProfile = {
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
-        title: gl('rothIra'),
+        title: 'Roth IRA',
         body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 ${gl('magi')} (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong> — keep your own total within $7 000/yr across both IRAs. No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
         link: 'https://www.irs.gov/retirement-plans/roth-iras',
         linkText: 'IRS: Roth IRA',
@@ -273,6 +276,7 @@ export const us: CountryProfile = {
     {
       key: 'hysa',
       name: 'HYSA / CDs',
+      nameGloss: 'hysa',
       shortName: 'HYSA',
       accent: '#6b7280',
       taxCategory: 'taxable',

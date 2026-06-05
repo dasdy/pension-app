@@ -132,6 +132,7 @@ export const es: CountryProfile = {
     {
       key: 'planpensiones',
       name: 'Plan de pensiones',
+      nameGloss: 'planDePensiones',
       shortName: 'Plan pens.',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',
@@ -144,13 +145,13 @@ export const es: CountryProfile = {
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
         title: 'Plan de pensiones individual',
-        body: `Individual ${gl('planDePensiones')}. Contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a ${gl('planDeEmpleo')}). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.`,
+        body: `Individual ${gl('planDePensiones')}. Contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a ${gl('planDeEmpleo')}). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income. Regulated by the ${gl('agenciaTributaria')}.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
       infoWithdrawTax: {
         title: 'Plan de pensiones — withdrawal tax',
-        body: `Withdrawals taxed as ordinary income (added to your ${gl('irpf')} base). Lump-sum withdrawals can benefit from a 40% reduction on contributions made before 2007. Blended assumption <strong>30%</strong>.`,
+        body: `Withdrawals taxed as ordinary income (added to your ${gl('irpf')} base). Lump-sum withdrawals can benefit from a ${gl('reduccion40')} on contributions made before 2007. Blended assumption <strong>30%</strong>.`,
       },
       infoContributionBenefits: {
         title: 'Plan de pensiones — IRPF deduction',
@@ -160,6 +161,7 @@ export const es: CountryProfile = {
     {
       key: 'planempleo',
       name: 'Plan de pensiones de empleo',
+      nameGloss: 'planDeEmpleo',
       shortName: 'Plan empleo',
       accent: '#d9a441',
       taxCategory: 'taxDeferred',
@@ -172,7 +174,7 @@ export const es: CountryProfile = {
       note: 'Deductible up to €8 500/yr (employee); employer match',
       info: {
         title: 'Plan de pensiones de empleo',
-        body: `Workplace ${gl('planDeEmpleo')} sponsored by your employer. Employee contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €8 500/yr</strong> (on top of the €1 500/yr ${gl('planDePensiones')} allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional ${gl('employerMatch', 'match')}. Locked until retirement with the same exceptions as individual plans.`,
+        body: `Workplace ${gl('planDeEmpleo')} sponsored by your employer. Employee contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €8 500/yr</strong> (on top of the €1 500/yr ${gl('planDePensiones')} allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional ${gl('employerMatch', 'match')}. Locked until retirement with the same exceptions as individual plans. Regulated by the ${gl('agenciaTributaria')}.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
@@ -188,6 +190,7 @@ export const es: CountryProfile = {
     {
       key: 'pias',
       name: 'PIAS',
+      nameGloss: 'pias',
       shortName: 'PIAS',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',

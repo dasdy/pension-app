@@ -163,6 +163,7 @@ export const pt: CountryProfile = {
     {
       key: 'ppr',
       name: 'PPR',
+      nameGloss: 'ppr',
       shortName: 'PPR',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',

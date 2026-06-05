@@ -13,6 +13,7 @@ import { GLOSSARY, type GlossaryTerm } from './glossary'
  *   gl('term') | gl("term")   → the `gl()` HTML-string helper (info bodies, country notes)
  *   term="term" | term='term' → the <GlossaryLink> JSX component
  *   Gloss: 'term'             → the statePension*Gloss CountryProfile fields
+ *   nameGloss: 'term'         → the ProductDef.nameGloss field (Assumptions product list)
  *
  * The patterns are deliberately precise (not a broad `'term'` scan) so coincidental
  * substrings — a `key: 'reta'` mode key, a `svb.nl` / `pfu.gov.ua` URL — don't
@@ -22,6 +23,7 @@ const USAGE_PATTERNS: RegExp[] = [
   /\bgl\(\s*['"]([a-zA-Z0-9]+)['"]/g,
   /\bterm=['"]([a-zA-Z0-9]+)['"]/g,
   /Gloss:\s*['"]([a-zA-Z0-9]+)['"]/g,
+  /nameGloss:\s*['"]([a-zA-Z0-9]+)['"]/g,
 ]
 
 const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')

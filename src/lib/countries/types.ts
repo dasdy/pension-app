@@ -32,6 +32,11 @@ export interface ProductDef {
   key: string
   /** Full display name (used in input labels) */
   name: string
+  /**
+   * Optional glossary term for the product name in the Assumptions narrative.
+   * `name` stays plain text everywhere else (charts, input labels).
+   */
+  nameGloss?: GlossaryTerm
   /** Compact label (used in legends, pie slices, tables) */
   shortName: string
   /** Theme colour for charts */

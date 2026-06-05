@@ -1,3 +1,4 @@
+import { GlossaryHtml } from '../components/GlossaryHtml'
 import { getCountry } from '../lib/countries'
 import {
   GENERAL_DATA_SOURCES,
@@ -88,7 +89,9 @@ function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) 
                 >
                   {src.label}
                 </a>
-                {src.note ? <div className="assumptions-source-note">{src.note}</div> : null}
+                {src.note ? (
+                  <GlossaryHtml html={src.note} className="assumptions-source-note" />
+                ) : null}
               </li>
             ))}
           </ul>

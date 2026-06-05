@@ -48,6 +48,24 @@ test('term with an external reference opens a popover containing a Learn more li
   await expect(link).toHaveAttribute('target', '_blank')
 })
 
+test('assumptions product list links nameGloss products', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Country').selectOption('de')
+  await page
+    .getByRole('navigation', { name: 'Main views' })
+    .getByRole('button', { name: 'Assumptions' })
+    .click()
+  await expect(page.getByRole('heading', { name: 'General limitations' })).toBeVisible()
+
+  const li = page.locator('li', { hasText: 'Available products' })
+  const term = li.getByRole('button', { name: 'Tagesgeld / Festgeld' })
+  await expect(term).toBeVisible()
+  await expect(term).toHaveAttribute('data-glossary-term', 'tagesgeld')
+  await term.scrollIntoViewIfNeeded()
+  await term.click()
+  await expect(page.locator('.glossary-pop')).toBeVisible()
+})
+
 test('definition-only term opens a popover with no external link', async ({ page }) => {
   await openAssumptions(page)
   await clickTerm(page, 'state bonuses')

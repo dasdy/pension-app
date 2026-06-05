@@ -156,6 +156,8 @@ export type GlossaryTerm =
   | 'minimoPersonal'
   | 'planDePensiones'
   | 'planDeEmpleo'
+  | 'agenciaTributaria'
+  | 'reduccion40'
   | 'seguroVidaAhorro'
   | 'letrasDelTesoro'
   // Czech Republic
@@ -199,6 +201,7 @@ export type GlossaryTerm =
   | 'hrCgTwoYear'
   | 'ucits'
   | 'hanfa'
+  | 'hrOsiguranjeDepozita'
   // Germany
   | 'est'
   | 'soli'
@@ -1088,6 +1091,18 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Plan de pensiones de empleo — Spanish employer-sponsored pension plan; employee deductions up to €8 500/yr',
     href: 'https://sede.agenciatributaria.gob.es/',
   },
+  agenciaTributaria: {
+    label: 'Agencia Tributaria',
+    title:
+      'Agencia Estatal de Administración Tributaria — Spanish national tax authority (IRPF, pension deductions, withholding)',
+    href: 'https://sede.agenciatributaria.gob.es/',
+  },
+  reduccion40: {
+    label: 'reducción del 40%',
+    title:
+      'Reducción del 40% — Spanish lump-sum pension withdrawal relief: 40% of qualifying pre-2007 contributions is exempt when taken as a single payment',
+    href: 'https://www3.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-2024/8-cumplimentacion-irpf/8_2-base-liquidable-general-base-ahorro/8_2_2-reducciones-aportaciones-prevision-social/8_2_2_6-aportaciones-anuales-maximas-limite-reduccion.html',
+  },
   seguroVidaAhorro: {
     label: 'seguro de vida ahorro',
     title:
@@ -1314,6 +1329,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Hrvatska agencija za nadzor financijskih usluga — Croatian financial-services regulator (pensions, securities)',
     href: 'https://www.hanfa.hr/',
+  },
+  hrOsiguranjeDepozita: {
+    label: 'osiguranje depozita',
+    title:
+      'Sustav osiguranja depozita — Croatian EU-mandated deposit guarantee; protects bank deposits up to €100 000 per depositor per institution (supervised by HANFA, funded by DGF)',
+    href: 'https://www.hanfa.hr/potrosaci/financijske-usluge/osiguranje-depozita/',
   },
 
   // Germany

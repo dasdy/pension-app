@@ -133,6 +133,7 @@ export const ua: CountryProfile = {
     {
       key: 'npf',
       name: 'НПФ (private pension)',
+      nameGloss: 'npf',
       shortName: 'НПФ',
       accent: '#c8553d',
       taxCategory: 'taxDeferred',

@@ -101,6 +101,7 @@ export const hr: CountryProfile = {
     {
       key: 'pillar3',
       name: '3rd pillar pension',
+      nameGloss: 'hrPillar3',
       shortName: 'Pillar III',
       accent: '#c8553d',
       taxCategory: 'taxFree',
@@ -160,6 +161,10 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.25,
       note: `12% + ${gl('hrPrirez', 'municipal surtax')} on gains <2yr; 0% after 2yr`,
+      info: {
+        title: 'Brokerage (dionice / ETFs)',
+        body: `Self-directed stock and ETF portfolio at a Croatian or EU broker. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}); after 2 years gains are tax-free. Dividends taxed separately at 12% + ${gl('hrPrirez', 'municipal surtax')}. No contribution cap or withdrawal age — the most flexible long-term bucket.`,
+      },
       infoWithdrawTax: {
         title: 'Brokerage — withdrawal tax',
         body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years (${gl('hrCgTwoYear')}). Dividends taxed separately at 12% + ${gl('hrPrirez', 'municipal surtax')}.`,
@@ -194,6 +199,10 @@ export const hr: CountryProfile = {
       defaultTaxRate: 0.12,
       defaultAllocationShare: 0.1,
       note: `12% + ${gl('hrPrirez', 'municipal surtax')} on interest`,
+      info: {
+        title: 'Bank deposits',
+        body: `Savings or term-deposit accounts at a licensed Croatian bank, covered by ${gl('hrOsiguranjeDepozita')} up to <strong>€100 000</strong> per institution. Interest taxed at <strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong>, withheld by the bank. Easy access and capital-safe; rates rarely beat inflation over decades — useful for the emergency buffer, not as a long-term retirement engine.`,
+      },
       infoWithdrawTax: {
         title: 'Bank deposits — withdrawal tax',
         body: `<strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> on interest, withheld by the bank. Principal is never taxed.`,

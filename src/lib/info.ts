@@ -2,7 +2,9 @@ import { gl, GLOSSARY } from './glossary'
 import { MC_PATH_COUNT } from './mcConfig'
 
 export interface InfoContent {
+  /** Plain text only — rendered in the popover heading and aria-label; put glossary terms in `body`. */
   title: string
+  /** Glossary-HTML string: use `gl(term)` for jargon (rendered via `dangerouslySetInnerHTML`). */
   body: string
   link?: string | undefined
   linkText?: string | undefined
