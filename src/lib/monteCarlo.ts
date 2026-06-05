@@ -106,6 +106,319 @@ export interface RunMonteCarloOptions {
   disableCrisisShock?: boolean
 }
 
+/** Inputs to the deterministic MC seed — the values that should reshape the return paths. */
+interface SeedParams {
+  yearsTotal: number
+  yearsToRetire: number
+  avgReturn: number
+  annualContribYear0: number
+  startingBalanceTotal: number
+  inflSigma: number
+  inflRho: number
+  modelInflationVolatility: boolean
+  retirementReturn: number
+  portfolioMix: FactorMix
+  withdrawalStrategy: AppState['withdrawalStrategy']
+  crisisEnabled: boolean
+  crisisAge: number
+  presetShockCount: number
+  isolateInflationSigma: boolean
+}
+
+/**
+ * Deterministic 32-bit MC seed mixed from the inputs that should change the return paths, so
+ * identical inputs reproduce identical bands across renders.
+ *
+ * NB: `withdrawalRate` / `withdrawalMode` are deliberately NOT in the seed — the return paths
+ * must stay identical as the rate varies so that success(rate) is monotonic, which
+ * `maxSustainableWithdrawalRate` relies on for its binary search. `crisis.enabled` still drives
+ * the seed even when the shock is suppressed (`disableCrisisShock`), so that baseline shares the
+ * crisis run's exact RNG stream.
+ *
+ * `>>> 0` coerces the (possibly very large) sum into the UNSIGNED 32-bit integer mulberry32
+ * expects (a signed `| 0` could otherwise leave it negative).
+ */
+export function computeSeed(p: SeedParams): number {
+  return (
+    (p.yearsTotal * 1009 +
+      p.yearsToRetire * 37 +
+      Math.round(p.avgReturn * 10000) +
+      Math.round(p.annualContribYear0) +
+      Math.round(p.startingBalanceTotal) * 23 +
+      Math.round((p.isolateInflationSigma ? 0 : p.inflSigma) * 100000) * 13 +
+      Math.round(p.inflRho * 1000) * 17 +
+      (p.modelInflationVolatility ? 1 : 0) * 19 +
+      Math.round(p.retirementReturn * 10000) * 41 +
+      Math.round(p.portfolioMix.equity * 10000) * 53 +
+      Math.round(p.portfolioMix.bonds * 10000) * 59 +
+      (p.withdrawalStrategy === 'taxEfficient'
+        ? 71
+        : p.withdrawalStrategy === 'taxableFirst'
+          ? 113
+          : 0) +
+      (p.crisisEnabled ? p.crisisAge * 31 + p.presetShockCount * 7 + 991 : 0)) >>>
+    0
+  )
+}
+
+/**
+ * mulberry32 PRNG (full 2^32 period, well-distributed) paired with a cached-spare Box–Muller
+ * `gauss()` that produces TWO independent normals per uniform pair (using both the cos and sin
+ * outputs). `gauss()` is invoked a constant number of times per simulated year (3 factor shocks +
+ * 1 inflation, crisis or not), so the cached-spare cadence stays deterministic and the stream
+ * aligned. Deterministic given the seed, so identical inputs reproduce identical bands.
+ */
+export function makeRng(seed: number): { rand: () => number; gauss: () => number } {
+  let s = seed
+  const rand = () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  let spareNormal: number | null = null
+  const gauss = () => {
+    if (spareNormal !== null) {
+      const v = spareNormal
+      spareNormal = null
+      return v
+    }
+    const r = Math.sqrt(-2 * Math.log(rand() + 1e-9))
+    const theta = 2 * Math.PI * rand()
+    spareNormal = r * Math.sin(theta)
+    return r * Math.cos(theta)
+  }
+  return { rand, gauss }
+}
+
+/** Per-run constants shared by every simulated path (everything `simulatePath` reads). */
+interface PathContext {
+  state: AppState
+  products: ReturnType<typeof getCountry>['products']
+  productKeys: ProductKey[]
+  productMeans: Record<ProductKey, number>
+  productMixes: Record<ProductKey, FactorMix>
+  portfolioMix: FactorMix
+  avgReturn: number
+  inflMean: number
+  inflRho: number
+  inflShockSd: number
+  crisisOverride: Record<number, number>
+  drawdownGroups: ReturnType<typeof withdrawalGroups>
+  yearsTotal: number
+  yearsInRet: number
+}
+
+/**
+ * Simulate one Monte Carlo path: year-by-year accumulation then drawdown. Consumes `gauss` in a
+ * fixed cadence per year (1 inflation + 3 factor shocks) so the caller's RNG stream stays aligned
+ * across paths. Returns the per-year total `row`, the cumulative-inflation `dRow`, and the
+ * mid-retirement `depletionAge` (null if the pot survived to lifeExp).
+ */
+function simulatePath(
+  ctx: PathContext,
+  gauss: () => number,
+): { row: number[]; dRow: number[]; depletionAge: number | null } {
+  const {
+    state,
+    products,
+    productKeys,
+    productMeans,
+    productMixes,
+    portfolioMix,
+    avgReturn,
+    inflMean,
+    inflRho,
+    inflShockSd,
+    crisisOverride,
+    drawdownGroups,
+    yearsTotal,
+    yearsInRet,
+  } = ctx
+
+  const balances: Record<ProductKey, number> = {}
+  for (const k of productKeys) balances[k] = state.products[k]?.initialBalance ?? 0
+  let inflPrev = inflMean
+  let cumInfl = 1
+  const totalStart = sumValues(balances)
+  const row = [totalStart]
+  const dRow = [1]
+  let plannedMonthlyReal = 0
+  // Set once at the retirement transition (per path): the scalar nominal return the
+  // portfolio grows at during drawdown (= retirementReturn − fees, the same rate the
+  // deterministic engine uses) and the glidepath volatility scaler. See that block below.
+  let rDrawAnnual = state.retirementReturn
+  let drawNoiseScale = 1
+  let depletionAge: number | null = null
+
+  for (let y = 1; y <= yearsTotal; y++) {
+    const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)
+    inflPrev = rate
+    cumInfl *= 1 + rate
+
+    // Always draw three IID standard normals so the RNG stream stays stable whether or
+    // not a year is a crisis year. Cholesky correlates them with FACTOR_CORR.
+    const z: [number, number, number] = [gauss(), gauss(), gauss()]
+    const u = applyCholesky(FACTOR_CHOLESKY, z)
+
+    const crisisE: number | undefined = crisisOverride[y]
+    const ageNow = state.currentAge + y
+    const inDrawdown = ageNow > state.retireAge
+
+    // Returns this year. The mean-zero noise term is
+    //   w_eq·σ_eq·u_e + w_bd·σ_bd·u_b + w_cash·σ_cash·u_c
+    // (in a crisis year the equity factor delivers `crisisE` directly, expressed as a
+    // deviation from the accumulation mean so a 100%-equity weight lands on crisisE).
+    //
+    // ACCUMULATION: each product grows around its own mean with its own factor noise.
+    // DRAWDOWN: every product instead grows at the single scalar retirement return
+    // `rDrawAnnual` (= retirementReturn − fees) plus one portfolio-level shock, mirroring
+    // the deterministic engine's single `retirementRateMonthly`. So lowering
+    // `retirementReturn` now slows the simulated pot in MC exactly as it does deterministically,
+    // and `drawNoiseScale` shrinks the shock to model the implied glidepath de-risking.
+    const r_p: Record<ProductKey, number> = {}
+    if (inDrawdown) {
+      let pNoise = 0
+      if (crisisE !== undefined) {
+        pNoise += portfolioMix.equity * (crisisE - avgReturn)
+      } else {
+        pNoise += portfolioMix.equity * FACTOR_SIGMAS.equity * u[0]
+      }
+      pNoise += portfolioMix.bonds * FACTOR_SIGMAS.bonds * u[1]
+      pNoise += portfolioMix.cash * FACTOR_SIGMAS.cash * u[2]
+      const rDraw = rDrawAnnual + drawNoiseScale * pNoise
+      for (const k of productKeys) r_p[k] = rDraw
+    } else {
+      for (const p of products) {
+        const mix = productMixes[p.key]
+        const mean = productMeans[p.key]
+        let noise = 0
+        if (crisisE !== undefined) {
+          noise += mix.equity * (crisisE - mean)
+        } else {
+          noise += mix.equity * FACTOR_SIGMAS.equity * u[0]
+        }
+        noise += mix.bonds * FACTOR_SIGMAS.bonds * u[1]
+        noise += mix.cash * FACTOR_SIGMAS.cash * u[2]
+        r_p[p.key] = mean + noise
+      }
+    }
+
+    if (!inDrawdown) {
+      // Accumulation. Contributions use the prior year's cumulative inflation —
+      // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
+      const contribs = calc.annualInvestedPerProductWithScale(
+        state,
+        dRow[y - 1],
+        Math.max(0, y - 1),
+      )
+      for (const k of productKeys) {
+        balances[k] = balances[k] * (1 + r_p[k]) + (contribs[k] ?? 0)
+        // Floor the post-contribution balance, mirroring the drawdown clamp below: a single
+        // crisis year with r_p < −1 would otherwise push a product balance negative and bias
+        // the lower percentile bands. A liability-free pension pot can't go below zero.
+        if (balances[k] < 0) balances[k] = 0
+      }
+      if (ageNow === state.retireAge) {
+        const portfolio = sumValues(balances)
+        // Per-path fee-adjusted retirement return (retirementReturn − balance-weighted fees).
+        // Drives BOTH the PMT-implied draw AND the drawdown growth above, so each path's
+        // pre-retirement luck feeds through consistently.
+        rDrawAnnual = effectiveRetirementReturn(state, balances)
+        // Glidepath de-risking scaler for drawdown volatility. We treat the retirement
+        // portfolio as a blend of the accumulation portfolio and (≈zero-real-return) cash
+        // that reproduces `rDrawAnnual`; the same blend weight scales the return shock. A
+        // retirement return at the cash floor (≈ inflation) ⇒ ~no volatility; one equal to
+        // the accumulation mean ⇒ full accumulation volatility. Clamped to [0, 1].
+        const excess = avgReturn - inflMean
+        drawNoiseScale =
+          excess > 1e-6 ? Math.min(1, Math.max(0, (rDrawAnnual - inflMean) / excess)) : 1
+        plannedMonthlyReal = calc.plannedMonthlyRealForMode(
+          state,
+          portfolio,
+          cumInfl,
+          rDrawAnnual,
+          inflMean,
+          yearsInRet,
+        )
+      }
+    } else {
+      // Drawdown. `r_p[k]` is the same scalar retirement return + de-risked shock for every
+      // product this year (mirroring the deterministic engine's single rate). Grow first,
+      // then withdraw following the user-chosen sequencing strategy (proRata / taxableFirst /
+      // taxEfficient). Annual-step vs. the monthly inner loop in calc.simulate — intentional
+      // speed trade-off for MC.
+      for (const k of productKeys) {
+        balances[k] = balances[k] * (1 + r_p[k])
+        if (balances[k] < 0) balances[k] = 0
+      }
+      const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
+      const shortfall = drainFromGroups(balances, drawdownGroups, annualDrawNom)
+      // Only flag mid-retirement depletion. MC is annual-step, so a shortfall in the
+      // lifeExp year just means PMT consumed the balance as designed. Threshold is
+      // relative to the annual draw so it works at any currency scale.
+      if (shortfall > Math.max(1e-6, annualDrawNom * 1e-6) && ageNow < state.lifeExp) {
+        depletionAge ??= ageNow
+      }
+    }
+    row.push(sumValues(balances))
+    dRow.push(cumInfl)
+  }
+
+  return { row, dRow, depletionAge }
+}
+
+/** Reduce the raw per-path columns to percentile bands + ending balances + survival stats. */
+function summarizePaths(params: {
+  sims: number[][]
+  deflators: number[][]
+  depletionAges: (number | null)[]
+  realMode: boolean
+  currentAge: number
+  yearsTotal: number
+  N: number
+}): {
+  bands: McBand[]
+  endingBalances: number[]
+  successRate: number
+  medianDepletionAge: number | null
+} {
+  const { sims, deflators, depletionAges, realMode, currentAge, yearsTotal, N } = params
+
+  if (realMode) {
+    // Deflate each path by its own cumulative inflation before taking percentiles —
+    // otherwise bands would reflect only return variance, not inflation variance.
+    for (let s = 0; s < N; s++) {
+      for (let y = 0; y <= yearsTotal; y++) sims[s][y] /= deflators[s][y]
+    }
+  }
+
+  const bands: McBand[] = []
+  for (let y = 0; y <= yearsTotal; y++) {
+    const col = sims.map((s) => s[y]).sort((a, b) => a - b)
+    const q = (p: number) => col[Math.min(col.length - 1, Math.floor(col.length * p))]
+    bands.push({
+      age: currentAge + y,
+      p05: q(0.05),
+      p25: q(0.25),
+      p50: q(0.5),
+      p75: q(0.75),
+      p95: q(0.95),
+    })
+  }
+
+  // Final simulated column (lifeExp) per path — already deflated above when realMode.
+  const endingBalances = sims.map((s) => s[yearsTotal])
+
+  const survivedCount = depletionAges.filter((a) => a === null).length
+  const successRate = survivedCount / N
+  const depletedAges = depletionAges.filter((a): a is number => a !== null).sort((a, b) => a - b)
+  const medianDepletionAge =
+    depletedAges.length > N / 2 ? depletedAges[Math.floor(depletedAges.length / 2)] : null
+
+  return { bands, endingBalances, successRate, medianDepletionAge }
+}
+
 export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}): MonteCarloResult {
   const country = getCountry(state.countryId)
   const yearsTotal = Math.max(1, state.lifeExp - state.currentAge)
@@ -169,60 +482,24 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
     })
   }
 
-  // Seed mixes in the portfolio factor shares so reallocating between products
-  // (which changes diversification) produces a fresh RNG stream.
-  // NB: `withdrawalRate` / `withdrawalMode` are deliberately NOT in the seed — the
-  // return paths must stay identical as the rate varies so that success(rate) is
-  // monotonic, which `maxSustainableWithdrawalRate` relies on for its binary search.
-  //
-  // `>>> 0` coerces the (possibly very large) sum into an UNSIGNED 32-bit integer —
-  // the clean state mulberry32 expects (and a signed `| 0` could otherwise leave negative).
-  let seed =
-    (yearsTotal * 1009 +
-      yearsToRetire * 37 +
-      Math.round(avgReturn * 10000) +
-      Math.round(annualContribYear0) +
-      Math.round(startingBalanceTotal) * 23 +
-      Math.round((opts.isolateInflationSigma ? 0 : inflSigma) * 100000) * 13 +
-      Math.round(inflRho * 1000) * 17 +
-      (state.modelInflationVolatility ? 1 : 0) * 19 +
-      Math.round(state.retirementReturn * 10000) * 41 +
-      Math.round(portfolioMix.equity * 10000) * 53 +
-      Math.round(portfolioMix.bonds * 10000) * 59 +
-      (state.withdrawalStrategy === 'taxEfficient'
-        ? 71
-        : state.withdrawalStrategy === 'taxableFirst'
-          ? 113
-          : 0) +
-      (crisis.enabled ? crisis.age * 31 + preset.shocks.length * 7 + 991 : 0)) >>>
-    0
-  // mulberry32: a fast, well-distributed 32-bit PRNG (full 2^32 period). Replaces the old
-  // 16-bit LCG (`% 233280`), whose ~233k period was a real risk across the ~10^5 uniforms a
-  // full run consumes and whose low bits were barely random. Deterministic given the seed,
-  // so identical inputs still reproduce identical bands (and the SWR/tornado reruns stay stable).
-  const rand = () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-  // Box–Muller producing TWO independent normals per uniform pair. The old form used only the
-  // cosine output and discarded the sine, so it both halved entropy use and paired consecutive
-  // low-period LCG outputs (correlated). Cache the spare normal for the next call. gauss() is
-  // invoked a constant number of times per simulated year (3 factor shocks + 1 inflation,
-  // crisis or not), so the cached-spare cadence stays deterministic and the stream aligned.
-  let spareNormal: number | null = null
-  const gauss = () => {
-    if (spareNormal !== null) {
-      const v = spareNormal
-      spareNormal = null
-      return v
-    }
-    const r = Math.sqrt(-2 * Math.log(rand() + 1e-9))
-    const theta = 2 * Math.PI * rand()
-    spareNormal = r * Math.sin(theta)
-    return r * Math.cos(theta)
-  }
+  const seed = computeSeed({
+    yearsTotal,
+    yearsToRetire,
+    avgReturn,
+    annualContribYear0,
+    startingBalanceTotal,
+    inflSigma,
+    inflRho,
+    modelInflationVolatility: state.modelInflationVolatility,
+    retirementReturn: state.retirementReturn,
+    portfolioMix,
+    withdrawalStrategy: state.withdrawalStrategy,
+    crisisEnabled: crisis.enabled,
+    crisisAge: crisis.age,
+    presetShockCount: preset.shocks.length,
+    isolateInflationSigma: opts.isolateInflationSigma ?? false,
+  })
+  const { gauss } = makeRng(seed)
 
   const N = MC_PATH_COUNT
   const sims: number[][] = []
@@ -232,170 +509,39 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   const deflators: number[][] = []
   const depletionAges: (number | null)[] = []
 
+  const ctx: PathContext = {
+    state,
+    products: country.products,
+    productKeys,
+    productMeans,
+    productMixes,
+    portfolioMix,
+    avgReturn,
+    inflMean,
+    inflRho,
+    inflShockSd,
+    crisisOverride,
+    drawdownGroups,
+    yearsTotal,
+    yearsInRet,
+  }
+
   for (let s = 0; s < N; s++) {
-    const balances: Record<ProductKey, number> = {}
-    for (const k of productKeys) balances[k] = state.products[k]?.initialBalance ?? 0
-    let inflPrev = inflMean
-    let cumInfl = 1
-    const totalStart = sumValues(balances)
-    const row = [totalStart]
-    const dRow = [1]
-    let plannedMonthlyReal = 0
-    // Set once at the retirement transition (per path): the scalar nominal return the
-    // portfolio grows at during drawdown (= retirementReturn − fees, the same rate the
-    // deterministic engine uses) and the glidepath volatility scaler. See that block below.
-    let rDrawAnnual = state.retirementReturn
-    let drawNoiseScale = 1
-    let depletionAge: number | null = null
-
-    for (let y = 1; y <= yearsTotal; y++) {
-      const rate = nextAr1InflationRate(inflPrev, inflMean, inflRho, inflShockSd, gauss)
-      inflPrev = rate
-      cumInfl *= 1 + rate
-
-      // Always draw three IID standard normals so the RNG stream stays stable whether or
-      // not a year is a crisis year. Cholesky correlates them with FACTOR_CORR.
-      const z: [number, number, number] = [gauss(), gauss(), gauss()]
-      const u = applyCholesky(FACTOR_CHOLESKY, z)
-
-      const crisisE: number | undefined = crisisOverride[y]
-      const ageNow = state.currentAge + y
-      const inDrawdown = ageNow > state.retireAge
-
-      // Returns this year. The mean-zero noise term is
-      //   w_eq·σ_eq·u_e + w_bd·σ_bd·u_b + w_cash·σ_cash·u_c
-      // (in a crisis year the equity factor delivers `crisisE` directly, expressed as a
-      // deviation from the accumulation mean so a 100%-equity weight lands on crisisE).
-      //
-      // ACCUMULATION: each product grows around its own mean with its own factor noise.
-      // DRAWDOWN: every product instead grows at the single scalar retirement return
-      // `rDrawAnnual` (= retirementReturn − fees) plus one portfolio-level shock, mirroring
-      // the deterministic engine's single `retirementRateMonthly`. So lowering
-      // `retirementReturn` now slows the simulated pot in MC exactly as it does deterministically,
-      // and `drawNoiseScale` shrinks the shock to model the implied glidepath de-risking.
-      const r_p: Record<ProductKey, number> = {}
-      if (inDrawdown) {
-        let pNoise = 0
-        if (crisisE !== undefined) {
-          pNoise += portfolioMix.equity * (crisisE - avgReturn)
-        } else {
-          pNoise += portfolioMix.equity * FACTOR_SIGMAS.equity * u[0]
-        }
-        pNoise += portfolioMix.bonds * FACTOR_SIGMAS.bonds * u[1]
-        pNoise += portfolioMix.cash * FACTOR_SIGMAS.cash * u[2]
-        const rDraw = rDrawAnnual + drawNoiseScale * pNoise
-        for (const k of productKeys) r_p[k] = rDraw
-      } else {
-        for (const p of country.products) {
-          const mix = productMixes[p.key]
-          const mean = productMeans[p.key]
-          let noise = 0
-          if (crisisE !== undefined) {
-            noise += mix.equity * (crisisE - mean)
-          } else {
-            noise += mix.equity * FACTOR_SIGMAS.equity * u[0]
-          }
-          noise += mix.bonds * FACTOR_SIGMAS.bonds * u[1]
-          noise += mix.cash * FACTOR_SIGMAS.cash * u[2]
-          r_p[p.key] = mean + noise
-        }
-      }
-
-      if (!inDrawdown) {
-        // Accumulation. Contributions use the prior year's cumulative inflation —
-        // matches the deterministic `annualInvestedForYear(state, y-1)` indexing.
-        const contribs = calc.annualInvestedPerProductWithScale(
-          state,
-          dRow[y - 1],
-          Math.max(0, y - 1),
-        )
-        for (const k of productKeys) {
-          balances[k] = balances[k] * (1 + r_p[k]) + (contribs[k] ?? 0)
-          // Floor the post-contribution balance, mirroring the drawdown clamp below: a single
-          // crisis year with r_p < −1 would otherwise push a product balance negative and bias
-          // the lower percentile bands. A liability-free pension pot can't go below zero.
-          if (balances[k] < 0) balances[k] = 0
-        }
-        if (ageNow === state.retireAge) {
-          const portfolio = sumValues(balances)
-          // Per-path fee-adjusted retirement return (retirementReturn − balance-weighted fees).
-          // Drives BOTH the PMT-implied draw AND the drawdown growth above, so each path's
-          // pre-retirement luck feeds through consistently.
-          rDrawAnnual = effectiveRetirementReturn(state, balances)
-          // Glidepath de-risking scaler for drawdown volatility. We treat the retirement
-          // portfolio as a blend of the accumulation portfolio and (≈zero-real-return) cash
-          // that reproduces `rDrawAnnual`; the same blend weight scales the return shock. A
-          // retirement return at the cash floor (≈ inflation) ⇒ ~no volatility; one equal to
-          // the accumulation mean ⇒ full accumulation volatility. Clamped to [0, 1].
-          const excess = avgReturn - inflMean
-          drawNoiseScale =
-            excess > 1e-6 ? Math.min(1, Math.max(0, (rDrawAnnual - inflMean) / excess)) : 1
-          plannedMonthlyReal = calc.plannedMonthlyRealForMode(
-            state,
-            portfolio,
-            cumInfl,
-            rDrawAnnual,
-            inflMean,
-            yearsInRet,
-          )
-        }
-      } else {
-        // Drawdown. `r_p[k]` is the same scalar retirement return + de-risked shock for every
-        // product this year (mirroring the deterministic engine's single rate). Grow first,
-        // then withdraw following the user-chosen sequencing strategy (proRata / taxableFirst /
-        // taxEfficient). Annual-step vs. the monthly inner loop in calc.simulate — intentional
-        // speed trade-off for MC.
-        for (const k of productKeys) {
-          balances[k] = balances[k] * (1 + r_p[k])
-          if (balances[k] < 0) balances[k] = 0
-        }
-        const annualDrawNom = plannedMonthlyReal * 12 * cumInfl
-        const shortfall = drainFromGroups(balances, drawdownGroups, annualDrawNom)
-        // Only flag mid-retirement depletion. MC is annual-step, so a shortfall in the
-        // lifeExp year just means PMT consumed the balance as designed. Threshold is
-        // relative to the annual draw so it works at any currency scale.
-        if (shortfall > Math.max(1e-6, annualDrawNom * 1e-6) && ageNow < state.lifeExp) {
-          depletionAge ??= ageNow
-        }
-      }
-      row.push(sumValues(balances))
-      dRow.push(cumInfl)
-    }
-    sims.push(row)
-    deflators.push(dRow)
-    depletionAges.push(depletionAge)
+    const path = simulatePath(ctx, gauss)
+    sims.push(path.row)
+    deflators.push(path.dRow)
+    depletionAges.push(path.depletionAge)
   }
 
-  if (state.realMode) {
-    // Deflate each path by its own cumulative inflation before taking percentiles —
-    // otherwise bands would reflect only return variance, not inflation variance.
-    for (let s = 0; s < N; s++) {
-      for (let y = 0; y <= yearsTotal; y++) sims[s][y] /= deflators[s][y]
-    }
-  }
-
-  const bands: McBand[] = []
-  for (let y = 0; y <= yearsTotal; y++) {
-    const col = sims.map((s) => s[y]).sort((a, b) => a - b)
-    const q = (p: number) => col[Math.min(col.length - 1, Math.floor(col.length * p))]
-    bands.push({
-      age: state.currentAge + y,
-      p05: q(0.05),
-      p25: q(0.25),
-      p50: q(0.5),
-      p75: q(0.75),
-      p95: q(0.95),
-    })
-  }
-
-  // Final simulated column (lifeExp) per path — already deflated above when realMode.
-  const endingBalances = sims.map((s) => s[yearsTotal])
-
-  const survivedCount = depletionAges.filter((a) => a === null).length
-  const successRate = survivedCount / N
-  const depletedAges = depletionAges.filter((a): a is number => a !== null).sort((a, b) => a - b)
-  const medianDepletionAge =
-    depletedAges.length > N / 2 ? depletedAges[Math.floor(depletedAges.length / 2)] : null
+  const { bands, endingBalances, successRate, medianDepletionAge } = summarizePaths({
+    sims,
+    deflators,
+    depletionAges,
+    realMode: state.realMode,
+    currentAge: state.currentAge,
+    yearsTotal,
+    N,
+  })
 
   return {
     bands,

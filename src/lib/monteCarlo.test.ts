@@ -3,10 +3,30 @@ import { calc, defaultState } from './calc'
 import { getCountry } from './countries'
 import { countryInflationVolatility } from './inflation'
 import {
+  computeSeed,
   inflationVolatilityTornado,
+  makeRng,
   maxSustainableWithdrawalRate,
   runMonteCarlo,
 } from './monteCarlo'
+
+const SEED_PARAMS = {
+  yearsTotal: 60,
+  yearsToRetire: 35,
+  avgReturn: 0.06,
+  annualContribYear0: 60000,
+  startingBalanceTotal: 100000,
+  inflSigma: 0.02,
+  inflRho: 0.5,
+  modelInflationVolatility: true,
+  retirementReturn: 0.04,
+  portfolioMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
+  withdrawalStrategy: 'proRata' as const,
+  crisisEnabled: false,
+  crisisAge: 70,
+  presetShockCount: 2,
+  isolateInflationSigma: false,
+}
 
 function bandWidthAt(bands: ReturnType<typeof runMonteCarlo>['bands'], idx: number) {
   return bands[idx].p95 - bands[idx].p05
@@ -543,5 +563,70 @@ describe('cross-engine MC ↔ deterministic contribution parity (T3.7)', () => {
       // What the deterministic engine actually invested this row === what MC would inject.
       expect(row.annualInvested).toBeCloseTo(mcTotal, 6)
     })
+  })
+})
+
+describe('computeSeed', () => {
+  it('is a stable unsigned 32-bit integer for fixed inputs', () => {
+    const seed = computeSeed(SEED_PARAMS)
+    expect(seed).toBe(computeSeed(SEED_PARAMS)) // deterministic
+    expect(Number.isInteger(seed)).toBe(true)
+    expect(seed).toBeGreaterThanOrEqual(0)
+    expect(seed).toBeLessThan(2 ** 32)
+  })
+
+  it('changes when a path-shaping input changes', () => {
+    const base = computeSeed(SEED_PARAMS)
+    expect(computeSeed({ ...SEED_PARAMS, retirementReturn: 0.05 })).not.toBe(base)
+    expect(computeSeed({ ...SEED_PARAMS, withdrawalStrategy: 'taxEfficient' })).not.toBe(base)
+    expect(computeSeed({ ...SEED_PARAMS, crisisEnabled: true })).not.toBe(base)
+  })
+
+  it('ignores inflation σ when isolateInflationSigma is set', () => {
+    const a = computeSeed({ ...SEED_PARAMS, inflSigma: 0.02, isolateInflationSigma: true })
+    const b = computeSeed({ ...SEED_PARAMS, inflSigma: 0.09, isolateInflationSigma: true })
+    expect(a).toBe(b) // σ does not perturb the seed under isolation
+    // …but it DOES without isolation.
+    expect(computeSeed({ ...SEED_PARAMS, inflSigma: 0.02 })).not.toBe(
+      computeSeed({ ...SEED_PARAMS, inflSigma: 0.09 }),
+    )
+  })
+})
+
+describe('makeRng', () => {
+  it('reproduces the same uniform and normal streams for a given seed', () => {
+    const a = makeRng(12345)
+    const b = makeRng(12345)
+    const seqA = Array.from({ length: 8 }, () => a.rand())
+    const seqB = Array.from({ length: 8 }, () => b.rand())
+    expect(seqA).toEqual(seqB)
+
+    const gA = makeRng(777)
+    const gB = makeRng(777)
+    const normA = Array.from({ length: 8 }, () => gA.gauss())
+    const normB = Array.from({ length: 8 }, () => gB.gauss())
+    expect(normA).toEqual(normB)
+  })
+
+  it('produces uniforms in [0, 1) and finite normals', () => {
+    const { rand, gauss } = makeRng(42)
+    for (let i = 0; i < 1000; i++) {
+      const u = rand()
+      expect(u).toBeGreaterThanOrEqual(0)
+      expect(u).toBeLessThan(1)
+      expect(Number.isFinite(gauss())).toBe(true)
+    }
+  })
+
+  it('caches the Box–Muller spare so consecutive draws differ', () => {
+    // gauss() returns cos() then the cached sin() of the SAME (r, θ) pair — distinct values.
+    const { gauss } = makeRng(99)
+    const first = gauss()
+    const second = gauss()
+    expect(first).not.toBe(second)
+  })
+
+  it('different seeds give different streams', () => {
+    expect(makeRng(1).rand()).not.toBe(makeRng(2).rand())
   })
 })
