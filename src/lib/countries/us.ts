@@ -144,7 +144,7 @@ export const us: CountryProfile = {
   retirementReturnAnnual: 0.03,
   retirementTaxBrackets: US_RETIREMENT_TAX_BRACKETS,
   netSalary: netSalaryUs,
-  payrollBreakdownNote: `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · std. deduction $14 600/yr (fed) + $5 363/yr (CA)`,
+  payrollBreakdownNote: `${gl('fica')} 7.65% · federal 10–37% · ${gl('caStateTax')} 1–12.3% · ${gl('standardDeduction', 'std. deduction')} $14 600/yr (fed) + $5 363/yr (CA)`,
   subnationalNote:
     'State tax is modelled as California even though the default salary and CPI figures are national. A no-income-tax state (e.g. Texas, Florida) would keep more net pay; another high-tax state slightly less.',
   contractor: {
@@ -154,7 +154,7 @@ export const us: CountryProfile = {
         key: 'schedule-c',
         label: 'Sole proprietor — SE tax + federal + CA',
         netSalary: netSelfEmployedUs,
-        breakdownNote: `${gl('seTax')} 15.3% (on 92.35% of net earnings, SS capped at $168 600) · federal 10–37% · ${gl('caStateTax')} 1–12.3% · ½ SE tax deductible federally`,
+        breakdownNote: `${gl('seTax')} 15.3% (on 92.35% of net earnings, ${gl('socialSecurity', 'SS')} capped at $168 600) · federal 10–37% · ${gl('caStateTax')} 1–12.3% · ½ SE tax deductible federally`,
       },
     ],
   },
@@ -185,7 +185,7 @@ export const us: CountryProfile = {
       },
       infoWithdrawTax: {
         title: '401(k) — withdrawal tax',
-        body: `Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
+        body: `Withdrawals taxed as ${gl('ordinaryIncome', 'ordinary income')} at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). ${gl('rmd', 'Required Minimum Distributions')} begin at age 73.`,
       },
       infoContributionBenefits: {
         title: '401(k) — pre-tax deduction & employer match',
@@ -213,7 +213,7 @@ export const us: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'Traditional IRA — withdrawal tax',
-        body: 'Withdrawals taxed as ordinary income at your retirement marginal rate. Blended assumption <strong>22%</strong>.',
+        body: `Withdrawals taxed as ${gl('ordinaryIncome', 'ordinary income')} at your retirement marginal rate. Blended assumption <strong>22%</strong>.`,
       },
       infoContributionBenefits: {
         title: 'Traditional IRA — federal deduction',
@@ -235,7 +235,7 @@ export const us: CountryProfile = {
       note: 'After-tax; tax-free withdrawals after 59½',
       info: {
         title: gl('rothIra'),
-        body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 MAGI (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong> — keep your own total within $7 000/yr across both IRAs. No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
+        body: `Individual retirement account (${gl('rothIra')}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with ${gl('tradIra')}; contribution phase-out starts at $146 000 ${gl('magi')} (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong> — keep your own total within $7 000/yr across both IRAs. No ${gl('rmd', 'Required Minimum Distributions')} in your lifetime.`,
         link: 'https://www.irs.gov/retirement-plans/roth-iras',
         linkText: 'IRS: Roth IRA',
       },
@@ -282,10 +282,10 @@ export const us: CountryProfile = {
       defaultTaxRate: 0.22,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-      note: 'Interest taxed as ordinary income',
+      note: `Interest taxed as ${gl('ordinaryIncome', 'ordinary income')}`,
       info: {
         title: 'High-yield savings & Certificates of Deposit',
-        body: `${gl('fdic')}-insured savings accounts and term deposits, covered up to <strong>$250 000</strong> per depositor per bank. HYSA rates track the Fed funds rate (recent <strong>4–5%</strong>); CDs lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.`,
+        body: `${gl('fdic')}-insured ${gl('hysa')} accounts and ${gl('cd', 'CDs')}, covered up to <strong>$250 000</strong> per depositor per bank. ${gl('hysa')} rates track the Fed funds rate (recent <strong>4–5%</strong>); ${gl('cd', 'CDs')} lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades.`,
       },
       infoReturnRate: {
         title: 'HYSA / CDs — expected return',
@@ -293,7 +293,7 @@ export const us: CountryProfile = {
       },
       infoWithdrawTax: {
         title: 'HYSA / CDs — withdrawal tax',
-        body: 'Interest taxed as <strong>ordinary income</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers.',
+        body: `Interest taxed as <strong>${gl('ordinaryIncome', 'ordinary income')}</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers.`,
       },
     },
     {
@@ -311,7 +311,7 @@ export const us: CountryProfile = {
       note: 'Federal tax only; state-tax exempt',
       info: {
         title: 'US Treasury securities',
-        body: 'US government debt: T-Bills (≤ 1yr, zero-coupon), T-Notes (2–10yr), T-Bonds (20–30yr), TIPS (inflation-indexed). Buy at <strong>TreasuryDirect.gov</strong> or via a broker. Considered the safest USD investment.',
+        body: `US ${gl('treasurySecurities')}: T-Bills (≤ 1yr, zero-coupon), T-Notes (2–10yr), T-Bonds (20–30yr), TIPS (inflation-indexed). Buy at <strong>TreasuryDirect.gov</strong> or via a broker. Considered the safest USD investment.`,
         link: 'https://www.treasurydirect.gov/',
         linkText: 'TreasuryDirect',
       },

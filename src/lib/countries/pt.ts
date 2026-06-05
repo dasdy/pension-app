@@ -121,37 +121,37 @@ export const pt: CountryProfile = {
   netSalary: netSalaryPt,
   payrollBreakdownNote: `${gl('segurancaSocial', 'Segurança Social')} 11% · ${gl('irs')} 13%–48% (9 brackets, 2025) · stylised €100/mo credit`,
   contractor: {
-    checkboxLabel: 'Self-employed or IRS-Jovem (special regime)',
+    checkboxLabel: `Self-employed (${gl('recibosVerdes')}) or ${gl('irsJovem')} (special regime)`,
     modes: [
       {
         key: 'simplificado',
         label: 'Recibos verdes — regime simplificado (cat. B)',
         netSalary: netSalaryPtSimplificado,
-        breakdownNote: `${gl('recibosVerdes')} · ${gl('regimeSimplificado', '75% of revenue taxable')} · SS 21.4% on 70% of revenue · ${gl('irs')} brackets`,
+        breakdownNote: `${gl('recibosVerdes')} · ${gl('regimeSimplificado', '75% of revenue taxable')} (${gl('categoriaB')}) · ${gl('segurancaSocial', 'SS')} 21.4% on 70% of revenue · ${gl('irs')} brackets`,
       },
       {
         key: 'jovem-y1',
         label: 'IRS-Jovem — year 1 (100% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 1.0),
-        breakdownNote: `100% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} (~€28 738/yr) · SS 11%`,
+        breakdownNote: `100% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} (~€28 738/yr) · ${gl('segurancaSocial', 'SS')} 11%`,
       },
       {
         key: 'jovem-y2-4',
         label: 'IRS-Jovem — years 2–4 (75% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.75),
-        breakdownNote: `75% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
+        breakdownNote: `75% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · ${gl('segurancaSocial', 'SS')} 11%`,
       },
       {
         key: 'jovem-y5-7',
         label: 'IRS-Jovem — years 5–7 (50% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.5),
-        breakdownNote: `50% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
+        breakdownNote: `50% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · ${gl('segurancaSocial', 'SS')} 11%`,
       },
       {
         key: 'jovem-y8-10',
         label: 'IRS-Jovem — years 8–10 (25% relief)',
         netSalary: (g) => netSalaryPtJovem(g, 0.25),
-        breakdownNote: `25% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · SS 11%`,
+        breakdownNote: `25% ${gl('irsJovem', 'IRS-Jovem')} relief on labour income up to 55× ${gl('ias')} · ${gl('segurancaSocial', 'SS')} 11%`,
       },
     ],
   },
@@ -181,7 +181,7 @@ export const pt: CountryProfile = {
       },
       infoReturnRate: {
         title: 'PPR — expected annual return',
-        body: 'PPR funds vary widely: conservative fixed-income PPRs <strong>2–4%</strong>, balanced PPRs <strong>4–6%</strong>, equity-heavy PPRs <strong>5–8%</strong>. Insurance-wrapped PPRs ("PPR-Seguros") often have higher fees than fund-based ones.',
+        body: `PPR funds vary widely: conservative fixed-income PPRs <strong>2–4%</strong>, balanced PPRs <strong>4–6%</strong>, equity-heavy PPRs <strong>5–8%</strong>. Insurance-wrapped ${gl('pprSeguros')} often have higher fees than fund-based ones.`,
       },
       infoWithdrawTax: {
         title: 'PPR — withdrawal tax',
@@ -189,7 +189,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'PPR — IRS credit',
-        body: `<strong>20% ${gl('irs')} credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with PPR-Seguros</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap.`,
+        body: `<strong>20% ${gl('irs')} credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with ${gl('pprSeguros')}</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap.`,
       },
     },
     {
@@ -207,7 +207,7 @@ export const pt: CountryProfile = {
       note: 'Insurance-wrapped PPR with capital guarantee',
       info: {
         title: 'PPR-Seguros (insurance-wrapped PPR)',
-        body: `Insurance variant of the ${gl('ppr')}, often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (${gl('irs')} credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the TER before committing.`,
+        body: `Insurance variant of the ${gl('ppr')} (${gl('pprSeguros')}), often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs (${gl('irs')} credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the ${gl('ter')} before committing.`,
       },
       infoReturnRate: {
         title: 'PPR-Seguros — expected return',
@@ -215,7 +215,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'PPR-Seguros — IRS credit (shared cap)',
-        body: `<strong>Same 20% ${gl('irs')} credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both PPR and PPR-Seguros the credit is split pro-rata across the two rows.`,
+        body: `<strong>Same 20% ${gl('irs')} credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both ${gl('ppr')} and ${gl('pprSeguros')} the credit is split pro-rata across the two rows.`,
       },
     },
     {
@@ -233,7 +233,7 @@ export const pt: CountryProfile = {
       note: 'Workplace fund; IRS credit shares PPR cap · employer match',
       info: {
         title: 'Fundo de pensões profissional',
-        body: `Occupational pension fund sponsored by your employer (open or closed fund). Employee contributions can qualify for the same <strong>20% ${gl('irs')} credit</strong> as a ${gl('ppr')}, sharing the annual cap with PPR and PPR-Seguros rows. Withdrawals follow the same <strong>8%</strong> qualifying rate as PPRs. Employer contributions are modelled as an optional ${gl('employerMatch', 'match')}.`,
+        body: `Occupational pension fund sponsored by your employer (open or closed fund). Employee contributions can qualify for the same <strong>20% ${gl('irs')} credit</strong> as a ${gl('ppr')}, sharing the annual cap with ${gl('ppr')} and ${gl('pprSeguros')} rows. Withdrawals follow the same <strong>8%</strong> qualifying rate as PPRs. Employer contributions are modelled as an optional ${gl('employerMatch', 'match')}.`,
         link: 'https://www.cmvm.pt/',
         linkText: 'CMVM',
       },
@@ -243,7 +243,7 @@ export const pt: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Fundo de pensões — IRS credit (shared) & employer match',
-        body: `Employee premiums share the <strong>€400/yr ${gl('irs')} credit cap</strong> with ${gl('ppr')} and PPR-Seguros (pro-rata split). Toggle <strong>${gl('employerMatch', 'employer match')}</strong> if your company contributes on top of your salary.`,
+        body: `Employee premiums share the <strong>€400/yr ${gl('irs')} credit cap</strong> with ${gl('ppr')} and ${gl('pprSeguros')} (pro-rata split). Toggle <strong>${gl('employerMatch', 'employer match')}</strong> if your company contributes on top of your salary.`,
       },
     },
     brokerageProduct({
@@ -274,7 +274,7 @@ export const pt: CountryProfile = {
       note: 'State savings certificates, max €250k/holder',
       info: {
         title: 'Certificados de Aforro (state savings certificates)',
-        body: 'State-issued retail savings product (série E) with a base rate indexed to <strong>Euribor 3M</strong>, plus a permanence bonus. Capped at <strong>€250 000</strong> per holder. Capital-guaranteed and very liquid (3-month notice). Interest taxed at the standard 28% withholding.',
+        body: `State-issued retail savings product (${gl('certificadosAforro')}, série E) with a base rate indexed to <strong>Euribor 3M</strong>, plus a permanence bonus. Capped at <strong>€250 000</strong> per holder. Capital-guaranteed and very liquid (3-month notice). Interest taxed at the standard 28% ${gl('withholdingTax', 'withholding')}.`,
         link: 'https://www.igcp.pt/',
         linkText: 'IGCP — Treasury',
       },

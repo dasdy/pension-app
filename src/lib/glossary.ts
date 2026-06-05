@@ -62,6 +62,12 @@ export type GlossaryTerm =
   | 'fdic'
   | 'ltcg'
   | 'socialSecurity'
+  | 'standardDeduction'
+  | 'magi'
+  | 'ordinaryIncome'
+  | 'hysa'
+  | 'cd'
+  | 'treasurySecurities'
   // UK
   | 'niUk'
   | 'isa'
@@ -77,6 +83,11 @@ export type GlossaryTerm =
   | 'dwp'
   | 'selfAssessment'
   | 'statePensionUk'
+  | 'gia'
+  | 'dividendAllowance'
+  | 'pcls'
+  | 'netPayArrangement'
+  | 'nsi'
   // Netherlands
   | 'niNl'
   | 'ib'
@@ -97,6 +108,11 @@ export type GlossaryTerm =
   | 'factorA'
   | 'svb'
   | 'eenmanszaak'
+  | 'belastingdienst'
+  | 'box1'
+  | 'aowPremie'
+  | 'pensioenfonds'
+  | 'depositogarantiestelsel'
   // Poland
   | 'zus'
   | 'nfz'
@@ -123,6 +139,9 @@ export type GlossaryTerm =
   | 'ppr'
   | 'englobamento'
   | 'regimeSimplificado'
+  | 'pprSeguros'
+  | 'certificadosAforro'
+  | 'categoriaB'
   // Spain
   | 'irpf'
   | 'autonomo'
@@ -134,6 +153,11 @@ export type GlossaryTerm =
   | 'gastosAutonomo'
   | 'comunidadAutonoma'
   | 'seguridadSocial'
+  | 'minimoPersonal'
+  | 'planDePensiones'
+  | 'planDeEmpleo'
+  | 'seguroVidaAhorro'
+  | 'letrasDelTesoro'
   // Czech Republic
   | 'osvc'
   | 'pausal'
@@ -174,6 +198,7 @@ export type GlossaryTerm =
   | 'hzmo'
   | 'hrCgTwoYear'
   | 'ucits'
+  | 'hanfa'
   // Germany
   | 'est'
   | 'soli'
@@ -198,6 +223,10 @@ export type GlossaryTerm =
   | 'doppelteVerbeitragung'
   | 'gesetzlicheRente'
   | 'deutscheRentenversicherung'
+  | 'einlagensicherung'
+  | 'tagesgeld'
+  | 'festgeld'
+  | 'zulagen'
 
 export interface GlossaryEntry {
   /** External reference; if omitted, the term renders as a tooltip-only span. */
@@ -454,6 +483,41 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'US federal old-age, survivors, and disability insurance — funded via FICA payroll tax; benefits based on earnings history',
     href: 'https://en.wikipedia.org/wiki/Social_Security_(United_States)',
   },
+  standardDeduction: {
+    label: 'standard deduction',
+    title:
+      'US standard deduction — flat amount that reduces taxable income before brackets apply (federal and state each have their own)',
+    href: 'https://www.irs.gov/help/ita/how-much-is-my-standard-deduction',
+  },
+  magi: {
+    label: 'MAGI',
+    title:
+      'Modified Adjusted Gross Income — IRS income measure used for Roth IRA eligibility and other phase-outs',
+    href: 'https://www.irs.gov/publications/p590a',
+  },
+  ordinaryIncome: {
+    label: 'ordinary income',
+    title:
+      'Ordinary income — taxed at full marginal rates (like wages), unlike preferential long-term capital-gains rates',
+    href: 'https://www.irs.gov/taxtopics/tc409',
+  },
+  hysa: {
+    label: 'HYSA',
+    title:
+      'High-yield savings account — US bank savings paying a variable rate, often tied to the federal funds rate; interest taxed as ordinary income',
+  },
+  cd: {
+    label: 'CD',
+    title:
+      'Certificate of Deposit — US fixed-term bank deposit locking a rate for a set period; FDIC-insured; interest taxed as ordinary income',
+    href: 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/certificates-deposit-cds',
+  },
+  treasurySecurities: {
+    label: 'Treasury securities',
+    title:
+      'US Treasury securities — federal government debt (T-Bills, T-Notes, T-Bonds, TIPS); interest exempt from state income tax',
+    href: 'https://www.treasurydirect.gov/',
+  },
   rrsp: {
     label: 'RRSP',
     title:
@@ -625,6 +689,36 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'UK State Pension — flat-rate contributory pension from the government, based on National Insurance record',
     href: 'https://www.gov.uk/state-pension',
   },
+  gia: {
+    label: 'GIA',
+    title:
+      'General Investment Account — UK taxable brokerage wrapper with no annual contribution cap or withdrawal age',
+    href: 'https://www.gov.uk/capital-gains-tax',
+  },
+  dividendAllowance: {
+    label: 'dividend allowance',
+    title:
+      'UK dividend allowance — annual amount of dividend income received tax-free (£500 for 2024/25)',
+    href: 'https://www.gov.uk/tax-on-dividends',
+  },
+  pcls: {
+    label: 'PCLS',
+    title:
+      'Pension Commencement Lump Sum — up to 25% of a UK pension pot that can be taken tax-free at retirement',
+    href: 'https://www.gov.uk/pension-scheme-benefits',
+  },
+  netPayArrangement: {
+    label: 'net-pay arrangement',
+    title:
+      'UK net-pay pension relief — employee contributions deducted from gross pay before income tax is calculated',
+    href: 'https://www.gov.uk/tax-on-your-private-pension/1',
+  },
+  nsi: {
+    label: 'NS&I',
+    title:
+      'National Savings and Investments — UK government savings institution (Premium Bonds, savings accounts)',
+    href: 'https://www.nsandi.com/',
+  },
 
   // Netherlands
   niNl: {
@@ -726,6 +820,35 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'eenmanszaak',
     title: 'Eenmanszaak — Dutch sole proprietorship; common legal form for ZZP workers',
     href: 'https://nl.wikipedia.org/wiki/Eenmanszaak',
+  },
+  belastingdienst: {
+    label: 'Belastingdienst',
+    title: 'Belastingdienst — Dutch Tax and Customs Administration',
+    href: 'https://www.belastingdienst.nl/',
+  },
+  box1: {
+    label: 'Box 1',
+    title:
+      'Box 1 — Dutch income tax on employment, business profits, and pension income (progressive brackets)',
+    href: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/box-1',
+  },
+  aowPremie: {
+    label: 'AOW-premie',
+    title:
+      'AOW-premium — national insurance slice in Dutch bracket 1; pension recipients generally skip this component',
+    href: 'https://nl.wikipedia.org/wiki/Algemene_Ouderdomswet',
+  },
+  pensioenfonds: {
+    label: 'pensioenfonds',
+    title:
+      'Pensioenfonds — Dutch collective workplace pension fund (2nd pillar), often sector-wide or employer-sponsored',
+    href: 'https://nl.wikipedia.org/wiki/Pensioenfonds',
+  },
+  depositogarantiestelsel: {
+    label: 'depositogarantiestelsel',
+    title:
+      'Dutch deposit guarantee scheme — protects bank deposits up to €100 000 per depositor per institution',
+    href: 'https://www.dnb.nl/en/about-dnb/our-tasks/deposit-guarantee/',
   },
 
   // Poland
@@ -870,6 +993,24 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Regime simplificado — Portuguese simplified self-employment tax regime; 75% of revenue treated as taxable income',
   },
+  pprSeguros: {
+    label: 'PPR-Seguros',
+    title:
+      'PPR-Seguros — insurance-wrapped Portuguese retirement plan; same IRS credit cap as fund-PPRs, often higher fees',
+    href: 'https://www.cmvm.pt/',
+  },
+  certificadosAforro: {
+    label: 'Certificados de Aforro',
+    title:
+      'Certificados de Aforro — Portuguese state retail savings certificates (série E), Euribor-linked',
+    href: 'https://www.igcp.pt/',
+  },
+  categoriaB: {
+    label: 'categoria B',
+    title:
+      'Categoria B — Portuguese IRS income category for self-employed service income (recibos verdes)',
+    href: 'https://pt.wikipedia.org/wiki/Categoria_B',
+  },
 
   // Spain
   irpf: {
@@ -928,6 +1069,35 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Spanish social-security system — funds pensions, unemployment, and healthcare; employee pays ~6.35% on labour income under the general regime',
     href: 'https://www.seg-social.es/',
+  },
+  minimoPersonal: {
+    label: 'mínimo personal',
+    title:
+      'Mínimo personal / reducción por rendimientos del trabajo — Spanish personal tax allowance (modelled here as €5 550/yr)',
+    href: 'https://es.wikipedia.org/wiki/Impuesto_sobre_la_renta_de_las_personas_f%C3%ADsicas_(Espa%C3%B1a)',
+  },
+  planDePensiones: {
+    label: 'plan de pensiones',
+    title:
+      'Plan de pensiones — Spanish individual tax-deferred pension wrapper; employee contributions deductible up to €1 500/yr',
+    href: 'https://sede.agenciatributaria.gob.es/',
+  },
+  planDeEmpleo: {
+    label: 'plan de empleo',
+    title:
+      'Plan de pensiones de empleo — Spanish employer-sponsored pension plan; employee deductions up to €8 500/yr',
+    href: 'https://sede.agenciatributaria.gob.es/',
+  },
+  seguroVidaAhorro: {
+    label: 'seguro de vida ahorro',
+    title:
+      'Seguro de vida ahorro — Spanish savings life-insurance product (unit-linked or guaranteed)',
+  },
+  letrasDelTesoro: {
+    label: 'Letras del Tesoro',
+    title:
+      'Letras del Tesoro — Spanish short-term government bills (≤ 12 months); Bonos and Obligaciones are longer-dated state debt',
+    href: 'https://www.tesoro.es/',
   },
 
   // Czech Republic
@@ -1139,6 +1309,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
       'Undertakings for Collective Investment in Transferable Securities — EU-regulated mutual funds passported across member states',
     href: 'https://en.wikipedia.org/wiki/Undertakings_for_Collective_Investment_in_Transferable_Securities_Directive_2009',
   },
+  hanfa: {
+    label: 'HANFA',
+    title:
+      'Hrvatska agencija za nadzor financijskih usluga — Croatian financial-services regulator (pensions, securities)',
+    href: 'https://www.hanfa.hr/',
+  },
 
   // Germany
   est: {
@@ -1273,6 +1449,28 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title:
       'Deutsche Rentenversicherung — German statutory pension insurer administering Gesetzliche Rente',
     href: 'https://www.deutsche-rentenversicherung.de/',
+  },
+  einlagensicherung: {
+    label: 'Einlagensicherung',
+    title:
+      'German statutory deposit guarantee — protects bank deposits up to €100 000 per customer per institution',
+    href: 'https://de.wikipedia.org/wiki/Einlagensicherung',
+  },
+  tagesgeld: {
+    label: 'Tagesgeld',
+    title: 'Tagesgeld — German instant-access savings account at a bank',
+    href: 'https://de.wikipedia.org/wiki/Tagesgeldkonto',
+  },
+  festgeld: {
+    label: 'Festgeld',
+    title: 'Festgeld — German fixed-term bank deposit locking a rate for a set period',
+    href: 'https://de.wikipedia.org/wiki/Festgeld',
+  },
+  zulagen: {
+    label: 'Zulagen',
+    title:
+      'Riester Zulagen — German state subsidies (Grundzulage + Kinderzulage) paid into Riester contracts',
+    href: 'https://de.wikipedia.org/wiki/Riester-Rente',
   },
 }
 

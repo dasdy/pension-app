@@ -193,17 +193,17 @@ export const de: CountryProfile = {
       note: 'Employer top-up 15% (mandatory on Entgeltumwandlung)',
       info: {
         title: 'Betriebliche Altersvorsorge (occupational pension, 2nd pillar)',
-        body: `Workplace ${gl('bav')} funded via <strong>${gl('entgeltumwandlung')}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the ${gl('bbg')}. Since 2019 the employer must add a <strong>15% ${gl('employerMatch', 'top-up')}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>${gl('doppelteVerbeitragung')}</strong> that has made bAV less attractive than headline numbers suggest.`,
+        body: `Workplace ${gl('bav')} funded via <strong>${gl('entgeltumwandlung')}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the ${gl('bbg')}. Since 2019 the employer must add a <strong>15% ${gl('employerMatch', 'top-up')}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full ${gl('gkv')}/${gl('pflegeversicherung')} contributions — the so-called <strong>${gl('doppelteVerbeitragung')}</strong> that has made bAV less attractive than headline numbers suggest.`,
         link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/zusaetzliche-altersvorsorge.html',
         linkText: 'BMAS — Zusätzliche Altersvorsorge',
       },
       infoWithdrawTax: {
         title: 'bAV — withdrawal tax',
-        body: 'Payouts taxed as ordinary income (pensioner bracket) and subject to full KV + PV contributions. Blended assumption <strong>~30%</strong>; the KV/PV drag alone is ~11% on top.',
+        body: `Payouts taxed as ordinary income (pensioner bracket) and subject to full ${gl('gkv')} + ${gl('pflegeversicherung')} contributions. Blended assumption <strong>~30%</strong>; the KV/PV drag alone is ~11% on top.`,
       },
       infoContributionBenefits: {
         title: 'bAV — employer top-up + tax pool',
-        body: `Two stacked benefits. <strong>Mandatory 15% Arbeitgeberzuschuss</strong> on your ${gl('entgeltumwandlung')} amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>ESt + SI exempt</strong>; modelled as a ${gl('taxDeduction', 'deduction pool')} that adds a marginal-rate refund. The 4–8% slice gets ESt-exempt only — not modelled separately, so the refund is a conservative floor.`,
+        body: `Two stacked benefits. <strong>Mandatory 15% ${gl('employerMatch', 'Arbeitgeberzuschuss')}</strong> on your ${gl('entgeltumwandlung')} amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>${gl('est')} + SI exempt</strong>; modelled as a ${gl('taxDeduction', 'deduction pool')} that adds a ${gl('marginalRate', 'marginal-rate')} refund. The 4–8% slice gets ${gl('est')}-exempt only — not modelled separately, so the refund is a conservative floor.`,
       },
     },
     {
@@ -221,7 +221,7 @@ export const de: CountryProfile = {
       note: 'Grundzulage €175/yr + €300/yr per child',
       info: {
         title: 'Riester-Rente (state-subsidised private pension)',
-        body: `Private ${gl('riester')} contract with ${gl('stateBonus', 'state subsidies')} aimed at employees with statutory-pension coverage. <strong>${gl('grundzulage')} €175/yr</strong> + <strong>${gl('kinderzulage')} €300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (${gl('sonderausgaben')}). Requires you to contribute at least 4% of the prior year's gross income (incl. Zulagen) to get the full subsidy. Payouts taxed as income (${gl('nachgelagerteBesteuerung')}); maximum 30% lump sum at retirement.`,
+        body: `Private ${gl('riester')} contract with ${gl('stateBonus', 'state subsidies')} aimed at employees with statutory-pension coverage. <strong>${gl('grundzulage')} €175/yr</strong> + <strong>${gl('kinderzulage')} €300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> (${gl('sonderausgaben')}). Requires you to contribute at least 4% of the prior year's gross income (incl. ${gl('zulagen')}) to get the full subsidy. Payouts taxed as income (${gl('nachgelagerteBesteuerung')}); maximum 30% lump sum at retirement.`,
         link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/private-altersvorsorge-staatliche-foerderung-art.html',
         linkText: 'BMAS — Riester-Rente',
       },
@@ -263,7 +263,7 @@ export const de: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Basisrente — Sonderausgaben deduction',
-        body: `Premiums deductible as ${gl('sonderausgaben')} up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your marginal income-tax rate and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts).`,
+        body: `Premiums deductible as ${gl('sonderausgaben')} up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your ${gl('marginalRate', 'marginal income-tax rate')} and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts).`,
       },
     },
     brokerageProduct({
@@ -272,7 +272,7 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.18,
       defaultAllocationShare: 0.3,
-      note: 'Abgeltungsteuer 25% (+ Soli) · ETF Teilfreistellung 30%',
+      note: `${gl('abgeltungsteuer')} 25% (+ ${gl('soli')}) · ETF ${gl('teilfreistellung')} 30%`,
       infoWithdrawTax: {
         title: 'Brokerage — Abgeltungsteuer',
         body: `Realised capital gains and dividends taxed at the flat <strong>${gl('abgeltungsteuer')} 25%</strong> plus 5.5% ${gl('soli')} ≈ <strong>26.375%</strong> effective. Equity ETFs get a <strong>30% ${gl('teilfreistellung')}</strong> (30% of gains exempt) so the effective rate drops to ~18.5%. €1 000/yr ${gl('sparerpauschbetrag')} exempts the first €1 000 of investment income each year.`,
@@ -286,10 +286,10 @@ export const de: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.26,
       defaultAllocationShare: 0.15,
-      note: 'Abgeltungsteuer 25% + Soli on interest',
+      note: `${gl('abgeltungsteuer')} 25% + ${gl('soli')} on interest`,
       info: {
-        title: `Tagesgeld / Festgeld (${gl('abgeltungsteuer')})`,
-        body: `Savings or fixed-term deposits at a German bank, covered by the deposit-guarantee scheme up to <strong>€100 000</strong> per institution. Interest is taxed under the ${gl('abgeltungsteuer')} (25% + ${gl('soli')} ≈ 26.375%), with the ${gl('sparerpauschbetrag')} applied across all capital income.`,
+        title: 'Tagesgeld / Festgeld (Abgeltungsteuer)',
+        body: `${gl('tagesgeld')} or ${gl('festgeld')} at a German bank, covered by ${gl('einlagensicherung')} up to <strong>€100 000</strong> per institution. Interest is taxed under the ${gl('abgeltungsteuer')} (25% + ${gl('soli')} ≈ 26.375%), with the ${gl('sparerpauschbetrag')} applied across all capital income.`,
       },
       infoWithdrawTax: {
         title: 'Tagesgeld — Abgeltungsteuer',
@@ -308,7 +308,7 @@ export const de: CountryProfile = {
       defaultTaxRate: 0.26,
       defaultAllocationShare: 0.1,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
-      note: 'Abgeltungsteuer 25% + Soli on coupon',
+      note: `${gl('abgeltungsteuer')} 25% + ${gl('soli')} on coupon`,
       info: {
         title: 'Bundesanleihen (German government bonds)',
         body: `Bunds issued by the Finanzagentur — the core long-duration eurozone investment-grade benchmark. Available via brokerage; coupons and realised gains fall under the ${gl('abgeltungsteuer')}.`,

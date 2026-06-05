@@ -113,7 +113,7 @@ export const hr: CountryProfile = {
       note: '15% state bonus, max €99.54/yr',
       info: {
         title: 'Dobrovoljni mirovinski stup (3rd pillar)',
-        body: `Voluntary funded pension (${gl('hrPillar3')}). The state adds a <strong>15% ${gl('stateBonus', 'bonus')}</strong> on contributions up to €663/yr, capped at <strong>€99.54/yr</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.`,
+        body: `Voluntary funded pension (${gl('hrPillar3')}), regulated by ${gl('hanfa')}. The state adds a <strong>15% ${gl('stateBonus', 'bonus')}</strong> on contributions up to €663/yr, capped at <strong>€99.54/yr</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.`,
         link: 'https://www.hanfa.hr/potrosaci/financijske-usluge/mirovinski-sustav/dobrovoljno-mirovinsko-osiguranje/',
         linkText: 'HANFA — voluntary pension (3rd pillar)',
       },
@@ -123,7 +123,7 @@ export const hr: CountryProfile = {
       },
       infoWithdrawTax: {
         title: '3rd pillar — withdrawal tax',
-        body: 'Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a personal-allowance threshold and taxed at the standard income rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.',
+        body: `Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a ${gl('osobniOdbitak')} threshold and taxed at the standard ${gl('pit', 'income')} rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy.`,
       },
       infoContributionBenefits: {
         title: '3rd pillar — state bonus',
@@ -145,7 +145,7 @@ export const hr: CountryProfile = {
       note: `12% + ${gl('hrPrirez', 'municipal surtax')} on gains <2yr; 0% after 2yr`,
       info: {
         title: 'UCITS investment fund',
-        body: `EU-passported ${gl('ucits')} offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}). After 2 years gains are tax-free.`,
+        body: `EU-regulated mutual funds (${gl('ucits')}) offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ ${gl('hrPrirez', 'municipal surtax')})</strong> applies if you sell within <strong>2 years</strong> of purchase (${gl('hrCgTwoYear')}). After 2 years gains are tax-free.`,
       },
       infoWithdrawTax: {
         title: 'UCITS fond — withdrawal tax',

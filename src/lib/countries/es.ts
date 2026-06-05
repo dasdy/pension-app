@@ -112,7 +112,7 @@ export const es: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
-  payrollBreakdownNote: `${gl('seguridadSocial')} 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
+  payrollBreakdownNote: `${gl('seguridadSocial')} 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · ${gl('minimoPersonal')} €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
   contractor: {
     checkboxLabel: `Working as ${gl('autonomo', 'autónomo')} (self-employed)`,
     modes: [
@@ -120,7 +120,7 @@ export const es: CountryProfile = {
         key: 'reta',
         label: 'RETA — autónomo (progressive cuota)',
         netSalary: netSalaryEsAutonomos,
-        breakdownNote: `${gl('reta', 'RETA')} · ${gl('cuota')} €230–590/mo based on income band · 5% ${gl('gastosAutonomo', 'gastos')} · ${gl('irpf')} brackets`,
+        breakdownNote: `${gl('reta', 'RETA')} · ${gl('cuota')} €230–590/mo based on income band · 5% ${gl('gastosAutonomo')} · ${gl('irpf')} brackets`,
       },
     ],
   },
@@ -144,7 +144,7 @@ export const es: CountryProfile = {
       note: 'Deductible up to €1 500/yr (individual)',
       info: {
         title: 'Plan de pensiones individual',
-        body: `Individual pension plan. Contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a workplace plan). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.`,
+        body: `Individual ${gl('planDePensiones')}. Contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €1 500/yr</strong> (individual plans; €8 500/yr extra if your employer contributes to a ${gl('planDeEmpleo')}). Locked until retirement (with limited exceptions: 10-year vintage, unemployment, severe illness). Withdrawals taxed as ordinary income.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
@@ -154,7 +154,7 @@ export const es: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Plan de pensiones — IRPF deduction',
-        body: `Contributions are ${gl('taxDeduction', 'deducted')} from your ${gl('irpf')} base up to <strong>€1 500/yr</strong> (individual plans; inflation-linked). The refund is computed at your marginal ${gl('irpf')} rate and reinvested into the pot each year. Combined with a <strong>Plan de empleo</strong>, statutory reductions are capped at <strong>€10 000/yr</strong> and at <strong>30% of net employment income</strong> — both limits are enforced in the projection.`,
+        body: `Contributions are ${gl('taxDeduction', 'deducted')} from your ${gl('irpf')} base up to <strong>€1 500/yr</strong> (individual plans; inflation-linked). The refund is computed at your ${gl('marginalRate', 'marginal')} ${gl('irpf')} rate and reinvested into the pot each year. Combined with a <strong>${gl('planDeEmpleo')}</strong>, statutory reductions are capped at <strong>€10 000/yr</strong> and at <strong>30% of net employment income</strong> — both limits are enforced in the projection.`,
       },
     },
     {
@@ -172,7 +172,7 @@ export const es: CountryProfile = {
       note: 'Deductible up to €8 500/yr (employee); employer match',
       info: {
         title: 'Plan de pensiones de empleo',
-        body: `Workplace pension plan sponsored by your employer. Employee contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €8 500/yr</strong> (on top of the €1 500/yr individual-plan allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional ${gl('employerMatch', 'match')}. Locked until retirement with the same exceptions as individual plans.`,
+        body: `Workplace ${gl('planDeEmpleo')} sponsored by your employer. Employee contributions are <strong>${gl('taxDeduction', 'deductible')} from the ${gl('irpf')} base up to €8 500/yr</strong> (on top of the €1 500/yr ${gl('planDePensiones')} allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional ${gl('employerMatch', 'match')}. Locked until retirement with the same exceptions as individual plans.`,
         link: 'https://sede.agenciatributaria.gob.es/',
         linkText: 'Agencia Tributaria',
       },
@@ -219,7 +219,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.21,
       defaultAllocationShare: 0.35,
-      note: 'Savings income: 19%/21%/23%/27%/30%',
+      note: `${gl('rendimientosCapitalMobiliario', 'Savings income')}: 19%/21%/23%/27%/30%`,
       infoWithdrawTax: {
         title: 'Fondos / brokerage — savings-income tax',
         body: `Realised gains and dividends taxed under the ${gl('rendimientosCapitalMobiliario', 'savings-income')} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (Ley 7/2024; was 28% through 2024). Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> (${gl('traspasos')}) — useful for rebalancing without tax drag.`,
@@ -240,7 +240,7 @@ export const es: CountryProfile = {
       note: 'Unit-linked / savings life insurance',
       info: {
         title: 'Seguro de vida ahorro',
-        body: `Savings life-insurance products (unit-linked or guaranteed). Generally taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with ${gl('pias')}, which has a clearer tax benefit.`,
+        body: `${gl('seguroVidaAhorro')} products (unit-linked or guaranteed). Generally taxed as ${gl('rendimientosCapitalMobiliario', 'savings income')} on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with ${gl('pias')}, which has a clearer tax benefit.`,
       },
       infoReturnRate: {
         title: 'Seguro de vida — expected return',
@@ -253,7 +253,7 @@ export const es: CountryProfile = {
       defaultReturnRate: 0.025,
       defaultTaxRate: 0.19,
       defaultAllocationShare: 0.15,
-      note: 'Savings income: 19%/21%/23%/27%/30%',
+      note: `${gl('rendimientosCapitalMobiliario', 'Savings income')}: 19%/21%/23%/27%/30%`,
       infoWithdrawTax: {
         title: 'Bank deposits — savings-income tax',
         body: `Interest taxed under the ${gl('rendimientosCapitalMobiliario', 'savings-income')} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (from 2025). Withheld at source by the bank. Principal is never taxed.`,
@@ -274,7 +274,7 @@ export const es: CountryProfile = {
       note: 'Savings income on coupon',
       info: {
         title: 'Bonos del Estado / Letras del Tesoro',
-        body: 'Spanish government debt: Letras (≤ 12mo, zero-coupon), Bonos (3–5yr) and Obligaciones (10–30yr). Sold at primary auctions and on the secondary market. Investment-grade exposure to eurozone rates.',
+        body: `Spanish government debt: ${gl('letrasDelTesoro')} (≤ 12mo, zero-coupon), Bonos (3–5yr) and Obligaciones (10–30yr). Sold at primary auctions and on the secondary market. Investment-grade exposure to eurozone rates.`,
         link: 'https://www.tesoro.es/',
         linkText: 'Tesoro Público',
       },

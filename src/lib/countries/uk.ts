@@ -180,16 +180,16 @@ export const uk: CountryProfile = {
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.2,
       defaultAllocationShare: 0.15,
-      note: 'CGT on gains; dividend tax above allowance',
+      note: `${gl('cgt')} on gains; ${gl('dividendAllowance', 'dividend tax')} above allowance`,
       info: {
         title: 'General Investment Account (GIA)',
-        body: `Taxable brokerage outside an ${gl('isa')}. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr ${gl('isa')} allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an ${gl('isa')}).`,
+        body: `Taxable ${gl('gia')} outside an ${gl('isa')}. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr ${gl('isa')} allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an ${gl('isa')}).`,
         link: 'https://www.gov.uk/capital-gains-tax',
         linkText: 'gov.uk: Capital Gains Tax',
       },
       infoWithdrawTax: {
         title: 'GIA — capital gains & dividends',
-        body: `Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> ${gl('cgt')} allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> dividend allowance. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement.`,
+        body: `Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> ${gl('cgt')} allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> ${gl('dividendAllowance')}. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement.`,
       },
     }),
     {
@@ -204,10 +204,10 @@ export const uk: CountryProfile = {
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.2,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: '25% tax-free lump sum; rest taxed as income',
+      note: `${gl('pcls', '25% tax-free lump sum')}; rest taxed as income`,
       info: {
         title: 'SIPP — Self-Invested Personal Pension',
-        body: `Personal pension you control (${gl('sipp')}). Contributions get <strong>${gl('reliefAtSource', 'tax relief at source')}</strong> at your marginal rate (basic-rate added automatically; higher-rate claimed via ${gl('selfAssessment')}). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.`,
+        body: `Personal pension you control (${gl('sipp')}). Contributions get <strong>${gl('reliefAtSource', 'tax relief at source')}</strong> at your ${gl('marginalRate', 'marginal rate')} (basic-rate added automatically; higher-rate claimed via ${gl('selfAssessment')}). At retirement (currently 55, rising to 57), <strong>${gl('pcls', '25% can be taken tax-free')}</strong>; the remaining 75% is taxed as income when drawn.`,
         link: 'https://www.gov.uk/personal-pensions-your-rights',
         linkText: 'gov.uk: personal pensions',
       },
@@ -252,7 +252,7 @@ export const uk: CountryProfile = {
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.17,
       factorMix: { equity: 0.6, bonds: 0.3, cash: 0.1 },
-      note: 'Employer match (3% of gross, cap £400/mo)',
+      note: `${gl('employerMatch', 'Employer match')} (3% of gross, cap £400/mo)`,
       info: {
         title: 'Workplace pension (auto-enrolment)',
         body: `${gl('autoEnrolment', 'Auto-enrolment')} pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross ${gl('employerMatch', 'employer match')} capped at £400/mo</strong> — toggle and edit on the row.`,
@@ -265,7 +265,7 @@ export const uk: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'Workplace pension — employer match',
-        body: `Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via net-pay arrangement or already grossed up). If your scheme is ${gl('reliefAtSource')} instead, prefer ${gl('sipp')} for the explicit gross-up.`,
+        body: `Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via ${gl('netPayArrangement')} or already grossed up). If your scheme is ${gl('reliefAtSource')} instead, prefer ${gl('sipp')} for the explicit gross-up.`,
       },
     },
     {
@@ -280,7 +280,7 @@ export const uk: CountryProfile = {
       defaultTaxRate: 0.2,
       defaultAllocationShare: 0.04,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-      note: '20% tax above the personal savings allowance',
+      note: `20% tax above the ${gl('personalSavingsAllowance', 'personal savings allowance')}`,
       info: {
         title: 'Cash savings',
         body: `Easy-access or fixed-term savings outside an ${gl('isa')}. First <strong>£1 000/yr</strong> of interest is tax-free under the ${gl('personalSavingsAllowance')} (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades.`,
@@ -302,10 +302,10 @@ export const uk: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.03,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-      note: 'NS&I prize draws, tax-free',
+      note: `${gl('nsi')} prize draws, tax-free`,
       info: {
         title: 'Premium Bonds (NS&I)',
-        body: "UK government savings product where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.",
+        body: `UK government savings product from ${gl('nsi')} where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.`,
         link: 'https://www.nsandi.com/products/premium-bonds',
         linkText: 'NS&I: Premium Bonds',
       },

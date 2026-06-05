@@ -4,6 +4,7 @@ import { deductionPoolUtilization, resolveYearBenefits } from '../../lib/contrib
 import { fmt } from '../../lib/format'
 import { INFO } from '../../lib/info'
 import type { AppState } from '../../lib/types'
+import { GlossaryHtml } from '../GlossaryHtml'
 import { GlossaryLink } from '../GlossaryLink'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
@@ -20,7 +21,11 @@ export function ContributionBenefitsNote({
   const country = getCountry(state.countryId)
   const currency = country.currency
   if (!country.contributionBenefits) {
-    return <div className="product-note">{p.note}</div>
+    return (
+      <div className="product-note">
+        <GlossaryHtml html={p.note} />
+      </div>
+    )
   }
 
   const benefits = resolveYearBenefits(state, 0)?.byProduct[p.key]
@@ -88,7 +93,9 @@ export function ContributionBenefitsNote({
           <InfoBtn info={INFO.taxDeductionRefund} />
         </div>
       )}
-      <div className="product-note">{lineParts.join(' · ')}</div>
+      <div className="product-note">
+        {benefits ? lineParts.join(' · ') : <GlossaryHtml html={p.note} />}
+      </div>
       {p.infoContributionBenefits && (
         <div className="product-note-sub">
           <InfoBtn info={p.infoContributionBenefits} />
