@@ -3,7 +3,6 @@ import { CrisisCostReadout } from '../components/charts/CrisisCostReadout'
 import { CrisisPanel } from '../components/charts/CrisisPanel'
 import { EChart } from '../components/charts/EChart'
 import { IncomeWaterfall } from '../components/charts/IncomeWaterfall'
-import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
@@ -11,8 +10,6 @@ import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
-import { StrategyComparison } from '../components/charts/StrategyComparison'
-import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import {
   compoundWedgeOption,
   compoundGrowthSplit,
@@ -452,15 +449,6 @@ export function VisualsView() {
               <IncomeWaterfall appState={appState} summary={summary} />
             </ChartCard>
           </div>
-
-          <div style={{ gridColumn: '1 / -1' }}>
-            <ChartCard
-              title="What it costs — and what you got for free"
-              subtitle="Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
-            >
-              <LifetimeTotals appState={appState} summary={summary} />
-            </ChartCard>
-          </div>
         </div>
 
         <ChartCard
@@ -468,20 +456,6 @@ export function VisualsView() {
           subtitle={`Salary → products → retirement income. Flow widths reflect monthly ${currency.symbol}; product labels show totals in and FV at retirement.`}
         >
           <MoneyFlowSankey state={appState} summary={summary} />
-        </ChartCard>
-
-        <ChartCard
-          title="Does the draining order change your tax bill?"
-          subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
-        >
-          <StrategyComparison appState={appState} />
-        </ChartCard>
-
-        <ChartCard
-          title="Spend the pot by your last year, or take a fixed %?"
-          subtitle="Same plan, two ways to size each year's draw — amortized lands the pot on zero at your planning age, a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
-        >
-          <WithdrawalModeComparison appState={appState} />
         </ChartCard>
 
         <ChartCard

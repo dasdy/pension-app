@@ -2,6 +2,9 @@ import { useMemo } from 'react'
 import { findBestProductKey } from '../lib/findBestProduct'
 import { InfoBtn } from '../components/inputs/InfoBtn'
 import { ChartCard } from '../components/layout/ChartCard'
+import { LifetimeTotals } from '../components/charts/LifetimeTotals'
+import { StrategyComparison } from '../components/charts/StrategyComparison'
+import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { calc } from '../lib/calc'
@@ -239,6 +242,27 @@ export function DashboardView() {
               )
             })}
           </div>
+        </ChartCard>
+
+        <ChartCard
+          title="What it costs — and what you got for free"
+          subtitle="Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
+        >
+          <LifetimeTotals appState={state} summary={summary} />
+        </ChartCard>
+
+        <ChartCard
+          title="Does the draining order change your tax bill?"
+          subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
+        >
+          <StrategyComparison appState={state} />
+        </ChartCard>
+
+        <ChartCard
+          title="Spend the pot by your last year, or take a fixed %?"
+          subtitle="Same plan, two ways to size each year's draw — amortized lands the pot on zero at your planning age, a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
+        >
+          <WithdrawalModeComparison appState={state} />
         </ChartCard>
 
         <ChartCard title="Year-by-year snapshot" subtitle="every 5 years">

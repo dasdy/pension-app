@@ -1123,10 +1123,6 @@ body {
   margin-top: 4px;
 }
 
-.goalseek-card {
-  border-left: 3px solid var(--sage);
-}
-
 .goalseek-target-row {
   display: flex;
   align-items: center;

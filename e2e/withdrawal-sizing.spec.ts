@@ -60,12 +60,8 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   await expect(income.getByText(/after tax \+ state pension · until age \d+/)).toBeVisible()
 })
 
-test('Visuals contrasts amortized vs fixed-rate draw side-by-side (T2.7)', async ({ page }) => {
-  await page.goto('/')
-  await page
-    .getByRole('navigation', { name: 'Main views' })
-    .getByRole('button', { name: 'Visuals' })
-    .click()
+test('Dashboard contrasts amortized vs fixed-rate draw side-by-side (T2.7)', async ({ page }) => {
+  await page.goto('/') // Dashboard is the default view.
 
   // The sizing-comparison card shows one row per mode; the default (amortized) is flagged active
   // and the fixed-rate row is labelled with the user's own rate (4% default).

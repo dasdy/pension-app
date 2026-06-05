@@ -19,17 +19,17 @@ test('Visuals: plan-success rate and survival-by-age curve render', async ({ pag
   await expect(page.getByLabel('Portfolio survival by age')).toBeVisible()
 })
 
-test('Visuals: lifetime totals card shows tax, fees, and state support', async ({ page }) => {
-  await gotoVisuals(page)
+test('Dashboard: lifetime totals card shows tax, fees, and state support', async ({ page }) => {
+  await page.goto('/') // Dashboard is the default view.
   await expect(page.getByText('What it costs — and what you got for free')).toBeVisible()
   await expect(page.getByText('Lifetime withdrawal tax', { exact: true })).toBeVisible()
   await expect(page.getByText('State + employer support', { exact: true })).toBeVisible()
 })
 
-test('Visuals: strategy comparison table lists all three sequencing strategies', async ({
+test('Dashboard: strategy comparison table lists all three sequencing strategies', async ({
   page,
 }) => {
-  await gotoVisuals(page)
+  await page.goto('/') // Dashboard is the default view.
   await expect(page.getByText('Does the draining order change your tax bill?')).toBeVisible()
   const table = page
     .locator('table.snapshot-table')
@@ -63,15 +63,11 @@ test('Dashboard: goal-seek card is pre-filled and resolves a required contributi
   await expect(target).not.toHaveValue('9999999')
 })
 
-test('Visuals (UK): bracket-aware strategy comparison renders for a taxDeferred country', async ({
+test('Dashboard (UK): bracket-aware strategy comparison renders for a taxDeferred country', async ({
   page,
 }) => {
-  await page.goto('/')
+  await page.goto('/') // Dashboard is the default view.
   await page.getByLabel('Country').selectOption('uk')
-  await page
-    .getByRole('navigation', { name: 'Main views' })
-    .getByRole('button', { name: 'Visuals' })
-    .click()
   const table = page
     .locator('table.snapshot-table')
     .filter({ has: page.getByText('After-tax / mo') })
