@@ -29,6 +29,7 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
+import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { fmt } from '../lib/format'
@@ -361,24 +362,8 @@ export function VisualsView() {
               ariaLabel="Replacement gauge"
             />
             <div className="gauge-verdict">
-              <span
-                className={`pill ${
-                  ratio < 0.4
-                    ? 'pill-bad'
-                    : ratio < 0.65
-                      ? 'pill-warn'
-                      : ratio < 0.85
-                        ? 'pill-good'
-                        : 'pill-info'
-                }`}
-              >
-                {ratio < 0.4
-                  ? 'tight — boost contributions'
-                  : ratio < 0.65
-                    ? 'workable, room to grow'
-                    : ratio < 0.85
-                      ? "covers most of today's net income"
-                      : "≈ replaces today's net income"}
+              <span className={`pill ${replacementPillClass(ratio)}`}>
+                {replacementVerdictLabel(ratio)}
               </span>
             </div>
             <div className="gauge-footer">

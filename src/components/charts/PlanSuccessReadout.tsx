@@ -1,5 +1,6 @@
 import type { WithdrawalMode } from '../../lib/types'
 import { binomialSePp } from '../../lib/stats'
+import { successPillClass } from '../../lib/chartVerdicts'
 
 interface Props {
   successRate: number
@@ -44,14 +45,7 @@ export function PlanSuccessReadout({
   // an estimate from a finite simulation, not an exact figure.
   const sePp = Math.round(binomialSePp(successRate, paths))
   const confPct = Math.round(confidence * 100)
-  const pillClass =
-    successRate >= 0.85
-      ? 'pill-good'
-      : successRate >= 0.6
-        ? 'pill-info'
-        : successRate >= 0.35
-          ? 'pill-warn'
-          : 'pill-bad'
+  const pillClass = successPillClass(successRate)
 
   // This measures portfolio survival only — not whether the income is adequate,
   // taxes are right, or the state pension fills the gap. Keep the language factual.

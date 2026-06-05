@@ -1,6 +1,7 @@
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { CompoundGrowthSplit } from './chartOptions/compoundWedge'
 import { fmt } from '../../lib/format'
+import { growthPillClass } from '../../lib/chartVerdicts'
 
 interface Props extends CompoundGrowthSplit {
   /** Real vs nominal framing — the split is already deflated when true. */
@@ -25,7 +26,7 @@ export function CompoundGrowthReadout({
 }: Props) {
   const pct = Math.round(growthPct)
   const moneyLabel = realMode ? "today's money" : `future ${currency.symbol}`
-  const pillClass = growthPct >= 50 ? 'pill-good' : growthPct >= 25 ? 'pill-info' : 'pill-warn'
+  const pillClass = growthPillClass(growthPct)
 
   const verdict =
     total <= 0

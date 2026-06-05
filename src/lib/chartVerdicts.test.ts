@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import {
+  crisisNegligible,
+  crisisPillClass,
+  growthPillClass,
+  replacementPillClass,
+  replacementVerdictLabel,
+  successPillClass,
+} from './chartVerdicts'
+
+describe('successPillClass', () => {
+  it.each([
+    [1, 'pill-good'],
+    [0.85, 'pill-good'],
+    [0.849, 'pill-info'],
+    [0.6, 'pill-info'],
+    [0.599, 'pill-warn'],
+    [0.35, 'pill-warn'],
+    [0.349, 'pill-bad'],
+    [0, 'pill-bad'],
+  ])('rate %p → %s', (rate, expected) => {
+    expect(successPillClass(rate)).toBe(expected)
+  })
+})
+
+describe('growthPillClass', () => {
+  it.each([
+    [100, 'pill-good'],
+    [50, 'pill-good'],
+    [49.9, 'pill-info'],
+    [25, 'pill-info'],
+    [24.9, 'pill-warn'],
+    [0, 'pill-warn'],
+  ])('growthPct %p → %s', (pct, expected) => {
+    expect(growthPillClass(pct)).toBe(expected)
+  })
+})
+
+describe('crisisNegligible', () => {
+  it.each([
+    [0, true],
+    [0.49, true],
+    [0.5, false],
+    [10, false],
+  ])('dropPp %p → %p', (dropPp, expected) => {
+    expect(crisisNegligible(dropPp)).toBe(expected)
+  })
+})
+
+describe('crisisPillClass', () => {
+  it.each([
+    [0, 'pill-info'],
+    [0.49, 'pill-info'],
+    [0.5, 'pill-warn'],
+    [9.99, 'pill-warn'],
+    [10, 'pill-bad'],
+    [30, 'pill-bad'],
+  ])('dropPp %p → %s', (dropPp, expected) => {
+    expect(crisisPillClass(dropPp)).toBe(expected)
+  })
+})
+
+describe('replacementPillClass', () => {
+  it.each([
+    [0, 'pill-bad'],
+    [0.39, 'pill-bad'],
+    [0.4, 'pill-warn'],
+    [0.64, 'pill-warn'],
+    [0.65, 'pill-good'],
+    [0.84, 'pill-good'],
+    [0.85, 'pill-info'],
+    [1.2, 'pill-info'],
+  ])('ratio %p → %s', (ratio, expected) => {
+    expect(replacementPillClass(ratio)).toBe(expected)
+  })
+})
+
+describe('replacementVerdictLabel', () => {
+  it('shares boundaries with replacementPillClass', () => {
+    expect(replacementVerdictLabel(0.39)).toMatch(/boost contributions/)
+    expect(replacementVerdictLabel(0.4)).toMatch(/room to grow/)
+    expect(replacementVerdictLabel(0.65)).toMatch(/most of today's net/)
+    expect(replacementVerdictLabel(0.85)).toMatch(/replaces today's net/)
+  })
+})

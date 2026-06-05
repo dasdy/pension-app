@@ -1,4 +1,5 @@
 import type { MonteCarloResult } from '../../lib/monteCarlo'
+import { crisisNegligible, crisisPillClass } from '../../lib/chartVerdicts'
 
 interface Props {
   /** Crisis-on Monte Carlo run (`mc.run`). */
@@ -20,10 +21,10 @@ export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
   const crisisPct = Math.round(crisis.successRate * 100)
   // Each path is 1/N of the rate (0.5pp at N=200); round the gap to that native resolution.
   const dropPp = Math.round((baseline.successRate - crisis.successRate) * n) / (n / 100)
-  const negligible = dropPp < 0.5
+  const negligible = crisisNegligible(dropPp)
   const dropLabel = dropPp.toFixed(dropPp % 1 === 0 ? 0 : 1)
 
-  const pillClass = negligible ? 'pill-info' : dropPp >= 10 ? 'pill-bad' : 'pill-warn'
+  const pillClass = crisisPillClass(dropPp)
 
   const verdict = negligible
     ? `The ${crisis.preset.label} barely moves this plan — portfolio survival to age ${lifeExp} stays near ${basePct}% of ${n} simulated paths.`
