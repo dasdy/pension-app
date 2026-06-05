@@ -86,6 +86,37 @@ async function waitForChartsIdle() {
   await page.waitForLoadState('networkidle').catch(() => {})
 }
 
+/**
+ * The Monte Carlo fan is computed in a Web Worker (see src/hooks/useMonteCarlo.ts),
+ * so it isn't ready when the page first settles. Until the first result lands the
+ * chart is an `aria-busy="true"` "Simulating…" placeholder; while a fresh run is in
+ * flight the chart stays mounted but its wrapper flips to `aria-busy="true"` with a
+ * "recalculating…" badge. Wait for the fan chart to exist AND for nothing in its
+ * subtree to be busy, so the screenshot captures the settled bands.
+ */
+async function waitForMonteCarlo() {
+  const fan = page.getByLabel('Monte Carlo fan chart')
+  await fan.waitFor({ state: 'visible', timeout: 30_000 })
+  await page
+    .waitForFunction(
+      () => {
+        const el = document.querySelector('[aria-label="Monte Carlo fan chart"]')
+        if (!el) return false
+        // No busy ancestor (stale wrapper) and no busy placeholder anywhere.
+        return !el.closest('[aria-busy="true"]') && !document.querySelector('[aria-busy="true"]')
+      },
+      { timeout: 30_000 },
+    )
+    .catch(() => {})
+  // Let the final (non-animated) frame paint.
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  )
+}
+function delay(time) {
+  return new Promise((resolve) => setTimeout(resolve, time))
+}
+
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
 await page.getByRole('navigation', { name: 'Main views' }).waitFor({ state: 'visible' })
 await page.locator('.view-wrap').first().waitFor({ state: 'visible' })
@@ -96,7 +127,9 @@ await shot('chrome-dashboard.png', { sidebarOpenCount: 2 })
 await page.getByRole('button', { name: 'Visuals' }).click()
 await page.locator('.view-wrap').first().waitFor({ state: 'visible' })
 await waitForChartsIdle()
-await page.waitForTimeout(1200)
+await waitForMonteCarlo()
+await waitForChartsIdle()
+await delay(500)
 await shot('chrome-visuals.png')
 
 await browser.close()
