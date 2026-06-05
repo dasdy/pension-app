@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { withoutState } from '../tax'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -104,11 +104,6 @@ export function pitMarginalRateNl(grossMonthly: number): number {
   if (grossMonthly <= NL_BRACKET_1) return NL_RATE_1
   if (grossMonthly <= NL_BRACKET_2) return NL_RATE_2
   return NL_RATE_3
-}
-
-function pitMarginalForStateNl(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateNl(grossMonthly)
 }
 
 // Stylised lijfrente jaarruimte: ~13.3% of (gross − AOW franchise), capped at
@@ -296,7 +291,7 @@ export const nl: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStateNl,
+    marginalTaxRate: withoutState(pitMarginalRateNl),
     taxDeductionPools: [
       {
         id: 'nl-lijfrente-jaarruimte',

@@ -31,3 +31,15 @@ export function bracketRate(taxable: number, brackets: readonly TaxBracket[]): n
   }
   return brackets[brackets.length - 1]?.rate ?? 0
 }
+
+/**
+ * Adapt a salary-only marginal-rate function to the `marginalTaxRate(grossMonthly, state)`
+ * signature `CountryProfile` requires. Most countries' marginal rate is a pure function of
+ * gross salary and ignores `state` (only UA's depends on it), so they share this wrapper
+ * instead of each defining an identical `void state; return rateFn(gross)` shim.
+ */
+export function withoutState<S>(
+  rate: (grossMonthly: number) => number,
+): (grossMonthly: number, state: S) => number {
+  return (grossMonthly) => rate(grossMonthly)
+}

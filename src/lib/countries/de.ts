@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { withoutState } from '../tax'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -122,11 +122,6 @@ export function pitMarginalRateDe(grossMonthly: number): number {
   const est = einkommensteuerYearly(taxableYearly)
   const soliApplies = est > DE_SOLI_FREIGRENZE_YEARLY
   return estSlope * (soliApplies ? 1 + DE_SOLI_RATE : 1)
-}
-
-function pitMarginalForStateDe(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateDe(grossMonthly)
 }
 
 // bAV cap: 4% of BBG-West yields full ESt + SI exemption on Entgeltumwandlung.
@@ -326,7 +321,7 @@ export const de: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStateDe,
+    marginalTaxRate: withoutState(pitMarginalRateDe),
     taxDeductionPools: [
       {
         id: 'de-bav-4pct-bbg',

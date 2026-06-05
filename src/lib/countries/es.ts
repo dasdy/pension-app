@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { bracketRate, bracketTax, withoutState } from '../tax'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -29,29 +29,13 @@ const ES_BRACKETS: readonly { ceiling: number; rate: number }[] = [
 ]
 
 function irpfMonthly(taxable: number): number {
-  let tax = 0
-  let prevCeil = 0
-  for (const { ceiling, rate } of ES_BRACKETS) {
-    if (taxable <= prevCeil) break
-    const band = Math.min(taxable, ceiling) - prevCeil
-    tax += band * rate
-    prevCeil = ceiling
-  }
-  return tax
+  return bracketTax(taxable, ES_BRACKETS)
 }
 
 /** Marginal IRPF rate on the next € of deductible contribution. */
 export function pitMarginalRateEs(grossMonthly: number): number {
   const taxable = Math.max(0, grossMonthly * (1 - ES_SS_RATE))
-  for (const b of ES_BRACKETS) {
-    if (taxable <= b.ceiling) return b.rate
-  }
-  return ES_BRACKETS[ES_BRACKETS.length - 1].rate
-}
-
-function pitMarginalForStateEs(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateEs(grossMonthly)
+  return bracketRate(taxable, ES_BRACKETS)
 }
 
 function netSalaryEs(gross: number): number {
@@ -288,7 +272,7 @@ export const es: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStateEs,
+    marginalTaxRate: withoutState(pitMarginalRateEs),
     taxDeductionPools: [
       {
         id: 'es-plan-individual',

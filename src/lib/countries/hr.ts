@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { withoutState } from '../tax'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -58,11 +58,6 @@ export function pitMarginalRateHr(grossMonthly: number): number {
   const taxable = Math.max(0, grossMonthly * (1 - HR_PENSION_RATE) - HR_PERSONAL_ALLOWANCE)
   if (taxable <= 0) return 0
   return taxable <= HR_BRACKET_CEILING ? HR_LOWER_RATE : HR_UPPER_RATE
-}
-
-function pitMarginalForStateHr(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateHr(grossMonthly)
 }
 
 export const hr: CountryProfile = {
@@ -238,7 +233,7 @@ export const hr: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStateHr,
+    marginalTaxRate: withoutState(pitMarginalRateHr),
     stateSubsidies: [
       {
         productKey: 'pillar3',

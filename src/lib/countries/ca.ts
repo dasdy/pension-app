@@ -1,6 +1,5 @@
 import { gl } from '../glossary'
-import { bracketRate, bracketTax, type TaxBracket } from '../tax'
-import type { AppState } from '../types'
+import { bracketRate, bracketTax, withoutState, type TaxBracket } from '../tax'
 import type { CountryProfile, TaxDeductionPoolCapCtx } from './types'
 
 // Simplified Canadian payroll → net (Ontario resident, single, no dependants).
@@ -97,11 +96,6 @@ function netSelfEmployedCa(gross: number): number {
  */
 export function pitMarginalRateCa(grossMonthly: number): number {
   return bracketRate(grossMonthly, FED_BRACKETS) + bracketRate(grossMonthly, ON_BRACKETS)
-}
-
-function pitMarginalForState(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateCa(grossMonthly)
 }
 
 // RRSP deduction limit: 18% of prior-year earned income, capped at $31 560/yr
@@ -319,7 +313,7 @@ export const ca: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForState,
+    marginalTaxRate: withoutState(pitMarginalRateCa),
     taxDeductionPools: [
       {
         id: 'ca-rrsp',

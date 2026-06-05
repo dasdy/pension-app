@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { withoutState } from '../tax'
 import type { CountryProfile, CurrencyDef } from './types'
 
 // Simplified Polish payroll → net. 2024 stylised:
@@ -42,11 +42,6 @@ function netSalaryPl(gross: number): number {
 export function pitMarginalRatePl(grossMonthly: number): number {
   const taxBase = Math.max(0, grossMonthly * (1 - PL_ZUS_RATE) - PL_EMPLOYEE_COSTS_MONTHLY)
   return taxBase <= PL_BRACKET_CEILING_MONTHLY ? PL_LOWER_RATE : PL_UPPER_RATE
-}
-
-function pitMarginalForStatePl(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRatePl(grossMonthly)
 }
 
 // Stylised JDG (jednoosobowa działalność gospodarcza) regimes — not statutory-
@@ -335,7 +330,7 @@ export const pl: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStatePl,
+    marginalTaxRate: withoutState(pitMarginalRatePl),
     taxDeductionPools: [
       {
         id: 'pl-ikze',

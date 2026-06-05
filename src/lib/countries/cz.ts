@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { withoutState } from '../tax'
 import type { CountryProfile } from './types'
 
 // Simplified Czech payroll → net; not statutory-complete. Tuned for UI defaults.
@@ -87,11 +87,6 @@ function pausalBreakdownNote(grossMonthly: number): string {
 /** Marginal PIT rate on the next Kč of deductible pension contributions. */
 export function pitMarginalRateCz(grossMonthly: number): number {
   return grossMonthly <= INCOME_TAX_THRESHOLD ? INCOME_TAX_LOW : INCOME_TAX_HIGH
-}
-
-function pitMarginalForState(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateCz(grossMonthly)
 }
 
 export const cz: CountryProfile = {
@@ -344,7 +339,7 @@ export const cz: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForState,
+    marginalTaxRate: withoutState(pitMarginalRateCz),
     taxDeductionPools: [
       {
         id: 'cz-pension-deduction',

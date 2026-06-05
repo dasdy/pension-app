@@ -1,6 +1,5 @@
 import { gl } from '../glossary'
-import { bracketRate, bracketTax, type TaxBracket } from '../tax'
-import type { AppState } from '../types'
+import { bracketRate, bracketTax, withoutState, type TaxBracket } from '../tax'
 import type { CountryProfile } from './types'
 
 // Simplified US payroll → net (single filer, California resident). 2024 stylised:
@@ -115,11 +114,6 @@ export function pitMarginalRateUs(grossMonthly: number): number {
   if (grossMonthly <= US_FED_DEDUCTION_MONTHLY) return 0
   const fedTaxable = grossMonthly - US_FED_DEDUCTION_MONTHLY
   return bracketRate(fedTaxable, US_FED_BRACKETS)
-}
-
-function pitMarginalForState(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateUs(grossMonthly)
 }
 
 export const us: CountryProfile = {
@@ -330,7 +324,7 @@ export const us: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForState,
+    marginalTaxRate: withoutState(pitMarginalRateUs),
     taxDeductionPools: [
       {
         id: 'us-401k',

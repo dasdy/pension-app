@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { bracketTax } from '../tax'
 import { pitMarginalRateUs, us } from './us'
 
 const net = us.netSalary
@@ -138,18 +139,3 @@ const CA_STATE: readonly { ceiling: number; rate: number }[] = [
   { ceiling: 698_271 / 12, rate: 0.113 },
   { ceiling: Infinity, rate: 0.123 },
 ]
-
-function bracketTax(
-  taxable: number,
-  brackets: readonly { ceiling: number; rate: number }[],
-): number {
-  let tax = 0
-  let prevCeil = 0
-  for (const { ceiling, rate } of brackets) {
-    if (taxable <= prevCeil) break
-    const band = Math.min(taxable, ceiling) - prevCeil
-    tax += band * rate
-    prevCeil = ceiling
-  }
-  return tax
-}

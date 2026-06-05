@@ -1,6 +1,5 @@
 import { gl } from '../glossary'
-import type { TaxBracket } from '../tax'
-import type { AppState } from '../types'
+import { withoutState, type TaxBracket } from '../tax'
 import { brokerageProduct } from './_eu'
 import type { CountryProfile } from './types'
 
@@ -101,11 +100,6 @@ export function pitMarginalRateUk(grossMonthly: number): number {
   if (grossMonthly <= PA_TAPER_START_MONTHLY) return TAX_HIGHER
   if (grossMonthly <= ADDITIONAL_RATE_MONTHLY) return 0.6 // 40% + £1-PA-lost per £2-earned
   return TAX_ADDITIONAL
-}
-
-function pitMarginalForState(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRateUk(grossMonthly)
 }
 
 export const uk: CountryProfile = {
@@ -344,7 +338,7 @@ export const uk: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForState,
+    marginalTaxRate: withoutState(pitMarginalRateUk),
     employerMatches: [
       {
         productKey: 'workplace',

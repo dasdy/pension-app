@@ -1,5 +1,5 @@
 import { gl } from '../glossary'
-import type { AppState } from '../types'
+import { bracketRate, bracketTax, withoutState } from '../tax'
 import {
   bankDepositsProduct,
   brokerageProduct,
@@ -35,15 +35,7 @@ const PT_BRACKETS: readonly { ceiling: number; rate: number }[] = [
 const PT_JOVEM_CAP_MONTHLY = (55 * 522.5) / 12
 
 function irsMonthly(taxable: number): number {
-  let tax = 0
-  let prevCeil = 0
-  for (const { ceiling, rate } of PT_BRACKETS) {
-    if (taxable <= prevCeil) break
-    const band = Math.min(taxable, ceiling) - prevCeil
-    tax += band * rate
-    prevCeil = ceiling
-  }
-  return tax
+  return bracketTax(taxable, PT_BRACKETS)
 }
 
 function netSalaryPt(gross: number): number {
@@ -77,15 +69,7 @@ function netSalaryPtSimplificado(gross: number): number {
 export function pitMarginalRatePt(grossMonthly: number): number {
   if (grossMonthly <= 0) return 0
   const taxable = Math.max(0, grossMonthly - grossMonthly * PT_SS_RATE)
-  for (const { ceiling, rate } of PT_BRACKETS) {
-    if (taxable <= ceiling) return rate
-  }
-  return PT_BRACKETS[PT_BRACKETS.length - 1]?.rate ?? 0
-}
-
-function pitMarginalForStatePt(grossMonthly: number, state: AppState): number {
-  void state
-  return pitMarginalRatePt(grossMonthly)
+  return bracketRate(taxable, PT_BRACKETS)
 }
 
 // IRS-Jovem (2025): under-35s in their first 10 years of work get a tiered IRS
@@ -328,7 +312,7 @@ export const pt: CountryProfile = {
     },
   ],
   contributionBenefits: {
-    marginalTaxRate: pitMarginalForStatePt,
+    marginalTaxRate: withoutState(pitMarginalRatePt),
     employerMatches: [
       {
         productKey: 'fundopensao',
