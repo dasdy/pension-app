@@ -155,7 +155,6 @@ export const ca: CountryProfile = {
     ],
   },
   statePensionLabel: 'CPP + OAS',
-  statePensionLabelGloss: 'oas',
   statePensionProvider: 'Service Canada',
   livingStandardsMonthly: { modest: 2_200, middle: 4_150, comfortable: 5_600, ceiling: 7_700 },
   products: [

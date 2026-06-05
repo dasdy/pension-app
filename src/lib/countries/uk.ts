@@ -206,7 +206,7 @@ export const uk: CountryProfile = {
       note: '25% tax-free lump sum; rest taxed as income',
       info: {
         title: 'SIPP — Self-Invested Personal Pension',
-        body: `Personal pension you control (${gl('sipp')}). Contributions get <strong>${gl('reliefAtSource', 'tax relief at source')}</strong> at your marginal rate (basic-rate added automatically; higher-rate claimed via Self Assessment). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.`,
+        body: `Personal pension you control (${gl('sipp')}). Contributions get <strong>${gl('reliefAtSource', 'tax relief at source')}</strong> at your marginal rate (basic-rate added automatically; higher-rate claimed via ${gl('selfAssessment')}). At retirement (currently 55, rising to 57), <strong>25% can be taken tax-free</strong>; the remaining 75% is taxed as income when drawn.`,
         link: 'https://www.gov.uk/personal-pensions-your-rights',
         linkText: 'gov.uk: personal pensions',
       },
@@ -216,7 +216,7 @@ export const uk: CountryProfile = {
       },
       infoContributionBenefits: {
         title: 'SIPP — tax relief at source',
-        body: `Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (${gl('reliefAtSource')} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr ${gl('annualAllowance')}</strong>. <strong>Simplification:</strong> in reality only basic-rate relief is added to the pot at source — higher-rate relief comes back as a <strong>tax refund</strong> (cash in hand) via Self Assessment, which you'd have to reinvest yourself. The model instead adds all relief straight into the pot, so higher-rate contributions grow a little faster here than they would by default.`,
+        body: `Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate (${gl('reliefAtSource')} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr ${gl('annualAllowance')}</strong>. <strong>Simplification:</strong> in reality only basic-rate relief is added to the pot at source — higher-rate relief comes back as a <strong>tax refund</strong> (cash in hand) via ${gl('selfAssessment')}, which you'd have to reinvest yourself. The model instead adds all relief straight into the pot, so higher-rate contributions grow a little faster here than they would by default.`,
       },
     },
     {

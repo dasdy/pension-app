@@ -40,7 +40,13 @@ export function AssumptionsView() {
             </li>
             <li>
               <strong>State pension</strong> (your{' '}
-              {country.statePensionLabelGloss ? (
+              {country.id === 'ca' ? (
+                <>
+                  <GlossaryLink term="cpp">CPP</GlossaryLink>
+                  {' + '}
+                  <GlossaryLink term="oas">OAS</GlossaryLink>
+                </>
+              ) : country.statePensionLabelGloss ? (
                 <GlossaryLink term={country.statePensionLabelGloss}>
                   {country.statePensionLabel}
                 </GlossaryLink>
@@ -283,7 +289,8 @@ export function AssumptionsView() {
               Where a product's real tax treatment is complex, its single withdrawal-tax % is a
               deliberate <strong>blended stand-in</strong>, not a statutory calculation. For
               example, Germany's <GlossaryLink term="bav">bAV</GlossaryLink> payouts carry full
-              KV/PV social contributions on top of income tax (the <em>doppelte Verbeitragung</em>),
+              KV/PV social contributions on top of income tax (the{' '}
+              <GlossaryLink term="doppelteVerbeitragung">doppelte Verbeitragung</GlossaryLink>),
               folded into one blended assumption; Portugal's{' '}
               <GlossaryLink term="irsJovem">IRS-Jovem</GlossaryLink> gives tiered, time-limited
               relief that the model flattens to a level rate. Each product's (i) popover states the

@@ -170,6 +170,7 @@ export const pl: CountryProfile = {
   },
   statePensionLabel: 'Emerytura',
   statePensionProvider: 'ZUS',
+  statePensionProviderGloss: 'zus',
   livingStandardsMonthly: { modest: 3_500, middle: 5_900, comfortable: 8_000, ceiling: 11_000 },
   products: [
     {

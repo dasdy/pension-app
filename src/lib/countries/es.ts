@@ -112,7 +112,7 @@ export const es: CountryProfile = {
   inflationVolatility: EU_INFLATION_VOLATILITY,
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryEs,
-  payrollBreakdownNote: `social security 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
+  payrollBreakdownNote: `${gl('segurancaSocial', 'Seguridad Social')} 6.35% · state ${gl('irpf')} 19%/24%/30%/37%/45%/47% · personal allowance €5 550/yr · ${gl('comunidadAutonoma', 'comunidad autónoma')} surcharge not modelled`,
   contractor: {
     checkboxLabel: `Working as ${gl('autonomo', 'autónomo')} (self-employed)`,
     modes: [
@@ -126,6 +126,7 @@ export const es: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'Seguridad Social',
+  statePensionProviderGloss: 'segurancaSocial',
   livingStandardsMonthly: { modest: 1_100, middle: 1_750, comfortable: 2_400, ceiling: 3_300 },
   products: [
     {

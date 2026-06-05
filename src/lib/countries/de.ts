@@ -162,7 +162,7 @@ export const de: CountryProfile = {
   netSalary: netSalaryDe,
   payrollBreakdownNote: `${gl('gkv')} ~8.55% + ${gl('pflegeversicherung')} ~2.30% (capped at €5 512/mo) · ${gl('rv')} 9.30% + ${gl('av')} 1.30% (capped at €8 050/mo) · ${gl('est')} progressive formula (${gl('grundfreibetrag')} €12 096/yr) · ${gl('soli')} 5.5% above €19 950/yr ESt`,
   contractor: {
-    checkboxLabel: 'Working as Freiberufler (self-employed)',
+    checkboxLabel: `Working as ${gl('freiberufler')} (self-employed)`,
     modes: [
       {
         key: 'freiberufler',
@@ -191,7 +191,7 @@ export const de: CountryProfile = {
       note: 'Employer top-up 15% (mandatory on Entgeltumwandlung)',
       info: {
         title: 'Betriebliche Altersvorsorge (occupational pension, 2nd pillar)',
-        body: `Workplace ${gl('bav')} funded via <strong>${gl('entgeltumwandlung')}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the ${gl('bbg')}. Since 2019 the employer must add a <strong>15% ${gl('employerMatch', 'top-up')}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>doppelte Verbeitragung</strong> that has made bAV less attractive than headline numbers suggest.`,
+        body: `Workplace ${gl('bav')} funded via <strong>${gl('entgeltumwandlung')}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the ${gl('bbg')}. Since 2019 the employer must add a <strong>15% ${gl('employerMatch', 'top-up')}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full KV/PV contributions — the so-called <strong>${gl('doppelteVerbeitragung')}</strong> that has made bAV less attractive than headline numbers suggest.`,
         link: 'https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Zusaetzliche-Altersvorsorge/zusaetzliche-altersvorsorge.html',
         linkText: 'BMAS — Zusätzliche Altersvorsorge',
       },

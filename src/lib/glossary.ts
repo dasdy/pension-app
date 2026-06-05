@@ -68,6 +68,7 @@ export type GlossaryTerm =
   | 'personalSavingsAllowance'
   | 'autoEnrolment'
   | 'dwp'
+  | 'selfAssessment'
   // Netherlands
   | 'niNl'
   | 'ib'
@@ -83,6 +84,7 @@ export type GlossaryTerm =
   | 'lijfrente'
   | 'heffingsvrijVermogen'
   | 'fictiefRendement'
+  | 'werkelijkRendement'
   | 'kew'
   | 'factorA'
   | 'svb'
@@ -144,6 +146,7 @@ export type GlossaryTerm =
   | 'ovdp'
   | 'psp'
   | 'pfu'
+  | 'nkcpfr'
   // Croatia
   | 'stylisedSs'
   | 'pausalniPorez'
@@ -176,6 +179,7 @@ export type GlossaryTerm =
   | 'teilfreistellung'
   | 'sparerpauschbetrag'
   | 'nachgelagerteBesteuerung'
+  | 'doppelteVerbeitragung'
 
 export interface GlossaryEntry {
   /** External reference; if omitted, the term renders as a tooltip-only span. */
@@ -551,6 +555,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title: 'Department for Work and Pensions — administers the UK State Pension',
     href: 'https://www.gov.uk/government/organisations/department-for-work-pensions',
   },
+  selfAssessment: {
+    label: 'Self Assessment',
+    title:
+      'UK annual tax return for income not fully taxed at source — used to claim higher-rate pension tax relief above the basic rate added automatically at source',
+    href: 'https://www.gov.uk/self-assessment-tax-returns',
+  },
 
   // Netherlands
   niNl: {
@@ -626,6 +636,11 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   fictiefRendement: {
     label: 'fictief rendement',
     title: 'Fictief rendement — assumed return rate applied to Box 3 assets for tax calculation',
+  },
+  werkelijkRendement: {
+    label: 'werkelijk rendement',
+    title:
+      'Werkelijk rendement — proposed Box 3 reform taxing savings and investments on realised gains instead of the current fictief rendement (assumed-return) model',
   },
   kew: {
     label: 'KEW',
@@ -951,6 +966,12 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     title: 'Пенсійний фонд України — Ukrainian state pension fund administrator',
     href: 'https://www.pfu.gov.ua/',
   },
+  nkcpfr: {
+    label: 'НКЦПФР',
+    title:
+      'Національна комісія з цінних паперів та фондового ринку — Ukrainian securities regulator supervising private pension funds (НПФ)',
+    href: 'https://www.nssmc.gov.ua/',
+  },
 
   // Croatia / generic
   stylisedSs: {
@@ -1124,6 +1145,11 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
     label: 'nachgelagerte Besteuerung',
     title:
       'Nachgelagerte Besteuerung — deferred taxation; Riester payouts taxed as income in retirement rather than upfront',
+  },
+  doppelteVerbeitragung: {
+    label: 'doppelte Verbeitragung',
+    title:
+      'German "double contribution" — occupational pension (bAV) payouts are taxed as income and also subject to full statutory health (KV) and long-term-care (PV) contributions, unlike most private savings',
   },
 }
 

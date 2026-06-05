@@ -157,6 +157,7 @@ export const pt: CountryProfile = {
   },
   statePensionLabel: 'State Pension',
   statePensionProvider: 'Segurança Social',
+  statePensionProviderGloss: 'segurancaSocial',
   livingStandardsMonthly: { modest: 900, middle: 1_300, comfortable: 1_750, ceiling: 2_400 },
   products: [
     {

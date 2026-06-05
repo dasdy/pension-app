@@ -153,6 +153,7 @@ export const nl: CountryProfile = {
     ],
   },
   statePensionLabel: 'AOW',
+  statePensionLabelGloss: 'aow',
   statePensionProvider: 'SVB',
   statePensionProviderGloss: 'svb',
   livingStandardsMonthly: { modest: 1_700, middle: 3_600, comfortable: 4_900, ceiling: 6_700 },
@@ -220,7 +221,7 @@ export const nl: CountryProfile = {
       note: 'Box 3: tax on assumed return (~36%)',
       info: {
         title: 'Brokerage (Box 3)',
-        body: `Self-directed ETF / stock portfolio. Held in <strong>${gl('box3')}</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> (${gl('fictiefRendement')}) on your assets above the ${gl('heffingsvrijVermogen')} (~€57 000 single). The "werkelijk rendement" reform may replace this with actual-gain taxation from 2027.`,
+        body: `Self-directed ETF / stock portfolio. Held in <strong>${gl('box3')}</strong> for tax: instead of taxing realised gains, the Belastingdienst applies a <strong>flat ~36% rate to an assumed return</strong> (${gl('fictiefRendement')}) on your assets above the ${gl('heffingsvrijVermogen')} (~€57 000 single). The ${gl('werkelijkRendement')} reform may replace this with actual-gain taxation from 2027.`,
         link: 'https://www.belastingdienst.nl/wps/wcm/connect/nl/box-3',
         linkText: 'Belastingdienst: Box 3',
       },

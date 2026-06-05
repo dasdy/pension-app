@@ -144,7 +144,7 @@ export const ua: CountryProfile = {
       note: 'Contributions deductible up to a salary-based cap',
       info: {
         title: 'Недержавний пенсійний фонд (НПФ)',
-        body: `Voluntary private pension scheme (${gl('npf')}) regulated by the National Securities and Stock Market Commission (NSSMC / НКЦПФР). Personal contributions qualify for a <strong>${gl('psp', 'tax social benefit')}</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus ${gl('militaryTax')}.`,
+        body: `Voluntary private pension scheme (${gl('npf')}) regulated by the ${gl('nkcpfr')} (NSSMC). Personal contributions qualify for a <strong>${gl('psp', 'tax social benefit')}</strong> reducing ${gl('pit')} on the amount paid in, up to a ${gl('cap')} tied to the minimum wage. Payouts after retirement age are taxed at <strong>60% of the standard ${gl('pit')} rate</strong> (effectively ≈ 10.8%) plus ${gl('militaryTax')}.`,
         link: 'https://www.nssmc.gov.ua/en/for-market-participants/profuchasnykam/1177147-2/',
         linkText: 'NSSMC: NPF administrators',
       },
