@@ -28,6 +28,33 @@ function getContribTrack(state: AppState) {
   return out
 }
 
+export interface CompoundGrowthSplit {
+  /** Cumulative money put in by the retirement date. */
+  contributions: number
+  /** Everything above contributions in the pot at retirement (compound growth). */
+  growth: number
+  /** Projected pot at retirement (contributions + growth). */
+  total: number
+  /** Growth as a percentage of the pot, 0–100. */
+  growthPct: number
+}
+
+/**
+ * The contributions-vs-growth split of the projected pot **at retirement** — the same
+ * decomposition the compound-wedge chart draws (cumulative contributions vs everything
+ * stacked above), surfaced as numbers for a headline readout so the two can't drift.
+ * Real/nominal follows `state.realMode` automatically: `getContribTrack` deflates its
+ * track and `picked.series` is already deflated by `calc.pick` in real mode.
+ */
+export function compoundGrowthSplit(state: AppState, picked: PickedSummary): CompoundGrowthSplit {
+  const contribByAge = new Map(getContribTrack(state).map((c) => [c.age, c.cum]))
+  const total = picked.series.find((pt) => pt.age === state.retireAge)?.total ?? 0
+  const contributions = contribByAge.get(state.retireAge) ?? 0
+  const growth = Math.max(0, total - contributions)
+  const growthPct = total > 0 ? (growth / total) * 100 : 0
+  return { contributions, growth, total, growthPct }
+}
+
 export function compoundWedgeOption(state: AppState, picked: PickedSummary): EChartsOption {
   const currency = getCountry(state.countryId).currency
   const contrib = getContribTrack(state)

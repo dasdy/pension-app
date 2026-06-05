@@ -8,11 +8,13 @@ import { LifeRoadmap } from '../components/charts/LifeRoadmap'
 import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
+import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
 import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import {
   compoundWedgeOption,
+  compoundGrowthSplit,
   contributionsPieOption,
   livingStandardGaugeOption,
   endingBalanceHistogramOption,
@@ -217,6 +219,12 @@ export function VisualsView() {
             option={compoundWedgeOption(appState, picked)}
             height={340}
             ariaLabel="Compound wedge"
+          />
+          <CompoundGrowthReadout
+            {...compoundGrowthSplit(appState, picked)}
+            realMode={appState.realMode}
+            retireAge={appState.retireAge}
+            currency={currency}
           />
         </ChartCard>
 

@@ -1,5 +1,5 @@
 export { stackedPortfolioOption } from './stackedPortfolio'
-export { compoundWedgeOption } from './compoundWedge'
+export { compoundWedgeOption, compoundGrowthSplit } from './compoundWedge'
 export { monteCarloOption } from './monteCarlo'
 export { survivalCurveOption } from './survivalCurve'
 export { replacementGaugeOption } from './replacementGauge'
