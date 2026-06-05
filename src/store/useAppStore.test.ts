@@ -66,17 +66,22 @@ describe('useAppStore — persistence round-trip', () => {
     first.useAppStore.getState().setField('retirementReturn', 0.037)
     first.useAppStore.getState().setField('withdrawalMode', 'fixedRate')
     first.useAppStore.getState().setField('withdrawalRate', 0.055)
+    first.useAppStore.getState().setField('withdrawalStrategy', 'taxEfficient')
     first.useAppStore.getState().setField('retireAge', 67)
 
     // The active-country slice is now in storage.
     const blob = JSON.parse(ls.getItem(KEY)!) as {
       state: {
         activeCountry: string
-        statesByCountry: Record<string, { withdrawalMode: string; retireAge: number }>
+        statesByCountry: Record<
+          string,
+          { withdrawalMode: string; withdrawalStrategy: string; retireAge: number }
+        >
       }
     }
     expect(blob.state.activeCountry).toBe('cz')
     expect(blob.state.statesByCountry['cz'].withdrawalMode).toBe('fixedRate')
+    expect(blob.state.statesByCountry['cz'].withdrawalStrategy).toBe('taxEfficient')
     expect(blob.state.statesByCountry['cz'].retireAge).toBe(67)
 
     // Reload from the same storage → edits restored.
@@ -85,6 +90,7 @@ describe('useAppStore — persistence round-trip', () => {
     expect(st.retirementReturn).toBeCloseTo(0.037, 6)
     expect(st.withdrawalMode).toBe('fixedRate')
     expect(st.withdrawalRate).toBeCloseTo(0.055, 6)
+    expect(st.withdrawalStrategy).toBe('taxEfficient')
     expect(st.retireAge).toBe(67)
   })
 })
