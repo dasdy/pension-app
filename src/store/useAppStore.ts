@@ -32,34 +32,16 @@ const COUNTRY_SLICE_KEYS = [
   'employerMatches',
 ] as const satisfies readonly (keyof AppState)[]
 
-/** Serializable slice of the store — safe to structuredClone for what-if sims. */
+/**
+ * Serializable slice of the store — safe to structuredClone for what-if sims.
+ * Driven by the single `COUNTRY_SLICE_KEYS` source so it can't drift from `partialize`.
+ * `structuredClone` is a no-op on the scalar fields and deep-clones the nested
+ * `mcCrisis` / `products` / `employerMatches` so callers get no shared mutable refs.
+ */
 export function pickAppState(s: AppStore): AppState {
-  return {
-    countryId: s.countryId,
-    currentAge: s.currentAge,
-    retireAge: s.retireAge,
-    lifeExp: s.lifeExp,
-    salary: s.salary,
-    salaryMode: s.salaryMode,
-    necessaryExpenses: s.necessaryExpenses,
-    inflation: s.inflation,
-    retirementReturn: s.retirementReturn,
-    realMode: s.realMode,
-    statePension: s.statePension,
-    scaleContributionsWithInflation: s.scaleContributionsWithInflation,
-    scaleSalaryWithInflation: s.scaleSalaryWithInflation,
-    modelInflationVolatility: s.modelInflationVolatility,
-    contractorMode: s.contractorMode,
-    mcCrisis: { ...s.mcCrisis },
-    tornadoMode: s.tornadoMode,
-    fiTargetMode: s.fiTargetMode,
-    goalSeekTargetOverride: s.goalSeekTargetOverride,
-    withdrawalStrategy: s.withdrawalStrategy,
-    withdrawalMode: s.withdrawalMode,
-    withdrawalRate: s.withdrawalRate,
-    products: structuredClone(s.products),
-    employerMatches: structuredClone(s.employerMatches),
-  }
+  const slice: Record<string, unknown> = {}
+  for (const k of COUNTRY_SLICE_KEYS) slice[k] = structuredClone(s[k])
+  return slice as unknown as AppState
 }
 
 interface AppStore extends AppState {
@@ -171,14 +153,10 @@ export const useAppStore = create<AppStore>()(
     }),
     {
       name: 'pension-app-state-v2',
-      partialize: (s) => {
-        const slice: Record<string, unknown> = {}
-        for (const k of COUNTRY_SLICE_KEYS) slice[k] = s[k]
-        return {
-          activeCountry: s.countryId,
-          statesByCountry: { ...s.statesByCountry, [s.countryId]: slice as unknown as AppState },
-        }
-      },
+      partialize: (s) => ({
+        activeCountry: s.countryId,
+        statesByCountry: { ...s.statesByCountry, [s.countryId]: pickAppState(s) },
+      }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as {
           activeCountry?: string
