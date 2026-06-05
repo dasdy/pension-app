@@ -1,165 +1,27 @@
-import type { ReactNode } from 'react'
-import { getCountry } from '../../lib/countries'
-import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
+import { computeSankeyLayout, flowPath, H, W } from '../../lib/sankeyLayout'
 import type { AppState, Summary } from '../../lib/types'
 
-const W = 1180
-const H = 520
-const PAD = { top: 50, bottom: 30 }
-
-function flowPath(x1: number, y1: number, h1: number, x2: number, y2: number, h2: number) {
-  const cx1 = x1 + (x2 - x1) * 0.5
-  const top = `M ${x1} ${y1} C ${cx1} ${y1} ${cx1} ${y2} ${x2} ${y2}`
-  const bot = `L ${x2} ${y2 + h2} C ${cx1} ${y2 + h2} ${cx1} ${y1 + h1} ${x1} ${y1 + h1} Z`
-  return `${top} ${bot}`
-}
-
 export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: Summary }) {
-  const country = getCountry(state.countryId)
-  const currency = country.currency
-  const colSalaryX = 80
-  const colProductsX = 460
-  const colIncomeX = 920
-  const nodeWidth = 18
-
-  const yearBenefits = resolveYearBenefits(state, 0)
-  const bonusByProduct: Record<string, number> = {}
-  const taxRefundByProduct: Record<string, number> = {}
-  for (const p of country.products) {
-    if (yearBenefits?.byProduct[p.key]) {
-      const b = yearBenefits.byProduct[p.key]
-      bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
-      taxRefundByProduct[p.key] = b.taxRefundMonthly
-    } else {
-      bonusByProduct[p.key] = 0
-      taxRefundByProduct[p.key] = 0
-    }
-  }
-  const totalOwnContrib = country.products.reduce(
-    (a, p) => a + (state.products[p.key]?.monthly ?? 0),
-    0,
-  )
-  const totalBonus = Object.values(bonusByProduct).reduce((a, b) => a + b, 0)
-
-  const afterTax = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
-  const fvMap = state.realMode ? summary.fvByProductReal : summary.fvByProduct
-  // Split income ribbons by actual lifetime draws, not retirement-day balance
-  // share — under taxableFirst / taxEfficient the two diverge.
-  const drawByProduct = state.realMode
-    ? summary.grossDrawsByProductReal
-    : summary.grossDrawsByProductNom
-  const totalDraw = Object.values(drawByProduct).reduce((a, b) => a + b, 0)
-
-  const incomeByProd = country.products.map((p) => {
-    const share = totalDraw > 0 ? (drawByProduct[p.key] ?? 0) / totalDraw : 0
-    return { key: p.key, p, value: share * afterTax }
-  })
-  const stateIncome = state.realMode ? summary.stateReal : summary.stateNom
-
-  const usableH = H - PAD.top - PAD.bottom
-  const minNodeH = 8
-
-  const totalLeft = totalOwnContrib + totalBonus
-  const salaryNodeH = Math.max(40, (totalOwnContrib / Math.max(totalLeft, 1)) * usableH * 0.92)
-  const stateBonusNodeH =
-    totalBonus > 0 ? Math.max(20, (totalBonus / Math.max(totalLeft, 1)) * usableH * 0.92) : 0
-  const salaryNodeY = PAD.top
-  const stateBonusNodeY = salaryNodeY + salaryNodeH + 24
-
-  const productInflow: Record<string, number> = {}
-  country.products.forEach((p) => {
-    productInflow[p.key] =
-      (state.products[p.key]?.monthly ?? 0) + bonusByProduct[p.key] + taxRefundByProduct[p.key]
-  })
-  const visibleProducts = country.products.filter((p) => productInflow[p.key] > 0)
-  const totalMid = Object.values(productInflow).reduce((a, b) => a + b, 0)
-  const midGap = 10
-  const midScale =
-    (usableH - Math.max(0, visibleProducts.length - 1) * midGap) / Math.max(1, totalMid)
-  let midY = PAD.top
-  const productLayout: Record<string, { y: number; h: number }> = {}
-  visibleProducts.forEach((p) => {
-    const h = Math.max(minNodeH, productInflow[p.key] * midScale)
-    productLayout[p.key] = { y: midY, h }
-    midY += h + midGap
-  })
-
-  const rightNodes = [
-    ...incomeByProd
-      .filter((n) => n.value > 0)
-      .map((n) => ({
-        key: n.key,
-        value: n.value,
-        color: n.p.accent,
-        label: n.p.shortName,
-      })),
-    ...(stateIncome > 0
-      ? [{ key: 'state' as const, value: stateIncome, color: '#1f1d1a', label: 'State pension' }]
-      : []),
-  ]
-  const totalRight = rightNodes.reduce((a, b) => a + b.value, 0)
-  const rightGap = 10
-  const rightScale =
-    (usableH - Math.max(0, rightNodes.length - 1) * rightGap) / Math.max(1, totalRight)
-  let rightY = PAD.top
-  const rightLayout: Record<string, { y: number; h: number }> = {}
-  rightNodes.forEach((n) => {
-    const h = Math.max(minNodeH, n.value * rightScale)
-    rightLayout[n.key] = { y: rightY, h }
-    rightY += h + rightGap
-  })
-
-  const leftMidPaths: ReactNode[] = []
-  let salaryCursor = salaryNodeY
-  let bonusCursor = stateBonusNodeY
-  visibleProducts.forEach((p) => {
-    const ownVal = state.products[p.key]?.monthly ?? 0
-    const bonusVal = bonusByProduct[p.key]
-    const mid = productLayout[p.key]
-    const totalInflow = ownVal + bonusVal
-    const salPortion = totalInflow > 0 ? (ownVal / totalInflow) * mid.h : 0
-    const bonusPortion = mid.h - salPortion
-    if (ownVal > 0 && salPortion > 0) {
-      const fromH = (ownVal / Math.max(totalOwnContrib, 1)) * salaryNodeH
-      leftMidPaths.push(
-        <path
-          key={`${p.key}-sal`}
-          d={flowPath(colSalaryX + nodeWidth, salaryCursor, fromH, colProductsX, mid.y, salPortion)}
-          fill={p.accent}
-          fillOpacity={0.22}
-          stroke={p.accent}
-          strokeOpacity={0.35}
-          strokeWidth={0.5}
-        />,
-      )
-      salaryCursor += fromH
-    }
-    if (bonusVal > 0 && bonusPortion > 0 && totalBonus > 0) {
-      const fromH = (bonusVal / Math.max(totalBonus, 1)) * stateBonusNodeH
-      leftMidPaths.push(
-        <path
-          key={`${p.key}-bon`}
-          d={flowPath(
-            colSalaryX + nodeWidth,
-            bonusCursor,
-            fromH,
-            colProductsX,
-            mid.y + salPortion,
-            bonusPortion,
-          )}
-          fill="var(--sage)"
-          fillOpacity={0.28}
-          stroke="var(--sage)"
-          strokeOpacity={0.4}
-          strokeWidth={0.5}
-        />,
-      )
-      bonusCursor += fromH
-    }
-  })
-
-  const stL = rightLayout['state']
+  const layout = computeSankeyLayout(state, summary)
+  const {
+    currency,
+    colSalaryX,
+    colProductsX,
+    colIncomeX,
+    nodeWidth,
+    totalOwnContrib,
+    totalBonus,
+    salaryNodeY,
+    salaryNodeH,
+    stateBonusNodeY,
+    stateBonusNodeH,
+    products,
+    incomeNodes,
+    stateNode,
+    leftMidFlows,
+    midRightFlows,
+  } = layout
 
   return (
     <svg
@@ -308,15 +170,14 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         </>
       )}
 
-      {visibleProducts.map((p) => {
-        const { y, h } = productLayout[p.key]
+      {products.map((p) => {
         const labelX = colProductsX + nodeWidth + 8
         return (
           <g key={p.key}>
-            <rect x={colProductsX} y={y} width={nodeWidth} height={h} fill={p.accent} rx={2} />
+            <rect x={colProductsX} y={p.y} width={nodeWidth} height={p.h} fill={p.accent} rx={2} />
             <text
               x={labelX}
-              y={y + 14}
+              y={p.y + 14}
               fontFamily="Inter, system-ui, sans-serif"
               fontWeight={600}
               fontSize={12}
@@ -326,37 +187,36 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
             </text>
             <text
               x={labelX}
-              y={y + 28}
+              y={p.y + 28}
               fontFamily="JetBrains Mono, monospace"
               fontSize={11}
               fill="var(--muted)"
             >
-              {fmt.money(productInflow[p.key], currency)}/mo in
+              {fmt.money(p.inflow, currency)}/mo in
             </text>
-            {h > 50 && (
+            {p.h > 50 && (
               <text
                 x={labelX}
-                y={y + h - 6}
+                y={p.y + p.h - 6}
                 fontFamily="JetBrains Mono, monospace"
                 fontSize={10}
                 fill="var(--muted)"
               >
-                → {fmt.moneyShort(fvMap[p.key] ?? 0, currency)}
+                → {fmt.moneyShort(p.fv, currency)}
               </text>
             )}
           </g>
         )
       })}
 
-      {rightNodes.map((n) => {
-        const { y, h } = rightLayout[n.key]
+      {incomeNodes.map((n) => {
         const labelX = colIncomeX + nodeWidth + 8
         return (
           <g key={n.key}>
-            <rect x={colIncomeX} y={y} width={nodeWidth} height={h} fill={n.color} rx={2} />
+            <rect x={colIncomeX} y={n.y} width={nodeWidth} height={n.h} fill={n.color} rx={2} />
             <text
               x={labelX}
-              y={y + 14}
+              y={n.y + 14}
               fontFamily="Inter, system-ui, sans-serif"
               fontWeight={600}
               fontSize={12}
@@ -366,7 +226,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
             </text>
             <text
               x={labelX}
-              y={y + 28}
+              y={n.y + 28}
               fontFamily="JetBrains Mono, monospace"
               fontSize={11}
               fill="var(--muted)"
@@ -377,29 +237,39 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
         )
       })}
 
-      <g>{leftMidPaths}</g>
+      <g>
+        {leftMidFlows.map((f) => {
+          const isBonus = f.variant === 'bonus'
+          return (
+            <path
+              key={`${f.key}-${f.variant}`}
+              d={flowPath(f.x1, f.y1, f.h1, f.x2, f.y2, f.h2)}
+              fill={isBonus ? 'var(--sage)' : f.accent}
+              fillOpacity={isBonus ? 0.28 : 0.22}
+              stroke={isBonus ? 'var(--sage)' : f.accent}
+              strokeOpacity={isBonus ? 0.4 : 0.35}
+              strokeWidth={0.5}
+            />
+          )
+        })}
+      </g>
 
-      {visibleProducts.map((p) => {
-        const mid = productLayout[p.key]
-        const right = rightLayout[p.key]
-        if (!right) return null
-        return (
-          <path
-            key={`flow-mr-${p.key}`}
-            d={flowPath(colProductsX + nodeWidth, mid.y, mid.h, colIncomeX, right.y, right.h)}
-            fill={p.accent}
-            fillOpacity={0.22}
-            stroke={p.accent}
-            strokeOpacity={0.35}
-            strokeWidth={0.5}
-          />
-        )
-      })}
+      {midRightFlows.map((f) => (
+        <path
+          key={`flow-mr-${f.key}`}
+          d={flowPath(f.x1, f.y1, f.h1, f.x2, f.y2, f.h2)}
+          fill={f.accent}
+          fillOpacity={0.22}
+          stroke={f.accent}
+          strokeOpacity={0.35}
+          strokeWidth={0.5}
+        />
+      ))}
 
-      {stL && (
+      {stateNode && (
         <g>
           <path
-            d={`M ${colIncomeX - 60} ${stL.y + stL.h / 2} L ${colIncomeX} ${stL.y + stL.h / 2}`}
+            d={`M ${colIncomeX - 60} ${stateNode.y + stateNode.h / 2} L ${colIncomeX} ${stateNode.y + stateNode.h / 2}`}
             stroke="var(--ink)"
             strokeWidth={1.5}
             strokeDasharray="3 4"
@@ -407,7 +277,7 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
           />
           <text
             x={colIncomeX - 64}
-            y={stL.y + stL.h / 2 + 4}
+            y={stateNode.y + stateNode.h / 2 + 4}
             textAnchor="end"
             className="font-hand"
             fontSize={14}
