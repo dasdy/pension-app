@@ -136,6 +136,7 @@ export const nl: CountryProfile = {
   retirementReturnAnnual: EU_RETIREMENT_RETURN_DEFAULT,
   netSalary: netSalaryNl,
   payrollBreakdownNote: `${gl('ib')} + ${gl('niNl')} bundled 35.82% / 37.48% / 49.5% · ${gl('heffingskorting')} (max €280/mo) + ${gl('arbeidskorting')} (max €467/mo, both phase out)`,
+  taxModelNote: `${gl('box3')} is an <strong>annual wealth tax</strong>: ~36% on a ${gl('fictiefRendement', 'fictief (assumed) return')} of your net assets above the ${gl('heffingsvrijVermogen', 'tax-free threshold')}, charged every year you hold the assets — not a tax on the eventual withdrawal. The engine has no annual-wealth-tax channel, so for brokerage, deposits and bonds it folds that lifetime drag into a <strong>flat withdrawal tax on the gross draw</strong> instead — a crude stand-in for the real per-year mechanics. The proposed ${gl('werkelijkRendement')} reform (taxing actual gains from 2027) is <strong>not</strong> reflected.`,
   contractor: {
     checkboxLabel: `Working as ${gl('zzp', 'ZZP')} (self-employed)`,
     modes: [

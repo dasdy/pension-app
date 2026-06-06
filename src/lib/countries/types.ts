@@ -288,6 +288,17 @@ export interface CountryProfile {
    */
   subnationalNote?: string
   /**
+   * Optional country-specific caveat about how the tax *model* itself differs
+   * from the real mechanism (beyond the general per-product blended-rate
+   * simplification). Rendered as its own bullet in the Assumptions "Tax"
+   * section when set. Use this when a country's real tax channel has no
+   * equivalent in the engine — e.g. NL Box 3 is an annual wealth tax on an
+   * assumed return that the model can only approximate as a flat withdrawal
+   * tax. Glossary-HTML string: use `gl(term)` for jargon (rendered via
+   * `<GlossaryHtml>`), not raw HTML.
+   */
+  taxModelNote?: string
+  /**
    * Optional individual-contractor configuration. Countries without an IC
    * regime worth modelling leave this undefined — the checkbox is then
    * hidden entirely.

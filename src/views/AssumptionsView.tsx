@@ -305,6 +305,11 @@ export function AssumptionsView() {
               relief that the model flattens to a level rate. Each product's (i) popover states the
               blended figure it uses.
             </li>
+            {country.taxModelNote && (
+              <li>
+                <GlossaryHtml html={country.taxModelNote} />
+              </li>
+            )}
             <li>
               Each product's withdrawal tax rate is held <strong>constant</strong> across
               retirement; we do not project future tax law or changes in your other income.
