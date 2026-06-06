@@ -222,6 +222,196 @@
   line-height: 1.4;
 }
 
+/* ---- section heading between groups of cards ---- */
+.m-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 2px 0;
+}
+.m-section-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.m-section::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--hair);
+}
+
+/* horizontal scroll wrapper for wide reused tables (strategy / withdrawal / mode-delta) */
+.m-scroll-x {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---- mobile life roadmap: a vertical transit-route timeline ---- */
+.m-roadmap {
+  --rail-w: 3px;
+  --gutter: 38px;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0;
+}
+.m-roadmap-row {
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr;
+  column-gap: 12px;
+  align-items: stretch;
+}
+/* the left gutter: a vertical rail with an optional node dot centered on it */
+.m-roadmap-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.m-roadmap-rail::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--rail-w);
+  border-radius: var(--rail-w);
+  background: var(--leg, var(--hair-2));
+}
+.m-roadmap-row[data-phase='accum'] {
+  --leg: color-mix(in srgb, var(--sage) 70%, transparent);
+}
+.m-roadmap-row[data-phase='draw'] {
+  --leg: color-mix(in srgb, var(--terracotta) 65%, transparent);
+}
+/* rail extent variants: full segment, only below the node, only above, or a colour split */
+.m-roadmap-rail[data-rail='full']::before {
+  top: 0;
+  bottom: 0;
+}
+.m-roadmap-rail[data-rail='down']::before {
+  top: 50%;
+  bottom: 0;
+}
+.m-roadmap-rail[data-rail='up']::before {
+  top: 0;
+  bottom: 50%;
+}
+.m-roadmap-rail[data-rail='split']::before {
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--sage) 70%, transparent) 0% 50%,
+    color-mix(in srgb, var(--terracotta) 65%, transparent) 50% 100%
+  );
+}
+
+/* node dots sit above the rail */
+.m-roadmap-node {
+  position: relative;
+  z-index: 1;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2.5px solid var(--paper);
+  box-shadow: 0 0 0 1px var(--hair-2);
+}
+.m-roadmap-node[data-kind='today'] {
+  background: var(--ink);
+}
+.m-roadmap-node[data-kind='today']::after {
+  /* a soft "you are here" halo */
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.m-roadmap-node[data-kind='retire'] {
+  width: 20px;
+  height: 20px;
+  background: var(--terracotta);
+  box-shadow:
+    0 0 0 1px var(--terracotta),
+    0 2px 8px color-mix(in srgb, var(--terracotta) 45%, transparent);
+}
+.m-roadmap-node[data-kind='end'] {
+  background: var(--muted);
+}
+
+/* milestone (stop) text */
+.m-roadmap-stop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 0;
+  gap: 1px;
+}
+.m-roadmap-stop-label {
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.m-roadmap-stop-label[data-kind='retire'] {
+  color: var(--terracotta);
+  font-size: 15.5px;
+}
+.m-roadmap-stop-sub {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.m-roadmap-stop-saved {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-top: 1px;
+}
+
+/* phase leg: a tinted panel beside the coloured rail segment */
+.m-roadmap-leg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  margin: 6px 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--leg-bg, transparent);
+  border: 1px solid var(--leg-bd, var(--hair));
+}
+.m-roadmap-row[data-phase='accum'] .m-roadmap-leg {
+  --leg-bg: color-mix(in srgb, var(--sage) 9%, var(--paper));
+  --leg-bd: color-mix(in srgb, var(--sage) 28%, transparent);
+}
+.m-roadmap-row[data-phase='draw'] .m-roadmap-leg {
+  --leg-bg: color-mix(in srgb, var(--terracotta) 8%, var(--paper));
+  --leg-bd: color-mix(in srgb, var(--terracotta) 26%, transparent);
+}
+.m-roadmap-leg-phase {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.m-roadmap-row[data-phase='accum'] .m-roadmap-leg-phase {
+  color: var(--sage);
+}
+.m-roadmap-row[data-phase='draw'] .m-roadmap-leg-phase {
+  color: var(--terracotta);
+}
+.m-roadmap-leg-note {
+  font-size: 16.5px;
+  line-height: 1.1;
+  color: var(--ink-2);
+}
+
 /* ---- mobile tornado (single centered bar per lever) ---- */
 .m-tornado-row {
   padding: 9px 0;

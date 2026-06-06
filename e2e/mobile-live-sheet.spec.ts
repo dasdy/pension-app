@@ -17,8 +17,8 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
   // Hero scoreboard.
   await expect(page.getByRole('region', { name: 'Projected retirement income' })).toBeVisible()
 
-  // Some of the design's 8 cards are rendered.
-  await expect(page.getByRole('heading', { name: 'Will it be enough?' })).toBeVisible()
+  // Some of the canvas cards are rendered.
+  await expect(page.getByRole('heading', { name: 'Replacement rate & spending' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'The monthly cheque' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Year by year' })).toBeVisible()
 

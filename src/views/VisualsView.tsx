@@ -27,14 +27,8 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
-import {
-  coveragePillClass,
-  replacementPillClass,
-  replacementVerdictLabel,
-} from '../lib/chartVerdicts'
+import { adequacyMeters } from '../lib/adequacyMeters'
 import { getCountry } from '../lib/countries'
-import { needsVsIncome } from '../lib/needsVsIncome'
-import { cumulativeInflationFactor } from '../lib/inflation'
 import { MC_PATH_COUNT } from '../lib/mcConfig'
 import { fmt } from '../lib/format'
 import { pickAppState, useAppStore } from '../store/useAppStore'
@@ -56,45 +50,11 @@ export function VisualsView() {
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
   const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
 
-  const baselineNet = calc.baselineNetForReplacement(appState, summary)
-  const retIncome = calc.retirementIncomeForRatio(appState, summary)
-  const ratio = calc.replacementRatio(appState, summary)
-  const needsCover = needsVsIncome(appState, summary)
-
-  const bandsInfl = appState.realMode
-    ? 1
-    : cumulativeInflationFactor(appState, country, summary.yearsToRetire)
-  const bands = country.livingStandardsMonthly
-  const lsModest = bands.modest * bandsInfl
-  const lsMiddle = bands.middle * bandsInfl
-  const lsComfort = bands.comfortable * bandsInfl
-  const lsCeiling = bands.ceiling * bandsInfl
-  // Same headroom as the old radial gauge so the marker never pins to the far edge.
-  const lsMax = Math.max(lsCeiling, retIncome * 1.12, lsComfort * 1.05)
-  const lsBand =
-    retIncome < lsModest
-      ? { name: 'Tight', cls: 'pill-bad' }
-      : retIncome < lsMiddle
-        ? { name: 'Modest', cls: 'pill-warn' }
-        : retIncome < lsComfort
-          ? { name: 'Middle', cls: 'pill-good' }
-          : { name: 'Comfortable', cls: 'pill-info' }
-
-  const replLabel = appState.realMode
-    ? 'vs net salary today'
-    : appState.scaleSalaryWithInflation
-      ? 'vs net salary at retirement'
-      : 'vs net salary (flat nominal)'
-
-  const moneyLabel = appState.realMode ? "today's money" : `future ${currency.symbol}`
-  const needWord = needsCover.basis === 'lean' ? 'necessary spending' : "today's lifestyle"
-  const covPct = Math.round(needsCover.coverageRatio * 100)
-  const coverageNote =
-    needsCover.need <= 0
-      ? 'Set a spending target in the inputs to see whether your plan covers it.'
-      : needsCover.coversNeed
-        ? `Covers your ${needWord} with ${fmt.moneyShort(needsCover.surplus, currency)}/mo to spare (${moneyLabel}).`
-        : `Falls ${fmt.moneyShort(-needsCover.surplus, currency)}/mo short of your ${needWord} (${moneyLabel}).`
+  const meters = useMemo(
+    () => adequacyMeters(appState, summary, country),
+    [appState, summary, country],
+  )
+  const { modest: lsModest, middle: lsMiddle, comfort: lsComfort } = meters.livingBands
 
   return (
     <CalculatorLayout inputsSubtitle="every chart updates live">
@@ -395,41 +355,8 @@ export function VisualsView() {
                 }, and against your spending target escalated to that year. Net pay uses the simplified single-person ${country.name} payroll model.`
           }
         >
-          <ThermometerMeter
-            label={replLabel}
-            marker={Math.min(1, ratio)}
-            segments={[
-              { end: 0.4, color: '#c14e26' },
-              { end: 0.65, color: '#d9a441' },
-              { end: 0.85, color: '#6b8e4e' },
-              { end: 1, color: '#4a6b8a' },
-            ]}
-            pill={{ text: `${Math.round(ratio * 100)}%`, className: replacementPillClass(ratio) }}
-            note={`${replacementVerdictLabel(ratio)} — ${fmt.moneyShort(
-              retIncome,
-              currency,
-            )}/mo vs ${fmt.moneyShort(baselineNet, currency)} net.`}
-            ariaLabel={`Replacement rate ${Math.round(ratio * 100)} percent of net salary`}
-          />
-          <ThermometerMeter
-            label="vs your spending target"
-            marker={Math.min(1, needsCover.coverageRatio / 2)}
-            segments={[
-              { end: 0.5, color: '#c14e26' },
-              { end: 0.6, color: '#6b8e4e' },
-              { end: 1, color: '#4a6b8a' },
-            ]}
-            pill={
-              needsCover.need > 0
-                ? {
-                    text: `${covPct}% covered`,
-                    className: coveragePillClass(needsCover.coverageRatio),
-                  }
-                : undefined
-            }
-            note={coverageNote}
-            ariaLabel={`Spending coverage ${covPct} percent of your target`}
-          />
+          <ThermometerMeter {...meters.replacement} />
+          <ThermometerMeter {...meters.coverage} />
         </ChartCard>
 
         <ChartCard
@@ -440,21 +367,7 @@ export function VisualsView() {
               : 'Same bands escalated to retirement year with your inflation assumption — comparable to the figures on the left.'
           }
         >
-          <ThermometerMeter
-            label="your projected income"
-            marker={Math.min(1, retIncome / lsMax)}
-            segments={[
-              { end: lsModest / lsMax, color: '#c14e26' },
-              { end: lsMiddle / lsMax, color: '#d9a441' },
-              { end: lsComfort / lsMax, color: '#6b8e4e' },
-              { end: 1, color: '#4a6b8a' },
-            ]}
-            pill={{ text: lsBand.name, className: lsBand.cls }}
-            note={`${fmt.moneyShort(retIncome, currency)}/mo lands in the ${lsBand.name.toLowerCase()} band.`}
-            ariaLabel={`Projected income ${fmt.moneyShort(retIncome, currency)} is in the ${
-              lsBand.name
-            } band`}
-          />
+          <ThermometerMeter {...meters.living} />
           <div
             className="gauge-footer"
             style={{
