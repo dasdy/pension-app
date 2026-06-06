@@ -5,7 +5,7 @@ test('Inputs §5 exposes withdrawal sequencing radios and changing the strategy 
 }) => {
   await page.goto('/')
 
-  const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
+  const portfolioLabel = page.getByRole('term').filter({ hasText: 'Portfolio at retirement' })
   await expect(portfolioLabel).toBeVisible()
   const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
   const baselinePortfolio = (await portfolioValue.textContent())?.trim() ?? ''
@@ -59,7 +59,7 @@ test('negligible contributions show a zero pot, not a false depletion warning', 
   // draw is zero, and there is nothing to deplete — so the depletion alert must NOT fire.
   // (The positive case, a fixed-rate overshoot that DOES trip the alert, is covered in
   // withdrawal-sizing.spec.ts.) This locks in that an empty plan reads as zero, not a warning.
-  const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
+  const portfolioLabel = page.getByRole('term').filter({ hasText: 'Portfolio at retirement' })
   const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
   await expect
     .poll(async () => Number((await portfolioValue.textContent())?.replace(/[^\d-]/g, '') ?? ''))

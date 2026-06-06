@@ -5,7 +5,7 @@ test.describe('PL JDG contractor regimes', () => {
     page,
   }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('pl')
+    await page.getByLabel('Country', { exact: true }).selectOption('pl')
     await page.getByLabel(/working as JDG/i).check()
 
     const select = page.locator('.derived-contractor-select')
@@ -43,7 +43,7 @@ test.describe('PL JDG contractor regimes', () => {
 
   test('switching modes swaps the breakdown note', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('pl')
+    await page.getByLabel('Country', { exact: true }).selectOption('pl')
     await page.getByLabel(/working as JDG/i).check()
     const note = page.locator('.derived-breakdown')
     const select = page.locator('.derived-contractor-select')
@@ -59,7 +59,7 @@ test.describe('PL JDG contractor regimes', () => {
 test.describe('UK sole-trader contractor', () => {
   test('checkbox toggles a single-mode regime with no dropdown', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('uk')
+    await page.getByLabel('Country', { exact: true }).selectOption('uk')
     await page.getByLabel(/working as a sole trader/i).check()
 
     // Single-mode → InputsPanel only renders the selector when modes.length > 1.

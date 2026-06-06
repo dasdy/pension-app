@@ -8,7 +8,7 @@ function parseMoney(s: string | null): number {
 
 // KPI value cell = the first <dd> following the <dt> whose text is the label.
 function kpiValue(page: Page, label: string): Locator {
-  return page.getByText(label, { exact: true }).locator('xpath=following-sibling::dd[1]')
+  return page.getByRole('term').filter({ hasText: label }).locator('xpath=following-sibling::dd[1]')
 }
 
 test("Real toggle flips between today's and future money", async ({ page }) => {

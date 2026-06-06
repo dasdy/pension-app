@@ -42,7 +42,7 @@ test('Assumptions: US payroll bullet flags the California sub-national pinning',
   page,
 }) => {
   await gotoAssumptions(page)
-  await page.getByLabel('Country').selectOption('us')
+  await page.getByLabel('Country', { exact: true }).selectOption('us')
   await expect(
     page.getByText(/State tax is modelled as California even though the default/),
   ).toBeVisible()
@@ -52,7 +52,7 @@ test('Assumptions: Canada payroll bullet flags the Ontario sub-national pinning'
   page,
 }) => {
   await gotoAssumptions(page)
-  await page.getByLabel('Country').selectOption('ca')
+  await page.getByLabel('Country', { exact: true }).selectOption('ca')
   await expect(
     page.getByText(/Provincial tax is modelled as Ontario even though the default/),
   ).toBeVisible()

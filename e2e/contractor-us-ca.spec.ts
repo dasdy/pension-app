@@ -3,7 +3,7 @@ import { expect, test } from './coverage-fixture'
 test.describe('US Schedule C contractor', () => {
   test('checkbox toggles a single-mode regime with the SE-tax breakdown', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('us')
+    await page.getByLabel('Country', { exact: true }).selectOption('us')
     await page.getByLabel(/sole proprietor/i).check()
 
     // Single-mode → no dropdown.
@@ -18,7 +18,7 @@ test.describe('US Schedule C contractor', () => {
 test.describe('CA self-employed contractor', () => {
   test('checkbox toggles a single-mode regime with CPP both halves', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('ca')
+    await page.getByLabel('Country', { exact: true }).selectOption('ca')
     await page.getByLabel(/self-employed/i).check()
 
     await expect(page.locator('.derived-contractor-select')).toHaveCount(0)

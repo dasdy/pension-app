@@ -16,7 +16,7 @@ test.describe('payroll breakdown glossary links', () => {
   for (const id of COUNTRIES_WITH_GLOSSARY) {
     test(`${id}: breakdown note exposes glossary links`, async ({ page }) => {
       await page.goto('/')
-      await page.getByLabel('Country').selectOption(id)
+      await page.getByLabel('Country', { exact: true }).selectOption(id)
 
       const note = page.locator('.derived-breakdown')
       await expect(note).toBeVisible()
@@ -38,7 +38,7 @@ test.describe('payroll breakdown glossary links', () => {
 
   test('cz paušál contractor mode links the paušál term', async ({ page }) => {
     await page.goto('/')
-    await page.getByLabel('Country').selectOption('cz')
+    await page.getByLabel('Country', { exact: true }).selectOption('cz')
     await page.getByLabel(/working as OSVČ/i).check()
 
     const note = page.locator('.derived-breakdown')
@@ -48,7 +48,7 @@ test.describe('payroll breakdown glossary links', () => {
   test('assumptions tab renders payroll note as JSX, not raw HTML', async ({ page }) => {
     await page.goto('/')
     // Pick a country whose note has a glossary term — PT references IRS.
-    await page.getByLabel('Country').selectOption('pt')
+    await page.getByLabel('Country', { exact: true }).selectOption('pt')
     await page
       .getByRole('navigation', { name: 'Main views' })
       .getByRole('button', { name: 'Assumptions' })

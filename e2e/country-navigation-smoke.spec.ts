@@ -62,7 +62,7 @@ test.describe('desktop country tab smoke', () => {
     test(`${id}: all tabs without JS errors`, async ({ page }) => {
       const errors = attachJsErrorCollector(page)
       await page.goto('/')
-      await page.getByLabel('Country').selectOption(id)
+      await page.getByLabel('Country', { exact: true }).selectOption(id)
       await visitDesktopTabs(page)
       expect(errors, errors.join('\n')).toEqual([])
     })

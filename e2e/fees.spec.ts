@@ -9,7 +9,7 @@ test('fees row exists per product and raising fees reduces the portfolio KPI', a
   await expect(feesRows.first()).toBeVisible()
   expect(await feesRows.count()).toBeGreaterThanOrEqual(4)
 
-  const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
+  const portfolioLabel = page.getByRole('term').filter({ hasText: 'Portfolio at retirement' })
   await expect(portfolioLabel).toBeVisible()
   const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
   const before = (await portfolioValue.textContent())?.trim() ?? ''

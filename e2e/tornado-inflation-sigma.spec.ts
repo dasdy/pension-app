@@ -48,7 +48,7 @@ async function expectInflationSigmaTornadoSigns(
   page: import('@playwright/test').Page,
   countryId: string,
 ) {
-  await page.getByLabel('Country').selectOption(countryId)
+  await page.getByLabel('Country', { exact: true }).selectOption(countryId)
 
   const row = page
     .locator('table caption', { hasText: 'Sensitivity tornado' })
@@ -78,7 +78,7 @@ test('tornado inflation σ row: σ=0 upside and ×2σ downside (ES)', async ({ p
 
 test('tornado inflation σ row shows non-zero MC p5 deltas at retirement (UA)', async ({ page }) => {
   await openVisualsTornado(page)
-  await page.getByLabel('Country').selectOption('ua')
+  await page.getByLabel('Country', { exact: true }).selectOption('ua')
 
   const row = page
     .locator('table caption', { hasText: 'Sensitivity tornado' })

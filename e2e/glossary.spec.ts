@@ -50,7 +50,7 @@ test('term with an external reference opens a popover containing a Learn more li
 
 test('assumptions product list links nameGloss products', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Country').selectOption('de')
+  await page.getByLabel('Country', { exact: true }).selectOption('de')
   await page
     .getByRole('navigation', { name: 'Main views' })
     .getByRole('button', { name: 'Assumptions' })

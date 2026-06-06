@@ -25,7 +25,7 @@ test('Assumptions tab surfaces the NL Box 3 model caveat only for NL', async ({ 
   await expect(page.locator('li', { hasText: 'annual wealth tax' })).toHaveCount(0)
 
   // Switch to the Netherlands.
-  await page.getByLabel('Country').selectOption('nl')
+  await page.getByLabel('Country', { exact: true }).selectOption('nl')
   await openAssumptions()
 
   const box3 = page.locator('li', { hasText: 'annual wealth tax' })

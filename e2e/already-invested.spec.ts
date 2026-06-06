@@ -3,7 +3,7 @@ import { expect, test } from './coverage-fixture'
 test('"Already invested" raises the portfolio KPI', async ({ page }) => {
   await page.goto('/')
 
-  const portfolioLabel = page.getByText('Portfolio at retirement', { exact: true })
+  const portfolioLabel = page.getByRole('term').filter({ hasText: 'Portfolio at retirement' })
   await expect(portfolioLabel).toBeVisible()
   const portfolioValue = portfolioLabel.locator('xpath=following-sibling::dd[1]')
   const before = (await portfolioValue.textContent())?.trim() ?? ''

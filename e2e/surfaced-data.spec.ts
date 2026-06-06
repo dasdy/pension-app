@@ -67,7 +67,7 @@ test('Dashboard (UK): bracket-aware strategy comparison renders for a taxDeferre
   page,
 }) => {
   await page.goto('/') // Dashboard is the default view.
-  await page.getByLabel('Country').selectOption('uk')
+  await page.getByLabel('Country', { exact: true }).selectOption('uk')
   const table = page
     .locator('table.snapshot-table')
     .filter({ has: page.getByText('After-tax / mo') })
