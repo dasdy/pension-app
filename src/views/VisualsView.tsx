@@ -9,6 +9,7 @@ import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
+import { ModeDeltaReadout } from '../components/charts/ModeDeltaReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import {
   compoundWedgeOption,
@@ -30,6 +31,7 @@ import { calc } from '../lib/calc'
 import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
+import { modeDelta } from '../lib/modeDelta'
 import { MC_PATH_COUNT } from '../lib/mcConfig'
 import { fmt } from '../lib/format'
 import { pickAppState, useAppStore } from '../store/useAppStore'
@@ -169,6 +171,17 @@ export function VisualsView() {
               : `shown in future ${currency.symbol} →`}
           </div>
         </section>
+
+        <ChartCard
+          title="Today's money or future money?"
+          subtitle={`What the ${currency.symbol} toggle above changes — the same plan in both bases, side by side.`}
+        >
+          <ModeDeltaReadout
+            {...modeDelta(summary)}
+            realMode={appState.realMode}
+            currency={currency}
+          />
+        </ChartCard>
 
         <ChartCard
           title="Where are you on the road?"
