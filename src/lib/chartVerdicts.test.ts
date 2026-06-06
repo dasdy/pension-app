@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  coveragePillClass,
   crisisNegligible,
   crisisPillClass,
   growthPillClass,
@@ -81,5 +82,18 @@ describe('replacementVerdictLabel', () => {
     expect(replacementVerdictLabel(0.4)).toMatch(/room to grow/)
     expect(replacementVerdictLabel(0.65)).toMatch(/most of today's net/)
     expect(replacementVerdictLabel(0.85)).toMatch(/replaces today's net/)
+  })
+})
+
+describe('coveragePillClass', () => {
+  it.each([
+    [0, 'pill-bad'],
+    [0.99, 'pill-bad'],
+    [1, 'pill-good'],
+    [1.19, 'pill-good'],
+    [1.2, 'pill-info'],
+    [2, 'pill-info'],
+  ])('coverage %p → %s', (ratio, expected) => {
+    expect(coveragePillClass(ratio)).toBe(expected)
   })
 })

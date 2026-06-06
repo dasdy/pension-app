@@ -9,6 +9,7 @@ import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
+import { NeedsVsIncomeReadout } from '../components/charts/NeedsVsIncomeReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import {
   compoundWedgeOption,
@@ -30,6 +31,7 @@ import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
 import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
 import { getCountry } from '../lib/countries'
+import { needsVsIncome } from '../lib/needsVsIncome'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { MC_PATH_COUNT } from '../lib/mcConfig'
 import { fmt } from '../lib/format'
@@ -55,6 +57,7 @@ export function VisualsView() {
   const baselineNet = calc.baselineNetForReplacement(appState, summary)
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
   const ratio = calc.replacementRatio(appState, summary)
+  const needsCover = needsVsIncome(appState, summary)
 
   const bandsInfl = appState.realMode
     ? 1
@@ -431,6 +434,17 @@ export function VisualsView() {
             </span>
             <span>{fmt.moneyShort(lsComfort, currency)}+ comfortable</span>
           </div>
+        </ChartCard>
+
+        <ChartCard
+          title="Does it cover what you need?"
+          subtitle={
+            appState.realMode
+              ? `Your own modelled spend target vs projected retirement income (today's ${currency.symbol}) — not the generic bands above.`
+              : `Your spend target escalated to retirement year vs projected income (future ${currency.symbol}).`
+          }
+        >
+          <NeedsVsIncomeReadout {...needsCover} realMode={appState.realMode} currency={currency} />
         </ChartCard>
 
         <div style={{ gridColumn: '1 / -1' }}>

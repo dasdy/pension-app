@@ -57,3 +57,12 @@ export function replacementVerdictLabel(ratio: number): string {
         ? "covers most of today's net income"
         : "≈ replaces today's net income"
 }
+
+/**
+ * Needs-vs-income coverage (projected income ÷ modelled need, 0–1+) → pill colour.
+ * Below 1 the plan does not cover the user's own target spend (bad), 1–1.2 just
+ * clears it (good), and a comfortable margin above that is the calm/info state.
+ */
+export function coveragePillClass(ratio: number): string {
+  return ratio < 1 ? 'pill-bad' : ratio < 1.2 ? 'pill-good' : 'pill-info'
+}
