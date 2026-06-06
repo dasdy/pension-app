@@ -30,7 +30,7 @@ export function GoalSeekCard() {
   const gap = result ? Math.max(0, result.totalMonthly - currentContrib) : 0
 
   return (
-    <section className="card card-pad-lg">
+    <section className="card card-pad-lg goalseek-card">
       <header style={{ marginBottom: 14 }}>
         <h2 className="kpi-label" style={{ margin: 0 }}>
           Reach your target
