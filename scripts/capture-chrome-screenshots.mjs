@@ -113,9 +113,6 @@ async function waitForMonteCarlo() {
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   )
 }
-function delay(time) {
-  return new Promise((resolve) => setTimeout(resolve, time))
-}
 
 await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
 await page.getByRole('navigation', { name: 'Main views' }).waitFor({ state: 'visible' })
@@ -129,7 +126,7 @@ await page.locator('.view-wrap').first().waitFor({ state: 'visible' })
 await waitForChartsIdle()
 await waitForMonteCarlo()
 await waitForChartsIdle()
-await delay(500)
+await page.waitForTimeout(900)
 await shot('chrome-visuals.png')
 
 await browser.close()

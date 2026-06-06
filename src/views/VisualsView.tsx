@@ -9,17 +9,15 @@ import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
-import { NeedsVsIncomeReadout } from '../components/charts/NeedsVsIncomeReadout'
+import { ThermometerMeter } from '../components/charts/ThermometerMeter'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
 import {
   compoundWedgeOption,
   compoundGrowthSplit,
   contributionsPieOption,
   drawSourceOption,
-  livingStandardGaugeOption,
   endingBalanceHistogramOption,
   monteCarloOption,
-  replacementGaugeOption,
   retirementFvPieOption,
   stackedPortfolioOption,
   survivalCurveOption,
@@ -29,7 +27,11 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
-import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
+import {
+  coveragePillClass,
+  replacementPillClass,
+  replacementVerdictLabel,
+} from '../lib/chartVerdicts'
 import { getCountry } from '../lib/countries'
 import { needsVsIncome } from '../lib/needsVsIncome'
 import { cumulativeInflationFactor } from '../lib/inflation'
@@ -66,6 +68,33 @@ export function VisualsView() {
   const lsModest = bands.modest * bandsInfl
   const lsMiddle = bands.middle * bandsInfl
   const lsComfort = bands.comfortable * bandsInfl
+  const lsCeiling = bands.ceiling * bandsInfl
+  // Same headroom as the old radial gauge so the marker never pins to the far edge.
+  const lsMax = Math.max(lsCeiling, retIncome * 1.12, lsComfort * 1.05)
+  const lsBand =
+    retIncome < lsModest
+      ? { name: 'Tight', cls: 'pill-bad' }
+      : retIncome < lsMiddle
+        ? { name: 'Modest', cls: 'pill-warn' }
+        : retIncome < lsComfort
+          ? { name: 'Middle', cls: 'pill-good' }
+          : { name: 'Comfortable', cls: 'pill-info' }
+
+  const replLabel = appState.realMode
+    ? 'vs net salary today'
+    : appState.scaleSalaryWithInflation
+      ? 'vs net salary at retirement'
+      : 'vs net salary (flat nominal)'
+
+  const moneyLabel = appState.realMode ? "today's money" : `future ${currency.symbol}`
+  const needWord = needsCover.basis === 'lean' ? 'necessary spending' : "today's lifestyle"
+  const covPct = Math.round(needsCover.coverageRatio * 100)
+  const coverageNote =
+    needsCover.need <= 0
+      ? 'Set a spending target in the inputs to see whether your plan covers it.'
+      : needsCover.coversNeed
+        ? `Covers your ${needWord} with ${fmt.moneyShort(needsCover.surplus, currency)}/mo to spare (${moneyLabel}).`
+        : `Falls ${fmt.moneyShort(-needsCover.surplus, currency)}/mo short of your ${needWord} (${moneyLabel}).`
 
   return (
     <CalculatorLayout inputsSubtitle="every chart updates live">
@@ -353,77 +382,88 @@ export function VisualsView() {
         </ChartCard>
       )}
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(260px, 0.9fr) 1.4fr',
-          gap: 16,
-        }}
-      >
+      <div className="chart-split-two">
         <ChartCard
           title="Will it actually be enough?"
-          subtitle={`${
+          subtitle={
             appState.realMode
-              ? "Replacement rate: % of today's net salary that your retirement income covers."
-              : appState.scaleSalaryWithInflation
-                ? `Replacement rate: retirement income vs estimated net salary at retirement (future ${currency.symbol}).`
-                : `Replacement rate: retirement income vs flat nominal salary (net unchanged in nominal ${currency.symbol}).`
-          } Net pay uses the simplified single-person ${country.name} payroll model.`}
+              ? `Two personal yardsticks (today's ${currency.symbol}): your projected income against your net salary, and against your own spending target. Net pay uses the simplified single-person ${country.name} payroll model.`
+              : `Two personal yardsticks (future ${currency.symbol}): your projected income against your ${
+                  appState.scaleSalaryWithInflation
+                    ? 'net salary at retirement'
+                    : 'flat nominal net salary'
+                }, and against your spending target escalated to that year. Net pay uses the simplified single-person ${country.name} payroll model.`
+          }
         >
-          <EChart
-            option={replacementGaugeOption(ratio)}
-            height={220}
-            ariaLabel="Replacement gauge"
+          <ThermometerMeter
+            label={replLabel}
+            marker={Math.min(1, ratio)}
+            segments={[
+              { end: 0.4, color: '#c14e26' },
+              { end: 0.65, color: '#d9a441' },
+              { end: 0.85, color: '#6b8e4e' },
+              { end: 1, color: '#4a6b8a' },
+            ]}
+            pill={{ text: `${Math.round(ratio * 100)}%`, className: replacementPillClass(ratio) }}
+            note={`${replacementVerdictLabel(ratio)} — ${fmt.moneyShort(
+              retIncome,
+              currency,
+            )}/mo vs ${fmt.moneyShort(baselineNet, currency)} net.`}
+            ariaLabel={`Replacement rate ${Math.round(ratio * 100)} percent of net salary`}
           />
-          <div className="gauge-verdict">
-            <span className={`pill ${replacementPillClass(ratio)}`}>
-              {replacementVerdictLabel(ratio)}
-            </span>
-          </div>
-          <div className="gauge-footer">
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: 'var(--muted)', fontSize: 10 }}>
-                {appState.realMode
-                  ? "TODAY'S NET"
-                  : appState.scaleSalaryWithInflation
-                    ? 'NET @ RETIREMENT'
-                    : 'NET (flat nominal)'}
-              </div>
-              <div className="num" style={{ fontWeight: 600 }}>
-                {fmt.moneyShort(baselineNet, currency)}
-              </div>
-            </div>
-            <div style={{ textAlign: 'center' }}>
-              <div style={{ color: 'var(--muted)', fontSize: 10 }}>RETIREMENT</div>
-              <div className="num" style={{ fontWeight: 600 }}>
-                {fmt.moneyShort(retIncome, currency)}
-              </div>
-            </div>
-          </div>
+          <ThermometerMeter
+            label="vs your spending target"
+            marker={Math.min(1, needsCover.coverageRatio / 2)}
+            segments={[
+              { end: 0.5, color: '#c14e26' },
+              { end: 0.6, color: '#6b8e4e' },
+              { end: 1, color: '#4a6b8a' },
+            ]}
+            pill={
+              needsCover.need > 0
+                ? {
+                    text: `${covPct}% covered`,
+                    className: coveragePillClass(needsCover.coverageRatio),
+                  }
+                : undefined
+            }
+            note={coverageNote}
+            ariaLabel={`Spending coverage ${covPct} percent of your target`}
+          />
         </ChartCard>
 
         <ChartCard
           title={`How does that compare to ${country.name} living standards?`}
           subtitle={
             appState.realMode
-              ? `Rough net monthly bands for a single person (today's ${currency.symbol}): tight near typical pension, green ≈ median wage territory, blue ≈ comfortable.`
-              : 'Same bands escalated to retirement year with your inflation assumption — comparable to the future total above.'
+              ? `Rough net monthly bands for a single person (today's ${currency.symbol}): tight near a typical pension, green ≈ median-wage territory, blue ≈ comfortable.`
+              : 'Same bands escalated to retirement year with your inflation assumption — comparable to the figures on the left.'
           }
         >
-          <EChart
-            option={livingStandardGaugeOption(retIncome, appState, summary.yearsToRetire)}
-            height={220}
-            ariaLabel="Retirement income on living-standard gauge"
+          <ThermometerMeter
+            label="your projected income"
+            marker={Math.min(1, retIncome / lsMax)}
+            segments={[
+              { end: lsModest / lsMax, color: '#c14e26' },
+              { end: lsMiddle / lsMax, color: '#d9a441' },
+              { end: lsComfort / lsMax, color: '#6b8e4e' },
+              { end: 1, color: '#4a6b8a' },
+            ]}
+            pill={{ text: lsBand.name, className: lsBand.cls }}
+            note={`${fmt.moneyShort(retIncome, currency)}/mo lands in the ${lsBand.name.toLowerCase()} band.`}
+            ariaLabel={`Projected income ${fmt.moneyShort(retIncome, currency)} is in the ${
+              lsBand.name
+            } band`}
           />
           <div
             className="gauge-footer"
             style={{
-              marginTop: 8,
+              marginTop: 14,
               fontSize: 11,
               color: 'var(--muted)',
               justifyContent: 'space-between',
               flexWrap: 'wrap',
-              gap: 8,
+              gap: '4px 10px',
             }}
           >
             <span>≈ under {fmt.moneyShort(lsModest, currency)} tight</span>
@@ -436,46 +476,31 @@ export function VisualsView() {
             <span>{fmt.moneyShort(lsComfort, currency)}+ comfortable</span>
           </div>
         </ChartCard>
-
-        <ChartCard
-          title="Does it cover what you need?"
-          subtitle={
-            appState.realMode
-              ? `Your own modelled spend target vs projected retirement income (today's ${currency.symbol}) — not the generic bands above.`
-              : `Your spend target escalated to retirement year vs projected income (future ${currency.symbol}).`
-          }
-        >
-          <NeedsVsIncomeReadout {...needsCover} realMode={appState.realMode} currency={currency} />
-        </ChartCard>
-
-        <div style={{ gridColumn: '1 / -1' }}>
-          <ChartCard
-            title="Where does the monthly cheque come from?"
-            subtitle="Income waterfall: gross draw → tax → + state pension → take-home."
-          >
-            <IncomeWaterfall appState={appState} summary={summary} />
-          </ChartCard>
-        </div>
-
-        <div style={{ gridColumn: '1 / -1' }}>
-          <ChartCard
-            title="Which pot funds each year?"
-            subtitle={`Monthly draw split by product across retirement (${
-              appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
-            }). ${
-              appState.withdrawalStrategy === 'proRata'
-                ? 'Pro-rata: every product gives the same share each year.'
-                : 'Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time.'
-            } State pension is added on top and not shown here.`}
-          >
-            <EChart
-              option={drawSourceOption(appState, picked)}
-              height={300}
-              ariaLabel="Draw source by year"
-            />
-          </ChartCard>
-        </div>
       </div>
+
+      <ChartCard
+        title="Where does the monthly cheque come from?"
+        subtitle="Income waterfall: gross draw → tax → + state pension → take-home."
+      >
+        <IncomeWaterfall appState={appState} summary={summary} />
+      </ChartCard>
+
+      <ChartCard
+        title="Which pot funds each year?"
+        subtitle={`Monthly draw split by product across retirement (${
+          appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
+        }). ${
+          appState.withdrawalStrategy === 'proRata'
+            ? 'Pro-rata: every product gives the same share each year.'
+            : 'Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time.'
+        } State pension is added on top and not shown here.`}
+      >
+        <EChart
+          option={drawSourceOption(appState, picked)}
+          height={300}
+          ariaLabel="Draw source by year"
+        />
+      </ChartCard>
 
       <ChartCard
         title="Follow the money"

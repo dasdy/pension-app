@@ -18,7 +18,7 @@ const tasks = [
   ['Format check', 'format:check'],
   ['Lint', 'lint'],
   ['Unit tests', 'test', ['--reporter=dot']],
-  ['E2E tests', 'test:e2e', ['--reporter=dot']],
+  ['E2E tests', 'test:e2e'],
 ]
 
 const failed = []
