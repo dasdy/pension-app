@@ -126,6 +126,8 @@ export interface SeriesPoint {
   annualInvested?: number
   /** Expected gross salary this age, nominal (accumulation only) */
   salaryGrossMonthly?: number
+  /** Gross drawn from each product this year (drawdown only), nominal. */
+  draws?: Record<ProductKey, number>
 }
 
 export interface Summary {

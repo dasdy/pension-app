@@ -403,6 +403,11 @@ export const calc = {
         // realised growth rate, is a Monte-Carlo-only effect — see monteCarlo.ts.) `depletionAge`
         // exists mainly for fixedRate mode, where the chosen % can exhaust the pot before lifeExp.
         const rm = retirementRateMonthly
+        // Per-year gross draw per product (nominal), attached to this year's series row after the
+        // monthly loop so the UI can chart which wrapper funds each year's spending (the sequencing
+        // handoff). Sums to grossDrawsByProduct over all drawdown years.
+        const yearDraws: Record<ProductKey, number> = {}
+        country.products.forEach((p) => (yearDraws[p.key] = 0))
         for (let m = 0; m < 12; m++) {
           drawMonthIdx++
           // Apply monthly return to every product first.
@@ -415,6 +420,7 @@ export const calc = {
           const drawNomMonth = plannedMonthlyRealDraw * cumInflToMonth
           const shortfall = drainFromGroups(balances, groups, drawNomMonth, (k, taken) => {
             grossDrawsByProduct[k] += taken
+            yearDraws[k] += taken
             const takenReal = taken / cumInflToMonth
             grossDrawsByProductReal[k] += takenReal
             if (brackets && taxCatByKey[k] === 'taxDeferred') {
@@ -439,6 +445,8 @@ export const calc = {
             depletionAge = age
           }
         }
+        // The current year's row was pushed at the top of the loop; record what each product funded.
+        series[series.length - 1].draws = yearDraws
         // Year-end progressive tax on this year's combined taxDeferred draws. Bracket
         // thresholds (today's money) are scaled by cumulative inflation to this year so
         // a level real income doesn't get dragged into higher bands purely by inflation.
@@ -681,6 +689,11 @@ export const calc = {
             ...(pt.annualInvested != null ? { annualInvested: pt.annualInvested / d } : {}),
             ...(pt.salaryGrossMonthly != null
               ? { salaryGrossMonthly: pt.salaryGrossMonthly / d }
+              : {}),
+            ...(pt.draws != null
+              ? {
+                  draws: Object.fromEntries(Object.entries(pt.draws).map(([k, v]) => [k, v / d])),
+                }
               : {}),
           }
         }),

@@ -14,6 +14,7 @@ import {
   compoundWedgeOption,
   compoundGrowthSplit,
   contributionsPieOption,
+  drawSourceOption,
   livingStandardGaugeOption,
   endingBalanceHistogramOption,
   monteCarloOption,
@@ -438,6 +439,25 @@ export function VisualsView() {
             subtitle="Income waterfall: gross draw → tax → + state pension → take-home."
           >
             <IncomeWaterfall appState={appState} summary={summary} />
+          </ChartCard>
+        </div>
+
+        <div style={{ gridColumn: '1 / -1' }}>
+          <ChartCard
+            title="Which pot funds each year?"
+            subtitle={`Monthly draw split by product across retirement (${
+              appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
+            }). ${
+              appState.withdrawalStrategy === 'proRata'
+                ? 'Pro-rata: every product gives the same share each year.'
+                : 'Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time.'
+            } State pension is added on top and not shown here.`}
+          >
+            <EChart
+              option={drawSourceOption(appState, picked)}
+              height={300}
+              ariaLabel="Draw source by year"
+            />
           </ChartCard>
         </div>
       </div>

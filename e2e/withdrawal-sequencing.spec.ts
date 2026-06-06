@@ -68,3 +68,15 @@ test('negligible contributions show a zero pot, not a false depletion warning', 
     page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i }),
   ).toHaveCount(0)
 })
+
+test('Visuals renders the per-year draw-source chart', async ({ page }) => {
+  await page.goto('/')
+  await page
+    .getByRole('navigation', { name: 'Main views' })
+    .getByRole('button', { name: 'Visuals' })
+    .click()
+
+  const chart = page.locator('[aria-label="Draw source by year"]')
+  await chart.scrollIntoViewIfNeeded()
+  await expect(chart.locator('svg')).toBeVisible()
+})

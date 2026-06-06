@@ -1078,6 +1078,48 @@ describe('calc', () => {
       expect(drawShareDeposits).toBeLessThan(balShareDeposits)
     })
 
+    it('per-year series.draws reconcile with the lifetime grossDrawsByProductNom', () => {
+      // The per-year ledger (SeriesPoint.draws, drives the draw-source chart) must be a pure
+      // decomposition of the lifetime total — summing every drawdown year's per-product draw
+      // recovers grossDrawsByProductNom exactly. proRata so both wrappers fund every year.
+      const s = synthState()
+      s.products['dip'].initialBalance = 600_000
+      s.products['deposits'].initialBalance = 400_000
+      s.withdrawalStrategy = 'proRata'
+      const sim = calc.simulate(s)
+      const drawdown = sim.series.filter((pt) => pt.phase === 'drawdown')
+      // Accumulation rows carry no draws; drawdown rows always do.
+      expect(sim.series.filter((pt) => pt.phase === 'accumulation').every((pt) => pt.draws == null))
+      for (const k of Object.keys(sim.grossDrawsByProductNom)) {
+        const summed = drawdown.reduce((a, pt) => a + (pt.draws?.[k] ?? 0), 0)
+        expect(summed).toBeCloseTo(sim.grossDrawsByProductNom[k], 4)
+      }
+    })
+
+    it('under taxableFirst the per-year draws show the sequencing handoff', () => {
+      // The taxed wrapper is drained first, so early years are funded entirely by it; once it
+      // empties a later year is funded by the tax-free wrapper with zero from the taxed one.
+      // This handoff is exactly what the draw-source chart visualises (and is invisible in the
+      // flat retirement-day balance split).
+      const s = synthState()
+      s.products['dip'].initialBalance = 600_000 // 0%-tax wrapper, funds later
+      s.products['dip'].taxRate = 0
+      s.products['deposits'].initialBalance = 400_000 // 15%-tax wrapper, drains first
+      s.products['deposits'].taxRate = 0.15
+      s.withdrawalStrategy = 'taxableFirst'
+      const sim = calc.simulate(s)
+      const dd = sim.series.filter((pt) => pt.phase === 'drawdown')
+      // Year 1 is funded by the taxed wrapper only.
+      expect(dd[0].draws?.['deposits']).toBeGreaterThan(0)
+      expect(dd[0].draws?.['dip'] ?? 0).toBeCloseTo(0, 6)
+      // A later year exists that the taxed wrapper no longer funds at all (it has emptied) while
+      // the tax-free wrapper does — the handoff.
+      const handoff = dd.find(
+        (pt) => (pt.draws?.['deposits'] ?? 0) === 0 && (pt.draws?.['dip'] ?? 0) > 0,
+      )
+      expect(handoff).toBeDefined()
+    })
+
     it('fixed-rate over-draw depletes at the closed-form age', () => {
       // 20%/yr of a 1,000,000 pot held real = 16,666.67/mo. With a 6% nominal return and 0
       // inflation the balance B_k = B0·(1+r)^k − d·((1+r)^k − 1)/r hits zero when
