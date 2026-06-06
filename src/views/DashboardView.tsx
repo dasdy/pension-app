@@ -5,9 +5,13 @@ import { ChartCard } from '../components/layout/ChartCard'
 import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
 import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
+import { ModeDeltaReadout } from '../components/charts/ModeDeltaReadout'
+import { BenefitCapGauges } from '../components/charts/BenefitCapGauges'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { InputsPanel } from '../components/inputs/InputsPanel'
 import { calc } from '../lib/calc'
+import { benefitGauges } from '../lib/benefitGauges'
+import { modeDelta } from '../lib/modeDelta'
 import { getCountry } from '../lib/countries'
 import { fmt } from '../lib/format'
 import { INFO } from '../lib/info'
@@ -32,6 +36,7 @@ export function DashboardView() {
   const bestKey = findBestProductKey(state, summary)
   const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])
   const coast = useMemo(() => calc.coastFI(state, summary), [state, summary])
+  const capGauges = useMemo(() => benefitGauges(state), [state])
 
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
 
@@ -153,6 +158,22 @@ export function DashboardView() {
         </section>
 
         <GoalSeekCard />
+
+        <ChartCard
+          title="Today's money or future money?"
+          subtitle={`What the ${currency.symbol} toggle above changes — the same plan in both bases, side by side.`}
+        >
+          <ModeDeltaReadout {...modeDelta(summary)} realMode={state.realMode} currency={currency} />
+        </ChartCard>
+
+        {capGauges.length > 0 && (
+          <ChartCard
+            title="Are you capturing your country benefits?"
+            subtitle={`How full your ${country.name} deduction and state-bonus caps are at this year's contributions.`}
+          >
+            <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+          </ChartCard>
+        )}
 
         <ChartCard title="By product at retirement" subtitle="where your wealth comes from">
           {country.products.map((p) => {

@@ -1,20 +1,16 @@
 import { expect, test } from './coverage-fixture'
 
 /**
- * T3.17 — the Visuals tab leads with a "Today's money or future money?" card that
+ * T3.17 — the Dashboard carries a "Today's money or future money?" card that
  * makes the real/nominal toggle concrete: the same headline figures in both bases
  * plus a one-line explanation that the gap is purely inflation to retirement. The
  * numbers come from `modeDelta(summary)`, and the verdict re-frames itself to match
  * whichever mode the toggle is on.
  */
-test('Visuals mode-delta card explains the money toggle and re-frames on flip', async ({
+test('Dashboard mode-delta card explains the money toggle and re-frames on flip', async ({
   page,
 }) => {
   await page.goto('/')
-  await page
-    .getByRole('navigation', { name: 'Main views' })
-    .getByRole('button', { name: 'Visuals' })
-    .click()
 
   const card = page
     .getByRole('heading', { name: "Today's money or future money?" })

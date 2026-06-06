@@ -1,18 +1,14 @@
 import { expect, test } from './coverage-fixture'
 
 /**
- * T3.20 — the Visuals tab carries a contribution-benefit cap gauge for the active
+ * T3.20 — the Dashboard carries a contribution-benefit cap gauge for the active
  * country (data from `benefitGauges`): how full this year's contributions leave the
  * shared deduction pool and the state-bonus bands. For CZ that's the 48k deduction
  * pool plus the DPS 340 Kč/mo state-bonus band, so a user can see free money left
  * on the table.
  */
-test('Visuals shows the CZ contribution-benefit cap gauges', async ({ page }) => {
+test('Dashboard shows the CZ contribution-benefit cap gauges', async ({ page }) => {
   await page.goto('/')
-  await page
-    .getByRole('navigation', { name: 'Main views' })
-    .getByRole('button', { name: 'Visuals' })
-    .click()
 
   const card = page
     .getByRole('heading', { name: 'Are you capturing your country benefits?' })
