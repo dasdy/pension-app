@@ -7,8 +7,11 @@ import {
   inflationVolatilityTornado,
   makeRng,
   maxSustainableWithdrawalRate,
+  quantileSorted,
   runMonteCarlo,
 } from './monteCarlo'
+import { FACTOR_T_DOF, studentTScale } from './factorModel'
+import { MC_SWR_PATH_COUNT } from './mcConfig'
 
 const SEED_PARAMS = {
   yearsTotal: 60,
@@ -316,25 +319,26 @@ describe('runMonteCarlo — fixed withdrawal rate', () => {
 describe('maxSustainableWithdrawalRate', () => {
   it('returns a rate whose success ≥ confidence while a notably higher rate fails it', () => {
     const s = defaultState('cz')
-    const { rate, confidence } = maxSustainableWithdrawalRate(s, 0.9)
+    const { rate, confidence, paths } = maxSustainableWithdrawalRate(s, 0.9)
     expect(confidence).toBe(0.9)
+    // The search runs at its own (cheaper) path count, so verify at that same count —
+    // re-checking at the larger display count would be a different MC sample near the boundary.
+    expect(paths).toBe(MC_SWR_PATH_COUNT)
     // CZ defaults are well-funded enough to have *some* sustainable rate.
     expect(rate).not.toBeNull()
-    const at = runMonteCarlo({
-      ...s,
-      withdrawalMode: 'fixedRate',
-      withdrawalRate: rate!,
-    }).successRate
+    const at = runMonteCarlo(
+      { ...s, withdrawalMode: 'fixedRate', withdrawalRate: rate! },
+      { paths },
+    ).successRate
     expect(at).toBeGreaterThanOrEqual(0.9)
     // For an interior result, a meaningfully higher rate must drop below the bar (the binary
     // search brackets the boundary tightly, so monotonicity guarantees this). If the result
     // pinned at the search ceiling the plan is over-funded and there is no higher rate to test.
     if (rate! < 0.15) {
-      const above = runMonteCarlo({
-        ...s,
-        withdrawalMode: 'fixedRate',
-        withdrawalRate: rate! + 0.02,
-      }).successRate
+      const above = runMonteCarlo(
+        { ...s, withdrawalMode: 'fixedRate', withdrawalRate: rate! + 0.02 },
+        { paths },
+      ).successRate
       expect(above).toBeLessThan(0.9)
     }
   })
@@ -628,5 +632,72 @@ describe('makeRng', () => {
 
   it('different seeds give different streams', () => {
     expect(makeRng(1).rand()).not.toBe(makeRng(2).rand())
+  })
+})
+
+describe('studentTScale — fat-tailed factor innovations (T1.12)', () => {
+  it('produces unit-variance, heavy-tailed draws (excess kurtosis ≫ Gaussian)', () => {
+    // A standardized univariate-t sample is z·scale. Seeded → fully deterministic.
+    const { gauss } = makeRng(987654321)
+    const N = 200000
+    let sum = 0
+    const xs = new Float64Array(N)
+    for (let i = 0; i < N; i++) {
+      const z = gauss()
+      const x = z * studentTScale(gauss)
+      xs[i] = x
+      sum += x
+    }
+    const mean = sum / N
+    let m2 = 0
+    let m4 = 0
+    for (let i = 0; i < N; i++) {
+      const d = xs[i] - mean
+      m2 += d * d
+      m4 += d * d * d * d
+    }
+    const variance = m2 / N
+    const excessKurtosis = m4 / N / (variance * variance) - 3
+    // Standardisation cancels the t's dof/(dof−2) variance inflation → ~unit variance.
+    expect(variance).toBeGreaterThan(0.9)
+    expect(variance).toBeLessThan(1.1)
+    // df=5 has theoretical excess kurtosis 6 (vs the Gaussian 0): clearly fat-tailed.
+    expect(excessKurtosis).toBeGreaterThan(2)
+  })
+
+  it('consumes exactly FACTOR_T_DOF gauss draws per call (constant RNG cadence)', () => {
+    let calls = 0
+    const g = () => {
+      calls++
+      return 0.5
+    }
+    studentTScale(g)
+    expect(calls).toBe(FACTOR_T_DOF)
+  })
+
+  it('stays finite when every chi-square draw is zero (guarded denominator)', () => {
+    expect(Number.isFinite(studentTScale(() => 0))).toBe(true)
+  })
+})
+
+describe('quantileSorted — type-7 interpolated percentile (T1.12)', () => {
+  it('interpolates linearly between bracketing order statistics', () => {
+    const a = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] // n=11 ⇒ (n−1)=10
+    expect(quantileSorted(a, 0)).toBe(0)
+    expect(quantileSorted(a, 1)).toBe(10)
+    expect(quantileSorted(a, 0.5)).toBe(5)
+    // h = 10·0.05 = 0.5 → halfway between col[0]=0 and col[1]=1.
+    expect(quantileSorted(a, 0.05)).toBeCloseTo(0.5, 10)
+    expect(quantileSorted(a, 0.95)).toBeCloseTo(9.5, 10)
+  })
+
+  it('handles single-element and empty arrays', () => {
+    expect(quantileSorted([42], 0.05)).toBe(42)
+    expect(quantileSorted([], 0.5)).toBe(0)
+  })
+
+  it('clamps p outside [0, 1] to the array bounds', () => {
+    expect(quantileSorted([1, 2, 3], -1)).toBe(1)
+    expect(quantileSorted([1, 2, 3], 2)).toBe(3)
   })
 })

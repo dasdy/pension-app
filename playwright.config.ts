@@ -1,13 +1,18 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = Number(process.env.PORT ?? 5173)
-// Vite binds to `localhost` by default; using the same hostname avoids
-// IPv4/IPv6 resolution mismatches when Playwright probes the webServer URL.
-const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`
+// Pin to IPv4 loopback — Vite listens on localhost (often ::1 + 127.0.0.1) and
+// Playwright's webServer probe can stall on IPv6 mismatches during shutdown.
+const BASE_URL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`
 
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // Google Chrome (`channel: 'chrome'`) teardown deadlocks with ≥3 parallel workers
+  // on this project (suite finishes but worker processes never exit). Two workers
+  // keeps the suite fast enough while guaranteeing clean shutdown.
+  workers: 2,
+  globalTeardown: './e2e/global-teardown.ts',
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
@@ -25,7 +30,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run dev -- --port ${PORT} --strictPort`,
+    command: `npm run dev -- --port ${PORT} --strictPort --host 127.0.0.1`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI && !process.env.COVERAGE,
     stdout: 'pipe',

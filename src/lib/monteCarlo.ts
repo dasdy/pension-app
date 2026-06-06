@@ -8,9 +8,10 @@ import {
   FACTOR_SIGMAS,
   productSigmaFromMix,
   resolveFactorMix,
+  studentTScale,
   type FactorMix,
 } from './factorModel'
-import { MC_PATH_COUNT } from './mcConfig'
+import { MC_PATH_COUNT, MC_SWR_PATH_COUNT } from './mcConfig'
 import {
   countryInflationVolatility,
   nextAr1InflationRate,
@@ -104,6 +105,12 @@ export interface RunMonteCarloOptions {
    * Monte-Carlo sampling noise. No-op unless `state.mcCrisis.enabled`.
    */
   disableCrisisShock?: boolean
+  /**
+   * Number of simulated paths. Defaults to `MC_PATH_COUNT` (the displayed fan/bands/headline).
+   * The SWR binary search overrides this with the cheaper `MC_SWR_PATH_COUNT` so its ~14 runs
+   * stay fast — its result is already framed as ±0.5pp-noisy, so it doesn't need the full count.
+   */
+  paths?: number
 }
 
 /** Inputs to the deterministic MC seed — the values that should reshape the return paths. */
@@ -164,9 +171,10 @@ export function computeSeed(p: SeedParams): number {
 /**
  * mulberry32 PRNG (full 2^32 period, well-distributed) paired with a cached-spare Box–Muller
  * `gauss()` that produces TWO independent normals per uniform pair (using both the cos and sin
- * outputs). `gauss()` is invoked a constant number of times per simulated year (3 factor shocks +
- * 1 inflation, crisis or not), so the cached-spare cadence stays deterministic and the stream
- * aligned. Deterministic given the seed, so identical inputs reproduce identical bands.
+ * outputs). `gauss()` is invoked a constant number of times per simulated year (1 inflation +
+ * 3 factor shocks + FACTOR_T_DOF for the shared Student-t χ² scaler, crisis or not), so the
+ * cached-spare cadence stays deterministic and the stream aligned. Deterministic given the seed,
+ * so identical inputs reproduce identical bands.
  */
 export function makeRng(seed: number): { rand: () => number; gauss: () => number } {
   let s = seed
@@ -211,9 +219,10 @@ interface PathContext {
 
 /**
  * Simulate one Monte Carlo path: year-by-year accumulation then drawdown. Consumes `gauss` in a
- * fixed cadence per year (1 inflation + 3 factor shocks) so the caller's RNG stream stays aligned
- * across paths. Returns the per-year total `row`, the cumulative-inflation `dRow`, and the
- * mid-retirement `depletionAge` (null if the pot survived to lifeExp).
+ * fixed cadence per year (1 inflation + 3 factor shocks + FACTOR_T_DOF for the Student-t scaler)
+ * so the caller's RNG stream stays aligned across paths. Returns the per-year total `row`, the
+ * cumulative-inflation `dRow`, and the mid-retirement `depletionAge` (null if the pot survived
+ * to lifeExp).
  */
 function simulatePath(
   ctx: PathContext,
@@ -260,6 +269,15 @@ function simulatePath(
     // not a year is a crisis year. Cholesky correlates them with FACTOR_CORR.
     const z: [number, number, number] = [gauss(), gauss(), gauss()]
     const u = applyCholesky(FACTOR_CHOLESKY, z)
+    // Fatten the tails: scale the correlated factor vector into a unit-variance multivariate
+    // Student-t (df = FACTOR_T_DOF). A single shared χ² draw gives the three factors joint tail
+    // dependence (crashes hit equity/bonds/cash together) without changing their variance or
+    // correlation. Always drawn — even in crisis years where u[0] is overridden — so the per-year
+    // RNG cadence stays constant and the run stays deterministic.
+    const tScale = studentTScale(gauss)
+    u[0] *= tScale
+    u[1] *= tScale
+    u[2] *= tScale
 
     const crisisE: number | undefined = crisisOverride[y]
     const ageNow = state.currentAge + y
@@ -368,6 +386,23 @@ function simulatePath(
   return { row, dRow, depletionAge }
 }
 
+/**
+ * Type-7 (linear-interpolation) quantile of an already-ascending-sorted array — the same
+ * definition NumPy / R / Excel `PERCENTILE.INC` use. Interpolating between the two bracketing
+ * order statistics (rather than snapping to a single `col[floor(N·p)]`) removes the ~±0.5pp
+ * step jitter the single-order-statistic estimator produced at N≈200, so the p05/p95 bands move
+ * smoothly as inputs change instead of jumping a whole path's width.
+ */
+export function quantileSorted(sorted: number[], p: number): number {
+  const n = sorted.length
+  if (n === 0) return 0
+  if (n === 1) return sorted[0]
+  const h = (n - 1) * Math.min(1, Math.max(0, p))
+  const lo = Math.floor(h)
+  const hi = Math.min(n - 1, lo + 1)
+  return sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo])
+}
+
 /** Reduce the raw per-path columns to percentile bands + ending balances + survival stats. */
 function summarizePaths(params: {
   sims: number[][]
@@ -396,7 +431,7 @@ function summarizePaths(params: {
   const bands: McBand[] = []
   for (let y = 0; y <= yearsTotal; y++) {
     const col = sims.map((s) => s[y]).sort((a, b) => a - b)
-    const q = (p: number) => col[Math.min(col.length - 1, Math.floor(col.length * p))]
+    const q = (p: number) => quantileSorted(col, p)
     bands.push({
       age: currentAge + y,
       p05: q(0.05),
@@ -501,7 +536,7 @@ export function runMonteCarlo(state: AppState, opts: RunMonteCarloOptions = {}):
   })
   const { gauss } = makeRng(seed)
 
-  const N = MC_PATH_COUNT
+  const N = Math.max(1, opts.paths ?? MC_PATH_COUNT)
   const sims: number[][] = []
   // Per-path cumulative inflation factor at each year-end (index 0 = today = 1).
   // Used to scale contributions (when `scaleContributionsWithInflation`) and to deflate
@@ -615,6 +650,8 @@ export interface MaxSustainableRateResult {
   rate: number | null
   /** Confidence threshold used (e.g. 0.9). */
   confidence: number
+  /** Paths per run behind the search (`MC_SWR_PATH_COUNT`) — drives the ±-noise framing of `rate`. */
+  paths: number
 }
 
 /**
@@ -625,18 +662,27 @@ export interface MaxSustainableRateResult {
  * `successRate` is monotonically non-increasing in the withdrawal rate at fixed
  * return paths (a larger draw can only deplete a path weakly sooner, never later),
  * and the MC seed ignores the rate, so a binary search is exact up to its precision.
+ *
+ * Runs at the cheaper `MC_SWR_PATH_COUNT` (not the full display count): ~14 simulations
+ * per result would otherwise dominate the worker, and the rate is shown rounded to the
+ * ±0.5pp Monte-Carlo noise at that count anyway.
  */
 export function maxSustainableWithdrawalRate(
   state: AppState,
   confidence = 0.9,
 ): MaxSustainableRateResult {
   const successAt = (rate: number) =>
-    runMonteCarlo({ ...state, withdrawalMode: 'fixedRate', withdrawalRate: rate }).successRate
+    runMonteCarlo(
+      { ...state, withdrawalMode: 'fixedRate', withdrawalRate: rate },
+      { paths: MC_SWR_PATH_COUNT },
+    ).successRate
 
   // If even the floor rate can't clear the bar, there is no sustainable rate here.
-  if (successAt(SWR_SEARCH_FLOOR) < confidence) return { rate: null, confidence }
+  if (successAt(SWR_SEARCH_FLOOR) < confidence)
+    return { rate: null, confidence, paths: MC_SWR_PATH_COUNT }
   // If the ceiling still clears it, the plan is over-funded for this search range.
-  if (successAt(SWR_SEARCH_CEIL) >= confidence) return { rate: SWR_SEARCH_CEIL, confidence }
+  if (successAt(SWR_SEARCH_CEIL) >= confidence)
+    return { rate: SWR_SEARCH_CEIL, confidence, paths: MC_SWR_PATH_COUNT }
 
   let lo = SWR_SEARCH_FLOOR
   let hi = SWR_SEARCH_CEIL
@@ -646,5 +692,5 @@ export function maxSustainableWithdrawalRate(
     else hi = mid
   }
   // `lo` is the highest tested rate known to clear `confidence`.
-  return { rate: lo, confidence }
+  return { rate: lo, confidence, paths: MC_SWR_PATH_COUNT }
 }

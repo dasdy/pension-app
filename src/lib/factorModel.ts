@@ -66,6 +66,36 @@ export function applyCholesky(
   ]
 }
 
+/**
+ * Degrees of freedom for the Student-t factor innovations (lower = fatter tails).
+ * df = 5 ≈ the empirical excess kurtosis of annual equity returns (kurtosis 6 vs the
+ * Gaussian 3): real crashes happen far more often than a normal model implies. Must be
+ * > 2 so the variance is finite.
+ */
+export const FACTOR_T_DOF = 5
+
+/**
+ * Common scale that turns a vector of correlated standard normals into a unit-variance
+ * *multivariate* Student-t draw. Multiply each correlated-normal component by the returned
+ * scalar:  T = Z · √((dof − 2) / G),  G = Σᵢ gᵢ²  (a χ²(dof) mixing variable).
+ *
+ * A single χ² shared across the three factors gives joint tail dependence — a tail year
+ * inflates equity, bonds and cash together, the "everything sells off at once" behaviour a
+ * Gaussian model misses — while leaving the correlation matrix and per-factor *variance*
+ * unchanged (the √((dof−2)/dof) standardisation cancels the t's dof/(dof−2) variance
+ * inflation). Consumes exactly `dof` gauss() draws, so the caller's per-year RNG cadence
+ * stays constant and the simulation stays deterministic.
+ */
+export function studentTScale(gauss: () => number, dof: number = FACTOR_T_DOF): number {
+  let g = 0
+  for (let i = 0; i < dof; i++) {
+    const n = gauss()
+    g += n * n
+  }
+  // Guard the (vanishingly unlikely) all-zero chi-square so the scale stays finite.
+  return Math.sqrt((dof - 2) / Math.max(g, 1e-12))
+}
+
 function clamp01(x: number): number {
   return x < 0 ? 0 : x > 1 ? 1 : x
 }

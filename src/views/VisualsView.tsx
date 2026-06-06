@@ -285,6 +285,7 @@ export function VisualsView() {
                 paths={mc.run.N}
                 maxSafeRate={mc.swr.rate}
                 confidence={mc.swr.confidence}
+                swrPaths={mc.swr.paths}
                 withdrawalMode={appState.withdrawalMode}
               />
               <CrisisPanel mc={mc.run} />

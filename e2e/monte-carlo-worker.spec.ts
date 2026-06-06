@@ -1,4 +1,5 @@
 import { expect, test } from './coverage-fixture'
+import { MC_PATH_COUNT, MC_SWR_PATH_COUNT } from '../src/lib/mcConfig'
 
 // The Monte Carlo fan + SWR search run on a Web Worker (src/lib/mcWorker.ts) so
 // the ~15 stacked simulations per edit never block the main thread. The chart
@@ -20,6 +21,12 @@ test('Monte Carlo fan renders from the worker and recomputes on input change', a
   // The success % carries its binomial sampling-error band (T3.16) unless the rate
   // pins to 0/100% (no sampling variance). At default inputs it sits mid-range.
   await expect(page.getByText(/±\d+pp/)).toBeVisible()
+  // T1.12 path-count split: the displayed fan uses the full MC_PATH_COUNT, while the SWR
+  // line is framed at the cheaper search count. Assert both numbers surface where expected.
+  await expect(page.getByText(new RegExp(`fan of ${MC_PATH_COUNT}\\b`))).toBeVisible()
+  await expect(
+    page.getByText(new RegExp(`Monte-Carlo noise at ${MC_SWR_PATH_COUNT} paths`)),
+  ).toBeVisible()
 
   // A state change re-dispatches to the worker. Toggling the crisis switch is
   // self-contained in this card; once the recompute lands the button flips to ON

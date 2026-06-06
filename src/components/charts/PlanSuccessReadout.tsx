@@ -6,12 +6,14 @@ interface Props {
   successRate: number
   medianDepletionAge: number | null
   lifeExp: number
-  /** Number of Monte Carlo paths behind the rate (for honest framing of the share). */
+  /** Number of Monte Carlo paths behind the success share (the full display run). */
   paths: number
   /** Highest fixed withdrawal rate (decimal) that clears `confidence`, or null if none does. */
   maxSafeRate: number | null
   /** Confidence threshold behind `maxSafeRate` (e.g. 0.9). */
   confidence: number
+  /** Paths behind the SWR search (its own cheaper count) — frames the rate's sampling noise. */
+  swrPaths: number
   /**
    * The user's currently selected drawdown sizing. The SWR search always runs in
    * fixed-rate mode, so when the user is in `amortized` we frame it as a
@@ -37,6 +39,7 @@ export function PlanSuccessReadout({
   paths,
   maxSafeRate,
   confidence,
+  swrPaths,
   withdrawalMode,
 }: Props) {
   const pct = Math.round(successRate * 100)
@@ -63,7 +66,7 @@ export function PlanSuccessReadout({
   const swrText =
     maxSafeRate === null
       ? `No fixed withdrawal rate clears ${confPct}% confidence at these settings — the plan leans on a shrinking-but-not-zero draw.`
-      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${roundSwrPct(maxSafeRate).toFixed(1)}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at ${paths} paths) — ${swrFrame}, not a guarantee.`
+      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${roundSwrPct(maxSafeRate).toFixed(1)}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at ${swrPaths} paths) — ${swrFrame}, not a guarantee.`
 
   return (
     <div
