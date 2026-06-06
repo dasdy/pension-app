@@ -87,7 +87,7 @@ export function VisualsView() {
               Different ways to look at the same plan
             </p>
             <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>
-              Eleven views, one plan.
+              Many views, one plan.
             </h1>
             <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
               Each chart answers a different question your future self is asking — scroll down to
