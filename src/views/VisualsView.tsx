@@ -8,6 +8,7 @@ import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
+import { BenefitCapGauges } from '../components/charts/BenefitCapGauges'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
 import { ModeDeltaReadout } from '../components/charts/ModeDeltaReadout'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
@@ -29,6 +30,7 @@ import { InputsPanel } from '../components/inputs/InputsPanel'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { calc } from '../lib/calc'
 import { replacementPillClass, replacementVerdictLabel } from '../lib/chartVerdicts'
+import { benefitGauges } from '../lib/benefitGauges'
 import { getCountry } from '../lib/countries'
 import { cumulativeInflationFactor } from '../lib/inflation'
 import { modeDelta } from '../lib/modeDelta'
@@ -52,6 +54,8 @@ export function VisualsView() {
   )
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
   const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
+
+  const capGauges = useMemo(() => benefitGauges(appState), [appState])
 
   const baselineNet = calc.baselineNetForReplacement(appState, summary)
   const retIncome = calc.retirementIncomeForRatio(appState, summary)
@@ -213,6 +217,15 @@ export function VisualsView() {
             />
           </ChartCard>
         </div>
+
+        {capGauges.length > 0 && (
+          <ChartCard
+            title="Are you capturing your country benefits?"
+            subtitle={`How full your ${country.name} deduction and state-bonus caps are at this year's contributions.`}
+          >
+            <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+          </ChartCard>
+        )}
 
         <ChartCard
           title="Portfolio over your lifetime"
