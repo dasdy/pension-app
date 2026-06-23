@@ -30,7 +30,7 @@ export const INFO = {
   },
   lifeExp: {
     title: 'Life expectancy',
-    body: 'Your retirement plan ends here — withdrawals are sized so the portfolio is fully depleted by this age. Planning 3–5 years above the national average is a common buffer against living longer than expected.',
+    body: 'Your retirement plan ends here — withdrawals are sized so the portfolio is fully depleted by this age. Because this is roughly a <strong>median</strong>, planning to it means about half of people outlive the plan. Use the <strong>Median / 75th / 90th / 95th</strong> chips below the field to plan to a longevity <em>percentile</em> instead (e.g. 90th = the age only ~10% exceed) — a transparent buffer against living longer than expected. The percentile age comes from a generic Gompertz longevity curve, not a country- or sex-specific table.',
     link: 'https://en.wikipedia.org/wiki/List_of_countries_by_life_expectancy',
     linkText: 'Life-expectancy tables',
   },

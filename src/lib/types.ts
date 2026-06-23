@@ -61,6 +61,17 @@ export type WithdrawalStrategy = 'proRata' | 'taxableFirst' | 'taxEfficient'
  */
 export type WithdrawalMode = 'amortized' | 'fixedRate'
 
+/**
+ * How the planning horizon (`lifeExp`) is chosen.
+ * - `custom`: the user typed an age directly — `lifeExp` is left exactly as entered.
+ * - `median` | `p75` | `p90` | `p95`: `lifeExp` is *derived* from a longevity
+ *   percentile (the age only 50% / 25% / 10% / 5% of a cohort outlive), via the
+ *   one-parameter Gompertz model in `lib/longevity.ts`, anchored on the active
+ *   country's median life-expectancy and the user's current age. Picking a higher
+ *   percentile pushes the horizon out so the plan isn't outlived ~50% of the time.
+ */
+export type LongevityMode = 'custom' | 'median' | 'p75' | 'p90' | 'p95'
+
 export interface EmployerMatchConfig {
   enabled: boolean
   /** Share applied to the basis declared by the country profile's `EmployerMatchDef.basis` (gross salary by default, or employee contribution). E.g. 0.03 = 3%. */
@@ -73,6 +84,12 @@ export interface AppState {
   currentAge: number
   retireAge: number
   lifeExp: number
+  /**
+   * How `lifeExp` was chosen — see `LongevityMode`. When a percentile mode is
+   * active, `lifeExp` is kept in sync with the derived age (re-derived when
+   * `currentAge`/country change); a manual `lifeExp` edit flips this to `custom`.
+   */
+  longevityMode: LongevityMode
   salary: number
   /** Display preference for the salary input — internal value is always monthly. */
   salaryMode: 'monthly' | 'yearly'

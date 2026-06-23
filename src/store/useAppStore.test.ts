@@ -177,6 +177,52 @@ describe('useAppStore — merge on load (legacy / upgraded slices)', () => {
   })
 })
 
+describe('useAppStore — longevity percentile', () => {
+  it('deriving lifeExp from a percentile mode, re-deriving on age, and unlocking on manual edit', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    const baseLifeExp = get().lifeExp // country default (median anchor)
+
+    // Picking a high percentile pushes the horizon out and records the mode.
+    get().setLongevityMode('p90')
+    expect(get().longevityMode).toBe('p90')
+    const p90Age = get().lifeExp
+    expect(p90Age).toBeGreaterThan(baseLifeExp)
+
+    // 'median' returns roughly the anchor; always <= a higher percentile's age.
+    get().setLongevityMode('median')
+    expect(get().lifeExp).toBeLessThan(p90Age)
+
+    // While a percentile is active, changing current age re-derives lifeExp.
+    get().setLongevityMode('p90')
+    const before = get().lifeExp
+    get().setField('currentAge', 70) // much closer to the median ⇒ tail age pulls in
+    expect(get().longevityMode).toBe('p90') // still locked to the percentile
+    expect(get().lifeExp).toBeLessThan(before) // …and lifeExp moved with the age
+
+    // A manual lifeExp edit unlocks the percentile mode.
+    get().setField('lifeExp', 99)
+    expect(get().lifeExp).toBe(99)
+    expect(get().longevityMode).toBe('custom')
+  })
+
+  it('persists longevityMode and restores it on reload', async () => {
+    const ls = new MemStorage()
+    const first = await loadStore(ls)
+    first.useAppStore.getState().setLongevityMode('p95')
+    const persistedAge = first.useAppStore.getState().lifeExp
+
+    const blob = JSON.parse(ls.getItem(KEY)!) as {
+      state: { statesByCountry: Record<string, { longevityMode: string; lifeExp: number }> }
+    }
+    expect(blob.state.statesByCountry['cz'].longevityMode).toBe('p95')
+
+    const reloaded = await loadStore(ls)
+    expect(reloaded.useAppStore.getState().longevityMode).toBe('p95')
+    expect(reloaded.useAppStore.getState().lifeExp).toBe(persistedAge)
+  })
+})
+
 describe('useAppStore — reset', () => {
   it('restores current-country defaults but preserves other countries’ slices', async () => {
     const { useAppStore } = await loadStore(new MemStorage())

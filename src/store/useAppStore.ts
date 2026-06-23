@@ -2,7 +2,15 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { calc, defaultState } from '../lib/calc'
 import { COUNTRIES, DEFAULT_COUNTRY_ID, getCountry } from '../lib/countries'
-import type { AppState, McCrisis, ProductConfig, ProductKey, TornadoMode } from '../lib/types'
+import { lifeExpForMode } from '../lib/longevity'
+import type {
+  AppState,
+  LongevityMode,
+  McCrisis,
+  ProductConfig,
+  ProductKey,
+  TornadoMode,
+} from '../lib/types'
 
 /** Top-level keys that make up the per-country slice (everything the user can edit per country). */
 const COUNTRY_SLICE_KEYS = [
@@ -10,6 +18,7 @@ const COUNTRY_SLICE_KEYS = [
   'currentAge',
   'retireAge',
   'lifeExp',
+  'longevityMode',
   'salary',
   'salaryMode',
   'necessaryExpenses',
@@ -51,6 +60,8 @@ interface AppStore extends AppState {
   setActiveTab: (tab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq') => void
   setCountry: (id: string) => void
   setField: <K extends keyof AppState>(key: K, value: AppState[K]) => void
+  /** Pick a longevity mode and derive `lifeExp` from it (no-op on `lifeExp` for `custom`). */
+  setLongevityMode: (mode: LongevityMode) => void
   setProduct: <K extends keyof ProductConfig>(
     key: ProductKey,
     field: K,
@@ -118,7 +129,29 @@ export const useAppStore = create<AppStore>()(
         })
       },
 
-      setField: (key, value) => set({ [key]: value } as Partial<AppStore>),
+      setField: (key, value) =>
+        set((s) => {
+          const patch = { [key]: value } as Partial<AppStore>
+          if (key === 'lifeExp') {
+            // A manual horizon edit unlocks any active percentile mode.
+            patch.longevityMode = 'custom'
+          } else if (key === 'currentAge' && s.longevityMode !== 'custom') {
+            // The percentile age is conditioned on current age — keep lifeExp in sync.
+            const median = getCountry(s.countryId).demographics.lifeExpectancy
+            const derived = lifeExpForMode(s.longevityMode, value as number, median)
+            if (derived !== null) patch.lifeExp = derived
+          }
+          return patch
+        }),
+
+      setLongevityMode: (mode) =>
+        set((s) => {
+          const median = getCountry(s.countryId).demographics.lifeExpectancy
+          const derived = lifeExpForMode(mode, s.currentAge, median)
+          return derived === null
+            ? { longevityMode: mode }
+            : { longevityMode: mode, lifeExp: derived }
+        }),
 
       setProduct: (key, field, value) =>
         set((s) => ({

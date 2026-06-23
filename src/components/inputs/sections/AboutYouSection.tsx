@@ -3,6 +3,8 @@ import { calc } from '../../../lib/calc'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
+import { LONGEVITY_MODE_LABELS, survivalFractionAtAge } from '../../../lib/longevity'
+import type { LongevityMode } from '../../../lib/types'
 import { useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
@@ -22,6 +24,15 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
   const isContractor = activeContractorMode !== null
   const rawNote = activeContractorMode?.breakdownNote ?? country.payrollBreakdownNote
   const payrollNote = typeof rawNote === 'function' ? rawNote(state.salary) : rawNote
+
+  // Longevity-percentile planning: anchor the Gompertz median on the country's
+  // default life-expectancy (stable per country) so the chips don't move as the
+  // user changes the horizon. The readout frames whatever age is currently set.
+  const longevityMedian = country.demographics.lifeExpectancy
+  const liveLongerPct = Math.round(
+    survivalFractionAtAge(state.currentAge, longevityMedian, state.lifeExp) * 100,
+  )
+  const longevityModes: LongevityMode[] = ['custom', 'median', 'p75', 'p90', 'p95']
 
   return (
     <InputSection
@@ -62,6 +73,41 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
             suffix="yrs"
           />
         </InputRow>
+        <div className="longevity-plan">
+          <div
+            className="longevity-modes"
+            role="radiogroup"
+            aria-label="Plan to a longevity percentile"
+          >
+            {longevityModes.map((mode) => {
+              const active = state.longevityMode === mode
+              return (
+                <label
+                  key={mode}
+                  className={`longevity-modes-opt${active ? ' is-active' : ''}`}
+                  title={
+                    mode === 'custom'
+                      ? 'Use the age you typed above'
+                      : `Plan to the ${LONGEVITY_MODE_LABELS[mode]}-percentile longevity age`
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="longevity-mode"
+                    checked={active}
+                    onChange={() => state.setLongevityMode(mode)}
+                  />
+                  <span>{LONGEVITY_MODE_LABELS[mode]}</span>
+                </label>
+              )
+            })}
+          </div>
+          <p className="longevity-readout">
+            Planning to age {state.lifeExp} — about {liveLongerPct}% of {state.currentAge}-year-olds
+            are expected to live longer (generic estimate; not country- or sex-specific). Higher
+            percentiles guard against outliving the plan; type an age for a custom horizon.
+          </p>
+        </div>
         <SalaryRow
           salary={state.salary}
           salaryMode={state.salaryMode}
