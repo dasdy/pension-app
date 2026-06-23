@@ -1,4 +1,4 @@
-import { useMemo, useId, type ReactNode } from 'react'
+import { useMemo, useId, type ReactNode, type RefObject } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
@@ -41,10 +41,17 @@ import { MobileSankey } from './MobileSankey'
 import { MobileTornado } from './MobileTornado'
 import { MobileWaterfall } from './MobileWaterfall'
 import { MobileYearList } from './MobileYearList'
+import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
 
-function MobileSection({ title }: { title: string }) {
+/**
+ * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
+ * the scroll anchor that MobileSectionNav jumps to / scrollspies on.
+ */
+function MobileSection({ sectionId }: { sectionId: string }) {
+  const def = MOBILE_SECTIONS.find((s) => s.id === sectionId)
+  const title = def?.full ?? sectionId
   return (
-    <div className="m-section" role="separator" aria-label={title}>
+    <div id={sectionDomId(sectionId)} className="m-section" role="separator" aria-label={title}>
       <span className="m-section-label">{title}</span>
     </div>
   )
@@ -89,7 +96,7 @@ const MC_LOADING = (
   </div>
 )
 
-export function MobileCanvas() {
+export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
   const state = useAppStore()
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
@@ -114,7 +121,7 @@ export function MobileCanvas() {
   )
 
   return (
-    <div className="m-canvas">
+    <div className="m-canvas" ref={scrollRef}>
       <div className="m-canvas-inner">
         <MobileHero picked={picked} currency={currency} realMode={appState.realMode} />
 
@@ -139,7 +146,7 @@ export function MobileCanvas() {
           </div>
         )}
 
-        <MobileSection title="Will it be enough?" />
+        <MobileSection sectionId="enough" />
 
         <MobileCard
           title="Replacement rate & spending"
@@ -217,7 +224,7 @@ export function MobileCanvas() {
           <MobileWaterfall appState={appState} summary={summary} />
         </MobileCard>
 
-        <MobileSection title="Where it goes" />
+        <MobileSection sectionId="where" />
 
         <MobileCard title="What you put in" subtitle="Monthly contributions split by product.">
           <MobileContribDonut appState={appState} picked={picked} mode="contributions" />
@@ -286,7 +293,7 @@ export function MobileCanvas() {
           <MobileSankey appState={appState} summary={summary} />
         </MobileCard>
 
-        <MobileSection title="How it grows" />
+        <MobileSection sectionId="grows" />
 
         <MobileCard
           title="Where are you on the road?"
@@ -320,7 +327,7 @@ export function MobileCanvas() {
           />
         </MobileCard>
 
-        <MobileSection title="If markets misbehave" />
+        <MobileSection sectionId="markets" />
 
         <MobileCard
           title="What if markets misbehave?"
@@ -424,7 +431,7 @@ export function MobileCanvas() {
           </MobileCard>
         )}
 
-        <MobileSection title="Income & levers" />
+        <MobileSection sectionId="income" />
 
         <MobileCard
           title="Which pot funds each year?"
@@ -450,7 +457,7 @@ export function MobileCanvas() {
           />
         </MobileCard>
 
-        <MobileSection title="Benefits & costs" />
+        <MobileSection sectionId="benefits" />
 
         <GoalSeekCard />
 
@@ -501,7 +508,7 @@ export function MobileCanvas() {
           </div>
         </MobileCard>
 
-        <MobileSection title="Year by year" />
+        <MobileSection sectionId="years" />
 
         <MobileCard title="Year by year" subtitle="Portfolio across the whole plan.">
           <MobileYearList appState={appState} summary={summary} picked={picked} />
