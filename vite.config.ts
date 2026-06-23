@@ -3,23 +3,22 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import istanbul from 'vite-plugin-istanbul'
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 const coverage = process.env.COVERAGE === '1'
 
 export default defineConfig({
-  plugins: [
-    react(),
-    ...(coverage
-      ? [
-          istanbul({
-            include: ['src/**/*.{ts,tsx}'],
-            exclude: ['node_modules', 'src/**/*.test.ts', 'e2e/**'],
-            extension: ['.ts', '.tsx'],
-            requireEnv: false,
-            forceBuildInstrument: false,
-          }),
-        ]
-      : []),
-  ],
+  plugins: [react(), ...(coverage
+    ? [
+        istanbul({
+          include: ['src/**/*.{ts,tsx}'],
+          exclude: ['node_modules', 'src/**/*.test.ts', 'e2e/**'],
+          extension: ['.ts', '.tsx'],
+          requireEnv: false,
+          forceBuildInstrument: false,
+        }),
+      ]
+    : []), cloudflare()],
   build: {
     sourcemap: false,
   },
