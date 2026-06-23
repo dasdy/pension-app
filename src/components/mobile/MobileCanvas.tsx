@@ -2,6 +2,8 @@ import { useMemo, useId, type ReactNode } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
+import { mcIncomePercentiles } from '../../lib/mcIncome'
+import { findBestProductKey } from '../../lib/findBestProduct'
 import { adequacyMeters } from '../../lib/adequacyMeters'
 import { benefitGauges } from '../../lib/benefitGauges'
 import { modeDelta } from '../../lib/modeDelta'
@@ -25,6 +27,7 @@ import { CrisisPanel } from '../charts/CrisisPanel'
 import { CrisisCostReadout } from '../charts/CrisisCostReadout'
 import { RetirementWealthReadout } from '../charts/RetirementWealthReadout'
 import { EndingWealthReadout } from '../charts/EndingWealthReadout'
+import { McIncomeReadout } from '../charts/McIncomeReadout'
 import { BenefitCapGauges } from '../charts/BenefitCapGauges'
 import { ModeDeltaReadout } from '../charts/ModeDeltaReadout'
 import { LifetimeTotals } from '../charts/LifetimeTotals'
@@ -100,13 +103,41 @@ export function MobileCanvas() {
     [appState, summary, country],
   )
   const capGauges = useMemo(() => benefitGauges(appState), [appState])
+  const fi = useMemo(() => calc.yearsUntilFI(appState, summary), [appState, summary])
+  const coast = useMemo(() => calc.coastFI(appState, summary), [appState, summary])
+  const bestKey = useMemo(() => findBestProductKey(appState, summary), [appState, summary])
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
   const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
+  const mcIncome = useMemo(
+    () => (retireBand ? mcIncomePercentiles(retireBand, picked) : undefined),
+    [retireBand, picked],
+  )
 
   return (
     <div className="m-canvas">
       <div className="m-canvas-inner">
         <MobileHero picked={picked} currency={currency} realMode={appState.realMode} />
+
+        {picked.depletionAge !== null && (
+          <div
+            className="note-callout"
+            role="alert"
+            style={{
+              display: 'flex',
+              alignItems: 'flex-start',
+              borderColor: 'var(--warn-2, #c08642)',
+              background: 'var(--warn-1, rgba(192, 134, 66, 0.08))',
+              lineHeight: 1.45,
+            }}
+          >
+            <span>
+              <strong>Heads up — portfolio depletes at age {picked.depletionAge}.</strong> From that
+              age the current draw leaves you living on the state pension alone. Try a more
+              conservative draw, a different sequencing strategy, or higher contributions in the
+              plan inputs below.
+            </span>
+          </div>
+        )}
 
         <MobileSection title="Will it be enough?" />
 
@@ -148,6 +179,40 @@ export function MobileCanvas() {
           </div>
         </MobileCard>
 
+        <MobileCard
+          title="How soon could you stop working?"
+          subtitle="When today's spending is covered by your pots, in today's money."
+        >
+          <div className="m-fi-grid">
+            <div className="m-fi-stat">
+              <div className="m-fi-value">{fi.years === null ? '—' : `${fi.years} yrs`}</div>
+              <div className="m-fi-label">until financial independence</div>
+            </div>
+            <div className="m-fi-stat">
+              <div className="m-fi-value">
+                {fi.target <= 0 ? '—' : fmt.moneyShort(fi.target, currency)}
+              </div>
+              <div className="m-fi-label">
+                {fi.target <= 0
+                  ? appState.fiTargetMode === 'lean'
+                    ? 'set necessary expenses first'
+                    : 'set spending first'
+                  : `FI target · ${
+                      appState.fiTargetMode === 'lean' ? 'necessities only' : "today's spending"
+                    }`}
+              </div>
+            </div>
+          </div>
+          {fi.target > 0 && (
+            <p className="m-fi-coast">
+              <strong>Coast-FIRE:</strong>{' '}
+              {coast.reached
+                ? `reached — savings coast to target by age ${coast.age}`
+                : 'not yet — needs ongoing saving'}
+            </p>
+          )}
+        </MobileCard>
+
         <MobileCard title="The monthly cheque" subtitle="Gross draw → tax → + state → take-home.">
           <MobileWaterfall appState={appState} summary={summary} />
         </MobileCard>
@@ -160,6 +225,61 @@ export function MobileCanvas() {
 
         <MobileCard title="By product at retirement" subtitle="Where your wealth ends up.">
           <MobileContribDonut appState={appState} picked={picked} mode="retirementFv" />
+        </MobileCard>
+
+        <MobileCard
+          title="Compare products"
+          subtitle="Edit monthly amounts — best projected value per contribution is highlighted."
+        >
+          <div className="compare-grid">
+            {country.products.map((p) => {
+              const isBest = p.key === bestKey
+              const fv = picked.fvByProduct[p.key] ?? 0
+              const m = state.products[p.key]?.monthly ?? 0
+              const share = picked.portfolio > 0 ? (fv / picked.portfolio) * 100 : 0
+              return (
+                <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
+                  <div className="compare-card-header" style={{ background: p.accent }}>
+                    {p.shortName}
+                  </div>
+                  <div className="compare-card-body">
+                    {isBest && (
+                      <div
+                        className="compare-badge"
+                        title="Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only — it ignores risk, liquidity, lock-ups, contribution caps, and any starting balance."
+                      >
+                        best value per contribution
+                      </div>
+                    )}
+                    <label style={{ fontSize: 11, color: 'var(--muted)' }}>Monthly</label>
+                    <div
+                      className="num-wrap"
+                      style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
+                    >
+                      <input
+                        type="number"
+                        value={m}
+                        step={100}
+                        min={0}
+                        inputMode="numeric"
+                        onChange={(e) =>
+                          state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
+                        }
+                        aria-label={`${p.shortName} monthly contribution`}
+                      />
+                    </div>
+                    <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
+                    <div className="num" style={{ fontWeight: 600 }}>
+                      {fmt.moneyShort(fv, currency)}
+                    </div>
+                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                      {share.toFixed(0)}% of portfolio
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </MobileCard>
 
         <MobileCard title="Follow the money" subtitle="Salary → products → monthly income.">
@@ -253,6 +373,22 @@ export function MobileCanvas() {
               realMode={appState.realMode}
               currency={currency}
             />
+          </MobileCard>
+        )}
+
+        {mc !== null && mcIncome && (
+          <MobileCard
+            title="What monthly income might that pot deliver?"
+            subtitle={`The ${mc.run.N} simulated pots turned into monthly income through your draw rule, plus the state-pension floor.`}
+          >
+            <div className="m-scroll-x">
+              <McIncomeReadout
+                income={mcIncome}
+                paths={mc.run.N}
+                realMode={appState.realMode}
+                currency={currency}
+              />
+            </div>
           </MobileCard>
         )}
 
