@@ -8,6 +8,7 @@ import { MoneyFlowSankey } from '../components/charts/MoneyFlowSankey'
 import { PlanSuccessReadout } from '../components/charts/PlanSuccessReadout'
 import { EndingWealthReadout } from '../components/charts/EndingWealthReadout'
 import { RetirementWealthReadout } from '../components/charts/RetirementWealthReadout'
+import { McIncomeReadout } from '../components/charts/McIncomeReadout'
 import { CompoundGrowthReadout } from '../components/charts/CompoundGrowthReadout'
 import { ThermometerMeter } from '../components/charts/ThermometerMeter'
 import { SensitivityTornado } from '../components/charts/SensitivityTornado'
@@ -30,6 +31,7 @@ import { calc } from '../lib/calc'
 import { adequacyMeters } from '../lib/adequacyMeters'
 import { getCountry } from '../lib/countries'
 import { MC_PATH_COUNT } from '../lib/mcConfig'
+import { mcIncomePercentiles } from '../lib/mcIncome'
 import { fmt } from '../lib/format'
 import { pickAppState, useAppStore } from '../store/useAppStore'
 
@@ -49,6 +51,10 @@ export function VisualsView() {
   )
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
   const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
+  const mcIncome = useMemo(
+    () => (retireBand ? mcIncomePercentiles(retireBand, picked) : undefined),
+    [retireBand, picked],
+  )
 
   const meters = useMemo(
     () => adequacyMeters(appState, summary, country),
@@ -302,6 +308,22 @@ export function VisualsView() {
             retireAge={appState.retireAge}
             paths={mc.run.N}
             deterministic={picked.portfolio}
+            realMode={appState.realMode}
+            currency={currency}
+          />
+        </ChartCard>
+      )}
+
+      {mc !== null && mcIncome && (
+        <ChartCard
+          title="What monthly income might that pot deliver?"
+          subtitle={`The same ${mc.run.N} simulated retirement pots translated into monthly income through your draw rule, plus the fixed state-pension floor — the figure you actually plan around. Shown in ${
+            appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
+          }.`}
+        >
+          <McIncomeReadout
+            income={mcIncome}
+            paths={mc.run.N}
             realMode={appState.realMode}
             currency={currency}
           />
