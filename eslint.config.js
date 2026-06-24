@@ -30,10 +30,36 @@ export default defineConfig([
   {
     files: ['src/**/*.tsx', 'src/App.tsx'],
     ignores: ['src/lib/**'],
-    ...jsxA11y.flatConfigs.recommended,
+    ...jsxA11y.flatConfigs.strict,
     languageOptions: {
-      ...jsxA11y.flatConfigs.recommended.languageOptions,
+      ...jsxA11y.flatConfigs.strict.languageOptions,
       parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // Ratchet beyond strict: off in recommended pending broader refactors.
+      'jsx-a11y/anchor-ambiguous-text': 'error',
+      'jsx-a11y/control-has-associated-label': [
+        'error',
+        {
+          ignoreElements: ['audio', 'canvas', 'embed', 'input', 'textarea', 'tr', 'video'],
+          ignoreRoles: [
+            'grid',
+            'listbox',
+            'menu',
+            'menubar',
+            'radiogroup',
+            'row',
+            'tablist',
+            'toolbar',
+            'tree',
+            'treegrid',
+          ],
+          includeRoles: ['alert', 'dialog'],
+        },
+      ],
+      'jsx-a11y/no-aria-hidden-on-focusable': 'error',
+      'jsx-a11y/prefer-tag-over-role': 'error',
     },
   },
   {

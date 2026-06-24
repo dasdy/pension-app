@@ -8,7 +8,8 @@ export function RealToggle() {
   const symbol = getCountry(countryId).currency.symbol
 
   return (
-    <div className="real-toggle" role="group" aria-label="Money display mode">
+    <fieldset className="real-toggle">
+      <legend className="sr-only">Money display mode</legend>
       <button
         type="button"
         className={`rt-btn ${realMode ? 'on' : ''}`}
@@ -25,6 +26,6 @@ export function RealToggle() {
       >
         Future {symbol}
       </button>
-    </div>
+    </fieldset>
   )
 }

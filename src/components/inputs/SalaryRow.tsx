@@ -34,7 +34,8 @@ export function SalaryRow({
           Gross salary
           <InfoBtn info={INFO.salary} />
         </label>
-        <div className="real-toggle salary-period-toggle" role="group" aria-label="Salary period">
+        <fieldset className="real-toggle salary-period-toggle">
+          <legend className="sr-only">Salary period</legend>
           <button
             type="button"
             className={`rt-btn ${!isYearly ? 'on' : ''}`}
@@ -51,7 +52,7 @@ export function SalaryRow({
           >
             /yr
           </button>
-        </div>
+        </fieldset>
       </div>
       <div className={isYearly ? 'salary-num-wide' : undefined}>
         <NumInput

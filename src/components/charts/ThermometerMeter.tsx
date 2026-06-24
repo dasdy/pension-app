@@ -40,14 +40,13 @@ export function ThermometerMeter({ label, marker, segments, pill, note, ariaLabe
         <span className="meter-label">{label}</span>
         {pill && <span className={`pill ${pill.className}`}>{pill.text}</span>}
       </div>
-      <div
+      <figure
         className="meter-track"
-        role="img"
         aria-label={ariaLabel}
         style={{ background: `linear-gradient(90deg, ${stops})` }}
       >
-        <span className="meter-marker" style={{ left: `${markerPct}%` }} />
-      </div>
+        <span className="meter-marker" aria-hidden="true" style={{ left: `${markerPct}%` }} />
+      </figure>
       {note && <p className="meter-note">{note}</p>}
     </div>
   )

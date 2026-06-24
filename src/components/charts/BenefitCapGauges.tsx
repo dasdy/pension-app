@@ -50,16 +50,15 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{row.label}</span>
         <span className={`pill ${pillClass}`}>{pct}%</span>
       </div>
-      <div
+      <figure
         className="waterfall-bar-track"
-        role="img"
         aria-label={`${row.label}: ${pct}% of cap, ${caption}`}
       >
         <div
           className="waterfall-bar-fill"
           style={{ width: `${Math.max(0, Math.min(100, row.fillPct))}%`, background: fillColor }}
         />
-      </div>
+      </figure>
       <span className="num" style={{ fontSize: 11, color: 'var(--muted)' }}>
         {caption}
       </span>

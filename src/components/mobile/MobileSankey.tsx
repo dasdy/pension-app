@@ -190,6 +190,7 @@ export function MobileSankey({ appState, summary }: Props) {
 
   const totalIncome = incomes.reduce((a, n) => a + n.value, 0)
   const stateNode = incMap['state']
+  const ariaLabel = `Money flow from sources to product pots to monthly retirement income in ${currency.symbol}.`
 
   return (
     <div>
@@ -214,89 +215,101 @@ export function MobileSankey({ appState, summary }: Props) {
         → compounds for <b>{summary.yearsToRetire} yrs</b> →{' '}
         <b className="num">{fmt.moneyShort(totalIncome, currency)}</b>/mo income.
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        width="100%"
-        role="img"
-        aria-label={`Money flow from sources to product pots to monthly retirement income in ${currency.symbol}.`}
-        style={{ display: 'block' }}
-      >
-        <text
-          x={L}
-          y={T1 - 10}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize={9.5}
-          letterSpacing="0.06em"
-          fill="var(--muted)"
-        >
-          YOU PUT IN
-        </text>
-        <text
-          x={L}
-          y={T2 - 10}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize={9.5}
-          letterSpacing="0.06em"
-          fill="var(--muted)"
-        >
-          IT GROWS IN
-        </text>
-        <text
-          x={L}
-          y={T3 - 10}
-          fontFamily="JetBrains Mono, monospace"
-          fontSize={9.5}
-          letterSpacing="0.06em"
-          fill="var(--muted)"
-        >
-          INCOME @ {appState.retireAge}
-        </text>
-        {sourceRibbons.map((r) => (
-          <path key={r.key} d={r.d} fill={r.fill} fillOpacity={r.opacity} />
-        ))}
-        {productRibbons.map((r) => (
-          <path key={r.key} d={r.d} fill={r.fill} fillOpacity={r.opacity} />
-        ))}
-        {sources.map((n) => (
-          <rect key={`src-${n.key}`} x={n.x} y={T1} width={n.w} height={BH} rx={3} fill={n.color} />
-        ))}
-        {mids.map((n) => (
-          <rect key={`mid-${n.key}`} x={n.x} y={T2} width={n.w} height={BH} rx={3} fill={n.color} />
-        ))}
-        {incomes.map((n) => (
-          <rect
-            key={`inc-${n.key}`}
-            x={n.x}
-            y={T3}
-            width={n.w}
-            height={BH}
-            rx={3}
-            fill={n.color}
-            fillOpacity={n.key === 'state' ? 0.85 : 1}
-          />
-        ))}
-        {stateNode ? (
-          <>
-            <path
-              d={`M ${stateNode.x + stateNode.w / 2} ${T2 + BH + 6} L ${stateNode.x + stateNode.w / 2} ${T3 - 1}`}
-              stroke="var(--ink)"
-              strokeWidth={1.3}
-              strokeDasharray="2 3"
-              fill="none"
+      <figure aria-label={ariaLabel} style={{ margin: 0 }}>
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" style={{ display: 'block' }}>
+          <text
+            x={L}
+            y={T1 - 10}
+            fontFamily="JetBrains Mono, monospace"
+            fontSize={9.5}
+            letterSpacing="0.06em"
+            fill="var(--muted)"
+          >
+            YOU PUT IN
+          </text>
+          <text
+            x={L}
+            y={T2 - 10}
+            fontFamily="JetBrains Mono, monospace"
+            fontSize={9.5}
+            letterSpacing="0.06em"
+            fill="var(--muted)"
+          >
+            IT GROWS IN
+          </text>
+          <text
+            x={L}
+            y={T3 - 10}
+            fontFamily="JetBrains Mono, monospace"
+            fontSize={9.5}
+            letterSpacing="0.06em"
+            fill="var(--muted)"
+          >
+            INCOME @ {appState.retireAge}
+          </text>
+          {sourceRibbons.map((r) => (
+            <path key={r.key} d={r.d} fill={r.fill} fillOpacity={r.opacity} />
+          ))}
+          {productRibbons.map((r) => (
+            <path key={r.key} d={r.d} fill={r.fill} fillOpacity={r.opacity} />
+          ))}
+          {sources.map((n) => (
+            <rect
+              key={`src-${n.key}`}
+              x={n.x}
+              y={T1}
+              width={n.w}
+              height={BH}
+              rx={3}
+              fill={n.color}
             />
-            <text
-              x={stateNode.x + stateNode.w / 2}
-              y={T2 + BH + 22}
-              textAnchor="middle"
-              className="font-hand"
-              fontSize={12}
-              fill="var(--muted)"
-            >
-              state →
-            </text>
-          </>
-        ) : null}
-      </svg>
+          ))}
+          {mids.map((n) => (
+            <rect
+              key={`mid-${n.key}`}
+              x={n.x}
+              y={T2}
+              width={n.w}
+              height={BH}
+              rx={3}
+              fill={n.color}
+            />
+          ))}
+          {incomes.map((n) => (
+            <rect
+              key={`inc-${n.key}`}
+              x={n.x}
+              y={T3}
+              width={n.w}
+              height={BH}
+              rx={3}
+              fill={n.color}
+              fillOpacity={n.key === 'state' ? 0.85 : 1}
+            />
+          ))}
+          {stateNode ? (
+            <>
+              <path
+                d={`M ${stateNode.x + stateNode.w / 2} ${T2 + BH + 6} L ${stateNode.x + stateNode.w / 2} ${T3 - 1}`}
+                stroke="var(--ink)"
+                strokeWidth={1.3}
+                strokeDasharray="2 3"
+                fill="none"
+              />
+              <text
+                x={stateNode.x + stateNode.w / 2}
+                y={T2 + BH + 22}
+                textAnchor="middle"
+                className="font-hand"
+                fontSize={12}
+                fill="var(--muted)"
+              >
+                state →
+              </text>
+            </>
+          ) : null}
+        </svg>
+      </figure>
       <div
         style={{
           display: 'grid',

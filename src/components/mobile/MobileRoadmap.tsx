@@ -48,9 +48,8 @@ export function MobileRoadmap({
   const annualDraw = calc.plannedGrossDrawMonthly(appState, summary) * 12
 
   return (
-    <div
+    <figure
       className="m-roadmap"
-      role="img"
       aria-label={`Life roadmap: age ${appState.currentAge} today, accumulating for ${accumYears} years to retirement at ${appState.retireAge} with ${portfolioStr} saved, then ${drawYears} years of drawdown to age ${appState.lifeExp}.`}
     >
       {/* today */}
@@ -111,6 +110,6 @@ export function MobileRoadmap({
           <span className="m-roadmap-stop-sub">age {appState.lifeExp}</span>
         </div>
       </div>
-    </div>
+    </figure>
   )
 }

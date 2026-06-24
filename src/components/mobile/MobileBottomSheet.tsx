@@ -17,21 +17,14 @@ export function MobileBottomSheet({ detent, onCycle }: { detent: Detent; onCycle
 
   return (
     <aside className="m-sheet" aria-label="Your plan inputs">
-      <div
+      <button
+        type="button"
         className="m-sheet-handle"
         onClick={onCycle}
-        role="button"
         aria-label="Cycle sheet position"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onCycle()
-          }
-        }}
       >
         <div className="grip" />
-      </div>
+      </button>
       <div className="m-sheet-peek">
         <div className="m-sheet-peek-row">
           <div className="m-sheet-peek-title">

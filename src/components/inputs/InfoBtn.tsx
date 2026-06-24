@@ -15,21 +15,16 @@ export function InfoBtn({ info }: InfoBtnProps) {
   useEffect(() => {
     if (!open) return
     const close = () => setAnchor(null)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
-    }
     const onDocClick = (e: MouseEvent) => {
       const target = e.target as Element | null
       if (target?.closest('.info-pop')) return
       close()
     }
     document.addEventListener('click', onDocClick)
-    document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('click', onDocClick)
-      document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
     }

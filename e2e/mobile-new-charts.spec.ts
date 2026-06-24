@@ -12,10 +12,10 @@ test('mobile adequacy card uses bar meters, not the old radial gauge', async ({ 
 
   // Two horizontal bar meters (replacement rate + spending coverage).
   await expect(
-    card.getByRole('img', { name: /Replacement rate .* percent of net salary/ }),
+    card.getByRole('figure', { name: /Replacement rate .* percent of net salary/ }),
   ).toBeVisible()
   await expect(
-    card.getByRole('img', { name: /Spending coverage .* percent of your target/ }),
+    card.getByRole('figure', { name: /Spending coverage .* percent of your target/ }),
   ).toBeVisible()
   await expect(card.locator('.meter-track')).toHaveCount(2)
 
@@ -30,7 +30,7 @@ test('mobile shows the living-standards band meter with a legend', async ({ page
     .locator('.m-card')
     .filter({ has: page.getByRole('heading', { name: /Versus .* living standards/ }) })
   await expect(card).toBeVisible()
-  await expect(card.getByRole('img', { name: /Projected income .* band/ })).toBeVisible()
+  await expect(card.getByRole('figure', { name: /Projected income .* band/ })).toBeVisible()
   await expect(card.getByText('comfortable', { exact: false })).toBeVisible()
 })
 

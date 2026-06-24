@@ -9,7 +9,7 @@ test('mobile Sankey renders as a vertical 3-tier SVG, no horizontal scroll', asy
     .locator('.m-card')
     .filter({ has: page.getByRole('heading', { name: 'Follow the money' }) })
   await expect(card).toBeVisible()
-  const svg = card.locator('svg[aria-label*="Money flow"]')
+  const svg = card.locator('figure[aria-label*="Money flow"] svg')
   await expect(svg).toBeVisible()
   // Three tier captions stacked top→bottom.
   await expect(svg.locator('text', { hasText: 'YOU PUT IN' })).toBeVisible()
@@ -54,7 +54,7 @@ test('mobile contributions donut renders with center total and per-product legen
     .locator('.m-card')
     .filter({ has: page.getByRole('heading', { name: 'What you put in' }) })
   await expect(card).toBeVisible()
-  const svg = card.locator('svg[aria-label*="Monthly contributions"]')
+  const svg = card.locator('figure[aria-label*="Monthly contributions"] svg')
   await expect(svg).toBeVisible()
   // Center sub-label.
   await expect(svg.locator('text', { hasText: '/ month' })).toBeVisible()
@@ -70,7 +70,7 @@ test('mobile retirement-FV donut renders with "at retirement" sub-label', async 
     .locator('.m-card')
     .filter({ has: page.getByRole('heading', { name: 'By product at retirement' }) })
   await expect(card).toBeVisible()
-  const svg = card.locator('svg[aria-label*="Portfolio at retirement"]')
+  const svg = card.locator('figure[aria-label*="Portfolio at retirement"] svg')
   await expect(svg).toBeVisible()
   await expect(svg.locator('text', { hasText: 'at retirement' })).toBeVisible()
 })

@@ -18,7 +18,7 @@ export function NetSalaryBreakdown({
         <span className="salary-breakdown-title">Net salary breakdown</span>
         <span className="salary-breakdown-total num">{fmt.money(net, currency)}</span>
       </div>
-      <div className="salary-breakdown-track" role="img" aria-label="Net salary allocation bar">
+      <figure className="salary-breakdown-track" aria-label="Net salary allocation bar">
         {segments.map((seg) => {
           const pct = (seg.amount / net) * 100
           const pctText = `${pct.toFixed(1)}%`
@@ -36,7 +36,7 @@ export function NetSalaryBreakdown({
             />
           )
         })}
-      </div>
+      </figure>
       <ul className="salary-breakdown-legend" aria-label="Net salary breakdown legend">
         {segments.map((seg) => (
           <li key={seg.id} className="salary-breakdown-chip" data-chip-id={seg.id}>

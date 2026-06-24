@@ -165,7 +165,8 @@ export function InvestmentRateSection({
             FI target
             <InfoBtn info={INFO.fi} />
           </div>
-          <div className="real-toggle" role="group" aria-label="FI target baseline">
+          <fieldset className="real-toggle">
+            <legend className="sr-only">FI target baseline</legend>
             <button
               type="button"
               className={`rt-btn ${state.fiTargetMode === 'lifestyle' ? 'on' : ''}`}
@@ -182,7 +183,7 @@ export function InvestmentRateSection({
             >
               Lean
             </button>
-          </div>
+          </fieldset>
         </div>
       </fieldset>
     </InputSection>

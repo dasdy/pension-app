@@ -96,7 +96,8 @@ export function ProductReturnFields({
 
   return (
     <>
-      <div className="product-return-mode" role="group" aria-label="Return modelling mode">
+      <fieldset className="product-return-mode">
+        <legend className="sr-only">Return modelling mode</legend>
         <label className="product-return-mode-opt">
           <input
             type="radio"
@@ -115,7 +116,7 @@ export function ProductReturnFields({
           />
           <span>FX-adjusted</span>
         </label>
-      </div>
+      </fieldset>
       {fxActive ? (
         <>
           <InputRow

@@ -240,12 +240,8 @@ export function MobileTornado({
 
   return (
     <figure style={{ margin: 0 }}>
-      <div
-        className="real-toggle"
-        role="group"
-        aria-label="Tornado comparison metric"
-        style={{ margin: '0 auto 12px', display: 'inline-flex' }}
-      >
+      <fieldset className="real-toggle" style={{ margin: '0 auto 12px', display: 'inline-flex' }}>
+        <legend className="sr-only">Tornado comparison metric</legend>
         <button
           type="button"
           className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
@@ -262,7 +258,7 @@ export function MobileTornado({
         >
           Monthly pension
         </button>
-      </div>
+      </fieldset>
       <div
         style={{
           fontSize: 11.5,

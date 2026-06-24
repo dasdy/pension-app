@@ -60,14 +60,8 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
       : `Portfolio at retirement split by product. Total ${fmt.money(total, currency)}.`
 
   return (
-    <div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        width="100%"
-        role="img"
-        aria-label={ariaLabel}
-        style={{ display: 'block' }}
-      >
+    <figure aria-label={ariaLabel} style={{ margin: 0 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" style={{ display: 'block' }}>
         {total <= 0 ? (
           <circle
             cx={CX}
@@ -131,6 +125,6 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
           </div>
         ))}
       </div>
-    </div>
+    </figure>
   )
 }

@@ -9,7 +9,7 @@ interface EChartProps {
 }
 
 export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
-  return (
+  const chart = (
     <ReactEChartsCore
       echarts={echarts}
       option={option}
@@ -17,8 +17,15 @@ export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
       opts={{ renderer: 'svg' }}
       notMerge={false}
       lazyUpdate
-      role="img"
-      aria-label={ariaLabel}
+      aria-hidden={ariaLabel ? true : undefined}
     />
+  )
+
+  if (!ariaLabel) return chart
+
+  return (
+    <figure aria-label={ariaLabel} style={{ margin: 0 }}>
+      {chart}
+    </figure>
   )
 }

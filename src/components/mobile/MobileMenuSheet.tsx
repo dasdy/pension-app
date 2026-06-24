@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
-import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useAppStore } from '../../store/useAppStore'
 
 export function MobileMenuSheet({
@@ -17,13 +16,10 @@ export function MobileMenuSheet({
   const setCountry = useAppStore((s) => s.setCountry)
   const reset = useAppStore((s) => s.reset)
   const [confirmReset, setConfirmReset] = useState(false)
-  const sheetRef = useRef<HTMLDivElement>(null)
   const countrySelectId = useId()
 
-  useFocusTrap(sheetRef, true, onClose)
-
   useEffect(() => {
-    const first = sheetRef.current?.querySelector<HTMLElement>('select, button')
+    const first = document.querySelector<HTMLElement>('.m-menu-sheet select, .m-menu-sheet button')
     first?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
@@ -41,13 +37,7 @@ export function MobileMenuSheet({
         aria-label="Close menu"
         tabIndex={-1}
       />
-      <div
-        ref={sheetRef}
-        className="m-menu-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label="App menu"
-      >
+      <dialog open className="m-menu-sheet" aria-modal="true" aria-label="App menu">
         <div className="m-menu-grip" />
 
         <div className="m-menu-row">
@@ -102,7 +92,7 @@ export function MobileMenuSheet({
             Reset
           </button>
         </div>
-      </div>
+      </dialog>
       <ConfirmDialog
         open={confirmReset}
         destructive

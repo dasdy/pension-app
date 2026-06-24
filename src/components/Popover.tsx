@@ -4,29 +4,18 @@ import { createPortal } from 'react-dom'
 const POP_W = 280
 
 interface PopoverProps {
-  /** Element to anchor against (positioned just below it, flipped above if needed). */
   anchor: HTMLElement | null
-  /** Bold heading line. */
   title?: string | undefined
-  /** Trusted HTML body (author-controlled). Mutually exclusive with `children`. */
   bodyHtml?: string | undefined
-  /** Plain-React body. Used when the text is not an HTML string. */
   children?: ReactNode
-  /** Optional external "Learn more ↗" link. */
   link?: string | undefined
   linkText?: string | undefined
-  /** Extra class on the `.info-pop` root (e.g. `glossary-pop` for the singleton glossary popover). */
   className?: string | undefined
   ariaLabel?: string | undefined
-  /** When set, wires `aria-describedby` on the dialog to the body element. */
   bodyId?: string | undefined
-  /** Modal popovers set `aria-modal` (info/glossary overlays). */
   modal?: boolean | undefined
 }
 
-/**
- * Presentational popover shell shared by `InfoBtn` and `GlossaryPopoverHost`.
- */
 export function Popover({
   anchor,
   title,
@@ -39,12 +28,12 @@ export function Popover({
   bodyId,
   modal = false,
 }: PopoverProps) {
-  const popRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = bodyId ? `${bodyId}-title` : undefined
   const [pos, setPos] = useState({ top: 0, left: 0 })
 
   useLayoutEffect(() => {
-    const pop = popRef.current
+    const pop = dialogRef.current
     if (!anchor || !pop) return
     const rects = anchor.getClientRects()
     const r = rects.length > 0 ? rects[0] : anchor.getBoundingClientRect()
@@ -61,11 +50,11 @@ export function Popover({
   }, [anchor])
 
   return createPortal(
-    <div
-      ref={popRef}
+    <dialog
+      ref={dialogRef}
+      open
       className={`info-pop${className ? ` ${className}` : ''}`}
-      style={{ top: pos.top, left: pos.left, display: 'block' }}
-      role="dialog"
+      style={{ top: pos.top, left: pos.left }}
       aria-modal={modal ? true : undefined}
       aria-label={ariaLabel ?? title}
       aria-labelledby={title && titleId ? titleId : undefined}
@@ -88,7 +77,7 @@ export function Popover({
           {linkText ?? 'Learn more'} ↗
         </a>
       )}
-    </div>,
+    </dialog>,
     document.body,
   )
 }

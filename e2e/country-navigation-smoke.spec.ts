@@ -25,8 +25,8 @@ async function selectMobileCountry(page: Page, id: string) {
   const menu = page.getByRole('dialog', { name: 'App menu' })
   await expect(menu).toBeVisible()
   await menu.getByRole('combobox').selectOption(id)
-  await page.locator('.m-menu-backdrop').click()
-  await expect(menu).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 }
 
 async function visitMobileSurfaces(page: Page) {

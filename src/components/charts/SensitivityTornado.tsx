@@ -253,7 +253,8 @@ export function SensitivityTornado({
     <figure>
       <div className="tornado-header">
         <span style={{ fontSize: 12, color: 'var(--muted)' }}>Compare against:</span>
-        <div className="real-toggle" role="group" aria-label="Tornado comparison metric">
+        <fieldset className="real-toggle">
+          <legend className="sr-only">Tornado comparison metric</legend>
           <button
             type="button"
             className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
@@ -270,7 +271,7 @@ export function SensitivityTornado({
           >
             Monthly pension
           </button>
-        </div>
+        </fieldset>
       </div>
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
         Baseline:{' '}
