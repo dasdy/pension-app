@@ -18,14 +18,14 @@ interface PopoverProps {
   /** Extra class on the `.info-pop` root (e.g. `glossary-pop` for the singleton glossary popover). */
   className?: string | undefined
   ariaLabel?: string | undefined
+  /** When set, wires `aria-describedby` on the dialog to the body element. */
+  bodyId?: string | undefined
+  /** Modal popovers set `aria-modal` (info/glossary overlays). */
+  modal?: boolean | undefined
 }
 
 /**
- * Presentational popover shell shared by `InfoBtn` and `GlossaryPopoverHost`:
- * a portaled `.info-pop` card positioned against an anchor element, with a
- * title, body, and optional external link. It owns layout only — open/close
- * policy (outside-click, Esc, scroll) lives with each caller, which simply
- * mounts/unmounts this component.
+ * Presentational popover shell shared by `InfoBtn` and `GlossaryPopoverHost`.
  */
 export function Popover({
   anchor,
@@ -36,14 +36,16 @@ export function Popover({
   linkText,
   className,
   ariaLabel,
+  bodyId,
+  modal = false,
 }: PopoverProps) {
   const popRef = useRef<HTMLDivElement>(null)
+  const titleId = bodyId ? `${bodyId}-title` : undefined
   const [pos, setPos] = useState({ top: 0, left: 0 })
 
   useLayoutEffect(() => {
     const pop = popRef.current
     if (!anchor || !pop) return
-    // Inline terms can wrap across lines; anchor to the first line box.
     const rects = anchor.getClientRects()
     const r = rects.length > 0 ? rects[0] : anchor.getBoundingClientRect()
     const popH = pop.offsetHeight || 120
@@ -63,15 +65,23 @@ export function Popover({
       ref={popRef}
       className={`info-pop${className ? ` ${className}` : ''}`}
       style={{ top: pos.top, left: pos.left, display: 'block' }}
-      onClick={(e) => e.stopPropagation()}
       role="dialog"
+      aria-modal={modal ? true : undefined}
       aria-label={ariaLabel ?? title}
+      aria-labelledby={title && titleId ? titleId : undefined}
+      aria-describedby={bodyId}
     >
-      {title && <div className="info-pop-title">{title}</div>}
+      {title && (
+        <div id={titleId} className="info-pop-title">
+          {title}
+        </div>
+      )}
       {bodyHtml != null ? (
-        <div className="info-pop-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+        <div id={bodyId} className="info-pop-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
       ) : (
-        <div className="info-pop-body">{children}</div>
+        <div id={bodyId} className="info-pop-body">
+          {children}
+        </div>
       )}
       {link && (
         <a className="info-pop-link" href={link} target="_blank" rel="noopener noreferrer">

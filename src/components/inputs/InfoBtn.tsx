@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import type { InfoContent } from '../../lib/info'
 import { Popover } from '../Popover'
 
@@ -7,8 +7,8 @@ interface InfoBtnProps {
 }
 
 export function InfoBtn({ info }: InfoBtnProps) {
-  // The open state *is* the anchor element (captured in the click handler, so
-  // we never read a ref during render); null means closed.
+  const bodyId = useId()
+  // The open state *is* the anchor element
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   const open = anchor !== null
 
@@ -18,12 +18,17 @@ export function InfoBtn({ info }: InfoBtnProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
     }
-    document.addEventListener('click', close)
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as Element | null
+      if (target?.closest('.info-pop')) return
+      close()
+    }
+    document.addEventListener('click', onDocClick)
     document.addEventListener('keydown', onKey)
     window.addEventListener('scroll', close, true)
     window.addEventListener('resize', close)
     return () => {
-      document.removeEventListener('click', close)
+      document.removeEventListener('click', onDocClick)
       document.removeEventListener('keydown', onKey)
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
@@ -55,6 +60,8 @@ export function InfoBtn({ info }: InfoBtnProps) {
           link={info.link}
           linkText={info.linkText}
           ariaLabel={info.title}
+          bodyId={bodyId}
+          modal
         />
       )}
     </span>

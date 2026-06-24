@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react'
+import { prefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { CrisisCostReadout } from '../components/charts/CrisisCostReadout'
 import { CrisisPanel } from '../components/charts/CrisisPanel'
 import { EChart } from '../components/charts/EChart'
@@ -266,7 +267,10 @@ export function VisualsView() {
             )}
             <div
               aria-busy={mcStale}
-              style={{ opacity: mcStale ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
+              style={{
+                opacity: mcStale ? 0.55 : 1,
+                transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
+              }}
             >
               <EChart
                 option={monteCarloOption(appState, mc.run.bands, summary)}

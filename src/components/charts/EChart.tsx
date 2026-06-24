@@ -17,6 +17,7 @@ export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
       opts={{ renderer: 'svg' }}
       notMerge={false}
       lazyUpdate
+      role="img"
       aria-label={ariaLabel}
     />
   )

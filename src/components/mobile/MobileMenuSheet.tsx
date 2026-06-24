@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import { useAppStore } from '../../store/useAppStore'
 
 export function MobileMenuSheet({
@@ -16,17 +17,49 @@ export function MobileMenuSheet({
   const setCountry = useAppStore((s) => s.setCountry)
   const reset = useAppStore((s) => s.reset)
   const [confirmReset, setConfirmReset] = useState(false)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  const countrySelectId = useId()
+
+  useFocusTrap(sheetRef, true, onClose)
+
+  useEffect(() => {
+    const first = sheetRef.current?.querySelector<HTMLElement>('select, button')
+    first?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
 
   return (
     <>
-      <div className="m-menu-backdrop" onClick={onClose} aria-hidden />
-      <div className="m-menu-sheet" role="dialog" aria-label="App menu">
+      <button
+        type="button"
+        className="m-menu-backdrop"
+        onClick={onClose}
+        aria-label="Close menu"
+        tabIndex={-1}
+      />
+      <div
+        ref={sheetRef}
+        className="m-menu-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="App menu"
+      >
         <div className="m-menu-grip" />
 
         <div className="m-menu-row">
-          <span className="label">Country</span>
+          <label className="label" htmlFor={countrySelectId}>
+            Country
+          </label>
           <label className="country-picker">
-            <select value={countryId} onChange={(e) => setCountry(e.target.value)}>
+            <select
+              id={countrySelectId}
+              value={countryId}
+              onChange={(e) => setCountry(e.target.value)}
+            >
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.flag ? `${c.flag} ` : ''}

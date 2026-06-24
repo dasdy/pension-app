@@ -18,10 +18,29 @@ export function MobileLiveSheetView() {
   return (
     <div className="m-shell" data-detent={detent}>
       <MobileAppBar onOpenMenu={() => setMenuOpen(true)} />
-      <MobileSectionNav scrollRef={canvasRef} />
-      <MobileCanvas scrollRef={canvasRef} />
-      <div className="m-scrim" onClick={collapseSheet} aria-hidden={detent === 'peek'} />
-      <MobileBottomSheet detent={detent} onCycle={() => setDetent(nextDetent(detent))} />
+      <main id="main-content" tabIndex={-1} className="m-main">
+        {subView !== null ? (
+          <MobileSubView kind={subView} onClose={() => setSubView(null)} />
+        ) : (
+          <>
+            <MobileSectionNav scrollRef={canvasRef} />
+            <MobileCanvas scrollRef={canvasRef} />
+          </>
+        )}
+      </main>
+      {subView === null && (
+        <>
+          <button
+            type="button"
+            className="m-scrim"
+            onClick={collapseSheet}
+            aria-label="Collapse details sheet"
+            tabIndex={detent === 'peek' ? -1 : 0}
+            aria-hidden={detent === 'peek'}
+          />
+          <MobileBottomSheet detent={detent} onCycle={() => setDetent(nextDetent(detent))} />
+        </>
+      )}
 
       {menuOpen && (
         <MobileMenuSheet
@@ -30,8 +49,6 @@ export function MobileLiveSheetView() {
           onOpenFaq={() => setSubView('faq')}
         />
       )}
-
-      {subView !== null && <MobileSubView kind={subView} onClose={() => setSubView(null)} />}
     </div>
   )
 }

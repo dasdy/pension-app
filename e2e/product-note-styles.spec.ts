@@ -27,10 +27,10 @@ test('product note styling matches app conventions', async ({ page }) => {
   const taxLink = page.locator('.product-cap-readout .glossary-link').first()
   await expect(taxLink).toBeVisible()
   const linkColor = await taxLink.evaluate((el) => getComputedStyle(el).color)
-  const terracotta = await taxLink.evaluate(() =>
-    getComputedStyle(document.documentElement).getPropertyValue('--terracotta').trim(),
+  const terracottaLink = await taxLink.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--terracotta-link').trim(),
   )
-  // Resolve --terracotta to its computed rgb form via a probe element.
+  // Resolve --terracotta-link to its computed rgb form via a probe element.
   const expectedColor = await page.evaluate((tc) => {
     const probe = document.createElement('span')
     probe.style.color = tc
@@ -38,6 +38,6 @@ test('product note styling matches app conventions', async ({ page }) => {
     const c = getComputedStyle(probe).color
     probe.remove()
     return c
-  }, terracotta)
+  }, terracottaLink)
   expect(linkColor).toBe(expectedColor)
 })

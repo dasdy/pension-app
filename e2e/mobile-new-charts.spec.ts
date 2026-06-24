@@ -120,6 +120,10 @@ test('mobile groups the canvas into labelled sections', async ({ page }) => {
     'Benefits & costs',
     'Year by year',
   ]) {
-    await expect(page.getByRole('separator', { name })).toBeVisible()
+    await expect(
+      page
+        .getByRole('heading', { name, level: 2, exact: true })
+        .and(page.locator('.m-section-label')),
+    ).toBeVisible()
   }
 })

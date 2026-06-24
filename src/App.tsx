@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { TopBar } from './components/layout/TopBar'
+import { GlossaryOpenProvider } from './components/GlossaryOpenProvider'
 import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
 import { DashboardView } from './views/DashboardView'
 import { MobileLiveSheetView } from './views/MobileLiveSheetView'
@@ -23,7 +24,7 @@ const TAB_TITLES: Record<string, string> = {
   faq: 'FAQ',
 }
 
-export default function App() {
+function AppContent() {
   const activeTab = useAppStore((s) => s.activeTab)
   const isMobile = useIsMobile()
 
@@ -37,12 +38,7 @@ export default function App() {
   }, [activeTab, isMobile])
 
   if (isMobile) {
-    return (
-      <>
-        <MobileLiveSheetView />
-        <GlossaryPopoverHost />
-      </>
-    )
+    return <MobileLiveSheetView />
   }
 
   return (
@@ -57,7 +53,15 @@ export default function App() {
           {activeTab === 'faq' && <FaqView />}
         </Suspense>
       </div>
-      <GlossaryPopoverHost />
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <GlossaryOpenProvider>
+      <AppContent />
+      <GlossaryPopoverHost />
+    </GlossaryOpenProvider>
   )
 }

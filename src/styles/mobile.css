@@ -175,8 +175,8 @@
   transform: scale(0.96);
 }
 .m-secnav-chip[aria-current='true'] {
-  background: var(--terracotta);
-  border-color: var(--terracotta);
+  background: var(--terracotta-link);
+  border-color: var(--terracotta-link);
   color: #fff;
 }
 
@@ -200,11 +200,15 @@
 .m-scrim {
   position: fixed;
   inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
   background: rgba(31, 29, 26, 0.34);
   opacity: 0;
   transition: opacity 0.22s ease;
   pointer-events: none;
   z-index: 35;
+  cursor: default;
 }
 .m-shell[data-detent='half'] .m-scrim {
   opacity: 0.55;
@@ -308,6 +312,7 @@
   text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
+  margin: 0;
 }
 .m-section::after {
   content: '';
@@ -754,7 +759,7 @@
   background: transparent;
   font: inherit;
   font-size: 13px;
-  color: var(--terracotta);
+  color: var(--terracotta-link);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
@@ -846,8 +851,12 @@
 .m-menu-backdrop {
   position: fixed;
   inset: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
   background: rgba(31, 29, 26, 0.36);
   z-index: 60;
+  cursor: default;
 }
 .m-menu-sheet {
   position: fixed;
@@ -953,4 +962,19 @@
 }
 .m-subview-body {
   padding: 16px;
+}
+
+.m-main {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-scrim,
+  .m-sheet,
+  .m-menu-sheet,
+  .m-section-nav-chip {
+    transition: none !important;
+  }
 }

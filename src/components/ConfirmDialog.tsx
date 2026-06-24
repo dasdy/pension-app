@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 interface ConfirmDialogProps {
   /** When false, nothing is rendered. */
@@ -22,8 +23,7 @@ interface ConfirmDialogProps {
  * Minimal portaled confirmation modal: a dimmed full-screen backdrop and a
  * centered card with a title, message, and Cancel/Confirm buttons. Esc and a
  * backdrop click both cancel; the Cancel button is focused on open so the
- * non-destructive choice is the default. Open/close policy lives with the
- * caller, which mounts this with `open` and owns `onConfirm`/`onCancel`.
+ * non-destructive choice is the default.
  */
 export function ConfirmDialog({
   open,
@@ -36,6 +36,11 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const messageId = useId()
+
+  useFocusTrap(cardRef, open, onCancel)
 
   useEffect(() => {
     if (!open) return
@@ -50,16 +55,28 @@ export function ConfirmDialog({
   if (!open) return null
 
   return createPortal(
-    <div className="confirm-backdrop" onClick={onCancel}>
+    <div className="confirm-layer">
+      <button
+        type="button"
+        className="confirm-backdrop-btn"
+        onClick={onCancel}
+        aria-label="Dismiss dialog"
+        tabIndex={-1}
+      />
       <div
+        ref={cardRef}
         className="confirm-card"
         role="dialog"
         aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
       >
-        <div className="confirm-title">{title}</div>
-        <div className="confirm-msg">{message}</div>
+        <div id={titleId} className="confirm-title">
+          {title}
+        </div>
+        <div id={messageId} className="confirm-msg">
+          {message}
+        </div>
         <div className="confirm-actions">
           <button ref={cancelRef} type="button" className="btn ghost" onClick={onCancel}>
             {cancelLabel}

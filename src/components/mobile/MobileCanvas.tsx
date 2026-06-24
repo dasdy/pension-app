@@ -1,4 +1,5 @@
 import { useMemo, useId, type ReactNode, type RefObject } from 'react'
+import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
@@ -48,12 +49,15 @@ import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
  * the scroll anchor that MobileSectionNav jumps to / scrollspies on.
  */
 function MobileSection({ sectionId }: { sectionId: string }) {
+  const headingId = useId()
   const def = MOBILE_SECTIONS.find((s) => s.id === sectionId)
   const title = def?.full ?? sectionId
   return (
-    <div id={sectionDomId(sectionId)} className="m-section" role="separator" aria-label={title}>
-      <span className="m-section-label">{title}</span>
-    </div>
+    <section id={sectionDomId(sectionId)} className="m-section" aria-labelledby={headingId}>
+      <h2 id={headingId} className="m-section-label">
+        {title}
+      </h2>
+    </section>
   )
 }
 
@@ -258,12 +262,18 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         best value per contribution
                       </div>
                     )}
-                    <label style={{ fontSize: 11, color: 'var(--muted)' }}>Monthly</label>
+                    <label
+                      htmlFor={`compare-${p.key}-monthly`}
+                      style={{ fontSize: 11, color: 'var(--muted)' }}
+                    >
+                      Monthly
+                    </label>
                     <div
                       className="num-wrap"
                       style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
                     >
                       <input
+                        id={`compare-${p.key}-monthly`}
                         type="number"
                         value={m}
                         step={100}
@@ -338,7 +348,10 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           ) : (
             <div
               aria-busy={mcStale}
-              style={{ opacity: mcStale ? 0.55 : 1, transition: 'opacity 0.2s ease' }}
+              style={{
+                opacity: mcStale ? 0.55 : 1,
+                transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
+              }}
             >
               <EChart
                 option={monteCarloOption(appState, mc.run.bands, summary)}

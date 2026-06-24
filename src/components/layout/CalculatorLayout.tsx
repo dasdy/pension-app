@@ -23,7 +23,7 @@ export function CalculatorLayout({
         <InputsPanel />
       </aside>
 
-      <main id="main-content" className="view-col-scroll col gap-4">
+      <main id="main-content" tabIndex={-1} className="view-col-scroll col gap-4">
         {children}
       </main>
     </div>

@@ -1,11 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId } from 'react'
 import { GLOSSARY, type GlossaryTerm } from '../lib/glossary'
+import { useGlossaryOpen } from '../hooks/useGlossaryOpen'
 import { Popover } from './Popover'
-
-interface Active {
-  term: GlossaryTerm
-  anchor: HTMLElement
-}
 
 /**
  * Singleton controller for glossary-term popovers. Mounted once in `App`.
@@ -15,16 +11,16 @@ interface Active {
  * (`gl()` in `lib/glossary.ts`, injected via `dangerouslySetInnerHTML`). Since
  * those buttons carry no React handlers, clicks are caught here by one
  * capture-phase document listener.
- *
- * Capture phase is required: `InfoBtn`'s popover `stopPropagation`s its own
- * clicks in the bubble phase, so a delegated bubble listener would never see a
- * glossary term clicked inside an open info popover. Catching in capture also
- * lets us `stopPropagation()` the term click, which (a) keeps a parent info
- * popover open so the two layers stack, and (b) stops the click reaching any
- * underlying interactive parent.
  */
 export function GlossaryPopoverHost() {
-  const [active, setActive] = useState<Active | null>(null)
+  const { active, toggle, close } = useGlossaryOpen()
+  const bodyId = useId()
+
+  useEffect(() => {
+    document.querySelectorAll<HTMLElement>('[data-glossary-term]').forEach((el) => {
+      el.setAttribute('aria-expanded', active?.anchor === el ? 'true' : 'false')
+    })
+  }, [active])
 
   useEffect(() => {
     const onClickCapture = (e: MouseEvent) => {
@@ -33,28 +29,21 @@ export function GlossaryPopoverHost() {
 
       const termEl = target.closest<HTMLElement>('[data-glossary-term]')
       if (termEl) {
-        // Consume the click so it neither closes a parent popover nor triggers
-        // an underlying interactive parent.
         e.stopPropagation()
         const term = termEl.dataset['glossaryTerm']
         if (term && term in GLOSSARY) {
-          setActive((cur) =>
-            cur?.anchor === termEl ? null : { term: term as GlossaryTerm, anchor: termEl },
-          )
+          toggle(term as GlossaryTerm, termEl)
         }
         return
       }
 
-      // Clicks inside the glossary popover itself (e.g. the "Learn more" link)
-      // must not dismiss it; anything else does.
       if (target.closest('.glossary-pop')) return
-      setActive(null)
+      close()
     }
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActive(null)
+      if (e.key === 'Escape') close()
     }
-    const close = () => setActive(null)
 
     document.addEventListener('click', onClickCapture, true)
     document.addEventListener('keydown', onKey)
@@ -66,7 +55,7 @@ export function GlossaryPopoverHost() {
       window.removeEventListener('scroll', close, true)
       window.removeEventListener('resize', close)
     }
-  }, [])
+  }, [toggle, close])
 
   if (!active) return null
   const entry = GLOSSARY[active.term]
@@ -78,6 +67,8 @@ export function GlossaryPopoverHost() {
       link={entry.href}
       linkText="Learn more"
       ariaLabel={entry.label}
+      bodyId={bodyId}
+      modal
     >
       {entry.title}
     </Popover>

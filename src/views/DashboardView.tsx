@@ -226,12 +226,18 @@ export function DashboardView() {
                       best value per contribution
                     </div>
                   )}
-                  <label style={{ fontSize: 11, color: 'var(--muted)' }}>Monthly</label>
+                  <label
+                    htmlFor={`dash-compare-${p.key}-monthly`}
+                    style={{ fontSize: 11, color: 'var(--muted)' }}
+                  >
+                    Monthly
+                  </label>
                   <div
                     className="num-wrap"
                     style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
                   >
                     <input
+                      id={`dash-compare-${p.key}-monthly`}
                       type="number"
                       value={m}
                       step={100}
