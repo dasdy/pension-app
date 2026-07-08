@@ -36,7 +36,12 @@ Single-page React 19 + TypeScript app (Vite). Five tabs (`dashboard`, `inputs`, 
 
 ### Calculation core (`src/lib/calc.ts`)
 
-All projections funnel through the `calc` object. Key invariants:
+All projections funnel through the `calc` object. `calc.ts` is a thin **facade**: the engine lives in
+`src/lib/projection/` — `contributions.ts` (accumulation inputs), `withdrawal.ts` (draw sizing, state
+pension), `ledgers.ts` (the `DrawLedger` gross-draw/withdrawal-tax bookkeeping), `simulate.ts` (the
+year-by-year loop), and `summary.ts` (`summary`/`pick` + FI/coast/replacement helpers). Import `calc`
+(and named helpers) from `./calc` as before — it re-assembles the object and re-exports the stable surface;
+don't reach into `projection/*` from outside the facade. Key invariants:
 
 - `simulate(state)` produces a year-by-year `series` from `currentAge` → `lifeExp`, switching from accumulation to drawdown at `retireAge`. Drawdown compounds **monthly** (12 inner steps per year) — the planned real draw is a monthly annuity, and annual one-step compounding would systematically undervalue withdrawals. Don't "simplify" this loop.
 - `annualInvestedForYear(state, yearOffset)` applies `contribScaleFactor` (inflation-scaled contributions if `scaleContributionsWithInflation`) and adds DPS / stavební spoření state bonuses via `effectiveMonthly`.
