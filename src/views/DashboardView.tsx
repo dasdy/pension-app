@@ -6,6 +6,7 @@ import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
 import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import { ModeDeltaReadout } from '../components/charts/ModeDeltaReadout'
+import { PlanSuccessHeadline } from '../components/charts/PlanSuccessHeadline'
 import { BenefitCapGauges } from '../components/charts/BenefitCapGauges'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
@@ -15,12 +16,17 @@ import { modeDelta } from '../lib/modeDelta'
 import { getCountry } from '../lib/countries'
 import { fmt } from '../lib/format'
 import { INFO } from '../lib/info'
-import { useAppStore } from '../store/useAppStore'
+import { pickAppState, useAppStore } from '../store/useAppStore'
+import { useMonteCarlo } from '../hooks/useMonteCarlo'
 
 export function DashboardView() {
   const state = useAppStore()
   const summary = useMemo(() => calc.summary(state), [state])
   const picked = useMemo(() => calc.pick(state, summary), [state, summary])
+  // Lead the hero with the Monte Carlo plan-success probability. Headline-only run (no SWR search /
+  // tornado) keeps this eager, default tab responsive; the worker is torn down on tab switch.
+  const appState = useMemo(() => pickAppState(state), [state])
+  const { data: mc, isStale: mcStale } = useMonteCarlo(appState, { headlineOnly: true })
   const country = getCountry(state.countryId)
   const currency = country.currency
 
@@ -49,6 +55,13 @@ export function DashboardView() {
           borderColor: 'var(--hair-2)',
         }}
       >
+        <PlanSuccessHeadline
+          successRate={mc?.run.successRate ?? null}
+          medianDepletionAge={mc?.run.medianDepletionAge ?? null}
+          lifeExp={state.lifeExp}
+          paths={mc?.run.N ?? 0}
+          stale={mcStale}
+        />
         <header style={{ marginBottom: 16 }}>
           <h1
             className="kpi-label"

@@ -277,16 +277,18 @@ export function VisualsView() {
                 height={340}
                 ariaLabel="Monte Carlo fan chart"
               />
-              <PlanSuccessReadout
-                successRate={mc.run.successRate}
-                medianDepletionAge={mc.run.medianDepletionAge}
-                lifeExp={appState.lifeExp}
-                paths={mc.run.N}
-                maxSafeRate={mc.swr.rate}
-                confidence={mc.swr.confidence}
-                swrPaths={mc.swr.paths}
-                withdrawalMode={appState.withdrawalMode}
-              />
+              {mc.swr && (
+                <PlanSuccessReadout
+                  successRate={mc.run.successRate}
+                  medianDepletionAge={mc.run.medianDepletionAge}
+                  lifeExp={appState.lifeExp}
+                  paths={mc.run.N}
+                  maxSafeRate={mc.swr.rate}
+                  confidence={mc.swr.confidence}
+                  swrPaths={mc.swr.paths}
+                  withdrawalMode={appState.withdrawalMode}
+                />
+              )}
               <CrisisPanel mc={mc.run} />
               {mc.runNoCrisis !== null && (
                 <CrisisCostReadout

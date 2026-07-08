@@ -17,7 +17,17 @@ export interface UseMonteCarlo {
  * keeps the previous result on screen while a fresh run is in flight
  * (stale-while-revalidate), and discards out-of-order replies.
  */
-export function useMonteCarlo(appState: AppState, debounceMs = 150): UseMonteCarlo {
+export interface UseMonteCarloOptions {
+  /** Compute only the display run (success/fan), skipping the SWR search + tornado. */
+  headlineOnly?: boolean
+  /** Debounce window for input changes (ms). */
+  debounceMs?: number
+}
+
+export function useMonteCarlo(
+  appState: AppState,
+  { headlineOnly, debounceMs = 150 }: UseMonteCarloOptions = {},
+): UseMonteCarlo {
   const debounced = useDebouncedValue(appState, debounceMs)
   const workerRef = useRef<Worker | null>(null)
   const reqSeqRef = useRef(0)
@@ -51,8 +61,12 @@ export function useMonteCarlo(appState: AppState, debounceMs = 150): UseMonteCar
     if (!worker) return
     const id = ++reqSeqRef.current
     setPending(true)
-    worker.postMessage({ id, state: debounced } satisfies McRequest)
-  }, [debounced])
+    worker.postMessage({
+      id,
+      state: debounced,
+      ...(headlineOnly ? { opts: { headlineOnly: true } } : {}),
+    } satisfies McRequest)
+  }, [debounced, headlineOnly])
 
   // `appState !== debounced` covers the debounce window; `pending` covers worker compute.
   const isStale = data !== null && (pending || appState !== debounced)
