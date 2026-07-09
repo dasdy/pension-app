@@ -53,6 +53,20 @@ export function pickAppState(s: AppStore): AppState {
   return slice as unknown as AppState
 }
 
+/**
+ * Reference-picking selector for the per-country slice — the same `COUNTRY_SLICE_KEYS`
+ * source as `pickAppState`, but **without** cloning. Use with `useShallow` so a component
+ * subscribes only to these fields and gets a **stable reference** until one of them changes
+ * (the store updates immutably: `setField`/`setProduct`/`setMcCrisis` replace only the touched
+ * key). Unlike `pickAppState`, the returned object shares the live nested refs — read-only
+ * consumers only. Deep-clone via `pickAppState`/`structuredClone` before any what-if mutation.
+ */
+export function selectCountrySlice(s: AppStore): AppState {
+  const slice: Record<string, unknown> = {}
+  for (const k of COUNTRY_SLICE_KEYS) slice[k] = s[k]
+  return slice as unknown as AppState
+}
+
 interface AppStore extends AppState {
   activeTab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq'
   /** Per-country saved slices so switching country restores prior edits. */

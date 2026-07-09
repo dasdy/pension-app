@@ -1,5 +1,6 @@
+import { useShallow } from 'zustand/react/shallow'
 import { calc } from '../../lib/calc'
-import { useAppStore } from '../../store/useAppStore'
+import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import type { InputsLayout } from './InputSection'
 import { AboutYouSection } from './sections/AboutYouSection'
 import { AssumptionsSection } from './sections/AssumptionsSection'
@@ -10,7 +11,7 @@ import { StatePensionSection } from './sections/StatePensionSection'
 const INVEST_SLIDER_STEP_PCT = 0.5
 
 export function InputsPanel({ layout = 'sidebar' }: { layout?: InputsLayout }) {
-  const state = useAppStore()
+  const state = useAppStore(useShallow(selectCountrySlice))
   const net = calc.netSalary(state, state.salary)
   const total = calc.totalMonthlyContrib(state)
   const rate = net > 0 ? total / net : 0

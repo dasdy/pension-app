@@ -5,7 +5,8 @@ import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { InfoContent } from '../../lib/info'
 import { CRISIS_PRESETS, runMonteCarlo } from '../../lib/monteCarlo'
-import { useAppStore } from '../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import type { CrisisType } from '../../lib/types'
 
 const ELI5_FACTORS: InfoContent = {
@@ -50,7 +51,9 @@ const ELI5_CRISIS: InfoContent = {
 export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
   const scenarioId = useId()
   const crisisAgeId = useId()
-  const state = useAppStore()
+  const state = useAppStore(
+    useShallow((s) => ({ ...selectCountrySlice(s), setMcCrisis: s.setMcCrisis })),
+  )
   const currency = getCountry(state.countryId).currency
   const crisis = state.mcCrisis
   const preset = CRISIS_PRESETS[crisis.type]

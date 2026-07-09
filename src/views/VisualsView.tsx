@@ -34,27 +34,55 @@ import { getCountry } from '../lib/countries'
 import { MC_PATH_COUNT } from '../lib/mcConfig'
 import { mcIncomePercentiles } from '../lib/mcIncome'
 import { fmt } from '../lib/format'
-import { pickAppState, useAppStore } from '../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 
 export function VisualsView() {
   const introTitleId = useId()
-  const state = useAppStore()
-  const country = getCountry(state.countryId)
-  const currency = country.currency
-  const appState = useMemo(() => pickAppState(state), [state])
+  // Shallow slice → stable reference until a per-country field changes, so async MC results and
+  // `mcStale` flips don't invalidate the deterministic `appState`/`summary`/`picked` chain.
+  const slice = useAppStore(useShallow(selectCountrySlice))
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
-  const tornadoMode = useAppStore((s) => s.tornadoMode)
+  const appState = useMemo(() => structuredClone(slice), [slice])
+  const tornadoMode = appState.tornadoMode
+  const country = getCountry(appState.countryId)
+  const currency = country.currency
   const summary = useMemo(() => calc.summary(appState), [appState])
   const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])
-  const stackedPortfolioChartOption = useMemo(
-    () => stackedPortfolioOption(appState, picked),
-    [appState, picked],
-  )
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
   const retireBand = mc ? mc.run.bands[mc.run.yearsToRetire] : undefined
   const mcIncome = useMemo(
     () => (retireBand ? mcIncomePercentiles(retireBand, picked) : undefined),
     [retireBand, picked],
+  )
+
+  // Memoized chart options — with a stable `appState`/`picked`, these stay cached across MC-result
+  // and stale-toggle re-renders, so memoized `<EChart>` skips re-rendering the deterministic charts.
+  const contributionsPie = useMemo(() => contributionsPieOption(appState), [appState])
+  const retirementFvPie = useMemo(() => retirementFvPieOption(appState, picked), [appState, picked])
+  const stackedPortfolioChartOption = useMemo(
+    () => stackedPortfolioOption(appState, picked),
+    [appState, picked],
+  )
+  const compoundWedge = useMemo(() => compoundWedgeOption(appState, picked), [appState, picked])
+  const compoundGrowth = useMemo(() => compoundGrowthSplit(appState, picked), [appState, picked])
+  const drawSourceChartOption = useMemo(
+    () => drawSourceOption(appState, picked),
+    [appState, picked],
+  )
+  // MC-derived options rebuild only when a fresh worker bundle arrives (dep on `mc`), not on
+  // `mcStale` toggles.
+  const monteCarloChartOption = useMemo(
+    () => (mc ? monteCarloOption(appState, mc.run.bands, summary) : null),
+    [appState, mc, summary],
+  )
+  const survivalChartOption = useMemo(
+    () => (mc ? survivalCurveOption(appState, mc.run.depletionAges, mc.run.N) : null),
+    [appState, mc],
+  )
+  const endingBalanceChartOption = useMemo(
+    () => (mc ? endingBalanceHistogramOption(appState, mc.run.endingBalances) : null),
+    [appState, mc],
   )
 
   const meters = useMemo(
@@ -173,11 +201,7 @@ export function VisualsView() {
           title="Where does your monthly investment go?"
           subtitle={`Per-product split of your monthly ${currency.symbol} contributions. State bonuses are added on top, not shown in the slices.`}
         >
-          <EChart
-            option={contributionsPieOption(appState)}
-            height={280}
-            ariaLabel="Contributions pie"
-          />
+          <EChart option={contributionsPie} height={280} ariaLabel="Contributions pie" />
         </ChartCard>
 
         <ChartCard
@@ -185,7 +209,7 @@ export function VisualsView() {
           subtitle={`Per-product split of your projected retirement balance (${appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`})`}
         >
           <EChart
-            option={retirementFvPieOption(appState, picked)}
+            option={retirementFvPie}
             height={280}
             ariaLabel="Projected retirement balance by product"
           />
@@ -207,13 +231,9 @@ export function VisualsView() {
         title="How much of your retirement pot is just growth?"
         subtitle="Contributions sit at the bottom; everything above is compound interest doing its job."
       >
-        <EChart
-          option={compoundWedgeOption(appState, picked)}
-          height={340}
-          ariaLabel="Compound wedge"
-        />
+        <EChart option={compoundWedge} height={340} ariaLabel="Compound wedge" />
         <CompoundGrowthReadout
-          {...compoundGrowthSplit(appState, picked)}
+          {...compoundGrowth}
           realMode={appState.realMode}
           retireAge={appState.retireAge}
           currency={currency}
@@ -272,11 +292,13 @@ export function VisualsView() {
                 transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
               }}
             >
-              <EChart
-                option={monteCarloOption(appState, mc.run.bands, summary)}
-                height={340}
-                ariaLabel="Monte Carlo fan chart"
-              />
+              {monteCarloChartOption && (
+                <EChart
+                  option={monteCarloChartOption}
+                  height={340}
+                  ariaLabel="Monte Carlo fan chart"
+                />
+              )}
               {mc.swr && (
                 <PlanSuccessReadout
                   successRate={mc.run.successRate}
@@ -341,11 +363,13 @@ export function VisualsView() {
           title="Will the money still be there at each age?"
           subtitle="Share of the simulated paths whose portfolio still has money left at each retirement age — it ends at the plan-success rate above. Portfolio only; the state pension is not in these paths."
         >
-          <EChart
-            option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N)}
-            height={260}
-            ariaLabel="Portfolio survival by age"
-          />
+          {survivalChartOption && (
+            <EChart
+              option={survivalChartOption}
+              height={260}
+              ariaLabel="Portfolio survival by age"
+            />
+          )}
         </ChartCard>
       )}
 
@@ -356,11 +380,13 @@ export function VisualsView() {
             appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
           }.`}
         >
-          <EChart
-            option={endingBalanceHistogramOption(appState, mc.run.endingBalances)}
-            height={300}
-            ariaLabel="Ending-balance distribution"
-          />
+          {endingBalanceChartOption && (
+            <EChart
+              option={endingBalanceChartOption}
+              height={300}
+              ariaLabel="Ending-balance distribution"
+            />
+          )}
           <EndingWealthReadout
             endingBalances={mc.run.endingBalances}
             realMode={appState.realMode}
@@ -436,11 +462,7 @@ export function VisualsView() {
             : 'Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time.'
         } State pension is added on top and not shown here.`}
       >
-        <EChart
-          option={drawSourceOption(appState, picked)}
-          height={300}
-          ariaLabel="Draw source by year"
-        />
+        <EChart option={drawSourceChartOption} height={300} ariaLabel="Draw source by year" />
       </ChartCard>
 
       <ChartCard

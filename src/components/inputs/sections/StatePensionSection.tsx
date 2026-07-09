@@ -1,13 +1,14 @@
 import { getCountry } from '../../../lib/countries'
 import { gl } from '../../../lib/glossary'
 import { INFO } from '../../../lib/info'
-import { useAppStore } from '../../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 
 export function StatePensionSection({ layout }: { layout: InputsLayout }) {
-  const state = useAppStore()
+  const state = useAppStore(useShallow((s) => ({ ...selectCountrySlice(s), setField: s.setField })))
   const country = getCountry(state.countryId)
   const currency = country.currency
   const providerHtml = country.statePensionProviderGloss

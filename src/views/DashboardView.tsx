@@ -16,18 +16,22 @@ import { modeDelta } from '../lib/modeDelta'
 import { getCountry } from '../lib/countries'
 import { fmt } from '../lib/format'
 import { INFO } from '../lib/info'
-import { pickAppState, useAppStore } from '../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 
 export function DashboardView() {
-  const state = useAppStore()
-  const summary = useMemo(() => calc.summary(state), [state])
-  const picked = useMemo(() => calc.pick(state, summary), [state, summary])
+  // Shallow slice → stable reference until a per-country field changes, so the headline-only MC
+  // result landing doesn't invalidate the deterministic `appState`/`summary`/`picked` chain.
+  const slice = useAppStore(useShallow(selectCountrySlice))
+  const setProduct = useAppStore((s) => s.setProduct)
+  const appState = useMemo(() => structuredClone(slice), [slice])
+  const summary = useMemo(() => calc.summary(appState), [appState])
+  const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])
   // Lead the hero with the Monte Carlo plan-success probability. Headline-only run (no SWR search /
   // tornado) keeps this eager, default tab responsive; the worker is torn down on tab switch.
-  const appState = useMemo(() => pickAppState(state), [state])
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState, { headlineOnly: true })
-  const country = getCountry(state.countryId)
+  const country = getCountry(appState.countryId)
   const currency = country.currency
 
   const ttl = picked.total
@@ -39,10 +43,10 @@ export function DashboardView() {
   // the state pension alone from `depletesAt`. Surface that next to the number so the headline
   // can't read as a guaranteed-for-life annuity.
   const depletesAt = picked.depletionAge
-  const bestKey = findBestProductKey(state, summary)
-  const fi = useMemo(() => calc.yearsUntilFI(state, summary), [state, summary])
-  const coast = useMemo(() => calc.coastFI(state, summary), [state, summary])
-  const capGauges = useMemo(() => benefitGauges(state), [state])
+  const bestKey = findBestProductKey(appState, summary)
+  const fi = useMemo(() => calc.yearsUntilFI(appState, summary), [appState, summary])
+  const coast = useMemo(() => calc.coastFI(appState, summary), [appState, summary])
+  const capGauges = useMemo(() => benefitGauges(appState), [appState])
 
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
 
@@ -58,7 +62,7 @@ export function DashboardView() {
         <PlanSuccessHeadline
           successRate={mc?.run.successRate ?? null}
           medianDepletionAge={mc?.run.medianDepletionAge ?? null}
-          lifeExp={state.lifeExp}
+          lifeExp={appState.lifeExp}
           paths={mc?.run.N ?? 0}
           stale={mcStale}
         />
@@ -71,10 +75,10 @@ export function DashboardView() {
           </h1>
           <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
             {depletesAt !== null
-              ? state.realMode
+              ? appState.realMode
                 ? `in today's ${currency.symbol} — holds only until age ${depletesAt}, then the state pension alone`
                 : `first retirement year, future ${currency.symbol} — holds until age ${depletesAt}, then the state pension alone`
-              : state.realMode
+              : appState.realMode
                 ? `in today's ${currency.symbol} — real-constant across retirement`
                 : `first retirement year, future ${currency.symbol} — nominal payments rise with inflation thereafter`}
           </p>
@@ -95,7 +99,7 @@ export function DashboardView() {
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {depletesAt !== null
                 ? `after tax + state pension · until age ${depletesAt}`
-                : state.realMode
+                : appState.realMode
                   ? 'after tax + state pension'
                   : 'after tax + state pension · year 1'}
             </dd>
@@ -137,13 +141,13 @@ export function DashboardView() {
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {fi.target <= 0
-                ? state.fiTargetMode === 'lean'
+                ? appState.fiTargetMode === 'lean'
                   ? 'set necessary expenses first'
                   : 'set spending first'
                 : `${fmt.moneyShort(fi.target, currency)} target · ${
                     fi.years === null
                       ? 'not at this rate'
-                      : state.fiTargetMode === 'lean'
+                      : appState.fiTargetMode === 'lean'
                         ? 'necessities only'
                         : "today's spending"
                   }`}
@@ -167,7 +171,11 @@ export function DashboardView() {
         title="Today's money or future money?"
         subtitle={`What the ${currency.symbol} toggle above changes — the same plan in both bases, side by side.`}
       >
-        <ModeDeltaReadout {...modeDelta(summary)} realMode={state.realMode} currency={currency} />
+        <ModeDeltaReadout
+          {...modeDelta(summary)}
+          realMode={appState.realMode}
+          currency={currency}
+        />
       </ChartCard>
 
       {capGauges.length > 0 && (
@@ -223,7 +231,7 @@ export function DashboardView() {
           {country.products.map((p) => {
             const isBest = p.key === bestKey
             const fv = picked.fvByProduct[p.key] ?? 0
-            const m = state.products[p.key]?.monthly ?? 0
+            const m = appState.products[p.key]?.monthly ?? 0
             const share = portfolio > 0 ? (fv / portfolio) * 100 : 0
             return (
               <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
@@ -256,7 +264,7 @@ export function DashboardView() {
                       step={100}
                       min={0}
                       onChange={(e) =>
-                        state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
+                        setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                       }
                       aria-label={`${p.shortName} monthly contribution`}
                     />
@@ -279,21 +287,21 @@ export function DashboardView() {
         title="What it costs — and what you got for free"
         subtitle="Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
       >
-        <LifetimeTotals appState={state} summary={summary} />
+        <LifetimeTotals appState={appState} summary={summary} />
       </ChartCard>
 
       <ChartCard
         title="Does the draining order change your tax bill?"
         subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
       >
-        <StrategyComparison appState={state} />
+        <StrategyComparison appState={appState} />
       </ChartCard>
 
       <ChartCard
         title="Spend the pot by your last year, or take a fixed %?"
         subtitle="Same plan, two ways to size each year's draw — amortized lands the pot on zero at your planning age, a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
       >
-        <WithdrawalModeComparison appState={state} />
+        <WithdrawalModeComparison appState={appState} />
       </ChartCard>
 
       <ChartCard title="Year-by-year snapshot" subtitle="every 5 years">
@@ -322,11 +330,12 @@ export function DashboardView() {
           </thead>
           <tbody>
             {picked.series.map((pt) => {
-              if (pt.age % 5 !== 0 && pt.age !== state.retireAge && pt.age !== state.lifeExp)
+              if (pt.age % 5 !== 0 && pt.age !== appState.retireAge && pt.age !== appState.lifeExp)
                 return null
-              const isRet = pt.age >= state.retireAge
+              const isRet = pt.age >= appState.retireAge
               const draw =
-                isRet && fmt.moneyShort(calc.plannedGrossDrawMonthly(state, summary) * 12, currency)
+                isRet &&
+                fmt.moneyShort(calc.plannedGrossDrawMonthly(appState, summary) * 12, currency)
               const investAnnual = pt.annualInvested
               const investAvgMo = investAnnual != null ? investAnnual / 12 : undefined
               return (

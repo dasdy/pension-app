@@ -1,6 +1,7 @@
 import { getCountry } from '../../../lib/countries'
 import { INFO } from '../../../lib/info'
-import { useAppStore } from '../../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { ContributionBenefitsNote } from '../ContributionBenefitsNote'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
@@ -8,7 +9,13 @@ import { InputRow, NumInput, PctInput } from '../NumInput'
 import { ProductReturnFields } from '../ProductReturnFields'
 
 export function ContributionsSection({ layout }: { layout: InputsLayout }) {
-  const state = useAppStore()
+  const state = useAppStore(
+    useShallow((s) => ({
+      ...selectCountrySlice(s),
+      setField: s.setField,
+      setProduct: s.setProduct,
+    })),
+  )
   const country = getCountry(state.countryId)
   const currency = country.currency
 

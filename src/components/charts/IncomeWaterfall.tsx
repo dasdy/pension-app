@@ -1,9 +1,16 @@
+import { memo } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 
-export function IncomeWaterfall({ appState, summary }: { appState: AppState; summary: Summary }) {
+export const IncomeWaterfall = memo(function IncomeWaterfall({
+  appState,
+  summary,
+}: {
+  appState: AppState
+  summary: Summary
+}) {
   const currency = getCountry(appState.countryId).currency
   const state = appState
   const real = state.realMode
@@ -114,4 +121,4 @@ export function IncomeWaterfall({ appState, summary }: { appState: AppState; sum
       </figcaption>
     </figure>
   )
-}
+})

@@ -5,14 +5,21 @@ import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
 import { LONGEVITY_MODE_LABELS, survivalFractionAtAge } from '../../../lib/longevity'
 import type { LongevityMode } from '../../../lib/types'
-import { useAppStore } from '../../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 import { SalaryRow } from '../SalaryRow'
 
 export function AboutYouSection({ layout }: { layout: InputsLayout }) {
-  const state = useAppStore()
+  const state = useAppStore(
+    useShallow((s) => ({
+      ...selectCountrySlice(s),
+      setField: s.setField,
+      setLongevityMode: s.setLongevityMode,
+    })),
+  )
   const country = getCountry(state.countryId)
   const currency = country.currency
   const net = calc.netSalary(state, state.salary)

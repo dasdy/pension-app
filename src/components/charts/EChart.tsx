@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import ReactEChartsCore from 'echarts-for-react/esm/core'
 import type { EChartsOption } from 'echarts'
 import echarts from '../../lib/echartsCore'
@@ -8,7 +9,9 @@ interface EChartProps {
   ariaLabel?: string
 }
 
-export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
+// Memoized: with callers passing a `useMemo`'d `option`, an unrelated parent re-render (e.g. an
+// async Monte Carlo result landing) no longer re-renders or re-diffs charts whose option is unchanged.
+function EChartInner({ option, height = 340, ariaLabel }: EChartProps) {
   const chart = (
     <ReactEChartsCore
       echarts={echarts}
@@ -29,3 +32,5 @@ export function EChart({ option, height = 340, ariaLabel }: EChartProps) {
     </figure>
   )
 }
+
+export const EChart = memo(EChartInner)

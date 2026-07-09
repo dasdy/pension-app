@@ -3,7 +3,8 @@ import { necessaryExpensesSliderStep } from '../../../lib/countries/_macro'
 import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
 import { buildSalaryBreakdown } from '../../../lib/salaryBreakdown'
-import { useAppStore } from '../../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { NetSalaryBreakdown } from './NetSalaryBreakdown'
@@ -36,7 +37,13 @@ export function InvestmentRateSection({
   maxExp: number
   investPctSlider: number
 }) {
-  const state = useAppStore()
+  const state = useAppStore(
+    useShallow((s) => ({
+      ...selectCountrySlice(s),
+      setField: s.setField,
+      setInvestmentRate: s.setInvestmentRate,
+    })),
+  )
   const country = getCountry(state.countryId)
   const currency = country.currency
   const necessaryStep = necessaryExpensesSliderStep(country.livingStandardsMonthly.modest)

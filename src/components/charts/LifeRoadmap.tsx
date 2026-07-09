@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -7,7 +8,13 @@ const W = 1080
 const H = 200
 const PAD = { left: 60, right: 60, top: 50 }
 
-export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summary }) {
+export const LifeRoadmap = memo(function LifeRoadmap({
+  state,
+  summary,
+}: {
+  state: AppState
+  summary: Summary
+}) {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const trackY = PAD.top + 10
@@ -201,4 +208,4 @@ export function LifeRoadmap({ state, summary }: { state: AppState; summary: Summ
       </svg>
     </figure>
   )
-}
+})

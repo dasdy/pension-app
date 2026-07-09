@@ -2,13 +2,14 @@ import { getCountry } from '../../../lib/countries'
 import { INFO } from '../../../lib/info'
 import type { WithdrawalMode, WithdrawalStrategy } from '../../../lib/types'
 import { WITHDRAWAL_MODE_LABELS, WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
-import { useAppStore } from '../../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, PctInput } from '../NumInput'
 
 export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
-  const state = useAppStore()
+  const state = useAppStore(useShallow((s) => ({ ...selectCountrySlice(s), setField: s.setField })))
   const country = getCountry(state.countryId)
 
   return (

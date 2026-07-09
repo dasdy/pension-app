@@ -1,8 +1,15 @@
+import { memo } from 'react'
 import { fmt } from '../../lib/format'
 import { computeSankeyLayout, flowPath, H, W } from '../../lib/sankeyLayout'
 import type { AppState, Summary } from '../../lib/types'
 
-export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: Summary }) {
+export const MoneyFlowSankey = memo(function MoneyFlowSankey({
+  state,
+  summary,
+}: {
+  state: AppState
+  summary: Summary
+}) {
   const layout = computeSankeyLayout(state, summary)
   const {
     currency,
@@ -321,4 +328,4 @@ export function MoneyFlowSankey({ state, summary }: { state: AppState; summary: 
       </svg>
     </figure>
   )
-}
+})

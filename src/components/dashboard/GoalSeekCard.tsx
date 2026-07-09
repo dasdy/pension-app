@@ -3,7 +3,8 @@ import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import { requiredMonthlyContribution } from '../../lib/goalSeek'
 import { INFO } from '../../lib/info'
-import { useAppStore } from '../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import { InfoBtn } from '../inputs/InfoBtn'
 import { NumInput } from '../inputs/NumInput'
 
@@ -17,7 +18,7 @@ import { NumInput } from '../inputs/NumInput'
  * are today's-money figures — this keeps the card stable under the global real/nominal toggle.
  */
 export function GoalSeekCard() {
-  const state = useAppStore()
+  const state = useAppStore(useShallow((s) => ({ ...selectCountrySlice(s), setField: s.setField })))
   const currency = getCountry(state.countryId).currency
 
   const override = state.goalSeekTargetOverride
