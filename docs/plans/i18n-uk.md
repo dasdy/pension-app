@@ -1,6 +1,6 @@
 # Ukrainian localization (EN + UK switcher) — implementation plan
 
-**Status: Phase 0 done; Phase 1 in progress.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
+**Status: Phases 0–1 done (2026-10-30); Phase 2 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
 
 ## Decisions (locked in with the user, 2026-07-10)
 
@@ -143,13 +143,13 @@ test in place.
 > locale in `locales/{en,uk}/index.ts` (uk index = the lazy chunk). Switcher is
 > `components/layout/LanguageSwitch.tsx`. Worker chunk baseline before Phase 1: 185.71 kB.
 
-## Phase 1 — string-source refactors (English only, behavior-neutral)
+## Phase 1 — string-source refactors (English only, behavior-neutral) ✅ DONE (2026-10-30)
 
 The architectural phase: move every string out of module-level data into en catalogs and keys. The
 app must remain **pixel-identical in English**. Recommended to land as four separate commits/PRs
 (1a–1d). No uk content yet beyond what Phase 0 added.
 
-### 1a. Glossary mechanism (`src/lib/glossary.ts`, ~200 terms)
+### 1a. Glossary mechanism (`src/lib/glossary.ts`, ~200 terms) ✅ DONE (2026-10-30)
 
 - Move each entry's `label` + `title` into `locales/en/glossary.json` (`pit: { label, title }`).
   `GlossaryTerm` union and `href`s stay in `glossary.ts` (typed, React-free, no prose).
@@ -160,7 +160,7 @@ app must remain **pixel-identical in English**. Recommended to land as four sepa
   **deleted at the end of Phase 1c** once no module-level caller remains. `glossary.usage.test.ts`
   is updated accordingly.
 
-### 1b. Info popovers (`src/lib/info.ts`, ~40 blurbs)
+### 1b. Info popovers (`src/lib/info.ts`, ~40 blurbs) ✅ DONE (2026-10-30)
 
 - `INFO` bodies/titles → `locales/en/info.json` (bodies keep HTML, `gl()` calls become `{{gl:…}}`).
 - `InfoContent` becomes `{ titleKey, bodyKey, link?, linkText? }` — or, simpler and preferred:
@@ -170,7 +170,7 @@ app must remain **pixel-identical in English**. Recommended to land as four sepa
   `ProductReturnFields`, `ContributionBenefitsNote`, `StatePensionSection`, …).
 - `linkText` moves to the catalog; `link` URL stays in code.
 
-### 1c. Country profiles → keys (`src/lib/countries/*.ts`, 11 countries)
+### 1c. Country profiles → keys (`src/lib/countries/*.ts`, 11 countries) ✅ DONE (2026-10-30)
 
 Change `countries/types.ts` so every translatable field carries a **key** instead of prose, then
 mechanically extract each country's strings into `locales/en/countries.json` under `<id>.…`:
@@ -198,7 +198,7 @@ mechanically extract each country's strings into `locales/en/countries.json` und
   `npx vite build` + inspect the worker chunk size (record before/after in the PR description).
 - Delete `gl()` (see 1a) once profiles no longer call it.
 
-### 1d. Lib string-producers → descriptors
+### 1d. Lib string-producers → descriptors ✅ DONE (2026-10-30)
 
 Inventory (grep `src/lib` for quoted user-facing prose) and convert to `MsgDescriptor` returns —
 known offenders: `chartVerdicts.ts` (`replacementVerdictLabel` and any verdict text),
@@ -212,6 +212,33 @@ with `tMsg(t, d)`. Their unit tests assert keys/params (or resolve via en catalo
 **Done when**: `npm run ci` green; English UI unchanged (spot-check via existing
 `npm run screenshots:chrome` against pre-phase captures); no prose left in `src/lib` except keys;
 `PENDING_NAMESPACES` unchanged (uk still pending); worker chunk shrank.
+
+> **Phase 1 implementation notes** (deviations / additions to the plan above):
+>
+> - `gl()` was switched to emit `{{gl:…}}` placeholders during 1a (instead of baked markup), so
+>   `<GlossaryHtml>` and `Popover` bodies are the single expansion points; deleted in 1c.
+> - Profile prose fields were **renamed** with a `Key` suffix (`nameKey`, `shortNameKey`,
+>   `noteKey`, `payrollBreakdownNoteKey`, `checkboxLabelKey`, `labelKey`, `statePension*Key`,
+>   `subnationalNoteKey`, `taxModelNoteKey`) so tsc flagged every consumer. `info*` fields are
+>   `InfoRef { key, params?, link? }`; `INFO` uses the same shape (`InfoBtn` resolves via
+>   `useInfoContent`). Shared EUR helper copy lives under `countries:eu.…`.
+> - Extraction was done with TypeScript-AST codemods (values evaluated, so catalog text is
+>   byte-identical to the old strings). `dataSources` keys are `faq:sources.categories.<slug>` and
+>   `faq:sources.<countryId|general>.<labelSlug>`.
+> - `MsgDescriptor.params` may nest descriptors (e.g. `{{product}} bonus` with a product-name key).
+>   Helpers: `tMsg(t, d)`, `tk(t, key, params?)` (`src/i18n/msg.ts`), `glPlaceholder()`
+>   (`src/i18n/glossaryHtml.ts`).
+> - Chart-option builders that need product names take a trailing `t` (and their `useMemo` deps
+>   include `t`) — Phase 3 should extend this pattern.
+> - Label-key maps (`LONGEVITY_MODE_LABELS`, `WITHDRAWAL_*_LABELS`) and `CRISIS_PRESETS`
+>   (`labelKey`/`summaryKey`) now hold keys. `ProductConfig.note` (an unused prose copy in
+>   persisted state) was removed.
+> - New `src/i18n/catalogCoverage.test.ts`: every lib-referenced key resolves in en; no orphaned
+>   `countries` / `faq:sources` entries.
+> - Namespaces `inputs`, `dashboard`, `charts` were created with the lib-produced keys only;
+>   Phases 2–3 extract the component literals into them.
+> - MC worker chunk: **185.71 kB → 85.15 kB**. English e2e suite (131 specs) passed unmodified in
+>   wording; screenshot spot-check not run.
 
 ## Phase 2 — Ukrainian: chrome, inputs, dashboard
 

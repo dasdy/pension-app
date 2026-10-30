@@ -2,5 +2,25 @@
   "salaryBreakdown": {
     "necessary": "necessary expenses",
     "discretionary": "discretionary"
+  },
+  "withdrawal": {
+    "strategy": {
+      "proRata": "Pro-rata (every product gives the same share)",
+      "taxableFirst": "Taxable → tax-deferred → tax-free (standard advisor heuristic)",
+      "taxEfficient": "Lowest-tax bucket first (note: usually maximises lifetime tax)"
+    },
+    "mode": {
+      "amortized": "Amortise to life expectancy (deplete the pot by then)",
+      "fixedRate": "Fixed rate — draw a % of the pot (the “4% rule”)"
+    }
+  },
+  "longevity": {
+    "mode": {
+      "custom": "Custom",
+      "median": "Median",
+      "p75": "75th",
+      "p90": "90th",
+      "p95": "95th"
+    }
   }
 }

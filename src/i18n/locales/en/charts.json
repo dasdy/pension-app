@@ -6,5 +6,82 @@
     "deductionPool": "Tax-deduction pool",
     "productBonus": "{{product}} bonus",
     "stateBonus": "State bonus"
+  },
+  "verdict": {
+    "replacement": {
+      "tight": "tight — boost contributions",
+      "workable": "workable, room to grow",
+      "coversMost": "covers most of today's net income",
+      "replaces": "≈ replaces today's net income"
+    }
+  },
+  "meters": {
+    "replacement": {
+      "labelToday": "vs net salary today",
+      "labelAtRetirement": "vs net salary at retirement",
+      "labelFlatNominal": "vs net salary (flat nominal)",
+      "pill": "{{pct}}%",
+      "note": "{{verdict}} — {{income}}/mo vs {{net}} net.",
+      "aria": "Replacement rate {{pct}} percent of net salary"
+    },
+    "coverage": {
+      "label": "vs your spending target",
+      "pill": "{{pct}}% covered",
+      "aria": "Spending coverage {{pct}} percent of your target",
+      "noTarget": "Set a spending target in the inputs to see whether your plan covers it.",
+      "covers": "Covers your {{need}} with {{surplus}}/mo to spare ({{money}}).",
+      "short": "Falls {{shortfall}}/mo short of your {{need}} ({{money}}).",
+      "needLean": "necessary spending",
+      "needLifestyle": "today's lifestyle",
+      "moneyToday": "today's money",
+      "moneyFuture": "future {{symbol}}"
+    },
+    "living": {
+      "label": "your projected income",
+      "note": "{{income}}/mo lands in the {{band}} band.",
+      "aria": "Projected income {{income}} is in the {{band}} band",
+      "band": {
+        "tight": "Tight",
+        "modest": "Modest",
+        "middle": "Middle",
+        "comfortable": "Comfortable"
+      },
+      "bandInline": {
+        "tight": "tight",
+        "modest": "modest",
+        "middle": "middle",
+        "comfortable": "comfortable"
+      }
+    }
+  },
+  "modeDelta": {
+    "portfolio": "Portfolio at retirement",
+    "totalIncome": "Total income / month",
+    "fromInvestments": "From investments / month",
+    "statePension": "State pension / month"
+  },
+  "crisis": {
+    "presets": {
+      "mild": {
+        "label": "Mild recession",
+        "summary": "one −15% year (1990-style)"
+      },
+      "severe": {
+        "label": "Severe crisis",
+        "summary": "2008-style: −37% then +25% rebound"
+      },
+      "dotcom": {
+        "label": "Dot-com / 3-yr slump",
+        "summary": "2000–02: three losing years in a row"
+      },
+      "stagflation": {
+        "label": "Stagflation",
+        "summary": "4 flat-to-negative years"
+      },
+      "covid": {
+        "label": "COVID flash crash",
+        "summary": "2020: sharp drop, fast snap-back"
+      }
+    }
   }
 }

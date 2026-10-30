@@ -3,7 +3,10 @@ import { COUNTRIES } from '../lib/countries'
 import { DATA_SOURCES_BY_COUNTRY, GENERAL_DATA_SOURCES } from '../lib/countries/dataSources'
 import type { CountryProfile } from '../lib/countries/types'
 import { INFO, type InfoRef } from '../lib/info'
+import { LONGEVITY_MODE_LABELS } from '../lib/longevity'
+import { CRISIS_PRESETS } from '../lib/monteCarlo'
 import type { MsgDescriptor } from '../lib/msg'
+import { WITHDRAWAL_MODE_LABELS, WITHDRAWAL_STRATEGY_LABELS } from '../lib/withdrawalStrategy'
 import i18n from './index'
 import { en } from './locales/en'
 
@@ -71,6 +74,16 @@ describe('catalog coverage for lib-referenced keys', () => {
     for (const [name, ref] of Object.entries(INFO)) {
       for (const key of infoKeys(ref)) expect(exists(key), `${name}: ${key}`).toBe(true)
     }
+  })
+
+  it('every label-key map and crisis preset resolves', () => {
+    const keys = [
+      ...Object.values(LONGEVITY_MODE_LABELS),
+      ...Object.values(WITHDRAWAL_MODE_LABELS),
+      ...Object.values(WITHDRAWAL_STRATEGY_LABELS),
+      ...Object.values(CRISIS_PRESETS).flatMap((p) => [p.labelKey, p.summaryKey]),
+    ]
+    for (const key of keys) expect(exists(key), key).toBe(true)
   })
 
   const countryRefs = new Set(COUNTRIES.flatMap(countryKeys))

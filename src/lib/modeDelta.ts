@@ -1,9 +1,10 @@
+import { msg, type MsgDescriptor } from './msg'
 import type { Summary } from './types'
 
 export interface ModeDeltaRow {
   key: string
   /** Short label for the figure (e.g. "Portfolio at retirement"). */
-  label: string
+  label: MsgDescriptor
   /** Today's-money (real) value — what the figure buys in today's prices. */
   real: number
   /** Future-money (nominal) value at the retirement date — the bigger sticker number. */
@@ -46,25 +47,25 @@ export function modeDelta(summary: Summary): ModeDelta {
   const rows: ModeDeltaRow[] = [
     {
       key: 'portfolio',
-      label: 'Portfolio at retirement',
+      label: msg('charts:modeDelta.portfolio'),
       real: summary.portfolioReal,
       nominal: summary.portfolioNom,
     },
     {
       key: 'total',
-      label: 'Total income / month',
+      label: msg('charts:modeDelta.totalIncome'),
       real: summary.totalMonthlyReal,
       nominal: summary.totalMonthlyNom,
     },
     {
       key: 'afterTax',
-      label: 'From investments / month',
+      label: msg('charts:modeDelta.fromInvestments'),
       real: summary.afterTaxReal,
       nominal: summary.afterTaxNom,
     },
     {
       key: 'state',
-      label: 'State pension / month',
+      label: msg('charts:modeDelta.statePension'),
       real: summary.stateReal,
       nominal: summary.stateNom,
     },

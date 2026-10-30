@@ -34,13 +34,13 @@ export const LONGEVITY_SURVIVAL_FRACTION: Record<Exclude<LongevityMode, 'custom'
   p95: 0.05,
 }
 
-/** Short chip labels for the longevity-mode selector. */
+/** Catalog keys of the short chip labels for the longevity-mode selector. */
 export const LONGEVITY_MODE_LABELS: Record<LongevityMode, string> = {
-  custom: 'Custom',
-  median: 'Median',
-  p75: '75th',
-  p90: '90th',
-  p95: '95th',
+  custom: 'inputs:longevity.mode.custom',
+  median: 'inputs:longevity.mode.median',
+  p75: 'inputs:longevity.mode.p75',
+  p90: 'inputs:longevity.mode.p90',
+  p95: 'inputs:longevity.mode.p95',
 }
 
 /** Match the `lifeExp` input bounds in `AboutYouSection`, and round to a whole year. */

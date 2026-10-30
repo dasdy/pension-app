@@ -99,7 +99,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                   title={
                     mode === 'custom'
                       ? 'Use the age you typed above'
-                      : `Plan to the ${LONGEVITY_MODE_LABELS[mode]}-percentile longevity age`
+                      : `Plan to the ${tk(t, LONGEVITY_MODE_LABELS[mode])}-percentile longevity age`
                   }
                 >
                   <input
@@ -108,7 +108,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                     checked={active}
                     onChange={() => state.setLongevityMode(mode)}
                   />
-                  <span>{LONGEVITY_MODE_LABELS[mode]}</span>
+                  <span>{tk(t, LONGEVITY_MODE_LABELS[mode])}</span>
                 </label>
               )
             })}

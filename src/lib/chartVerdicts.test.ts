@@ -8,6 +8,8 @@ import {
   replacementVerdictLabel,
   successPillClass,
 } from './chartVerdicts'
+import i18n from '../i18n'
+import { tMsg } from '../i18n/msg'
 
 describe('successPillClass', () => {
   it.each([
@@ -78,10 +80,11 @@ describe('replacementPillClass', () => {
 
 describe('replacementVerdictLabel', () => {
   it('shares boundaries with replacementPillClass', () => {
-    expect(replacementVerdictLabel(0.39)).toMatch(/boost contributions/)
-    expect(replacementVerdictLabel(0.4)).toMatch(/room to grow/)
-    expect(replacementVerdictLabel(0.65)).toMatch(/most of today's net/)
-    expect(replacementVerdictLabel(0.85)).toMatch(/replaces today's net/)
+    const label = (ratio: number) => tMsg(i18n.t, replacementVerdictLabel(ratio))
+    expect(label(0.39)).toMatch(/boost contributions/)
+    expect(label(0.4)).toMatch(/room to grow/)
+    expect(label(0.65)).toMatch(/most of today's net/)
+    expect(label(0.85)).toMatch(/replaces today's net/)
   })
 })
 

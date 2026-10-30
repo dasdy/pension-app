@@ -1,10 +1,13 @@
+import { msg, type MsgDescriptor } from './msg'
+
 /**
  * Threshold logic for chart "verdict" pills and labels, extracted from the readout
  * components so the boundaries are testable and can't drift between a chart's pill
  * colour and its accompanying sentence. Pure and React-free (Vitest only picks up
  * `src/**` test files, so this is the only way these branches get covered).
  *
- * Each function returns a `pill-*` class name (see `global.css`) or a verdict string.
+ * Each function returns a `pill-*` class name (see `global.css`) or a verdict
+ * `MsgDescriptor` (resolved with `tMsg` in components).
  */
 
 /** Plan-success share (0–1) → pill colour. */
@@ -48,14 +51,16 @@ export function replacementPillClass(ratio: number): string {
 }
 
 /** Replacement ratio → short verdict label (shares the boundaries of {@link replacementPillClass}). */
-export function replacementVerdictLabel(ratio: number): string {
-  return ratio < 0.4
-    ? 'tight — boost contributions'
-    : ratio < 0.65
-      ? 'workable, room to grow'
-      : ratio < 0.85
-        ? "covers most of today's net income"
-        : "≈ replaces today's net income"
+export function replacementVerdictLabel(ratio: number): MsgDescriptor {
+  return msg(
+    ratio < 0.4
+      ? 'charts:verdict.replacement.tight'
+      : ratio < 0.65
+        ? 'charts:verdict.replacement.workable'
+        : ratio < 0.85
+          ? 'charts:verdict.replacement.coversMost'
+          : 'charts:verdict.replacement.replaces',
+  )
 }
 
 /**

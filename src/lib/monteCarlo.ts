@@ -20,27 +20,35 @@ import {
 import { effectiveReturnRate, effectiveRetirementReturn } from './returns'
 import type { AppState, ProductKey } from './types'
 
+/**
+ * Stylised equity crisis paths. `labelKey` / `summaryKey` point at the `charts`
+ * catalog (`charts:crisis.presets.<id>.label|summary`).
+ */
 export const CRISIS_PRESETS = {
-  mild: { label: 'Mild recession', shocks: [-0.15], summary: 'one −15% year (1990-style)' },
+  mild: {
+    labelKey: 'charts:crisis.presets.mild.label',
+    summaryKey: 'charts:crisis.presets.mild.summary',
+    shocks: [-0.15],
+  },
   severe: {
-    label: 'Severe crisis',
+    labelKey: 'charts:crisis.presets.severe.label',
+    summaryKey: 'charts:crisis.presets.severe.summary',
     shocks: [-0.37, 0.25],
-    summary: '2008-style: −37% then +25% rebound',
   },
   dotcom: {
-    label: 'Dot-com / 3-yr slump',
+    labelKey: 'charts:crisis.presets.dotcom.label',
+    summaryKey: 'charts:crisis.presets.dotcom.summary',
     shocks: [-0.12, -0.21, -0.22],
-    summary: '2000–02: three losing years in a row',
   },
   stagflation: {
-    label: 'Stagflation',
+    labelKey: 'charts:crisis.presets.stagflation.label',
+    summaryKey: 'charts:crisis.presets.stagflation.summary',
     shocks: [-0.08, -0.08, -0.08, -0.04],
-    summary: '4 flat-to-negative years',
   },
   covid: {
-    label: 'COVID flash crash',
+    labelKey: 'charts:crisis.presets.covid.label',
+    summaryKey: 'charts:crisis.presets.covid.summary',
     shocks: [-0.2, 0.18],
-    summary: '2020: sharp drop, fast snap-back',
   },
 } as const
 

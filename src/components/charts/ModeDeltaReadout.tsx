@@ -1,6 +1,8 @@
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { ModeDelta } from '../../lib/modeDelta'
 import { fmt } from '../../lib/format'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../i18n/msg'
 
 interface Props extends ModeDelta {
   /** Which money basis the rest of the page is currently showing. */
@@ -21,6 +23,7 @@ export function ModeDeltaReadout({
   realMode,
   currency,
 }: Props) {
+  const { t } = useTranslation()
   const gapPct = Math.round(inflationGapPct)
   const symbol = currency.symbol
   const hasGap = gapPct > 0 && rows.some((r) => r.real > 0 || r.nominal > 0)
@@ -71,7 +74,7 @@ export function ModeDeltaReadout({
         {rows.map((r) => (
           <FragmentRow
             key={r.key}
-            label={r.label}
+            label={tMsg(t, r.label)}
             real={r.real}
             nominal={r.nominal}
             realMode={realMode}
