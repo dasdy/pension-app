@@ -61,7 +61,7 @@ export const INFO = {
   returnRate: {
     title: 'Expected annual nominal return (gross)',
     body:
-      `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the ${gl('ter')} on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation).` +
+      `Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong> — the engine subtracts the ${gl('ter')} on the next row and treats this number as a ${gl('nominal')} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation). It applies <strong>until retirement</strong>; after that every product grows at the single <em>return during retirement</em> rate.` +
       `<p>Rough long-run ${gl('nominal')} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p>` +
       `<p>Markets don't grow in a straight line, and the bumps quietly cost you: a year of +20% then −20% leaves you <em>down 4%</em>, not flat. So the dashboard grows your savings a little slower than the figure you type — about <strong>5.6% for a 7% stock fund</strong>. That haircut is called ${gl('volatilityDrag')}. It keeps the headline projection from looking rosier than a typical ${gl('monteCarlo', 'Monte Carlo')} run.</p>`,
   },
@@ -113,7 +113,10 @@ export const INFO = {
   },
   retirementReturn: {
     title: 'Return during retirement (nominal)',
-    body: `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately. Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation). Both the projection and the Monte Carlo simulation grow the pot at this rate after retirement, and lowering it narrows the simulated return swings — the model reads a lower retirement return as a more de-risked, bond/cash-heavy portfolio.`,
+    body:
+      `Expected annualised ${gl('nominal')} return on what's left of the portfolio while you're drawing it down — same convention as the per-product return above, inflation handled separately.` +
+      `<p>This is <strong>one rate for the whole pot</strong>: from your retirement age it <em>replaces</em> each product's own return, so a cash product and an equity product both grow at this figure. Fees still apply — we subtract your products' fees, weighted by each product's balance at retirement.</p>` +
+      `<p>Usually lower than the accumulation return because allocations shift toward bonds and cash for stability; a typical bond-heavy ${gl('glidepath')} sits around <strong>3–5% nominal</strong> (roughly 1–3% real at 2% inflation). Both the projection and the Monte Carlo simulation grow the pot at this rate after retirement, and lowering it narrows the simulated return swings — the model reads a lower retirement return as a more de-risked, bond/cash-heavy portfolio.</p>`,
   },
   withdrawalMode: {
     title: 'Withdrawal sizing',

@@ -41,8 +41,7 @@ const PAUSAL_BAND_3_YEARLY_CAP = 2_000_000
 const OSVC_INCOME_TAX_MONTHLY_THRESHOLD = INCOME_TAX_23_THRESHOLD_MONTHLY
 
 type PausalBandInfo =
-  | { kind: 'band'; band: 1 | 2 | 3; flat: number; cap: number }
-  | { kind: 'overflow' }
+  { kind: 'band'; band: 1 | 2 | 3; flat: number; cap: number } | { kind: 'overflow' }
 
 function pausalBandFor(grossMonthly: number): PausalBandInfo {
   const yearly = Math.max(0, grossMonthly) * 12

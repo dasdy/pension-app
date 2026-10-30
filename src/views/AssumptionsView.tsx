@@ -184,12 +184,16 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
           </li>
           <li>
             After retirement, <strong>return during retirement</strong> is one annual rate applied
-            consistently while you <GlossaryLink term="drawdown">draw down</GlossaryLink>. There is
-            no built-in <GlossaryLink term="glidepath">glide path</GlossaryLink> that automatically
-            shifts from equities to bonds over time — you choose a conservative or aggressive rate
-            to reflect how you invest in drawdown. One stepping caveat when you compare the two
-            engines: the deterministic dashboard draws <strong>monthly</strong> (12 withdrawals a
-            year), while <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> draws{' '}
+            consistently while you <GlossaryLink term="drawdown">draw down</GlossaryLink>. It is a
+            single rate for the <strong>whole pot</strong>: from your retirement age it replaces
+            each product&apos;s own return, so products that grew at different rates while you saved
+            all grow at the same rate in retirement, less your products&apos; fees weighted by
+            balance at retirement. There is no built-in{' '}
+            <GlossaryLink term="glidepath">glide path</GlossaryLink> that automatically shifts from
+            equities to bonds over time — you choose a conservative or aggressive rate to reflect
+            how you invest in drawdown. One stepping caveat when you compare the two engines: the
+            deterministic dashboard draws <strong>monthly</strong> (12 withdrawals a year), while{' '}
+            <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> draws{' '}
             <strong>annually</strong> (one withdrawal after a full year&apos;s growth) for speed.
             Because the Monte Carlo paths let the whole year&apos;s return compound before taking
             that year&apos;s draw, they credit a little extra growth and read{' '}
