@@ -1005,3 +1005,12 @@
     transition: none !important;
   }
 }
+.m-menu-row .language-switch .rt-btn {
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  padding: 6px 14px;
+}
+.m-menu-row .language-switch .rt-btn.on {
+  background: var(--paper);
+}

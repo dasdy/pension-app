@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { TopBar } from './components/layout/TopBar'
 import { GlossaryOpenProvider } from './components/GlossaryOpenProvider'
 import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
@@ -16,26 +17,15 @@ const AssumptionsView = lazy(() =>
 const FaqView = lazy(() => import('./views/FaqView').then((m) => ({ default: m.FaqView })))
 const InputsView = lazy(() => import('./views/InputsView').then((m) => ({ default: m.InputsView })))
 
-const TAB_TITLES: Record<string, string> = {
-  dashboard: 'Dashboard',
-  inputs: 'Input',
-  visuals: 'Visuals',
-  assumptions: 'Assumptions',
-  faq: 'FAQ',
-}
-
 function AppContent() {
   const activeTab = useAppStore((s) => s.activeTab)
   const isMobile = useIsMobile()
+  const { t } = useTranslation()
 
   useEffect(() => {
-    if (isMobile) {
-      document.title = 'Pension Calculator'
-      return
-    }
-    const label = TAB_TITLES[activeTab] ?? 'Pension Calculator'
-    document.title = `${label} · Pension Calculator`
-  }, [activeTab, isMobile])
+    const appTitle = t('app.title')
+    document.title = isMobile ? appTitle : `${t(`tabs.${activeTab}`)} · ${appTitle}`
+  }, [activeTab, isMobile, t])
 
   if (isMobile) {
     return <MobileLiveSheetView />

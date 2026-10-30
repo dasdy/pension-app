@@ -1,10 +1,15 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { RealToggle } from '../inputs/RealToggle'
+import { LanguageSwitch } from './LanguageSwitch'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 
+const TABS = ['dashboard', 'inputs', 'visuals', 'assumptions', 'faq'] as const
+
 export function TopBar() {
+  const { t } = useTranslation()
   const activeTab = useAppStore((s) => s.activeTab)
   const setActiveTab = useAppStore((s) => s.setActiveTab)
   const reset = useAppStore((s) => s.reset)
@@ -20,7 +25,7 @@ export function TopBar() {
             💰
           </div>
           <div>
-            <p className="brand-title">Pension Calculator</p>
+            <p className="brand-title">{t('app.title')}</p>
           </div>
         </div>
         <div className="topbar-actions">
@@ -34,6 +39,7 @@ export function TopBar() {
               ))}
             </select>
           </label>
+          <LanguageSwitch />
           <RealToggle />
           <button type="button" className="btn ghost" onClick={() => setConfirmReset(true)}>
             Reset
@@ -53,46 +59,17 @@ export function TopBar() {
         onCancel={() => setConfirmReset(false)}
       />
       <nav className="tab-bar" aria-label="Main views">
-        <button
-          type="button"
-          className={`tab ${activeTab === 'dashboard' ? 'active' : ''}`}
-          aria-current={activeTab === 'dashboard' ? 'page' : undefined}
-          onClick={() => setActiveTab('dashboard')}
-        >
-          Dashboard
-        </button>
-        <button
-          type="button"
-          className={`tab ${activeTab === 'inputs' ? 'active' : ''}`}
-          aria-current={activeTab === 'inputs' ? 'page' : undefined}
-          onClick={() => setActiveTab('inputs')}
-        >
-          Input
-        </button>
-        <button
-          type="button"
-          className={`tab ${activeTab === 'visuals' ? 'active' : ''}`}
-          aria-current={activeTab === 'visuals' ? 'page' : undefined}
-          onClick={() => setActiveTab('visuals')}
-        >
-          Visuals
-        </button>
-        <button
-          type="button"
-          className={`tab ${activeTab === 'assumptions' ? 'active' : ''}`}
-          aria-current={activeTab === 'assumptions' ? 'page' : undefined}
-          onClick={() => setActiveTab('assumptions')}
-        >
-          Assumptions
-        </button>
-        <button
-          type="button"
-          className={`tab ${activeTab === 'faq' ? 'active' : ''}`}
-          aria-current={activeTab === 'faq' ? 'page' : undefined}
-          onClick={() => setActiveTab('faq')}
-        >
-          FAQ
-        </button>
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className={`tab ${activeTab === tab ? 'active' : ''}`}
+            aria-current={activeTab === tab ? 'page' : undefined}
+            onClick={() => setActiveTab(tab)}
+          >
+            {t(`tabs.${tab}`)}
+          </button>
+        ))}
       </nav>
     </header>
   )

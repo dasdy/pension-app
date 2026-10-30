@@ -241,3 +241,47 @@ describe('useAppStore — reset', () => {
     expect(get().statesByCountry['uk']?.retireAge).toBe(71) // other country preserved
   })
 })
+
+describe('useAppStore — UI language', () => {
+  it('defaults to en, persists uk globally, and survives country switches + reset', async () => {
+    const ls = new MemStorage()
+    const first = await loadStore(ls)
+    const get = () => first.useAppStore.getState()
+    expect(get().uiLanguage).toBe('en')
+
+    await get().setUiLanguage('uk')
+    get().setCountry('uk')
+    get().reset()
+    expect(get().uiLanguage).toBe('uk') // global: not part of the country slice or reset
+
+    const blob = JSON.parse(ls.getItem(KEY)!) as {
+      state: { uiLanguage: string; statesByCountry: Record<string, Record<string, unknown>> }
+    }
+    expect(blob.state.uiLanguage).toBe('uk')
+    expect(blob.state.statesByCountry['uk']).not.toHaveProperty('uiLanguage')
+
+    const reloaded = await loadStore(ls)
+    expect(reloaded.useAppStore.getState().uiLanguage).toBe('uk')
+  })
+
+  it('falls back to en for a missing or unknown persisted language', async () => {
+    const ls = new MemStorage()
+    ls.setItem(
+      KEY,
+      JSON.stringify({ state: { activeCountry: 'cz', uiLanguage: 'xx' }, version: 0 }),
+    )
+    const { useAppStore } = await loadStore(ls)
+    expect(useAppStore.getState().uiLanguage).toBe('en')
+  })
+
+  it('a later language click wins over a slower earlier one', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    const slowUk = get().setUiLanguage('uk') // awaits the lazy uk import
+    const fastEn = get().setUiLanguage('en')
+    await Promise.all([slowUk, fastEn])
+    expect(get().uiLanguage).toBe('en')
+    const { default: i18n } = await import('../i18n')
+    expect(i18n.language).toBe('en')
+  })
+})

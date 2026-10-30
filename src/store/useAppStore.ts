@@ -2,6 +2,13 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { calc, defaultState } from '../lib/calc'
 import { COUNTRIES, DEFAULT_COUNTRY_ID, getCountry } from '../lib/countries'
+import {
+  activateLanguage,
+  DEFAULT_UI_LANGUAGE,
+  isUiLanguage,
+  loadLanguage,
+  type UiLanguage,
+} from '../i18n'
 import { lifeExpForMode } from '../lib/longevity'
 import type {
   AppState,
@@ -69,6 +76,13 @@ export function selectCountrySlice(s: AppStore): AppState {
 
 interface AppStore extends AppState {
   activeTab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq'
+  /**
+   * UI language. Global — deliberately NOT in `COUNTRY_SLICE_KEYS`, so switching
+   * country never switches language. Persisted alongside `activeCountry`.
+   */
+  uiLanguage: UiLanguage
+  /** Loads the language's catalogs (lazy for uk), switches i18next, then commits. */
+  setUiLanguage: (lang: UiLanguage) => Promise<void>
   /** Per-country saved slices so switching country restores prior edits. */
   statesByCountry: Record<string, AppState>
   setActiveTab: (tab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq') => void
@@ -119,14 +133,26 @@ function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: 
   return merged
 }
 
+/** Monotonic token so a slow uk catalog load can't override a newer language click. */
+let languageRequest = 0
+
 export const useAppStore = create<AppStore>()(
   persist(
     (set, get) => ({
       ...defaultState(DEFAULT_COUNTRY_ID),
       statesByCountry: {},
       activeTab: 'dashboard',
+      uiLanguage: DEFAULT_UI_LANGUAGE,
 
       setActiveTab: (tab) => set({ activeTab: tab }),
+
+      setUiLanguage: async (lang) => {
+        const request = ++languageRequest
+        await loadLanguage(lang)
+        if (request !== languageRequest) return
+        await activateLanguage(lang) // catalogs are loaded, so this switches immediately
+        set({ uiLanguage: lang })
+      },
 
       setCountry: (id) => {
         const state = get()
@@ -202,11 +228,13 @@ export const useAppStore = create<AppStore>()(
       name: 'pension-app-state-v2',
       partialize: (s) => ({
         activeCountry: s.countryId,
+        uiLanguage: s.uiLanguage,
         statesByCountry: { ...s.statesByCountry, [s.countryId]: pickAppState(s) },
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as {
           activeCountry?: string
+          uiLanguage?: unknown
           statesByCountry?: Record<string, Partial<AppState>>
         }
         const activeId =
@@ -225,6 +253,7 @@ export const useAppStore = create<AppStore>()(
         return {
           ...current,
           ...activeSlice,
+          uiLanguage: isUiLanguage(p.uiLanguage) ? p.uiLanguage : DEFAULT_UI_LANGUAGE,
           statesByCountry: rebuilt,
         }
       },

@@ -1,0 +1,17 @@
+{
+  "app": {
+    "title": "Pension Calculator"
+  },
+  "tabs": {
+    "dashboard": "Dashboard",
+    "inputs": "Input",
+    "visuals": "Visuals",
+    "assumptions": "Assumptions",
+    "faq": "FAQ"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "uk": "УКР"
+  }
+}

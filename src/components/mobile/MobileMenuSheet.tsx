@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../ConfirmDialog'
+import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 
@@ -17,6 +19,7 @@ export function MobileMenuSheet({
   const reset = useAppStore((s) => s.reset)
   const [confirmReset, setConfirmReset] = useState(false)
   const countrySelectId = useId()
+  const { t } = useTranslation()
 
   useEffect(() => {
     const first = document.querySelector<HTMLElement>('.m-menu-sheet select, .m-menu-sheet button')
@@ -58,6 +61,13 @@ export function MobileMenuSheet({
               ))}
             </select>
           </label>
+        </div>
+
+        <div className="m-menu-row">
+          <span className="label" aria-hidden>
+            {t('language.label')}
+          </span>
+          <LanguageSwitch />
         </div>
 
         <div className="m-menu-row">

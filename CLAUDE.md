@@ -74,6 +74,19 @@ Product iteration goes through `getCountry(state.countryId).products` — there 
 ### Conventions worth knowing
 
 - Currency is per-country (`country.currency`: code/symbol/position/locale); `src/lib/format.ts` reads symbol and position from the active profile. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
-- The app is multi-country but single-locale per session — don't introduce i18n machinery (string-table libraries, locale switchers) without checking with the user. Adding a new country means a new file under `src/lib/countries/` + an entry in `COUNTRIES`; no other code should need to change.
+- Adding a new country means a new file under `src/lib/countries/` + an entry in `COUNTRIES` (+ its strings in the i18n catalogs, see Localization); no other code should need to change.
 - For locale-specific concepts (taxes, regimes, agencies), use the **original-script abbreviation** (e.g. `ЄСВ`, `ФОП`, `НПФ`, `OSVČ`, `DPS`) or, if that's impractical, a real English translation (e.g. `PIT`). **Never use a Latin transliteration** of the native abbreviation — `ESV` for `ЄСВ` is wrong; `ЄСВ` (or, distantly, "unified social contribution") is right. Labels live in `src/lib/glossary.ts`; the `title` tooltip can carry the long form in either language.
 - Educational-only disclaimer in README — keep tax/return numbers as user-editable assumptions, not hard-coded "advice".
+
+### Localization (EN + UK)
+
+UI language is a runtime EN/УКР switch (react-i18next). Plan and phase status: `docs/plans/i18n-uk.md`.
+
+- **State**: `uiLanguage` in `useAppStore` — global and persisted, deliberately **not** in `COUNTRY_SLICE_KEYS`. `setUiLanguage` lazy-loads the uk catalogs, then switches i18next and `<html lang>`. `main.tsx` activates a persisted language before first render.
+- **Catalogs**: `src/i18n/locales/{en,uk}/<namespace>.json`, registered in each locale's `index.ts`. en is bundled statically and is the fallback; uk is a lazy chunk. Keys are `namespace:section.item` with camelCase leaves; `common` is the default namespace. `t()` keys are type-checked against the en catalogs (`src/i18n/i18next.d.ts`). A key missing from en throws in dev/test (including the e2e dev server).
+- **Keys in data, `t()` at render**: `src/lib` must not import `i18next`/`react-i18next`/`src/i18n` (ESLint-enforced, the same rule that keeps it React-free for the MC worker). Lib code that produces user-facing text returns a `MsgDescriptor` (`src/lib/msg.ts`, `{ key, params }`); components resolve it with `tMsg(t, d)` from `src/i18n/msg.ts`. Never bake prose into module-level constants, because they can't react to a language switch.
+- **Numbers**: format with `src/lib/format.ts` (country locale) _before_ interpolating. Don't use i18next number formatting; digits follow the country, not the UI language. No string concatenation across keys; use `{{var}}`.
+- **Plurals**: CLDR suffixes. en uses `_one`/`_other`; uk **must** have `_one`/`_few`/`_many`/`_other`.
+- **Glossary links in catalog HTML**: write `{{gl:term}}` or `{{gl:term|custom text}}`, never the button markup. `expandGlossary()` (`src/i18n/glossaryHtml.ts`) expands them. HTML in catalogs is only allowed for strings rendered through `<GlossaryHtml>`/popovers.
+- **Parity**: `src/i18n/parity.test.ts` requires identical en/uk key trees (plural-aware, same `{{vars}}`) for every namespace not in `PENDING_NAMESPACES`.
+- Terminology rules from "Conventions" (original-script abbreviations, no transliteration) apply to uk copy too.

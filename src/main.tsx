@@ -10,10 +10,18 @@ import '@fontsource/jetbrains-mono/latin-500.css'
 import '@fontsource/jetbrains-mono/latin-600.css'
 import './styles/global.css'
 import './styles/mobile.css'
+import { activateLanguage } from './i18n'
+import { useAppStore } from './store/useAppStore'
 import App from './App.tsx'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// The store hydrates synchronously from localStorage; load a persisted non-default
+// language before the first render so there is no flash of English.
+void activateLanguage(useAppStore.getState().uiLanguage)
+  .catch((err: unknown) => console.error('Failed to load UI language', err))
+  .finally(() => {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    )
+  })

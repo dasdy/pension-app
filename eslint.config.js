@@ -70,6 +70,10 @@ export default defineConfig([
     // profile labels are glossary-HTML strings via gl(), rendered by
     // <GlossaryHtml> in components/ — not JSX. Keep it that way.
     //
+    // Same for i18n: lib returns catalog keys / MsgDescriptors (src/lib/msg.ts)
+    // and components resolve them with t(). Importing i18next here would bake the
+    // language at import time and drag the runtime + catalogs into the worker.
+    //
     // Tests are exempt: they run in Node (vitest), never in the worker bundle,
     // and a few lib tests legitimately import pure chart-option helpers that
     // happen to live under components/.
@@ -85,6 +89,18 @@ export default defineConfig([
               group: ['react', 'react-dom', 'react/*', 'react-dom/*'],
               message:
                 'src/lib must stay React-free so the Monte Carlo worker never pulls in React. Render labels in components/views with <GlossaryHtml>/<GlossaryLink> instead.',
+            },
+            {
+              group: [
+                'i18next',
+                'i18next/*',
+                'react-i18next',
+                'react-i18next/*',
+                '**/i18n',
+                '**/i18n/**',
+              ],
+              message:
+                'src/lib must stay i18n-free (it feeds the MC worker and module-level strings cannot react to a language switch). Return catalog keys / MsgDescriptor (src/lib/msg.ts) and resolve them with t() in components.',
             },
             {
               group: ['**/components/**'],
