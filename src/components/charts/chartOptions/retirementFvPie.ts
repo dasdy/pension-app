@@ -1,16 +1,22 @@
 import type { EChartsOption } from 'echarts'
+import type { TFunction } from 'i18next'
+import { tk } from '../../../i18n/msg'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
 
 /** Projected retirement balance by product — values follow real/nominal from `picked` */
-export function retirementFvPieOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function retirementFvPieOption(
+  state: AppState,
+  picked: PickedSummary,
+  t: TFunction,
+): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const data = country.products
     .filter((p) => (picked.fvByProduct[p.key] ?? 0) > 0)
     .map((p) => ({
-      name: p.shortName,
+      name: tk(t, p.shortNameKey),
       value: picked.fvByProduct[p.key],
       itemStyle: { color: p.accent },
     }))

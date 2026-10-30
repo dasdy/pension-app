@@ -1,11 +1,12 @@
 import { getCountry } from './countries'
 import { resolveYearBenefits } from './contributionBenefits'
+import { msg, type MsgDescriptor } from './msg'
 import type { AppState } from './types'
 
 export interface BenefitGaugeRow {
   id: string
-  /** Short human label, e.g. "Tax-deduction pool" or "DPS state bonus". */
-  label: string
+  /** Short label, e.g. "Tax-deduction pool" or "DPS bonus". */
+  label: MsgDescriptor
   /**
    * `deduction` = a tax-deductible contribution pool (filling it earns a
    * marginal-rate refund); `subsidy` = a direct state co-pay you capture by
@@ -54,7 +55,7 @@ export function benefitGauges(state: AppState): BenefitGaugeRow[] {
     if (!(pool.annualCap > 0) || !Number.isFinite(pool.annualCap)) continue
     rows.push({
       id: `pool:${pool.poolId}`,
-      label: 'Tax-deduction pool',
+      label: msg('charts:benefitGauges.deductionPool'),
       kind: 'deduction',
       used: pool.used,
       cap: pool.annualCap,
@@ -78,7 +79,9 @@ export function benefitGauges(state: AppState): BenefitGaugeRow[] {
     for (const k of keys) capturedMonthly += benefits.byProduct[k]?.stateBonusMonthly ?? 0
     const usedAnnual = capturedMonthly * 12
     const product = productByKey.get(keys[0])
-    const label = `${product?.shortName ?? product?.name ?? 'State'} bonus`
+    const label = product
+      ? msg('charts:benefitGauges.productBonus', { product: msg(product.shortNameKey) })
+      : msg('charts:benefitGauges.stateBonus')
 
     rows.push({
       id: `subsidy:${keys.join('+')}`,

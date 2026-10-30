@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from '../../../lib/calc'
 import { stackedPortfolioOption } from './stackedPortfolio'
+import i18n from '../../../i18n'
 
 interface LineSeries {
   name?: string
@@ -12,7 +13,7 @@ describe('stackedPortfolioOption', () => {
     const state = defaultState('cz')
     state.retireAge = 55
     const picked = calc.pick(state, calc.summary(state))
-    const opt = stackedPortfolioOption(state, picked)
+    const opt = stackedPortfolioOption(state, picked, i18n.t)
     const retireIdx = picked.series.findIndex((pt) => pt.age === state.retireAge)
     expect(retireIdx).toBeGreaterThanOrEqual(0)
 

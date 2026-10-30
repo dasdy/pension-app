@@ -2,6 +2,8 @@ import { getCountry } from '../../lib/countries'
 import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../../i18n/msg'
 
 interface Props {
   appState: AppState
@@ -44,6 +46,7 @@ function ribbon(xa0: number, xa1: number, yTop: number, xb0: number, xb1: number
 }
 
 export function MobileSankey({ appState, summary }: Props) {
+  const { t } = useTranslation()
   const country = getCountry(appState.countryId)
   const currency = country.currency
 
@@ -321,10 +324,13 @@ export function MobileSankey({ appState, summary }: Props) {
         }}
       >
         {incomes.map((n) => {
+          const productKey = country.products.find((p) => p.key === n.key)?.shortNameKey
           const label =
             n.key === 'state'
-              ? 'State pension'
-              : (country.products.find((p) => p.key === n.key)?.shortName ?? n.key)
+              ? tk(t, 'charts:sankey.statePension')
+              : productKey
+                ? tk(t, productKey)
+                : n.key
           return (
             <div
               key={`leg-${n.key}`}

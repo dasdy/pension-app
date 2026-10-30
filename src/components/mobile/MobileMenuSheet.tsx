@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../ConfirmDialog'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
+import { tk } from '../../i18n/msg'
 
 export function MobileMenuSheet({
   onClose,
@@ -56,7 +57,7 @@ export function MobileMenuSheet({
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.flag ? `${c.flag} ` : ''}
-                  {c.name}
+                  {tk(t, c.nameKey)}
                 </option>
               ))}
             </select>

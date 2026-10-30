@@ -43,6 +43,8 @@ import { MobileTornado } from './MobileTornado'
 import { MobileWaterfall } from './MobileWaterfall'
 import { MobileYearList } from './MobileYearList'
 import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../../i18n/msg'
 
 /**
  * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
@@ -101,6 +103,7 @@ const MC_LOADING = (
 )
 
 export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
+  const { t } = useTranslation()
   const state = useAppStore()
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
@@ -161,7 +164,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         </MobileCard>
 
         <MobileCard
-          title={`Versus ${country.name} living standards`}
+          title={`Versus ${tk(t, country.nameKey)} living standards`}
           subtitle="Where your projected income lands among typical retirement bands."
         >
           <ThermometerMeter {...meters.living} />
@@ -251,7 +254,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                   <div className="compare-card-header" style={{ background: p.accent }}>
-                    {p.shortName}
+                    {tk(t, p.shortNameKey)}
                   </div>
                   <div className="compare-card-body">
                     {isBest && (
@@ -282,7 +285,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         onChange={(e) =>
                           state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                         }
-                        aria-label={`${p.shortName} monthly contribution`}
+                        aria-label={`${tk(t, p.shortNameKey)} monthly contribution`}
                       />
                     </div>
                     <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
@@ -317,7 +320,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           subtitle="Stacked balances by age, with accumulation flows."
         >
           <EChart
-            option={stackedPortfolioOption(appState, picked)}
+            option={stackedPortfolioOption(appState, picked, t)}
             height={260}
             ariaLabel="Stacked portfolio by age"
           />
@@ -453,7 +456,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           subtitle="Monthly draw split by product across retirement. State pension added on top."
         >
           <EChart
-            option={drawSourceOption(appState, picked)}
+            option={drawSourceOption(appState, picked, t)}
             height={240}
             ariaLabel="Draw source by year"
           />
@@ -479,9 +482,13 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         {capGauges.length > 0 && (
           <MobileCard
             title="Are you capturing your country benefits?"
-            subtitle={`How full your ${country.name} deduction and state-bonus caps are.`}
+            subtitle={`How full your ${tk(t, country.nameKey)} deduction and state-bonus caps are.`}
           >
-            <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+            <BenefitCapGauges
+              rows={capGauges}
+              countryName={tk(t, country.nameKey)}
+              currency={currency}
+            />
           </MobileCard>
         )}
 

@@ -36,8 +36,11 @@ import { mcIncomePercentiles } from '../lib/mcIncome'
 import { fmt } from '../lib/format'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../store/useAppStore'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../i18n/msg'
 
 export function VisualsView() {
+  const { t } = useTranslation()
   const introTitleId = useId()
   // Shallow slice → stable reference until a per-country field changes, so async MC results and
   // `mcStale` flips don't invalidate the deterministic `appState`/`summary`/`picked` chain.
@@ -46,6 +49,7 @@ export function VisualsView() {
   const appState = useMemo(() => structuredClone(slice), [slice])
   const tornadoMode = appState.tornadoMode
   const country = getCountry(appState.countryId)
+  const countryName = tk(t, country.nameKey)
   const currency = country.currency
   const summary = useMemo(() => calc.summary(appState), [appState])
   const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])
@@ -58,17 +62,20 @@ export function VisualsView() {
 
   // Memoized chart options — with a stable `appState`/`picked`, these stay cached across MC-result
   // and stale-toggle re-renders, so memoized `<EChart>` skips re-rendering the deterministic charts.
-  const contributionsPie = useMemo(() => contributionsPieOption(appState), [appState])
-  const retirementFvPie = useMemo(() => retirementFvPieOption(appState, picked), [appState, picked])
+  const contributionsPie = useMemo(() => contributionsPieOption(appState, t), [appState, t])
+  const retirementFvPie = useMemo(
+    () => retirementFvPieOption(appState, picked, t),
+    [appState, picked, t],
+  )
   const stackedPortfolioChartOption = useMemo(
-    () => stackedPortfolioOption(appState, picked),
-    [appState, picked],
+    () => stackedPortfolioOption(appState, picked, t),
+    [appState, picked, t],
   )
   const compoundWedge = useMemo(() => compoundWedgeOption(appState, picked), [appState, picked])
   const compoundGrowth = useMemo(() => compoundGrowthSplit(appState, picked), [appState, picked])
   const drawSourceChartOption = useMemo(
-    () => drawSourceOption(appState, picked),
-    [appState, picked],
+    () => drawSourceOption(appState, picked, t),
+    [appState, picked, t],
   )
   // MC-derived options rebuild only when a fresh worker bundle arrives (dep on `mc`), not on
   // `mcStale` toggles.
@@ -141,7 +148,7 @@ export function VisualsView() {
             </li>
             <li>
               <strong style={{ color: 'var(--ink)' }}>Adequacy</strong> — replacement-rate gauge, a{' '}
-              {country.name} living-standards band, and an income waterfall showing how the monthly
+              {countryName} living-standards band, and an income waterfall showing how the monthly
               cheque actually arrives net of tax.
             </li>
             <li>
@@ -401,12 +408,12 @@ export function VisualsView() {
           title="Will it actually be enough?"
           subtitle={
             appState.realMode
-              ? `Two personal yardsticks (today's ${currency.symbol}): your projected income against your net salary, and against your own spending target. Net pay uses the simplified single-person ${country.name} payroll model.`
+              ? `Two personal yardsticks (today's ${currency.symbol}): your projected income against your net salary, and against your own spending target. Net pay uses the simplified single-person ${countryName} payroll model.`
               : `Two personal yardsticks (future ${currency.symbol}): your projected income against your ${
                   appState.scaleSalaryWithInflation
                     ? 'net salary at retirement'
                     : 'flat nominal net salary'
-                }, and against your spending target escalated to that year. Net pay uses the simplified single-person ${country.name} payroll model.`
+                }, and against your spending target escalated to that year. Net pay uses the simplified single-person ${countryName} payroll model.`
           }
         >
           <ThermometerMeter {...meters.replacement} />
@@ -414,7 +421,7 @@ export function VisualsView() {
         </ChartCard>
 
         <ChartCard
-          title={`How does that compare to ${country.name} living standards?`}
+          title={`How does that compare to ${countryName} living standards?`}
           subtitle={
             appState.realMode
               ? `Rough net monthly bands for a single person (today's ${currency.symbol}): tight near a typical pension, green ≈ median-wage territory, blue ≈ comfortable.`

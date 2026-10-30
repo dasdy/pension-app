@@ -23,7 +23,6 @@ function stocksRow(overrides: Partial<ProductConfig> = {}): ProductConfig {
     fxDrift: 0.08,
     taxRate: 0.23,
     feesAnnual: 0,
-    note: '',
     ...overrides,
   }
 }

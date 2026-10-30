@@ -1,10 +1,16 @@
 import type { EChartsOption } from 'echarts'
+import type { TFunction } from 'i18next'
+import { tk } from '../../../i18n/msg'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
 import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
-export function stackedPortfolioOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function stackedPortfolioOption(
+  state: AppState,
+  picked: PickedSummary,
+  t: TFunction,
+): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const seriesPts = picked.series
@@ -14,7 +20,7 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
   const productSeries = country.products.map((p) => {
     const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
     return {
-      name: p.shortName,
+      name: tk(t, p.shortNameKey),
       type: 'line' as const,
       stack: 'total',
       areaStyle: { opacity: 0.75 },

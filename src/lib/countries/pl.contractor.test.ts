@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import i18n from '../../i18n'
+import { tMsg } from '../../i18n/msg'
+import type { ContractorMode } from './types'
 import { pl } from './pl'
 
 const modeByKey = (key: string) => pl.contractor!.modes.find((m) => m.key === key)!
-const noteAt = (note: string | ((g: number) => string), gross: number) =>
-  typeof note === 'function' ? note(gross) : note
+/** Resolve the (possibly revenue-dependent) note against the en catalog. */
+const noteAt = (note: ContractorMode['breakdownNote'], gross: number) =>
+  tMsg(i18n.t, typeof note === 'function' ? note(gross) : note)
 
 describe('PL JDG ryczałt 12%', () => {
   const mode = modeByKey('ryczalt-12')

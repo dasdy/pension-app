@@ -11,8 +11,12 @@ import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 import { SalaryRow } from '../SalaryRow'
+import { useTranslation } from 'react-i18next'
+import { tk, tMsg } from '../../../i18n/msg'
+import { msg } from '../../../lib/msg'
 
 export function AboutYouSection({ layout }: { layout: InputsLayout }) {
+  const { t } = useTranslation()
   const state = useAppStore(
     useShallow((s) => ({
       ...selectCountrySlice(s),
@@ -29,8 +33,8 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
       ? (contractor.modes.find((m) => m.key === state.contractorMode) ?? null)
       : null
   const isContractor = activeContractorMode !== null
-  const rawNote = activeContractorMode?.breakdownNote ?? country.payrollBreakdownNote
-  const payrollNote = typeof rawNote === 'function' ? rawNote(state.salary) : rawNote
+  const rawNote = activeContractorMode?.breakdownNote ?? msg(country.payrollBreakdownNoteKey)
+  const payrollNote = tMsg(t, typeof rawNote === 'function' ? rawNote(state.salary) : rawNote)
 
   // Longevity-percentile planning: anchor the Gompertz median on the country's
   // default life-expectancy (stable per country) so the chips don't move as the
@@ -154,7 +158,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                     )
                   }
                 />
-                <GlossaryHtml html={contractor.checkboxLabel} />
+                <GlossaryHtml html={tk(t, contractor.checkboxLabelKey)} />
               </label>
               {isContractor && contractor.modes.length > 1 && (
                 <select
@@ -165,7 +169,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                 >
                   {contractor.modes.map((m) => (
                     <option key={m.key} value={m.key}>
-                      {m.label}
+                      {tk(t, m.labelKey)}
                     </option>
                   ))}
                 </select>

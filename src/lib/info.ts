@@ -1,5 +1,6 @@
 import { GLOSSARY } from './glossary'
 import { MC_PATH_COUNT } from './mcConfig'
+import type { MsgParams } from './msg'
 
 /**
  * Reference to an (i)-popover blurb in the i18n catalogs. The catalog entry at
@@ -11,7 +12,7 @@ import { MC_PATH_COUNT } from './mcConfig'
 export interface InfoRef {
   /** Namespaced catalog key of the `{ title, body, linkText? }` object, e.g. `'info:fi'`. */
   key: string
-  params?: Record<string, string | number>
+  params?: MsgParams
   link?: string | undefined
 }
 
@@ -57,17 +58,3 @@ export const INFO = {
   eli5Drawdown: { key: 'info:eli5Drawdown' },
   eli5Crisis: { key: 'info:eli5Crisis' },
 } satisfies Record<string, InfoRef>
-
-/**
- * Inline prose popover content. Transitional: still used by country `ProductDef`
- * info fields until they are keyed (Phase 1c of docs/plans/i18n-uk.md); new code
- * should use `InfoRef`.
- */
-export interface InfoContent {
-  /** Plain text only — rendered in the popover heading and aria-label. */
-  title: string
-  /** Glossary-HTML string (`{{gl:term}}` via `gl()`), rendered via `dangerouslySetInnerHTML`. */
-  body: string
-  link?: string | undefined
-  linkText?: string | undefined
-}

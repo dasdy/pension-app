@@ -1,4 +1,6 @@
 import type { EChartsOption } from 'echarts'
+import type { TFunction } from 'i18next'
+import { tk } from '../../../i18n/msg'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
@@ -13,14 +15,18 @@ import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
  * split (`retirementFvPie`). Values follow real/nominal from `picked` (its `series` is
  * already deflated in real mode).
  */
-export function drawSourceOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function drawSourceOption(
+  state: AppState,
+  picked: PickedSummary,
+  t: TFunction,
+): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const rows = picked.series.filter((pt) => pt.phase === 'drawdown')
   const agesAxis = rows.map((pt) => pt.age)
 
   const productSeries = country.products.map((p) => ({
-    name: p.shortName,
+    name: tk(t, p.shortNameKey),
     type: 'line' as const,
     stack: 'draw',
     areaStyle: { opacity: 0.75 },

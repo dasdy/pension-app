@@ -540,14 +540,3 @@ export const GLOSSARY: Record<GlossaryTerm, GlossaryEntry> = {
   festgeld: { href: 'https://de.wikipedia.org/wiki/Festgeld' },
   zulagen: { href: 'https://de.wikipedia.org/wiki/Riester-Rente' },
 }
-
-/**
- * Glossary placeholder for HTML strings still built in lib modules. Emits
- * `{{gl:term}}` / `{{gl:term|text}}`, which `<GlossaryHtml>` and popover bodies
- * expand (via `expandGlossary` in `src/i18n/glossaryHtml.ts`) into a term button
- * with the translated label. Transitional: deleted once no module-level caller
- * remains (catalog strings write the placeholder directly).
- */
-export function gl(term: GlossaryTerm, text?: string): string {
-  return text === undefined ? `{{gl:${term}}}` : `{{gl:${term}|${text}}}`
-}

@@ -1,6 +1,8 @@
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { BenefitGaugeRow } from '../../lib/benefitGauges'
 import { fmt } from '../../lib/format'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../i18n/msg'
 
 interface Props {
   rows: BenefitGaugeRow[]
@@ -31,6 +33,8 @@ export function BenefitCapGauges({ rows, countryName, currency }: Props) {
 }
 
 function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyDef }) {
+  const { t } = useTranslation()
+  const label = tMsg(t, row.label)
   const pct = Math.round(row.fillPct)
   const full = row.fillPct >= 99.5
   // Subsidies are free money you want full; deduction headroom is neutral.
@@ -47,13 +51,10 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
       <div
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
       >
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{row.label}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{label}</span>
         <span className={`pill ${pillClass}`}>{pct}%</span>
       </div>
-      <figure
-        className="waterfall-bar-track"
-        aria-label={`${row.label}: ${pct}% of cap, ${caption}`}
-      >
+      <figure className="waterfall-bar-track" aria-label={`${label}: ${pct}% of cap, ${caption}`}>
         <div
           className="waterfall-bar-fill"
           style={{ width: `${Math.max(0, Math.min(100, row.fillPct))}%`, background: fillColor }}

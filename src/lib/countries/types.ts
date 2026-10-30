@@ -1,6 +1,7 @@
 import type { FactorMix } from '../factorModel'
 import type { GlossaryTerm } from '../glossary'
-import type { InfoContent } from '../info'
+import type { InfoRef } from '../info'
+import type { MsgDescriptor } from '../msg'
 import type { TaxBracket } from '../tax'
 import type { AppState } from '../types'
 
@@ -30,15 +31,20 @@ export type TaxCategory = 'taxable' | 'taxDeferred' | 'taxFree'
 export interface ProductDef {
   /** Stable key used in `state.products[key]`. Unique within a country. */
   key: string
-  /** Full display name (used in input labels) */
-  name: string
+  /**
+   * Catalog key of the full display name (used in input labels). User-facing
+   * text in profiles is always a catalog key (`countries:<id>.…`, or
+   * `countries:eu.…` for the shared EUR helpers) — never prose; see
+   * docs/plans/i18n-uk.md.
+   */
+  nameKey: string
   /**
    * Optional glossary term for the product name in the Assumptions narrative.
-   * `name` stays plain text everywhere else (charts, input labels).
+   * The name stays plain text everywhere else (charts, input labels).
    */
   nameGloss?: GlossaryTerm
-  /** Compact label (used in legends, pie slices, tables) */
-  shortName: string
+  /** Catalog key of the compact label (used in legends, pie slices, tables) */
+  shortNameKey: string
   /** Theme colour for charts */
   accent: string
   /**
@@ -81,16 +87,16 @@ export interface ProductDef {
   defaultTaxRate: number
   /** Weight used when the investment-rate slider rescales contributions */
   defaultAllocationShare: number
-  /** Short note shown beneath the input row */
-  note: string
+  /** Catalog key of the short note shown beneath the input row */
+  noteKey: string
   /** Popover content for the product name */
-  info: InfoContent
+  info: InfoRef
   /** Optional override for the return-rate popover (falls back to generic INFO.returnRate) */
-  infoReturnRate?: InfoContent
+  infoReturnRate?: InfoRef
   /** Optional override for the withdrawal-tax popover (falls back to generic INFO.withdrawTax) */
-  infoWithdrawTax?: InfoContent
+  infoWithdrawTax?: InfoRef
   /** Optional popover for contribution benefits (deduction, match, state subsidy caps) */
-  infoContributionBenefits?: InfoContent
+  infoContributionBenefits?: InfoRef
   /**
    * Optional factor exposure used by Monte Carlo. Weights need not sum to 1 —
    * `resolveFactorMix` normalises. When absent, a heuristic mix is derived from
@@ -109,19 +115,21 @@ export interface ContractorMode {
   /** Stable key, unique within a country (e.g. 'fop3', 'pausal-band-1'). */
   key: string
   /**
-   * Dropdown label shown when IC is on (e.g. 'ФОП Group 3 (5%)'). Plain text —
-   * it renders inside a native `<option>`, which strips markup, so no `gl()`.
+   * Catalog key of the dropdown label shown when IC is on (e.g. 'ФОП Group 3
+   * (5%)'). Plain text — it renders inside a native `<option>`, which strips
+   * markup, so no `{{gl:…}}`.
    */
-  label: string
+  labelKey: string
   /** Pure: monthly revenue → monthly take-home under this regime. */
   netSalary: (gross: number) => number
   /**
-   * Replaces `payrollBreakdownNote` under the Net widget when active. May be a
-   * function of the current monthly gross — used by regimes whose effective
-   * tier depends on revenue (e.g. CZ paušál auto-banded). Glossary-HTML string:
-   * use `gl(term)` for jargon (rendered via `<GlossaryHtml>`), not raw HTML.
+   * Replaces the payroll breakdown note under the Net widget when active. May be
+   * a function of the current monthly gross — used by regimes whose effective
+   * tier depends on revenue (e.g. CZ paušál auto-banded); numbers go in
+   * `params`, pre-formatted. Resolves to glossary-HTML (`{{gl:term}}`, rendered
+   * via `<GlossaryHtml>`).
    */
-  breakdownNote: string | ((grossMonthly: number) => string)
+  breakdownNote: MsgDescriptor | ((grossMonthly: number) => MsgDescriptor)
 }
 
 export type StateSubsidyKind =
@@ -229,8 +237,8 @@ export interface ContributionBenefitsProfile {
 export interface CountryProfile {
   /** Short, stable id used in URLs and localStorage (e.g. 'cz', 'uk') */
   id: string
-  /** Display name for the country switcher */
-  name: string
+  /** Catalog key of the display name for the country switcher */
+  nameKey: string
   /** Optional flag emoji for the switcher */
   flag?: string
   currency: CurrencyDef
@@ -275,18 +283,18 @@ export interface CountryProfile {
   /** Pure payroll function: gross monthly → net monthly */
   netSalary: (gross: number) => number
   /**
-   * Short description of how `netSalary` works (rendered under the Net widget
-   * and in the Assumptions view). Glossary-HTML string: use `gl(term)` for
-   * jargon (rendered via `<GlossaryHtml>`), not raw HTML.
+   * Catalog key: short description of how `netSalary` works (rendered under the
+   * Net widget and in the Assumptions view). Glossary-HTML (`{{gl:term}}`,
+   * rendered via `<GlossaryHtml>`).
    */
-  payrollBreakdownNote: string
+  payrollBreakdownNoteKey: string
   /**
-   * Optional note flagging that the payroll/tax model is pinned to one
-   * sub-national jurisdiction even though the headline defaults look national
-   * (e.g. US = California, CA = Ontario). Rendered as a caveat in the
+   * Optional catalog key of a note flagging that the payroll/tax model is pinned
+   * to one sub-national jurisdiction even though the headline defaults look
+   * national (e.g. US = California, CA = Ontario). Rendered as a caveat in the
    * Assumptions view when set. Plain text (no glossary HTML).
    */
-  subnationalNote?: string
+  subnationalNoteKey?: string
   /**
    * Optional country-specific caveat about how the tax *model* itself differs
    * from the real mechanism (beyond the general per-product blended-rate
@@ -294,10 +302,10 @@ export interface CountryProfile {
    * section when set. Use this when a country's real tax channel has no
    * equivalent in the engine — e.g. NL Box 3 is an annual wealth tax on an
    * assumed return that the model can only approximate as a flat withdrawal
-   * tax. Glossary-HTML string: use `gl(term)` for jargon (rendered via
-   * `<GlossaryHtml>`), not raw HTML.
+   * tax. Catalog key; the text is glossary-HTML (`{{gl:term}}`, rendered via
+   * `<GlossaryHtml>`).
    */
-  taxModelNote?: string
+  taxModelNoteKey?: string
   /**
    * Optional individual-contractor configuration. Countries without an IC
    * regime worth modelling leave this undefined — the checkbox is then
@@ -305,10 +313,10 @@ export interface CountryProfile {
    */
   contractor?: {
     /**
-     * Label next to the checkbox, e.g. 'Working as ФОП (individual contractor)'.
-     * Glossary-HTML string (`gl(term)`), rendered via `<GlossaryHtml>`.
+     * Catalog key of the label next to the checkbox, e.g. 'Working as ФОП
+     * (individual contractor)'. Glossary-HTML (`{{gl:term}}`), rendered via `<GlossaryHtml>`.
      */
-    checkboxLabel: string
+    checkboxLabelKey: string
     /** Available IC sub-modes. First entry is the default when IC is flipped on. */
     modes: ContractorMode[]
   }
@@ -321,12 +329,12 @@ export interface CountryProfile {
     comfortable: number
     ceiling: number
   }
-  /** Label for the state-pension input row (e.g. 'důchod', 'State Pension') */
-  statePensionLabel: string
+  /** Catalog key of the state-pension input-row label (e.g. 'důchod', 'State Pension') */
+  statePensionLabelKey: string
   /** Optional glossary term for the program label (e.g. 'oas', 'duchod', 'socialSecurity') */
   statePensionLabelGloss?: GlossaryTerm
-  /** Provider name for the state-pension info panel (e.g. 'ČSSZ', 'DWP') */
-  statePensionProvider: string
+  /** Catalog key of the provider name for the state-pension info panel (e.g. 'ČSSZ', 'DWP') */
+  statePensionProviderKey: string
   /** Optional glossary term for the provider/agency (e.g. 'cssz', 'dwp', 'svb') */
   statePensionProviderGloss?: GlossaryTerm
   /**

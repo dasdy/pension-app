@@ -1,6 +1,8 @@
 import type { CurrencyDef } from '../../../lib/countries/types'
 import { fmt } from '../../../lib/format'
 import type { SalaryBreakdown } from '../../../lib/salaryBreakdown'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../../i18n/msg'
 
 export function NetSalaryBreakdown({
   breakdown,
@@ -9,7 +11,9 @@ export function NetSalaryBreakdown({
   breakdown: SalaryBreakdown
   currency: CurrencyDef
 }) {
+  const { t } = useTranslation()
   const { net, segments } = breakdown
+  const labelOf = (seg: (typeof segments)[number]) => tMsg(t, seg.label)
   if (net <= 0) return null
 
   return (
@@ -31,7 +35,7 @@ export function NetSalaryBreakdown({
               key={seg.id}
               className={className}
               style={{ flexBasis: `${pct}%`, background: seg.color }}
-              title={`${seg.label} — ${fmt.money(seg.amount, currency)} (${pctText})`}
+              title={`${labelOf(seg)} — ${fmt.money(seg.amount, currency)} (${pctText})`}
               data-segment-id={seg.id}
             />
           )
@@ -49,7 +53,7 @@ export function NetSalaryBreakdown({
               style={{ background: seg.color }}
               aria-hidden
             />
-            <span className="salary-breakdown-chip-label">{seg.label}</span>
+            <span className="salary-breakdown-chip-label">{labelOf(seg)}</span>
             <span className="salary-breakdown-chip-amount num">
               {fmt.money(seg.amount, currency)}
             </span>

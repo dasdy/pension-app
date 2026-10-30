@@ -17,6 +17,15 @@ export function glossaryButton(term: GlossaryTerm, label: string): string {
 }
 
 /**
+ * Build a `{{gl:term}}` / `{{gl:term|text}}` placeholder for glossary-HTML assembled
+ * at render time from runtime text (e.g. a translated provider name). Catalog
+ * strings write the placeholder literally instead.
+ */
+export function glPlaceholder(term: GlossaryTerm, text?: string): string {
+  return text === undefined ? `{{gl:${term}}}` : `{{gl:${term}|${text}}}`
+}
+
+/**
  * Expand `{{gl:…}}` placeholders in a (translated) glossary-HTML string into
  * glossary buttons. Catalogs never hard-code the button markup. i18next leaves
  * these placeholders untouched (no matching interpolation var + the default

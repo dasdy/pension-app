@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from '../../../lib/calc'
 import { getCountry } from '../../../lib/countries'
 import { drawSourceOption } from './drawSource'
+import i18n from '../../../i18n'
+import { tk } from '../../../i18n/msg'
 
 interface LineSeries {
   name?: string
@@ -12,7 +14,7 @@ describe('drawSourceOption', () => {
   it('plots one stacked series per product over the drawdown ages only', () => {
     const state = defaultState('cz')
     const picked = calc.pick(state, calc.summary(state))
-    const opt = drawSourceOption(state, picked)
+    const opt = drawSourceOption(state, picked, i18n.t)
     const series = opt.series as LineSeries[]
     const products = getCountry('cz').products
     expect(series).toHaveLength(products.length)
@@ -46,11 +48,11 @@ describe('drawSourceOption', () => {
     state.products['deposits'].initialBalance = 400_000 // 40%, drained first
 
     const picked = calc.pick(state, calc.summary(state))
-    const opt = drawSourceOption(state, picked)
+    const opt = drawSourceOption(state, picked, i18n.t)
     const series = opt.series as LineSeries[]
     const byName = (n: string) => series.find((s) => s.name === n)!
     const products = getCountry('cz').products
-    const depositsName = products.find((p) => p.key === 'deposits')!.shortName
+    const depositsName = tk(i18n.t, products.find((p) => p.key === 'deposits')!.shortNameKey)
 
     // Year-1 draw comes entirely from the taxed wrapper (≈40% of the pot) even though it is only
     // 40% of the balance — i.e. the source mix is NOT the balance mix.
@@ -65,8 +67,8 @@ describe('drawSourceOption', () => {
     nominal.realMode = false
     const real = defaultState('cz')
     real.realMode = true
-    const nomOpt = drawSourceOption(nominal, calc.pick(nominal, calc.summary(nominal)))
-    const realOpt = drawSourceOption(real, calc.pick(real, calc.summary(real)))
+    const nomOpt = drawSourceOption(nominal, calc.pick(nominal, calc.summary(nominal)), i18n.t)
+    const realOpt = drawSourceOption(real, calc.pick(real, calc.summary(real)), i18n.t)
     const sumLast = (opt: typeof nomOpt) =>
       (opt.series as LineSeries[]).reduce((a, s) => a + (s.data?.[0] ?? 0), 0)
     // Year-1 draw in today's money is smaller than the future-money figure (CZ inflation > 0).

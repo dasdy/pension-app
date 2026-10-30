@@ -1,6 +1,7 @@
 import { getCountry } from './countries'
 import type { CurrencyDef } from './countries/types'
 import { resolveYearBenefits } from './contributionBenefits'
+import { msg, type MsgDescriptor } from './msg'
 import type { AppState, Summary } from './types'
 
 // SVG canvas geometry. Shared with the rendering component via the layout it returns.
@@ -25,7 +26,8 @@ export function flowPath(x1: number, y1: number, h1: number, x2: number, y2: num
 export interface ProductNode {
   key: string
   accent: string
-  shortName: string
+  /** Catalog key of the product's short name. */
+  shortNameKey: string
   /** Own contribution + state bonus + tax refund flowing in per month. */
   inflow: number
   /** Projected future value at retirement (real or nominal per `realMode`). */
@@ -39,7 +41,7 @@ export interface IncomeNode {
   key: string
   value: number
   color: string
-  label: string
+  label: MsgDescriptor
   y: number
   h: number
 }
@@ -167,10 +169,17 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
         key: n.key,
         value: n.value,
         color: n.p.accent,
-        label: n.p.shortName,
+        label: msg(n.p.shortNameKey),
       })),
     ...(stateIncome > 0
-      ? [{ key: 'state' as const, value: stateIncome, color: '#1f1d1a', label: 'State pension' }]
+      ? [
+          {
+            key: 'state' as const,
+            value: stateIncome,
+            color: '#1f1d1a',
+            label: msg('charts:sankey.statePension'),
+          },
+        ]
       : []),
   ]
   const totalRight = rightNodeDefs.reduce((a, b) => a + b.value, 0)
@@ -234,7 +243,7 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
   const products: ProductNode[] = visibleProducts.map((p) => ({
     key: p.key,
     accent: p.accent,
-    shortName: p.shortName,
+    shortNameKey: p.shortNameKey,
     inflow: productInflow[p.key],
     fv: fvMap[p.key] ?? 0,
     y: productLayout[p.key].y,

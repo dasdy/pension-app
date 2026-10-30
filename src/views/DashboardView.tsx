@@ -19,8 +19,11 @@ import { INFO } from '../lib/info'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../i18n/msg'
 
 export function DashboardView() {
+  const { t } = useTranslation()
   // Shallow slice → stable reference until a per-country field changes, so the headline-only MC
   // result landing doesn't invalidate the deterministic `appState`/`summary`/`picked` chain.
   const slice = useAppStore(useShallow(selectCountrySlice))
@@ -181,9 +184,13 @@ export function DashboardView() {
       {capGauges.length > 0 && (
         <ChartCard
           title="Are you capturing your country benefits?"
-          subtitle={`How full your ${country.name} deduction and state-bonus caps are at this year's contributions.`}
+          subtitle={`How full your ${tk(t, country.nameKey)} deduction and state-bonus caps are at this year's contributions.`}
         >
-          <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+          <BenefitCapGauges
+            rows={capGauges}
+            countryName={tk(t, country.nameKey)}
+            currency={currency}
+          />
         </ChartCard>
       )}
 
@@ -206,7 +213,7 @@ export function DashboardView() {
                       verticalAlign: 'middle',
                     }}
                   />
-                  {p.shortName}
+                  {tk(t, p.shortNameKey)}
                 </span>
                 <span className="num">
                   {fmt.moneyShort(v, currency)} · {(pct * 100).toFixed(0)}%
@@ -236,7 +243,7 @@ export function DashboardView() {
             return (
               <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                 <div className="compare-card-header" style={{ background: p.accent }}>
-                  {p.shortName}
+                  {tk(t, p.shortNameKey)}
                 </div>
                 <div className="compare-card-body">
                   {isBest && (
@@ -266,7 +273,7 @@ export function DashboardView() {
                       onChange={(e) =>
                         setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                       }
-                      aria-label={`${p.shortName} monthly contribution`}
+                      aria-label={`${tk(t, p.shortNameKey)} monthly contribution`}
                     />
                   </div>
                   <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>

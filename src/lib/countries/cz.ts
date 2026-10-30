@@ -1,4 +1,4 @@
-import { gl } from '../glossary'
+import { msg, type MsgDescriptor } from '../msg'
 import { withoutState } from '../tax'
 import type { CountryProfile } from './types'
 
@@ -69,18 +69,14 @@ function netOsvcPausalAuto(gross: number): number {
   return Math.max(0, gross - info.flat)
 }
 
-function pausalBreakdownNote(grossMonthly: number): string {
+function pausalBreakdownNote(grossMonthly: number): MsgDescriptor {
   const info = pausalBandFor(grossMonthly)
-  if (info.kind === 'overflow') {
-    return `⚠ revenue exceeds 2 000 000 Kč/yr — ${gl('pausal')} not available; income tax 15% / 23% applied`
-  }
-  const capLabel =
-    info.cap === PAUSAL_BAND_1_YEARLY_CAP
-      ? '1M Kč/yr'
-      : info.cap === PAUSAL_BAND_2_YEARLY_CAP
-        ? '1.5M Kč/yr'
-        : '2M Kč/yr'
-  return `${gl('pausal', 'paušální daň')} · band ${info.band} (revenue ≤ ${capLabel}) · flat ${info.flat.toLocaleString('cs-CZ')} Kč/mo`
+  if (info.kind === 'overflow') return msg('countries:cz.contractor.modes.pausal.overflow')
+  return msg('countries:cz.contractor.modes.pausal.band', {
+    band: info.band,
+    capMillions: String(info.cap / 1_000_000),
+    flat: info.flat.toLocaleString('cs-CZ'),
+  })
 }
 
 /** Marginal PIT rate on the next Kč of deductible pension contributions. */
@@ -90,7 +86,7 @@ export function pitMarginalRateCz(grossMonthly: number): number {
 
 export const cz: CountryProfile = {
   id: 'cz',
-  name: 'Czech Republic',
+  nameKey: 'countries:cz.name',
   flag: '🇨🇿',
   currency: {
     code: 'CZK',
@@ -109,34 +105,34 @@ export const cz: CountryProfile = {
   inflationVolatility: { sigma: 0.018, persistence: 0.55 },
   retirementReturnAnnual: 0.03,
   netSalary: netSalaryCz,
-  payrollBreakdownNote: `${gl('socialniPojisteni')} 7.1% · ${gl('zdravotniPojisteni')} 4.5% · ${gl('pit', 'income tax')} 15% − ${gl('danovyKredit', '2 570 Kč credit')}`,
+  payrollBreakdownNoteKey: 'countries:cz.payrollBreakdownNote',
   contractor: {
-    checkboxLabel: `Working as ${gl('osvc')} (individual contractor)`,
+    checkboxLabelKey: 'countries:cz.contractor.checkboxLabel',
     modes: [
       {
         key: 'pausal',
-        label: 'OSVČ — paušální daň (auto-banded by yearly revenue)',
+        labelKey: 'countries:cz.contractor.modes.pausal.label',
         netSalary: netOsvcPausalAuto,
         breakdownNote: pausalBreakdownNote,
       },
       {
         key: 'income-tax',
-        label: 'OSVČ — income tax (15% / 23% above 1.7M/yr)',
+        labelKey: 'countries:cz.contractor.modes.income-tax.label',
         netSalary: netOsvcIncomeTax,
-        breakdownNote: 'income tax 15% up to 1 700 000 Kč/yr revenue · 23% on the excess',
+        breakdownNote: { key: 'countries:cz.contractor.modes.income-tax.breakdownNote' },
       },
     ],
   },
-  statePensionLabel: 'důchod',
+  statePensionLabelKey: 'countries:cz.statePensionLabel',
   statePensionLabelGloss: 'duchod',
-  statePensionProvider: 'ČSSZ',
+  statePensionProviderKey: 'countries:cz.statePensionProvider',
   statePensionProviderGloss: 'cssz',
   livingStandardsMonthly: { modest: 20_000, middle: 41_000, comfortable: 55_000, ceiling: 76_000 },
   products: [
     {
       key: 'stocks',
-      name: 'Stocks (brokerage)',
-      shortName: 'Stocks',
+      nameKey: 'countries:cz.products.stocks.name',
+      shortNameKey: 'countries:cz.products.stocks.shortName',
       accent: '#4a6b8a',
       taxCategory: 'taxable',
       defaultMonthly: 1800,
@@ -145,29 +141,22 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.35,
       factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
-      note: '0% if held 3+ years',
+      noteKey: 'countries:cz.products.stocks.note',
       info: {
-        title: 'Stocks / brokerage account',
-        body: `Self-directed ETF or stock portfolio at a Czech or EU broker. <strong>0% capital-gains tax</strong> if positions are held 3+ years (${gl('casovyTest')}) or if you realise ≤100 000 Kč/year. No ${gl('taxDeduction', 'tax deduction')} on contributions, but the most flexible and historically highest-returning bucket.`,
+        key: 'countries:cz.products.stocks.info',
         link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
-        linkText: 'Finanční správa: 2026 tax changes',
       },
-      infoReturnRate: {
-        title: 'Stocks — expected annual return',
-        body: 'Long-run nominal returns of <strong>6–9%</strong> for global equity index funds (≈ 5–7% real). Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
-      },
+      infoReturnRate: { key: 'countries:cz.products.stocks.infoReturnRate' },
       infoWithdrawTax: {
-        title: 'Stocks — withdrawal tax',
-        body: `<strong>0%</strong> if positions are held 3+ years (${gl('casovyTest')}) or if you realise ≤ <span class="num">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.`,
+        key: 'countries:cz.products.stocks.infoWithdrawTax',
         link: 'https://financnisprava.gov.cz/cs/financni-sprava/media-a-verejnost/tiskove-zpravy-gfr/tiskove-zpravy-2026/danove-novinky-pro-rok-2026',
-        linkText: 'Finanční správa: 2026 tax changes',
       },
     },
     {
       key: 'dip',
-      name: 'DIP',
+      nameKey: 'countries:cz.products.dip.name',
       nameGloss: 'dip',
-      shortName: 'DIP',
+      shortNameKey: 'countries:cz.products.dip.shortName',
       accent: '#c8553d',
       taxCategory: 'taxFree',
       defaultMonthly: 900,
@@ -176,27 +165,19 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.18,
       factorMix: { equity: 0.7, bonds: 0.25, cash: 0.05 },
-      note: 'Deductible up to 48 000 Kč/yr (combined)',
+      noteKey: 'countries:cz.products.dip.note',
       info: {
-        title: 'DIP — Dlouhodobý investiční produkt',
-        body: `Long-Term Investment Product introduced 2024. Contributions are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared ${gl('cap')} with ${gl('dps')} + ${gl('zivotniPojisteni')} — the model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.`,
+        key: 'countries:cz.products.dip.info',
         link: 'https://cs.wikipedia.org/wiki/Dlouhodobý_investiční_produkt',
-        linkText: 'Wikipedia (CS)',
       },
-      infoReturnRate: {
-        title: 'DIP — expected annual return',
-        body: 'Depends on the fund you pick — typically <strong>4–7%</strong> for balanced or equity-tilted DIP funds. Choose conservative funds in your last decade before 60 to lock in gains.',
-      },
-      infoWithdrawTax: {
-        title: 'DIP — withdrawal tax',
-        body: '<strong>0%</strong> if held to age 60 AND for at least 10 years from the first deposit. Withdrawing earlier → past tax deductions must be repaid; no extra income tax on the gains themselves.',
-      },
+      infoReturnRate: { key: 'countries:cz.products.dip.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.dip.infoWithdrawTax' },
     },
     {
       key: 'dps',
-      name: 'DPS (supplem. pension)',
+      nameKey: 'countries:cz.products.dps.name',
       nameGloss: 'dps',
-      shortName: 'DPS',
+      shortNameKey: 'countries:cz.products.dps.shortName',
       accent: '#6b8e4e',
       taxCategory: 'taxFree',
       defaultMonthly: 700,
@@ -205,30 +186,19 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.14,
       factorMix: { equity: 0.25, bonds: 0.65, cash: 0.1 },
-      note: 'State contrib. up to 340 Kč/mo · employer match optional',
+      noteKey: 'countries:cz.products.dps.note',
       info: {
-        title: 'DPS — Doplňkové penzijní spoření',
-        body: `State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full ${gl('stateBonus', 'state bonus')} (up to 340 Kč/mo) — contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are ${gl('taxDeduction', 'tax-deductible')} up to the shared <strong>48 000 Kč/yr</strong> ${gl('cap')} with ${gl('dip')} and ${gl('zivotniPojisteni')}. Many employers add an ${gl('employerMatch', 'employer match')} (often 3–5% of gross salary) — enable it under this row. Withdraw from age 60.`,
+        key: 'countries:cz.products.dps.info',
         link: 'https://cs.wikipedia.org/wiki/Doplňkové_penzijní_spoření_v_Česku',
-        linkText: 'Wikipedia (CS)',
       },
-      infoReturnRate: {
-        title: 'DPS — expected annual return',
-        body: 'Conservative funds <strong>2–3%</strong>; balanced/dynamic DPS funds <strong>3–5%</strong>. Fees are regulated and lower than older "transformed" pension funds.',
-      },
-      infoWithdrawTax: {
-        title: 'DPS — withdrawal tax',
-        body: '<strong>0%</strong> on the lump sum at age 60+ with 10+ years of contributions. Early termination → forfeit all state contributions accumulated.',
-      },
-      infoContributionBenefits: {
-        title: 'DPS — state bonus & employer match',
-        body: `The ${gl('stateBonus', 'state bonus')} is <strong>20% of contributions between 1 700 and 3 400 Kč/mo</strong>, capped at 340 Kč/mo. Above 3 400 Kč/mo your own payment still counts toward the shared 48k ${gl('taxDeduction', 'deduction')} but the state co-pay stops increasing. Optional ${gl('employerMatch', 'employer match')} is modelled as a % of gross salary added to the pot.`,
-      },
+      infoReturnRate: { key: 'countries:cz.products.dps.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.dps.infoWithdrawTax' },
+      infoContributionBenefits: { key: 'countries:cz.products.dps.infoContributionBenefits' },
     },
     {
       key: 'savings',
-      name: 'Stavební spoření',
-      shortName: 'Stav. spoř',
+      nameKey: 'countries:cz.products.savings.name',
+      shortNameKey: 'countries:cz.products.savings.shortName',
       accent: '#d9a441',
       taxCategory: 'taxFree',
       defaultMonthly: 400,
@@ -237,26 +207,18 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.09,
       factorMix: { equity: 0.0, bonds: 0.3, cash: 0.7 },
-      note: '5% subsidy on deposits up to 20 000 Kč/yr',
+      noteKey: 'countries:cz.products.savings.note',
       info: {
-        title: 'Stavební spoření',
-        body: `${gl('stavebniSporeni', 'Building-savings account')}. Earn a <strong>5% ${gl('stateBonus', 'state subsidy')}</strong> on ${gl('eligibleDeposit', 'eligible deposits')} up to <strong>20 000 Kč/yr</strong> (max <strong>1 000 Kč/yr</strong> subsidy). Deposits above that cap still earn interest but get no extra state top-up. 6-year lock-in.`,
+        key: 'countries:cz.products.savings.info',
         link: 'https://www.stavebky.cz/statni-podpora-historie-vyvoje-podminek/',
-        linkText: 'Stavebky.cz: historie podpory',
       },
-      infoReturnRate: {
-        title: 'Stavební spoření — expected return',
-        body: 'Bank-set interest rate, typically <strong>2–3%</strong>. The 5% state subsidy on the first <span class="num">20 000 Kč</span>/yr effectively boosts the real return for small deposits.',
-      },
-      infoWithdrawTax: {
-        title: 'Stavební spoření — withdrawal tax',
-        body: '<strong>0%</strong> after the 6-year lock-in. Pulling out earlier forfeits the state subsidies but the interest itself is still tax-free.',
-      },
+      infoReturnRate: { key: 'countries:cz.products.savings.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.savings.infoWithdrawTax' },
     },
     {
       key: 'insurance',
-      name: 'Životní pojištění',
-      shortName: 'Život. poj',
+      nameKey: 'countries:cz.products.insurance.name',
+      shortNameKey: 'countries:cz.products.insurance.shortName',
       accent: '#8a6a9c',
       taxCategory: 'taxFree',
       defaultMonthly: 200,
@@ -265,24 +227,15 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.0,
       defaultAllocationShare: 0.04,
       factorMix: { equity: 0.15, bonds: 0.7, cash: 0.15 },
-      note: 'Deductible up to 48 000 Kč/yr (combined)',
-      info: {
-        title: 'Životní pojištění (investment life insurance)',
-        body: `Life insurance with a savings/investment component. Premiums are ${gl('taxDeduction', 'tax-deductible')} up to <strong>48 000 Kč/yr</strong> (shared ${gl('cap')} with ${gl('dip')} + ${gl('dps')}). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with ${gl('dip')}.`,
-      },
-      infoReturnRate: {
-        title: 'Životní pojištění — expected return',
-        body: "Investment-life-insurance funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don't match what lands in your account.",
-      },
-      infoWithdrawTax: {
-        title: 'Životní pojištění — withdrawal tax',
-        body: '<strong>0%</strong> if paid out at age 60+ AND the contract was active 5+ years. Cashing in early → past deductions must be repaid; gains may be taxed at 15%.',
-      },
+      noteKey: 'countries:cz.products.insurance.note',
+      info: { key: 'countries:cz.products.insurance.info' },
+      infoReturnRate: { key: 'countries:cz.products.insurance.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.insurance.infoWithdrawTax' },
     },
     {
       key: 'bonds',
-      name: 'Státní dluhopisy',
-      shortName: 'Dluhopisy',
+      nameKey: 'countries:cz.products.bonds.name',
+      shortNameKey: 'countries:cz.products.bonds.shortName',
       accent: '#8a6a9c',
       taxCategory: 'taxable',
       defaultMonthly: 300,
@@ -291,29 +244,18 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.05,
       factorMix: { equity: 0.0, bonds: 0.95, cash: 0.05 },
-      note: '15% tax on coupon; retail auctions via MFCR',
+      noteKey: 'countries:cz.products.bonds.note',
       info: {
-        title: 'Státní dluhopisy (Czech government bonds)',
-        body: 'Czech government debt sold at primary auctions and on the secondary market (ČNB/MFCR retail programme since 2023). Conventional and inflation-linked series. Lower risk than equities; coupon income is taxable.',
+        key: 'countries:cz.products.bonds.info',
         link: 'https://www.mfcr.cz/cs/financni-trhy/dluhova-agenda/statni-dluhopisy',
-        linkText: 'MFCR: státní dluhopisy',
       },
-      infoReturnRate: {
-        title: 'Státní dluhopisy — expected return',
-        body: 'Recent retail issuances have offered <strong>4–6%</strong> nominal on medium maturities, tracking CNB policy rates. Inflation-linked tranches add CPI protection but quoted yields are harder to compare with a simple fixed rate.',
-      },
-      infoWithdrawTax: {
-        title: 'Státní dluhopisy — withdrawal tax',
-        body:
-          '<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities (' +
-          gl('casovyTest') +
-          ' / annual exemption may apply) — not modelled separately here.',
-      },
+      infoReturnRate: { key: 'countries:cz.products.bonds.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.bonds.infoWithdrawTax' },
     },
     {
       key: 'deposits',
-      name: 'Bank deposits',
-      shortName: 'Deposits',
+      nameKey: 'countries:cz.products.deposits.name',
+      shortNameKey: 'countries:cz.products.deposits.shortName',
       accent: '#6b7280',
       taxCategory: 'taxable',
       defaultMonthly: 500,
@@ -322,19 +264,10 @@ export const cz: CountryProfile = {
       defaultTaxRate: 0.15,
       defaultAllocationShare: 0.15,
       factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-      note: '15% tax on interest',
-      info: {
-        title: 'Bank deposits',
-        body: 'Plain savings or term-deposit accounts. Interest is taxed at <strong>15%</strong> withholding. Liquid and capital-safe but typically yields at or below inflation — useful for the emergency buffer, not as a long-term retirement engine.',
-      },
-      infoReturnRate: {
-        title: 'Bank deposits — expected return',
-        body: 'Savings and term-deposit rates track the CNB base rate: <strong>0–4%</strong> nominal in normal times, almost always below inflation over long horizons.',
-      },
-      infoWithdrawTax: {
-        title: 'Bank deposits — withdrawal tax',
-        body: '<strong>15%</strong> withholding on interest, deducted automatically by the bank. The principal is never taxed — but inflation quietly chips away at it.',
-      },
+      noteKey: 'countries:cz.products.deposits.note',
+      info: { key: 'countries:cz.products.deposits.info' },
+      infoReturnRate: { key: 'countries:cz.products.deposits.infoReturnRate' },
+      infoWithdrawTax: { key: 'countries:cz.products.deposits.infoWithdrawTax' },
     },
   ],
   contributionBenefits: {

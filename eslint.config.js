@@ -67,8 +67,8 @@ export default defineConfig([
     // Worker (src/lib/mcWorker.ts). It must stay React-free: any React import
     // there drags the framework + Fast-Refresh runtime into the worker bundle
     // (the reason the old mcWorkerShim window-aliasing hack existed). Country
-    // profile labels are glossary-HTML strings via gl(), rendered by
-    // <GlossaryHtml> in components/ — not JSX. Keep it that way.
+    // profile labels are catalog keys whose text is glossary-HTML ({{gl:term}}),
+    // rendered by <GlossaryHtml> in components/ — not JSX. Keep it that way.
     //
     // Same for i18n: lib returns catalog keys / MsgDescriptors (src/lib/msg.ts)
     // and components resolve them with t(). Importing i18next here would bake the

@@ -1,6 +1,8 @@
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, PickedSummary } from '../../lib/types'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../../i18n/msg'
 
 interface Props {
   appState: AppState
@@ -21,6 +23,7 @@ function polar(cx: number, cy: number, r: number, deg: number) {
 }
 
 export function MobileContribDonut({ appState, picked, mode }: Props) {
+  const { t } = useTranslation()
   const country = getCountry(appState.countryId)
   const products = country.products
   const currency = country.currency
@@ -118,7 +121,9 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
                 flexShrink: 0,
               }}
             />
-            <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>{s.p.shortName}</span>
+            <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
+              {tk(t, s.p.shortNameKey)}
+            </span>
             <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
               {((s.v / total) * 100).toFixed(0)}%
             </span>

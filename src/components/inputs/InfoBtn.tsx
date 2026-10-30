@@ -1,10 +1,10 @@
 import { useEffect, useId, useState } from 'react'
 import { useInfoContent } from '../../hooks/useInfoContent'
-import type { InfoContent, InfoRef } from '../../lib/info'
+import type { InfoRef } from '../../lib/info'
 import { Popover } from '../Popover'
 
 interface InfoBtnProps {
-  info: InfoRef | InfoContent
+  info: InfoRef
 }
 
 export function InfoBtn({ info: infoRef }: InfoBtnProps) {

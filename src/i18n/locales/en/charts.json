@@ -1,0 +1,10 @@
+{
+  "sankey": {
+    "statePension": "State pension"
+  },
+  "benefitGauges": {
+    "deductionPool": "Tax-deduction pool",
+    "productBonus": "{{product}} bonus",
+    "stateBonus": "State bonus"
+  }
+}

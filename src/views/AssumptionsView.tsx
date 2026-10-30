@@ -2,6 +2,8 @@ import { GlossaryHtml } from '../components/GlossaryHtml'
 import { GlossaryLink } from '../components/GlossaryLink'
 import { getCountry } from '../lib/countries'
 import { useAppStore } from '../store/useAppStore'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../i18n/msg'
 
 /**
  * Modelling-assumption notes. The structural sections (returns, inflation, tax model,
@@ -10,10 +12,13 @@ import { useAppStore } from '../store/useAppStore'
  * read correctly when the user switches countries.
  */
 export function AssumptionsView({ embed = false }: { embed?: boolean }) {
+  const { t } = useTranslation()
   const countryId = useAppStore((s) => s.countryId)
   const country = getCountry(countryId)
   const symbol = country.currency.symbol
-  const provider = country.statePensionProvider
+  const countryName = tk(t, country.nameKey)
+  const provider = tk(t, country.statePensionProviderKey)
+  const programLabel = tk(t, country.statePensionLabelKey)
 
   const inner = (
     <div className="assumptions-inner">
@@ -22,14 +27,14 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
         <p className="assumptions-intro">
           What this app does and does not assume about your retirement. The general sections below
           apply regardless of country; the country-specific notes panel calls out anything that's
-          particular to <strong>{country.name}</strong>.
+          particular to <strong>{countryName}</strong>.
         </p>
       </header>
 
       <section className="card card-pad-lg assumptions-section">
         <h2 className="chart-card-title assumptions-section-title">Country-specific notes</h2>
         <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Active country: <strong>{country.name}</strong> ({symbol})
+          Active country: <strong>{countryName}</strong> ({symbol})
         </p>
         <ul className="assumptions-list">
           <li>
@@ -46,11 +51,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
                 <GlossaryLink term="oas">OAS</GlossaryLink>
               </>
             ) : country.statePensionLabelGloss ? (
-              <GlossaryLink term={country.statePensionLabelGloss}>
-                {country.statePensionLabel}
-              </GlossaryLink>
+              <GlossaryLink term={country.statePensionLabelGloss}>{programLabel}</GlossaryLink>
             ) : (
-              country.statePensionLabel
+              programLabel
             )}
             ) is provided by{' '}
             {country.statePensionProviderGloss ? (
@@ -70,7 +73,11 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             {country.products.map((p, i) => (
               <span key={p.key}>
                 <strong>
-                  {p.nameGloss ? <GlossaryLink term={p.nameGloss}>{p.name}</GlossaryLink> : p.name}
+                  {p.nameGloss ? (
+                    <GlossaryLink term={p.nameGloss}>{tk(t, p.nameKey)}</GlossaryLink>
+                  ) : (
+                    tk(t, p.nameKey)
+                  )}
                 </strong>
                 {i < country.products.length - 1 ? ', ' : ''}
               </span>
@@ -267,7 +274,7 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
           </li>
           {country.retirementTaxBrackets && (
             <li>
-              <strong>{country.name} is an exception for tax-deferred withdrawals:</strong> they are
+              <strong>{countryName} is an exception for tax-deferred withdrawals:</strong> they are
               taxed on a{' '}
               <GlossaryLink term="progressiveBrackets">progressive schedule</GlossaryLink> applied
               to each year&rsquo;s combined tax-deferred draw, with thresholds inflation-indexed so
@@ -278,13 +285,13 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             </li>
           )}
           <li>
-            Working-life net salary uses a simplified {country.name} payroll schedule (
-            <GlossaryHtml html={country.payrollBreakdownNote} />
+            Working-life net salary uses a simplified {countryName} payroll schedule (
+            <GlossaryHtml html={tk(t, country.payrollBreakdownNoteKey)} />
             ). Not every edge case is covered.
-            {country.subnationalNote && (
+            {country.subnationalNoteKey && (
               <>
                 {' '}
-                <strong>{country.subnationalNote}</strong>
+                <strong>{tk(t, country.subnationalNoteKey)}</strong>
               </>
             )}
           </li>
@@ -301,9 +308,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             that the model flattens to a level rate. Each product's (i) popover states the blended
             figure it uses.
           </li>
-          {country.taxModelNote && (
+          {country.taxModelNoteKey && (
             <li>
-              <GlossaryHtml html={country.taxModelNote} />
+              <GlossaryHtml html={tk(t, country.taxModelNoteKey)} />
             </li>
           )}
           <li>

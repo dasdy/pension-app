@@ -8,6 +8,8 @@ import { GlossaryHtml } from '../GlossaryHtml'
 import { GlossaryLink } from '../GlossaryLink'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
+import { useTranslation } from 'react-i18next'
+import { tk } from '../../i18n/msg'
 
 export function ContributionBenefitsNote({
   state,
@@ -18,12 +20,14 @@ export function ContributionBenefitsNote({
   p: ProductDef
   onSetEmployerMatch?: (patch: { enabled?: boolean; matchRate?: number }) => void
 }) {
+  const { t } = useTranslation()
   const country = getCountry(state.countryId)
   const currency = country.currency
+  const note = tk(t, p.noteKey)
   if (!country.contributionBenefits) {
     return (
       <div className="product-note">
-        <GlossaryHtml html={p.note} />
+        <GlossaryHtml html={note} />
       </div>
     )
   }
@@ -53,7 +57,7 @@ export function ContributionBenefitsNote({
     }
     lineParts.push(`→ ${fmt.money(benefits.totalInPotMonthly, currency)} in pot`)
   } else {
-    lineParts.push(p.note)
+    lineParts.push(note)
   }
 
   const productDeductible = poolForProduct?.byProduct[p.key]?.deductibleAnnual ?? 0
@@ -94,7 +98,7 @@ export function ContributionBenefitsNote({
         </div>
       )}
       <div className="product-note">
-        {benefits ? lineParts.join(' · ') : <GlossaryHtml html={p.note} />}
+        {benefits ? lineParts.join(' · ') : <GlossaryHtml html={note} />}
       </div>
       {p.infoContributionBenefits && (
         <div className="product-note-sub">
