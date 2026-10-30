@@ -1,12 +1,14 @@
 import { useEffect, useId, useState } from 'react'
-import type { InfoContent } from '../../lib/info'
+import { useInfoContent } from '../../hooks/useInfoContent'
+import type { InfoContent, InfoRef } from '../../lib/info'
 import { Popover } from '../Popover'
 
 interface InfoBtnProps {
-  info: InfoContent
+  info: InfoRef | InfoContent
 }
 
-export function InfoBtn({ info }: InfoBtnProps) {
+export function InfoBtn({ info: infoRef }: InfoBtnProps) {
+  const info = useInfoContent(infoRef)
   const bodyId = useId()
   // The open state *is* the anchor element
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)

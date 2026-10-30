@@ -14,10 +14,7 @@ export function StatePensionSection({ layout }: { layout: InputsLayout }) {
   const providerHtml = country.statePensionProviderGloss
     ? gl(country.statePensionProviderGloss, country.statePensionProvider)
     : `<strong>${country.statePensionProvider}</strong>`
-  const statePensionInfo = {
-    title: INFO.statePension.title,
-    body: INFO.statePension.body + ` Provider: ${providerHtml}.`,
-  }
+  const statePensionInfo = { ...INFO.statePension, params: { provider: providerHtml } }
 
   return (
     <InputSection

@@ -11,7 +11,7 @@ import { uk } from './locales/uk'
  * Shrinking `PENDING_NAMESPACES` is part of each translation phase's definition
  * of done (docs/plans/i18n-uk.md); once empty, delete it so any mismatch fails.
  */
-const PENDING_NAMESPACES: readonly string[] = ['glossary']
+const PENDING_NAMESPACES: readonly string[] = ['glossary', 'info']
 
 type Catalog = Record<string, unknown>
 

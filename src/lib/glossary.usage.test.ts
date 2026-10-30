@@ -10,7 +10,8 @@ import { GLOSSARY, type GlossaryTerm } from './glossary'
  * are consumed through THREE access patterns — listed here in one place so that
  * "find the unused ones" is a single `npm test`, not a fragile multi-grep:
  *
- *   gl('term') | gl("term")   → the `gl()` HTML-string helper (info bodies, country notes)
+ *   gl('term') | gl("term")   → the `gl()` HTML-string helper (country notes)
+ *   {{gl:term}} | {{gl:term|…}} → placeholders in the en i18n catalogs (info, countries, …)
  *   term="term" | term='term' → the <GlossaryLink> JSX component
  *   Gloss: 'term'             → the statePension*Gloss CountryProfile fields
  *   nameGloss: 'term'         → the ProductDef.nameGloss field (Assumptions product list)
@@ -21,6 +22,7 @@ import { GLOSSARY, type GlossaryTerm } from './glossary'
  */
 const USAGE_PATTERNS: RegExp[] = [
   /\bgl\(\s*['"]([a-zA-Z0-9]+)['"]/g,
+  /\{\{gl:([a-zA-Z0-9]+)[|}]/g,
   /\bterm=['"]([a-zA-Z0-9]+)['"]/g,
   /Gloss:\s*['"]([a-zA-Z0-9]+)['"]/g,
   /nameGloss:\s*['"]([a-zA-Z0-9]+)['"]/g,
@@ -31,9 +33,9 @@ const SRC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..')
 function sourceFiles(): string[] {
   return readdirSync(SRC_DIR, { recursive: true })
     .map((p) => String(p))
-    .filter((p) => /\.tsx?$/.test(p))
+    .filter((p) => /\.tsx?$/.test(p) || /i18n\/locales\/en\/.*\.json$/.test(p))
     .filter((p) => !p.endsWith('.test.ts') && !p.endsWith('.test.tsx'))
-    .filter((p) => !p.endsWith('glossary.ts')) // skip the definitions themselves
+    .filter((p) => !p.endsWith('glossary.ts') && !p.endsWith('glossary.json')) // skip the definitions themselves
     .map((p) => join(SRC_DIR, p))
 }
 
