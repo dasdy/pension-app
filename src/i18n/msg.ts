@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next'
+import type { Namespace, TFunction } from 'i18next'
 import type { MsgDescriptor } from '../lib/msg'
 
 export type { MsgDescriptor } from '../lib/msg'
@@ -11,6 +11,6 @@ type UntypedT = (key: string, params?: Record<string, string | number>) => strin
  * so this is the one sanctioned cast. Missing keys still throw in dev/test via
  * the `missingKeyHandler` in `./index.ts`.
  */
-export function tMsg(t: TFunction, d: MsgDescriptor): string {
+export function tMsg<N extends Namespace>(t: TFunction<N>, d: MsgDescriptor): string {
   return (t as unknown as UntypedT)(d.key, d.params)
 }

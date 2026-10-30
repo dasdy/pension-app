@@ -1,4 +1,5 @@
 import { GLOSSARY, type GlossaryTerm } from '../lib/glossary'
+import i18n from './index'
 
 /** `{{gl:term}}` or `{{gl:term|Custom text}}` inside a catalog string. */
 const GL_PLACEHOLDER = /\{\{gl:(\w+)(?:\|([^}]*))?\}\}/g
@@ -19,7 +20,9 @@ export function glossaryButton(term: GlossaryTerm, label: string): string {
  * Expand `{{gl:…}}` placeholders in a (translated) glossary-HTML string into
  * glossary buttons. Catalogs never hard-code the button markup. i18next leaves
  * these placeholders untouched (no matching interpolation var + the default
- * `skipOnVariables`), so expansion runs on the output of `t()`.
+ * `skipOnVariables`), so expansion runs on the output of `t()`. Default labels
+ * resolve in the current i18next language — callers re-render on language
+ * change via `useTranslation()`.
  */
 export function expandGlossary(html: string): string {
   return html.replace(GL_PLACEHOLDER, (match, term: string, text: string | undefined) => {
@@ -28,6 +31,6 @@ export function expandGlossary(html: string): string {
       return text ?? term
     }
     const key = term as GlossaryTerm
-    return glossaryButton(key, text ?? GLOSSARY[key].label)
+    return glossaryButton(key, text ?? i18n.t(`glossary:${key}.label`))
   })
 }
