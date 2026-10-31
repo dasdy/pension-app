@@ -3,7 +3,7 @@ import { GlossaryLink } from '../components/GlossaryLink'
 import { getCountry } from '../lib/countries'
 import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../i18n/msg'
+import { tMsg } from '../i18n/msg'
 
 /**
  * Modelling-assumption notes. The structural sections (returns, inflation, tax model,
@@ -16,9 +16,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
   const countryId = useAppStore((s) => s.countryId)
   const country = getCountry(countryId)
   const symbol = country.currency.symbol
-  const countryName = tk(t, country.nameKey)
-  const provider = tk(t, country.statePensionProviderKey)
-  const programLabel = tk(t, country.statePensionLabelKey)
+  const countryName = tMsg(t, country.nameKey)
+  const provider = tMsg(t, country.statePensionProviderKey)
+  const programLabel = tMsg(t, country.statePensionLabelKey)
 
   const inner = (
     <div className="assumptions-inner">
@@ -74,9 +74,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
               <span key={p.key}>
                 <strong>
                   {p.nameGloss ? (
-                    <GlossaryLink term={p.nameGloss}>{tk(t, p.nameKey)}</GlossaryLink>
+                    <GlossaryLink term={p.nameGloss}>{tMsg(t, p.nameKey)}</GlossaryLink>
                   ) : (
-                    tk(t, p.nameKey)
+                    tMsg(t, p.nameKey)
                   )}
                 </strong>
                 {i < country.products.length - 1 ? ', ' : ''}
@@ -286,12 +286,12 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
           )}
           <li>
             Working-life net salary uses a simplified {countryName} payroll schedule (
-            <GlossaryHtml html={tk(t, country.payrollBreakdownNoteKey)} />
+            <GlossaryHtml html={tMsg(t, country.payrollBreakdownNoteKey)} />
             ). Not every edge case is covered.
             {country.subnationalNoteKey && (
               <>
                 {' '}
-                <strong>{tk(t, country.subnationalNoteKey)}</strong>
+                <strong>{tMsg(t, country.subnationalNoteKey)}</strong>
               </>
             )}
           </li>
@@ -310,7 +310,7 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
           </li>
           {country.taxModelNoteKey && (
             <li>
-              <GlossaryHtml html={tk(t, country.taxModelNoteKey)} />
+              <GlossaryHtml html={tMsg(t, country.taxModelNoteKey)} />
             </li>
           )}
           <li>

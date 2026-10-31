@@ -1,7 +1,7 @@
 import type { MonteCarloResult } from '../../lib/monteCarlo'
 import { crisisNegligible, crisisPillClass } from '../../lib/chartVerdicts'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 interface Props {
   /** Crisis-on Monte Carlo run (`mc.run`). */
@@ -28,7 +28,7 @@ export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
   const dropLabel = dropPp.toFixed(dropPp % 1 === 0 ? 0 : 1)
 
   const pillClass = crisisPillClass(dropPp)
-  const presetLabel = tk(t, crisis.preset.labelKey)
+  const presetLabel = tMsg(t, crisis.preset.labelKey)
 
   const verdict = negligible
     ? `The ${presetLabel} barely moves this plan — portfolio survival to age ${lifeExp} stays near ${basePct}% of ${n} simulated paths.`

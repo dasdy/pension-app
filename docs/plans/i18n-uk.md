@@ -226,7 +226,7 @@ with `tMsg(t, d)`. Their unit tests assert keys/params (or resolve via en catalo
 >   byte-identical to the old strings). `dataSources` keys are `faq:sources.categories.<slug>` and
 >   `faq:sources.<countryId|general>.<labelSlug>`.
 > - `MsgDescriptor.params` may nest descriptors (e.g. `{{product}} bonus` with a product-name key).
->   Helpers: `tMsg(t, d)`, `tk(t, key, params?)` (`src/i18n/msg.ts`), `glPlaceholder()`
+>   Helper: `tMsg(t, descriptor)` or `tMsg(t, key, params?)` (`src/i18n/msg.ts`), `glPlaceholder()`
 >   (`src/i18n/glossaryHtml.ts`).
 > - Chart-option builders that need product names take a trailing `t` (and their `useMemo` deps
 >   include `t`) — Phase 3 should extend this pattern.
@@ -239,6 +239,14 @@ with `tMsg(t, d)`. Their unit tests assert keys/params (or resolve via en catalo
 >   Phases 2–3 extract the component literals into them.
 > - MC worker chunk: **185.71 kB → 85.15 kB**. English e2e suite (131 specs) passed unmodified in
 >   wording; screenshot spot-check not run.
+> - Post-review fixes (2026-10-31): `tk` folded into `tMsg`; glossary components use prefixed keys
+>   like everything else; `setUiLanguage` never rejects and, if a load fails (e.g. the uk chunk at
+>   boot), resets `uiLanguage` to the language actually rendered; coverage test checks every
+>   `{{gl:term}}` in en/uk catalogs names a real `GLOSSARY` term.
+> - **Carried into Phase 2:** add `countryName`/`productName`-style helpers (≈12 components repeat
+>   `tMsg(t, country.nameKey)` / product name lookups; AssumptionsView and StatePensionSection
+>   duplicate the provider/program-label pair), and derive `countryKeys()` in the coverage test
+>   from every `*Key` field generically instead of listing them by hand.
 
 ## Phase 2 — Ukrainian: chrome, inputs, dashboard
 

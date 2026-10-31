@@ -2,7 +2,7 @@ import { RealToggle } from '../inputs/RealToggle'
 import { getCountry } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation()
@@ -21,7 +21,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
             <div className="m-brand-title">Pension</div>
             <div className="m-brand-sub">
               {flag}
-              {tk(t, country.nameKey)}
+              {tMsg(t, country.nameKey)}
             </div>
           </div>
         </div>

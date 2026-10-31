@@ -9,7 +9,7 @@ import { GlossaryLink } from '../GlossaryLink'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 export function ContributionBenefitsNote({
   state,
@@ -23,7 +23,7 @@ export function ContributionBenefitsNote({
   const { t } = useTranslation()
   const country = getCountry(state.countryId)
   const currency = country.currency
-  const note = tk(t, p.noteKey)
+  const note = tMsg(t, p.noteKey)
   if (!country.contributionBenefits) {
     return (
       <div className="product-note">

@@ -284,4 +284,26 @@ describe('useAppStore — UI language', () => {
     const { default: i18n } = await import('../i18n')
     expect(i18n.language).toBe('en')
   })
+
+  it('falls back to the rendered language when the uk chunk fails to load', async () => {
+    const ls = new MemStorage()
+    ls.setItem(
+      KEY,
+      JSON.stringify({ state: { activeCountry: 'cz', uiLanguage: 'uk' }, version: 0 }),
+    )
+    vi.doMock('../i18n/locales/uk', () => {
+      throw new Error('chunk load failed')
+    })
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    try {
+      const { useAppStore } = await loadStore(ls)
+      expect(useAppStore.getState().uiLanguage).toBe('uk') // hydrated
+      await useAppStore.getState().setUiLanguage('uk') // what main.tsx does at boot
+      expect(useAppStore.getState().uiLanguage).toBe('en')
+      expect(error).toHaveBeenCalled()
+    } finally {
+      error.mockRestore()
+      vi.doUnmock('../i18n/locales/uk')
+    }
+  })
 })

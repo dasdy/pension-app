@@ -9,7 +9,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import type { CrisisType } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
   const { t } = useTranslation()
@@ -62,7 +62,7 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
           >
             {Object.entries(CRISIS_PRESETS).map(([key, v]) => (
               <option key={key} value={key}>
-                {tk(t, v.labelKey)} — {tk(t, v.summaryKey)}
+                {tMsg(t, v.labelKey)} — {tMsg(t, v.summaryKey)}
               </option>
             ))}
           </select>
@@ -85,7 +85,7 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
       </div>
       {crisis.enabled && (
         <div className="crisis-note">
-          Showing <strong>{tk(t, preset.labelKey)}</strong>: {tk(t, preset.summaryKey)}
+          Showing <strong>{tMsg(t, preset.labelKey)}</strong>: {tMsg(t, preset.summaryKey)}
         </div>
       )}
       <div className="mc-meta" style={{ marginTop: 12 }}>

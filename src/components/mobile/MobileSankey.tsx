@@ -3,7 +3,7 @@ import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 interface Props {
   appState: AppState
@@ -327,9 +327,9 @@ export function MobileSankey({ appState, summary }: Props) {
           const productKey = country.products.find((p) => p.key === n.key)?.shortNameKey
           const label =
             n.key === 'state'
-              ? tk(t, 'charts:sankey.statePension')
+              ? tMsg(t, 'charts:sankey.statePension')
               : productKey
-                ? tk(t, productKey)
+                ? tMsg(t, productKey)
                 : n.key
           return (
             <div

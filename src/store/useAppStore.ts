@@ -7,6 +7,7 @@ import {
   DEFAULT_UI_LANGUAGE,
   isUiLanguage,
   loadLanguage,
+  renderedLanguage,
   type UiLanguage,
 } from '../i18n'
 import { lifeExpForMode } from '../lib/longevity'
@@ -148,10 +149,17 @@ export const useAppStore = create<AppStore>()(
 
       setUiLanguage: async (lang) => {
         const request = ++languageRequest
-        await loadLanguage(lang)
-        if (request !== languageRequest) return
-        await activateLanguage(lang) // catalogs are loaded, so this switches immediately
-        set({ uiLanguage: lang })
+        try {
+          await loadLanguage(lang)
+          if (request !== languageRequest) return
+          await activateLanguage(lang) // catalogs are loaded, so this switches immediately
+          set({ uiLanguage: lang })
+        } catch (err) {
+          console.error(`Failed to load UI language "${lang}"`, err)
+          // Keep the switch truthful: show what is actually rendered (e.g. a
+          // persisted 'uk' whose chunk failed at boot falls back to en).
+          if (request === languageRequest) set({ uiLanguage: renderedLanguage() })
+        }
       },
 
       setCountry: (id) => {

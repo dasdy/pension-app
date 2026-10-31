@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../i18n/msg'
 import type { InfoRef } from '../lib/info'
-import { msg } from '../lib/msg'
 
 /** An (i)-popover blurb resolved in the current UI language. */
 export interface InfoContent {
@@ -18,9 +17,9 @@ export function useInfoContent({ key, params, link }: InfoRef): InfoContent {
   const { t, i18n } = useTranslation()
   const linkTextKey = `${key}.linkText`
   return {
-    title: tMsg(t, msg(`${key}.title`, params)),
-    body: tMsg(t, msg(`${key}.body`, params)),
+    title: tMsg(t, `${key}.title`, params),
+    body: tMsg(t, `${key}.body`, params),
     link,
-    linkText: i18n.exists(linkTextKey) ? tMsg(t, msg(linkTextKey)) : undefined,
+    linkText: i18n.exists(linkTextKey) ? tMsg(t, linkTextKey) : undefined,
   }
 }

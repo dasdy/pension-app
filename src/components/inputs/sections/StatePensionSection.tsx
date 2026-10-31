@@ -7,15 +7,15 @@ import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 
 export function StatePensionSection({ layout }: { layout: InputsLayout }) {
   const { t } = useTranslation()
   const state = useAppStore(useShallow((s) => ({ ...selectCountrySlice(s), setField: s.setField })))
   const country = getCountry(state.countryId)
   const currency = country.currency
-  const provider = tk(t, country.statePensionProviderKey)
-  const programLabel = tk(t, country.statePensionLabelKey)
+  const provider = tMsg(t, country.statePensionProviderKey)
+  const programLabel = tMsg(t, country.statePensionLabelKey)
   const providerHtml = country.statePensionProviderGloss
     ? glPlaceholder(country.statePensionProviderGloss, provider)
     : `<strong>${provider}</strong>`

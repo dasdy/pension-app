@@ -8,7 +8,7 @@ import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, PctInput } from '../NumInput'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 
 export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
   const { t } = useTranslation()
@@ -79,7 +79,7 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
                   checked={state.withdrawalMode === key}
                   onChange={() => state.setField('withdrawalMode', key)}
                 />
-                <span>{tk(t, WITHDRAWAL_MODE_LABELS[key])}</span>
+                <span>{tMsg(t, WITHDRAWAL_MODE_LABELS[key])}</span>
               </label>
             ))}
           </div>
@@ -115,7 +115,7 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
                   checked={state.withdrawalStrategy === key}
                   onChange={() => state.setField('withdrawalStrategy', key)}
                 />
-                <span>{tk(t, WITHDRAWAL_STRATEGY_LABELS[key])}</span>
+                <span>{tMsg(t, WITHDRAWAL_STRATEGY_LABELS[key])}</span>
               </label>
             ))}
           </div>

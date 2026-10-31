@@ -3,7 +3,7 @@ import { fmt } from '../../lib/format'
 import { computeSankeyLayout, flowPath, H, W } from '../../lib/sankeyLayout'
 import type { AppState, Summary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
-import { tk, tMsg } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   state,
@@ -203,7 +203,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontSize={12}
                 fill={p.accent}
               >
-                {tk(t, p.shortNameKey)}
+                {tMsg(t, p.shortNameKey)}
               </text>
               <text
                 x={labelX}

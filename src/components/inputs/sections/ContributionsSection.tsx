@@ -8,7 +8,7 @@ import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput, PctInput } from '../NumInput'
 import { ProductReturnFields } from '../ProductReturnFields'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 
 export function ContributionsSection({ layout }: { layout: InputsLayout }) {
   const { t } = useTranslation()
@@ -29,7 +29,7 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
       <div key={p.key} className="product-row" style={{ ['--accent' as string]: p.accent }}>
         <div className="product-head">
           <span className="dot" />
-          <span className="pname">{tk(t, p.nameKey)}</span>
+          <span className="pname">{tMsg(t, p.nameKey)}</span>
           <InfoBtn info={p.info} />
         </div>
         <div className="product-grid">

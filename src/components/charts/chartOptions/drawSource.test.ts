@@ -3,7 +3,7 @@ import { calc, defaultState } from '../../../lib/calc'
 import { getCountry } from '../../../lib/countries'
 import { drawSourceOption } from './drawSource'
 import i18n from '../../../i18n'
-import { tk } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 
 interface LineSeries {
   name?: string
@@ -52,7 +52,7 @@ describe('drawSourceOption', () => {
     const series = opt.series as LineSeries[]
     const byName = (n: string) => series.find((s) => s.name === n)!
     const products = getCountry('cz').products
-    const depositsName = tk(i18n.t, products.find((p) => p.key === 'deposits')!.shortNameKey)
+    const depositsName = tMsg(i18n.t, products.find((p) => p.key === 'deposits')!.shortNameKey)
 
     // Year-1 draw comes entirely from the taxed wrapper (≈40% of the pot) even though it is only
     // 40% of the balance — i.e. the source mix is NOT the balance mix.

@@ -7,7 +7,7 @@ import {
 } from '../lib/countries/dataSources'
 import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../i18n/msg'
+import { tMsg } from '../i18n/msg'
 
 export function FaqView({ embed = false }: { embed?: boolean }) {
   const { t } = useTranslation()
@@ -49,7 +49,7 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
       <section className="card card-pad-lg assumptions-section">
         <h2 className="chart-card-title assumptions-section-title">Recommended data sources</h2>
         <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Where the bundled defaults for <strong>{tk(t, country.nameKey)}</strong> come from, and
+          Where the bundled defaults for <strong>{tMsg(t, country.nameKey)}</strong> come from, and
           where to check for fresher figures. Sources may move or change their URLs over time.
         </p>
 
@@ -88,7 +88,7 @@ function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) 
     <div className="assumptions-sources">
       {categories.map((cat) => (
         <div key={cat.titleKey} className="assumptions-sources-group">
-          <h4 className="assumptions-sources-group-title">{tk(t, cat.titleKey)}</h4>
+          <h4 className="assumptions-sources-group-title">{tMsg(t, cat.titleKey)}</h4>
           <ul className="assumptions-list">
             {cat.sources.map((src) => (
               <li key={src.url}>
@@ -101,7 +101,7 @@ function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) 
                   {src.label}
                 </a>
                 {src.noteKey ? (
-                  <GlossaryHtml html={tk(t, src.noteKey)} className="assumptions-source-note" />
+                  <GlossaryHtml html={tMsg(t, src.noteKey)} className="assumptions-source-note" />
                 ) : null}
               </li>
             ))}

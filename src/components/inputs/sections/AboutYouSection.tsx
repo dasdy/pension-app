@@ -12,7 +12,7 @@ import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 import { SalaryRow } from '../SalaryRow'
 import { useTranslation } from 'react-i18next'
-import { tk, tMsg } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 import { msg } from '../../../lib/msg'
 
 export function AboutYouSection({ layout }: { layout: InputsLayout }) {
@@ -99,7 +99,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                   title={
                     mode === 'custom'
                       ? 'Use the age you typed above'
-                      : `Plan to the ${tk(t, LONGEVITY_MODE_LABELS[mode])}-percentile longevity age`
+                      : `Plan to the ${tMsg(t, LONGEVITY_MODE_LABELS[mode])}-percentile longevity age`
                   }
                 >
                   <input
@@ -108,7 +108,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                     checked={active}
                     onChange={() => state.setLongevityMode(mode)}
                   />
-                  <span>{tk(t, LONGEVITY_MODE_LABELS[mode])}</span>
+                  <span>{tMsg(t, LONGEVITY_MODE_LABELS[mode])}</span>
                 </label>
               )
             })}
@@ -158,7 +158,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                     )
                   }
                 />
-                <GlossaryHtml html={tk(t, contractor.checkboxLabelKey)} />
+                <GlossaryHtml html={tMsg(t, contractor.checkboxLabelKey)} />
               </label>
               {isContractor && contractor.modes.length > 1 && (
                 <select
@@ -169,7 +169,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
                 >
                   {contractor.modes.map((m) => (
                     <option key={m.key} value={m.key}>
-                      {tk(t, m.labelKey)}
+                      {tMsg(t, m.labelKey)}
                     </option>
                   ))}
                 </select>

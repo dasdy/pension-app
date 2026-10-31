@@ -44,7 +44,7 @@ import { MobileWaterfall } from './MobileWaterfall'
 import { MobileYearList } from './MobileYearList'
 import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 /**
  * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
@@ -164,7 +164,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         </MobileCard>
 
         <MobileCard
-          title={`Versus ${tk(t, country.nameKey)} living standards`}
+          title={`Versus ${tMsg(t, country.nameKey)} living standards`}
           subtitle="Where your projected income lands among typical retirement bands."
         >
           <ThermometerMeter {...meters.living} />
@@ -254,7 +254,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                   <div className="compare-card-header" style={{ background: p.accent }}>
-                    {tk(t, p.shortNameKey)}
+                    {tMsg(t, p.shortNameKey)}
                   </div>
                   <div className="compare-card-body">
                     {isBest && (
@@ -285,7 +285,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         onChange={(e) =>
                           state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                         }
-                        aria-label={`${tk(t, p.shortNameKey)} monthly contribution`}
+                        aria-label={`${tMsg(t, p.shortNameKey)} monthly contribution`}
                       />
                     </div>
                     <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
@@ -482,11 +482,11 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         {capGauges.length > 0 && (
           <MobileCard
             title="Are you capturing your country benefits?"
-            subtitle={`How full your ${tk(t, country.nameKey)} deduction and state-bonus caps are.`}
+            subtitle={`How full your ${tMsg(t, country.nameKey)} deduction and state-bonus caps are.`}
           >
             <BenefitCapGauges
               rows={capGauges}
-              countryName={tk(t, country.nameKey)}
+              countryName={tMsg(t, country.nameKey)}
               currency={currency}
             />
           </MobileCard>

@@ -55,6 +55,11 @@ function loadUk(): Promise<void> {
   return ukLoad
 }
 
+/** The language i18next is actually rendering (lags `uiLanguage` while a switch loads). */
+export function renderedLanguage(): UiLanguage {
+  return isUiLanguage(i18n.language) ? i18n.language : DEFAULT_UI_LANGUAGE
+}
+
 /** Fetch the language's catalogs if they aren't bundled/loaded yet. */
 export function loadLanguage(lang: UiLanguage): Promise<void> {
   return lang === 'uk' ? loadUk() : Promise.resolve()

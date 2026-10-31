@@ -1,6 +1,6 @@
 import type { EChartsOption } from 'echarts'
 import type { TFunction } from 'i18next'
-import { tk } from '../../../i18n/msg'
+import { tMsg } from '../../../i18n/msg'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
@@ -20,7 +20,7 @@ export function stackedPortfolioOption(
   const productSeries = country.products.map((p) => {
     const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
     return {
-      name: tk(t, p.shortNameKey),
+      name: tMsg(t, p.shortNameKey),
       type: 'line' as const,
       stack: 'total',
       areaStyle: { opacity: 0.75 },

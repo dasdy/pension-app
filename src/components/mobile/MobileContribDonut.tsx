@@ -2,7 +2,7 @@ import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, PickedSummary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 interface Props {
   appState: AppState
@@ -122,7 +122,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
               }}
             />
             <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
-              {tk(t, s.p.shortNameKey)}
+              {tMsg(t, s.p.shortNameKey)}
             </span>
             <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
               {((s.v / total) * 100).toFixed(0)}%

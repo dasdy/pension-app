@@ -4,11 +4,13 @@ import { DATA_SOURCES_BY_COUNTRY, GENERAL_DATA_SOURCES } from '../lib/countries/
 import type { CountryProfile } from '../lib/countries/types'
 import { INFO, type InfoRef } from '../lib/info'
 import { LONGEVITY_MODE_LABELS } from '../lib/longevity'
+import { GLOSSARY } from '../lib/glossary'
 import { CRISIS_PRESETS } from '../lib/monteCarlo'
 import type { MsgDescriptor } from '../lib/msg'
 import { WITHDRAWAL_MODE_LABELS, WITHDRAWAL_STRATEGY_LABELS } from '../lib/withdrawalStrategy'
 import i18n from './index'
 import { en } from './locales/en'
+import { uk } from './locales/uk'
 
 /**
  * Data modules in `src/lib` reference catalog keys as plain strings, which the
@@ -110,5 +112,31 @@ describe('catalog coverage for lib-referenced keys', () => {
   it('the faq sources catalog has no orphaned entries', () => {
     const orphans = leafKeys('faq', { sources: en.faq.sources }).filter((k) => !sourceRefs.has(k))
     expect(orphans).toEqual([])
+  })
+})
+
+function stringLeaves(obj: unknown, path: string): [string, string][] {
+  if (typeof obj === 'string') return [[path, obj]]
+  return Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) =>
+    stringLeaves(v, `${path}.${k}`),
+  )
+}
+
+describe('glossary placeholders in catalogs', () => {
+  // Deliberately looser than the expander's pattern, so a malformed term (which
+  // the expander would leave as literal text) is caught too.
+  const PLACEHOLDER_TERM = /\{\{gl:([^}|]*)/g
+
+  it.each([
+    ['en', en],
+    ['uk', uk],
+  ])('every {{gl:term}} in the %s catalogs names a glossary term', (_lang, catalogs) => {
+    const unknown = stringLeaves(catalogs, '').flatMap(([path, text]) =>
+      [...text.matchAll(PLACEHOLDER_TERM)]
+        .map((m) => m[1])
+        .filter((term) => !(term in GLOSSARY))
+        .map((term) => `${path}: ${term}`),
+    )
+    expect(unknown).toEqual([])
   })
 })

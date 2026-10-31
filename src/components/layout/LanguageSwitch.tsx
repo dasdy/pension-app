@@ -18,11 +18,7 @@ export function LanguageSwitch() {
           lang={lang}
           className={`rt-btn ${uiLanguage === lang ? 'on' : ''}`}
           aria-pressed={uiLanguage === lang}
-          onClick={() => {
-            setUiLanguage(lang).catch((err: unknown) =>
-              console.error('Failed to switch UI language', err),
-            )
-          }}
+          onClick={() => void setUiLanguage(lang)}
         >
           {t(`language.${lang}`)}
         </button>

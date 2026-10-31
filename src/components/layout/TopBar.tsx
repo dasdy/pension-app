@@ -5,7 +5,7 @@ import { LanguageSwitch } from './LanguageSwitch'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
-import { tk } from '../../i18n/msg'
+import { tMsg } from '../../i18n/msg'
 
 const TABS = ['dashboard', 'inputs', 'visuals', 'assumptions', 'faq'] as const
 
@@ -35,7 +35,7 @@ export function TopBar() {
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.flag ? `${c.flag} ` : ''}
-                  {tk(t, c.nameKey)}
+                  {tMsg(t, c.nameKey)}
                 </option>
               ))}
             </select>

@@ -1,7 +1,6 @@
 import { useEffect, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../i18n/msg'
-import { msg } from '../lib/msg'
 import { GLOSSARY, type GlossaryTerm } from '../lib/glossary'
 import { useGlossaryOpen } from '../hooks/useGlossaryOpen'
 import { Popover } from './Popover'
@@ -18,7 +17,7 @@ import { Popover } from './Popover'
  * capture-phase document listener.
  */
 export function GlossaryPopoverHost() {
-  const { t, i18n } = useTranslation('glossary')
+  const { t, i18n } = useTranslation()
   const { active, toggle, close } = useGlossaryOpen()
   const bodyId = useId()
 
@@ -65,10 +64,10 @@ export function GlossaryPopoverHost() {
 
   if (!active) return null
   const { term } = active
-  const label = t(`${term}.label`)
+  const label = tMsg(t, `glossary:${term}.label`)
   // A translated catalog may point at a localized article (e.g. uk Wikipedia).
   const hrefKey = `glossary:${term}.href`
-  const link = i18n.exists(hrefKey) ? tMsg(t, msg(hrefKey)) : GLOSSARY[term].href
+  const link = i18n.exists(hrefKey) ? tMsg(t, hrefKey) : GLOSSARY[term].href
   return (
     <Popover
       className="glossary-pop"
@@ -79,7 +78,7 @@ export function GlossaryPopoverHost() {
       bodyId={bodyId}
       modal
     >
-      {t(`${term}.title`)}
+      {tMsg(t, `glossary:${term}.title`)}
     </Popover>
   )
 }
