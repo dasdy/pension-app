@@ -1,6 +1,6 @@
 # Ukrainian localization (EN + UK switcher) — implementation plan
 
-**Status: Phases 0–2 done (Phase 2: 2026-11-01); Phase 3 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
+**Status: Phases 0–3 done (Phase 3: 2026-11-01); Phase 4 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
 
 ## Decisions (locked in with the user, 2026-07-10)
 
@@ -293,7 +293,7 @@ and original-script terms); parity test green for these namespaces; `npm run ci`
 > - New spec: `e2e/i18n-uk-dashboard-inputs.spec.ts` (Dashboard, Inputs + reset dialog, mobile
 >   chrome; Ukrainian anchors, no former English copy, no raw keys / `{{`, no JS errors).
 
-## Phase 3 — Ukrainian: visuals, charts, mobile charts
+## Phase 3 — Ukrainian: visuals, charts, mobile charts ✅ DONE (2026-11-01)
 
 Translate the `charts` namespace: `VisualsView` chart cards, ECharts titles/axis
 labels/legends/tooltip formatters, `chartVerdicts`/`adequacyMeters` descriptor keys, tornado row
@@ -310,6 +310,31 @@ components, readouts (`*Readout.tsx`, `PlanSuccessHeadline`, `StrategyComparison
 
 **Done when**: Visuals tab + mobile canvas fully Ukrainian; `charts` out of `PENDING_NAMESPACES`;
 `npm run ci` green.
+
+> **Phase 3 implementation notes** (landed as 3a = English extraction, 3b = uk catalog):
+>
+> - Chart-option builders take a trailing `t: ChartT` (`TFunction<['common', 'charts']>`, from
+>   `chartOptions/_shared.ts`); every `useMemo` building an option lists `t` in its deps.
+>   `e2e/i18n-uk-visuals.spec.ts` renders the Visuals tab in English, switches live, and asserts the
+>   memoized compound-wedge legend rebuilt in Ukrainian.
+> - ECharts series that formatters branch on carry a stable `id` (`invested`, `salary`, `outer`,
+>   `inner`, `median`, `deterministic`); tooltips test `seriesId`, never the translated name. The
+>   MC band labels `P05–P95` / `P25–P75` stay as symbols in both languages.
+> - Shared copy helpers in `_shared.ts`: `xAxisAge(t)`, `basisLabel` ("today's €"/"future €"),
+>   `moneyLabel` ("today's money"/"future €"), `quartilePosition`. Percentile column labels are
+>   `charts:shared.percentile.*`.
+> - `MobileCanvas` reuses `dashboard:*` keys where its card copy matches the Dashboard and shares
+>   `charts:visuals.*` titles with the desktop cards; mobile-only wording lives in `charts:mobile.*`.
+> - Catalog-HTML styling hooks: `.visuals-intro li strong` (intro lead-ins) and `.m-sankey-bonus`
+>   (mobile Sankey bonus clause) replace former inline JSX styles.
+> - Terminology: path → «сценарій» (matching Phase 2's `planSuccess`), pot → «капітал», pp → «в.п.»,
+>   SWR / σ / ρ / AR(1) stay as symbols.
+> - English deltas: year/path counts use plural keys ("1 year"); otherwise unchanged (133-spec
+>   English e2e suite passed; `i18n-uk-dashboard-inputs.spec.ts` now scopes its «Рік за роком»
+>   lookup to the section label, since the mobile year-list card title is Ukrainian too).
+> - Still English in UK mode (by plan): glossary/info popovers (Phase 4), product names and
+>   country-profile text (Phase 5). Label truncation on the tornado/Sankey in Ukrainian
+>   is left to the Phase 8 layout pass.
 
 ## Phase 4 — Ukrainian: glossary + info popovers
 

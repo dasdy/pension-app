@@ -13,7 +13,7 @@ import { uk } from './locales/uk'
  * A pending namespace may already be partially translated: its uk keys must then
  * be a subset of en's, with the same plural forms and variables.
  */
-const PENDING_NAMESPACES: readonly string[] = ['charts', 'info', 'glossary', 'countries', 'faq']
+const PENDING_NAMESPACES: readonly string[] = ['info', 'glossary', 'countries', 'faq']
 
 type Catalog = Record<string, unknown>
 
