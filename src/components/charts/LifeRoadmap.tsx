@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -15,6 +16,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
   state: AppState
   summary: Summary
 }) {
+  const { t } = useTranslation(['common', 'charts'])
   const country = getCountry(state.countryId)
   const currency = country.currency
   const trackY = PAD.top + 10
@@ -30,9 +32,24 @@ export const LifeRoadmap = memo(function LifeRoadmap({
     currency,
   )
   const milestones: { age: number; label: string; sub: string; colorIx: number }[] = [
-    { age: state.currentAge, label: 'today', sub: `age ${state.currentAge}`, colorIx: 0 },
-    { age: state.retireAge, label: 'retirement', sub: `${portfolioStr} saved`, colorIx: 1 },
-    { age: state.lifeExp, label: 'life expectancy', sub: `age ${state.lifeExp}`, colorIx: 2 },
+    {
+      age: state.currentAge,
+      label: t('charts:roadmap.today'),
+      sub: t('charts:roadmap.age', { age: state.currentAge }),
+      colorIx: 0,
+    },
+    {
+      age: state.retireAge,
+      label: t('charts:roadmap.retirement'),
+      sub: t('charts:roadmap.saved', { amount: portfolioStr }),
+      colorIx: 1,
+    },
+    {
+      age: state.lifeExp,
+      label: t('charts:roadmap.lifeExp'),
+      sub: t('charts:roadmap.age', { age: state.lifeExp }),
+      colorIx: 2,
+    },
   ]
 
   const pickedSeries = calc.pick(state, summary).series
@@ -41,13 +58,19 @@ export const LifeRoadmap = memo(function LifeRoadmap({
   )
   const firstInvest = accumPts[0]?.annualInvested ?? 0
   const lastInvest = accumPts.length ? accumPts[accumPts.length - 1].annualInvested! : 0
-  let investCaption = accumPts.length === 0 ? '—' : `~${fmt.moneyShort(firstInvest, currency)}/yr`
+  let investCaption =
+    accumPts.length === 0
+      ? '—'
+      : t('charts:roadmap.investFlat', { amount: fmt.moneyShort(firstInvest, currency) })
   if (
     accumPts.length > 0 &&
     state.scaleContributionsWithInflation &&
     Math.abs(lastInvest - firstInvest) > 100
   ) {
-    investCaption = `${fmt.moneyShort(firstInvest, currency)}→${fmt.moneyShort(lastInvest, currency)}/yr (inflation path)`
+    investCaption = t('charts:roadmap.investPath', {
+      first: fmt.moneyShort(firstInvest, currency),
+      last: fmt.moneyShort(lastInvest, currency),
+    })
   }
   const annualDraw = calc.plannedGrossDrawMonthly(state, summary) * 12
 
@@ -59,7 +82,12 @@ export const LifeRoadmap = memo(function LifeRoadmap({
 
   return (
     <figure
-      aria-label={`Life roadmap from age ${state.currentAge} to ${state.lifeExp}: accumulating until retirement at ${state.retireAge}, then drawdown. Portfolio at retirement: ${portfolioStr}.`}
+      aria-label={t('charts:roadmap.aria', {
+        current: state.currentAge,
+        lifeExp: state.lifeExp,
+        retire: state.retireAge,
+        portfolio: portfolioStr,
+      })}
       style={{ margin: 0 }}
     >
       <svg
@@ -69,7 +97,11 @@ export const LifeRoadmap = memo(function LifeRoadmap({
         style={{ display: 'block', minHeight: 180 }}
       >
         <title>
-          {`Life roadmap: ages ${state.currentAge}–${state.lifeExp}, retire at ${state.retireAge}`}
+          {t('charts:roadmap.svgTitle', {
+            current: state.currentAge,
+            lifeExp: state.lifeExp,
+            retire: state.retireAge,
+          })}
         </title>
         <rect
           x={xScale(xMin)}
@@ -101,7 +133,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontSize={13}
           fill="var(--sage)"
         >
-          {'↗'} Accumulating · {summary.yearsToRetire} years
+          {t('charts:roadmap.accumulating', { count: summary.yearsToRetire })}
         </text>
         <text
           x={xScale(state.retireAge) + drawW / 2}
@@ -112,7 +144,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontSize={13}
           fill="var(--terracotta)"
         >
-          {'↘'} Drawing down · {summary.yearsInRetirement} years
+          {t('charts:roadmap.drawingDown', { count: summary.yearsInRetirement })}
         </text>
 
         <text
@@ -123,7 +155,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontSize={17}
           fill="var(--ink-2)"
         >
-          putting in {investCaption}
+          {t('charts:roadmap.puttingIn', { amount: investCaption })}
         </text>
         <text
           x={xScale(state.retireAge) + drawW / 2}
@@ -133,7 +165,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontSize={17}
           fill="var(--ink-2)"
         >
-          taking out ~{fmt.moneyShort(annualDraw, currency)}/yr
+          {t('charts:roadmap.takingOut', { amount: fmt.moneyShort(annualDraw, currency) })}
         </text>
 
         {decadeTicks.map((a) => {

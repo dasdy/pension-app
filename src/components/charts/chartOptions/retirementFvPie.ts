@@ -1,15 +1,15 @@
 import type { EChartsOption } from 'echarts'
-import type { TFunction } from 'i18next'
 import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
+import type { ChartT } from './_shared'
 import type { AppState, PickedSummary } from '../../../lib/types'
 
 /** Projected retirement balance by product — values follow real/nominal from `picked` */
 export function retirementFvPieOption(
   state: AppState,
   picked: PickedSummary,
-  t: TFunction,
+  t: ChartT,
 ): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency

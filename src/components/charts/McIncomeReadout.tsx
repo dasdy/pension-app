@@ -1,6 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { McIncomePercentiles } from '../../lib/mcIncome'
 import { fmt } from '../../lib/format'
+import { GlossaryHtml } from '../GlossaryHtml'
+import { moneyLabel, quartilePosition } from './chartOptions/_shared'
 
 interface Props {
   income: McIncomePercentiles
@@ -11,16 +14,13 @@ interface Props {
   currency: CurrencyDef
 }
 
-const COLUMNS: {
-  label: string
-  key: keyof Pick<McIncomePercentiles, 'p05' | 'p25' | 'p50' | 'p75' | 'p95'>
-}[] = [
-  { label: '5th', key: 'p05' },
-  { label: '25th', key: 'p25' },
-  { label: 'Median', key: 'p50' },
-  { label: '75th', key: 'p75' },
-  { label: '95th', key: 'p95' },
-]
+const COLUMNS = [
+  { label: 'p5', key: 'p05' },
+  { label: 'p25', key: 'p25' },
+  { label: 'median', key: 'p50' },
+  { label: 'p75', key: 'p75' },
+  { label: 'p95', key: 'p95' },
+] as const satisfies readonly { label: string; key: keyof McIncomePercentiles }[]
 
 /**
  * Monte Carlo income spread: the percentile range of *monthly retirement income*
@@ -29,13 +29,8 @@ const COLUMNS: {
  * expressing uncertainty in the number people actually plan around — income.
  */
 export function McIncomeReadout({ income, paths, realMode, currency }: Props) {
-  const moneyLabel = realMode ? "today's money" : `future ${currency.symbol}`
-  const position =
-    income.deterministicTotal < income.p25
-      ? 'below the lower quartile'
-      : income.deterministicTotal > income.p75
-        ? 'above the upper quartile'
-        : 'inside the middle half'
+  const { t } = useTranslation(['common', 'charts'])
+  const m = (v: number) => fmt.moneyShort(v, currency)
 
   return (
     <div
@@ -60,7 +55,7 @@ export function McIncomeReadout({ income, paths, realMode, currency }: Props) {
         {COLUMNS.map(({ label, key }) => (
           <div key={label} style={{ textAlign: 'center' }}>
             <div style={{ color: 'var(--muted)', fontSize: 10, textTransform: 'uppercase' }}>
-              {label}
+              {t(`charts:shared.percentile.${label}`)}
             </div>
             <div className="num" style={{ fontWeight: 600, fontSize: 13 }}>
               {fmt.moneyShort(income[key], currency)}
@@ -78,15 +73,18 @@ export function McIncomeReadout({ income, paths, realMode, currency }: Props) {
           paddingTop: 8,
         }}
       >
-        Across the {paths} simulated paths, total monthly income at retirement could range from{' '}
-        {fmt.moneyShort(income.p05, currency)} to {fmt.moneyShort(income.p95, currency)} (
-        {moneyLabel}
-        ), with a median of {fmt.moneyShort(income.p50, currency)}. The state pension adds a fixed{' '}
-        {fmt.moneyShort(income.statePension, currency)}/mo regardless of markets; the rest is drawn
-        from the portfolio. The dashboard&apos;s single figure of{' '}
-        {fmt.moneyShort(income.deterministicTotal, currency)} sits {position} of that spread. This
-        reflects how your <em>starting</em> pot might vary; the survival and depletion cards cover
-        the risk to income once drawdown is under way.
+        <GlossaryHtml
+          html={t('charts:mcIncomeReadout.textHtml', {
+            count: paths,
+            p5: m(income.p05),
+            p95: m(income.p95),
+            money: moneyLabel(t, realMode, currency.symbol),
+            median: m(income.p50),
+            state: m(income.statePension),
+            deterministic: m(income.deterministicTotal),
+            position: quartilePosition(t, income.deterministicTotal, income),
+          })}
+        />
       </p>
     </div>
   )

@@ -4,7 +4,7 @@ import { getCountry } from '../../../lib/countries'
 import { cumulativeInflationFactor } from '../../../lib/inflation'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
 function getContribTrack(state: AppState) {
   const country = getCountry(state.countryId)
@@ -55,7 +55,11 @@ export function compoundGrowthSplit(state: AppState, picked: PickedSummary): Com
   return { contributions, growth, total, growthPct }
 }
 
-export function compoundWedgeOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function compoundWedgeOption(
+  state: AppState,
+  picked: PickedSummary,
+  t: ChartT,
+): EChartsOption {
   const currency = getCountry(state.countryId).currency
   const contrib = getContribTrack(state)
   const series = picked.series
@@ -66,6 +70,11 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
   // series overlap, so the wedge looks wrong while tooltips still show correct y-values.
   const contribY = series.map((s) => contribByAge.get(s.age) ?? 0)
   const totalY = series.map((s) => s.total)
+  const names = {
+    contributions: t('charts:series.contributions'),
+    growth: t('charts:series.growth'),
+    total: t('charts:series.total'),
+  }
   const growthY = series.map((s, i) => {
     const c = contribY[i] ?? 0
     return Math.max(0, s.total - c)
@@ -74,12 +83,12 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
   return {
     grid: { left: 56, right: 16, top: 24, bottom: GRID_BOTTOM_LEGEND },
     tooltip: { trigger: 'axis', valueFormatter: (v) => fmt.moneyShort(Number(v), currency) },
-    legend: { data: ['Contributions', 'Growth', 'Total'], bottom: 8, left: 'center' },
+    legend: { data: [names.contributions, names.growth, names.total], bottom: 8, left: 'center' },
     xAxis: {
       type: 'category',
       data: agesAxis,
       boundaryGap: false,
-      ...xAxisAge,
+      ...xAxisAge(t),
     },
     yAxis: {
       type: 'value',
@@ -91,7 +100,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
     },
     series: [
       {
-        name: 'Contributions',
+        name: names.contributions,
         type: 'line',
         stack: 'wedge',
         areaStyle: { color: '#c8553d', opacity: 0.7 },
@@ -99,7 +108,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
         data: contribY,
       },
       {
-        name: 'Growth',
+        name: names.growth,
         type: 'line',
         stack: 'wedge',
         areaStyle: { color: '#6b8e4e', opacity: 0.6 },
@@ -107,7 +116,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
         data: growthY,
       },
       {
-        name: 'Total',
+        name: names.total,
         type: 'line',
         showSymbol: false,
         lineStyle: { color: '#1f1d1a', width: 1.2 },
@@ -126,7 +135,7 @@ export function compoundWedgeOption(state: AppState, picked: PickedSummary): ECh
                   {
                     xAxis: retireIdx,
                     label: {
-                      formatter: 'retirement',
+                      formatter: t('charts:shared.retirement'),
                       color: '#c8553d',
                       fontFamily: font,
                       fontSize: 11,

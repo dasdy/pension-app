@@ -106,7 +106,7 @@ test('mobile chrome renders in Ukrainian', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Прогнозований пенсійний дохід' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Розділи' })
   await expect(nav.getByRole('button', { name: 'Чи вистачить?' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Рік за роком' })).toBeAttached()
+  await expect(page.locator('.m-section-label', { hasText: 'Рік за роком' })).toBeAttached()
 
   const shell = page.locator('.m-shell')
   await page.getByRole('button', { name: 'Змінити ↑' }).click()

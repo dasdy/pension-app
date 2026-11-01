@@ -23,7 +23,7 @@ function polar(cx: number, cy: number, r: number, deg: number) {
 }
 
 export function MobileContribDonut({ appState, picked, mode }: Props) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'charts'])
   const country = getCountry(appState.countryId)
   const products = country.products
   const currency = country.currency
@@ -54,13 +54,14 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
     return { d, color: s.p.accent, key: s.p.key }
   })
 
-  const centerSub = mode === 'contributions' ? '/ month' : 'at retirement'
+  const centerSub =
+    mode === 'contributions' ? t('charts:donut.perMonth') : t('charts:donut.atRetirement')
   const totalLabel = fmt.moneyShort(total, currency)
 
   const ariaLabel =
     mode === 'contributions'
-      ? `Monthly contributions split by product. Total ${fmt.money(total, currency)} per month.`
-      : `Portfolio at retirement split by product. Total ${fmt.money(total, currency)}.`
+      ? t('charts:donut.ariaContributions', { total: fmt.money(total, currency) })
+      : t('charts:donut.ariaRetirement', { total: fmt.money(total, currency) })
 
   return (
     <figure aria-label={ariaLabel} style={{ margin: 0 }}>

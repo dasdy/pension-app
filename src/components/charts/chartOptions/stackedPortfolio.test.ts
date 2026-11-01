@@ -4,7 +4,7 @@ import { stackedPortfolioOption } from './stackedPortfolio'
 import i18n from '../../../i18n'
 
 interface LineSeries {
-  name?: string
+  id?: string
   data?: (number | null)[]
 }
 
@@ -18,8 +18,8 @@ describe('stackedPortfolioOption', () => {
     expect(retireIdx).toBeGreaterThanOrEqual(0)
 
     const series = opt.series as LineSeries[]
-    const invest = series.find((s) => s.name === 'Invested (avg/mo)')
-    const salary = series.find((s) => s.name === 'Gross salary')
+    const invest = series.find((s) => s.id === 'invested')
+    const salary = series.find((s) => s.id === 'salary')
     expect(invest?.data?.[retireIdx]).not.toBeNull()
     expect(salary?.data?.[retireIdx]).not.toBeNull()
 

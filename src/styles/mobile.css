@@ -356,6 +356,11 @@
   border-top: 1px dashed var(--hair);
 }
 
+/* State-bonus clause inside the mobile Sankey summary (catalog HTML) */
+.m-sankey-bonus {
+  color: var(--sage);
+}
+
 /* ---- mobile life roadmap: a vertical transit-route timeline ---- */
 .m-roadmap {
   --rail-w: 3px;

@@ -4,12 +4,13 @@ import { cumulativeInflationFactor } from '../../../lib/inflation'
 import { fmt } from '../../../lib/format'
 import type { McBand } from '../../../lib/monteCarlo'
 import type { AppState, Summary } from '../../../lib/types'
-import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
 export function monteCarloOption(
   state: AppState,
   bands: McBand[],
   summary: Summary,
+  t: ChartT,
 ): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
@@ -21,6 +22,12 @@ export function monteCarloOption(
       : pt.total,
   ])
   const retireAgeIdx = ages.indexOf(state.retireAge)
+  // Band labels are percentile symbols (not translated); line names are. The tooltip keys off
+  // series ids so it never compares translated text.
+  const OUTER = 'P05–P95'
+  const INNER = 'P25–P75'
+  const medianName = t('charts:series.median')
+  const determName = t('charts:series.deterministic')
 
   return {
     grid: { left: 56, right: 72, top: 24, bottom: GRID_BOTTOM_LEGEND },
@@ -29,7 +36,7 @@ export function monteCarloOption(
       formatter: (raw) => {
         const params = (Array.isArray(raw) ? raw : [raw]) as {
           dataIndex: number
-          seriesName?: string
+          seriesId?: string
           value?: unknown
           color?: string
         }[]
@@ -37,23 +44,23 @@ export function monteCarloOption(
         const idx = params[0].dataIndex
         const b = bands[idx]
         if (!b) return ''
-        const visible = new Set(params.map((p) => p.seriesName))
+        const visible = new Set(params.map((p) => p.seriesId))
         const m = (v: number) => fmt.moneyShort(v, currency)
         const swatch = (color: string) =>
           `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${color};margin-right:8px;vertical-align:middle"></span>`
         const row = (color: string, label: string, value: string) =>
           `<div style="display:flex;align-items:center;justify-content:space-between;gap:24px;line-height:1.6"><span>${swatch(color)}${label}</span><b>${value}</b></div>`
         const lines: string[] = [`<div style="margin-bottom:4px">${b.age}</div>`]
-        if (visible.has('P05–P95'))
-          lines.push(row('rgba(74,107,138,0.55)', 'P05–P95', `${m(b.p05)} – ${m(b.p95)}`))
-        if (visible.has('P25–P75'))
-          lines.push(row('rgba(74,107,138,0.85)', 'P25–P75', `${m(b.p25)} – ${m(b.p75)}`))
-        const median = params.find((p) => p.seriesName === 'Median')
-        if (median) lines.push(row(median.color ?? '#4a6b8a', 'Median', m(b.p50)))
-        const determ = params.find((p) => p.seriesName === 'Deterministic')
+        if (visible.has('outer'))
+          lines.push(row('rgba(74,107,138,0.55)', OUTER, `${m(b.p05)} – ${m(b.p95)}`))
+        if (visible.has('inner'))
+          lines.push(row('rgba(74,107,138,0.85)', INNER, `${m(b.p25)} – ${m(b.p75)}`))
+        const median = params.find((p) => p.seriesId === 'median')
+        if (median) lines.push(row(median.color ?? '#4a6b8a', medianName, m(b.p50)))
+        const determ = params.find((p) => p.seriesId === 'deterministic')
         if (determ) {
           const v = Number(determ.value)
-          if (Number.isFinite(v)) lines.push(row(determ.color ?? '#1f1d1a', 'Deterministic', m(v)))
+          if (Number.isFinite(v)) lines.push(row(determ.color ?? '#1f1d1a', determName, m(v)))
         }
         return lines.join('')
       },
@@ -61,12 +68,12 @@ export function monteCarloOption(
     legend: {
       bottom: 8,
       left: 'center',
-      data: ['P05–P95', 'P25–P75', 'Median', 'Deterministic'],
+      data: [OUTER, INNER, medianName, determName],
     },
-    xAxis: { type: 'category', data: ages, ...xAxisAge },
+    xAxis: { type: 'category', data: ages, ...xAxisAge(t) },
     yAxis: {
       type: 'value',
-      name: 'portfolio balance',
+      name: t('charts:axis.portfolioBalance'),
       nameLocation: 'middle',
       nameGap: 48,
       nameTextStyle: { fontFamily: font, fontSize: 11, color: '#8a7f6a' },
@@ -78,7 +85,8 @@ export function monteCarloOption(
     },
     series: [
       {
-        name: 'P05–P95',
+        id: 'outer',
+        name: OUTER,
         type: 'line',
         // Stack base = p05 so top of band is p95 (prototype polygon between p05 and p95).
         data: bands.map((b) => b.p05),
@@ -88,7 +96,8 @@ export function monteCarloOption(
         areaStyle: { opacity: 0 },
       },
       {
-        name: 'P05–P95',
+        id: 'outerSpan',
+        name: OUTER,
         type: 'line',
         data: bands.map((b) => b.p95 - b.p05),
         lineStyle: { opacity: 0 },
@@ -98,7 +107,8 @@ export function monteCarloOption(
         tooltip: { show: false },
       },
       {
-        name: 'P25–P75',
+        id: 'inner',
+        name: INNER,
         type: 'line',
         data: bands.map((b) => b.p25),
         lineStyle: { opacity: 0 },
@@ -107,7 +117,8 @@ export function monteCarloOption(
         areaStyle: { opacity: 0 },
       },
       {
-        name: 'P25–P75',
+        id: 'innerSpan',
+        name: INNER,
         type: 'line',
         data: bands.map((b) => b.p75 - b.p25),
         lineStyle: { opacity: 0 },
@@ -117,7 +128,8 @@ export function monteCarloOption(
         tooltip: { show: false },
       },
       {
-        name: 'Median',
+        id: 'median',
+        name: medianName,
         type: 'line',
         data: bands.map((b) => b.p50),
         lineStyle: { color: '#4a6b8a', width: 2 },
@@ -129,7 +141,7 @@ export function monteCarloOption(
                 silent: true,
                 lineStyle: { color: '#8a7f6a', type: 'dashed', width: 1 },
                 label: {
-                  formatter: 'retirement',
+                  formatter: t('charts:shared.retirement'),
                   position: 'insideEndTop',
                   fontFamily: font,
                   fontSize: 10,
@@ -141,7 +153,8 @@ export function monteCarloOption(
           : {}),
       },
       {
-        name: 'Deterministic',
+        id: 'deterministic',
+        name: determName,
         type: 'line',
         data: determ.map((d) => d[1]),
         lineStyle: { color: '#1f1d1a', type: 'dashed', width: 1 },

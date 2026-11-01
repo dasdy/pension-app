@@ -24,7 +24,8 @@ import {
   stackedPortfolioOption,
   survivalCurveOption,
 } from '../components/charts/chartOptions'
-import { GlossaryLink } from '../components/GlossaryLink'
+import { basisLabel } from '../components/charts/chartOptions/_shared'
+import { GlossaryHtml } from '../components/GlossaryHtml'
 import { ChartCard } from '../components/layout/ChartCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
@@ -40,7 +41,7 @@ import { useTranslation } from 'react-i18next'
 import { countryName as resolveCountryName } from '../i18n/countryText'
 
 export function VisualsView() {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'charts', 'dashboard'])
   const introTitleId = useId()
   // Shallow slice → stable reference until a per-country field changes, so async MC results and
   // `mcStale` flips don't invalidate the deterministic `appState`/`summary`/`picked` chain.
@@ -51,6 +52,8 @@ export function VisualsView() {
   const country = getCountry(appState.countryId)
   const countryName = resolveCountryName(t, country)
   const currency = country.currency
+  const symbol = currency.symbol
+  const basis = basisLabel(t, appState.realMode, symbol)
   const summary = useMemo(() => calc.summary(appState), [appState])
   const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState)
@@ -71,7 +74,10 @@ export function VisualsView() {
     () => stackedPortfolioOption(appState, picked, t),
     [appState, picked, t],
   )
-  const compoundWedge = useMemo(() => compoundWedgeOption(appState, picked), [appState, picked])
+  const compoundWedge = useMemo(
+    () => compoundWedgeOption(appState, picked, t),
+    [appState, picked, t],
+  )
   const compoundGrowth = useMemo(() => compoundGrowthSplit(appState, picked), [appState, picked])
   const drawSourceChartOption = useMemo(
     () => drawSourceOption(appState, picked, t),
@@ -80,26 +86,26 @@ export function VisualsView() {
   // MC-derived options rebuild only when a fresh worker bundle arrives (dep on `mc`), not on
   // `mcStale` toggles.
   const monteCarloChartOption = useMemo(
-    () => (mc ? monteCarloOption(appState, mc.run.bands, summary) : null),
-    [appState, mc, summary],
+    () => (mc ? monteCarloOption(appState, mc.run.bands, summary, t) : null),
+    [appState, mc, summary, t],
   )
   const survivalChartOption = useMemo(
-    () => (mc ? survivalCurveOption(appState, mc.run.depletionAges, mc.run.N) : null),
-    [appState, mc],
+    () => (mc ? survivalCurveOption(appState, mc.run.depletionAges, mc.run.N, t) : null),
+    [appState, mc, t],
   )
   const endingBalanceChartOption = useMemo(
-    () => (mc ? endingBalanceHistogramOption(appState, mc.run.endingBalances) : null),
-    [appState, mc],
+    () => (mc ? endingBalanceHistogramOption(appState, mc.run.endingBalances, t) : null),
+    [appState, mc, t],
   )
 
   const meters = useMemo(
-    () => adequacyMeters(appState, summary, country),
-    [appState, summary, country],
+    () => adequacyMeters(appState, summary, getCountry(appState.countryId)),
+    [appState, summary],
   )
   const { modest: lsModest, middle: lsMiddle, comfort: lsComfort } = meters.livingBands
 
   return (
-    <CalculatorLayout inputsSubtitle="every chart updates live">
+    <CalculatorLayout inputsSubtitle={t('charts:visuals.inputsSubtitle')}>
       <section
         className="card card-pad"
         aria-labelledby={introTitleId}
@@ -110,17 +116,17 @@ export function VisualsView() {
       >
         <header style={{ marginBottom: 12 }}>
           <p className="kpi-label" style={{ margin: 0 }}>
-            Different ways to look at the same plan
+            {t('charts:visuals.kicker')}
           </p>
           <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>
-            Many views, one plan.
+            {t('charts:visuals.title')}
           </h1>
           <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
-            Each chart answers a different question your future self is asking — scroll down to walk
-            through them.
+            {t('charts:visuals.lede')}
           </p>
         </header>
         <div
+          className="visuals-intro"
           style={{
             fontSize: 12,
             color: 'var(--muted)',
@@ -130,54 +136,37 @@ export function VisualsView() {
             marginBottom: 10,
           }}
         >
-          <strong style={{ color: 'var(--ink-2)' }}>What you'll find below</strong>
+          <strong style={{ color: 'var(--ink-2)' }}>{t('charts:visuals.findBelow')}</strong>
           <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
             <li>
-              <strong style={{ color: 'var(--ink)' }}>The shape of your life</strong> — a roadmap of
-              the accumulation and drawdown phases on a single timeline.
+              <GlossaryHtml html={t('charts:visuals.find.roadmapHtml')} />
             </li>
             <li>
-              <strong style={{ color: 'var(--ink)' }}>Composition</strong> — two pies (where today's
-              contributions go vs. what each product is worth at retirement) and a Sankey that
-              follows {currency.symbol} from salary through products to retirement income.
+              <GlossaryHtml html={t('charts:visuals.find.compositionHtml', { symbol })} />
             </li>
             <li>
-              <strong style={{ color: 'var(--ink)' }}>Accumulation</strong> — a stacked portfolio
-              chart over your lifetime and a compound-growth wedge that splits the final pot into
-              contributions vs. interest.
+              <GlossaryHtml html={t('charts:visuals.find.accumulationHtml')} />
             </li>
             <li>
-              <strong style={{ color: 'var(--ink)' }}>Adequacy</strong> — replacement-rate gauge, a{' '}
-              {countryName} living-standards band, and an income waterfall showing how the monthly
-              cheque actually arrives net of tax.
+              <GlossaryHtml
+                html={t('charts:visuals.find.adequacyHtml', { country: countryName })}
+              />
             </li>
             <li>
-              <strong style={{ color: 'var(--ink)' }}>Risk &amp; levers</strong> — a{' '}
-              <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink> fan of {MC_PATH_COUNT}{' '}
-              simulated portfolio-balance paths (state pension not included; optional crisis
-              windows) and a tornado that ranks which input moves your outcome most.
+              <GlossaryHtml html={t('charts:visuals.find.riskHtml', { count: MC_PATH_COUNT })} />
             </li>
           </ul>
           <div style={{ marginTop: 10 }}>
-            <strong style={{ color: 'var(--ink-2)' }}>What varies in simulations</strong>
+            <strong style={{ color: 'var(--ink-2)' }}>{t('charts:visuals.variesTitle')}</strong>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>
-                  <GlossaryLink term="monteCarlo">Monte Carlo</GlossaryLink>
-                </strong>{' '}
-                draws correlated equity/bonds/cash shocks each working year and grows every product
-                by its own factor mix, so diversification shows up in the spread; after retirement
-                the whole pot grows at your single return-during-retirement assumption. Optional
-                crisis years use fixed shocks instead.
+                <GlossaryHtml html={t('charts:visuals.varies.monteCarloHtml')} />
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Tornado sensitivity</strong> moves one lever
-                per row with everything else at baseline, and can contrast your inflation-linked
-                contribution vs salary assumptions where relevant.
+                <GlossaryHtml html={t('charts:visuals.varies.tornadoHtml')} />
               </li>
               <li>
-                <strong style={{ color: 'var(--ink)' }}>Other charts</strong> are deterministic:
-                they use the assumptions you typed in unless you move a slider yourself.
+                <GlossaryHtml html={t('charts:visuals.varies.otherHtml')} />
               </li>
             </ul>
           </div>
@@ -191,54 +180,58 @@ export function VisualsView() {
           }}
         >
           {appState.realMode
-            ? `shown in today's ${currency.symbol} →`
-            : `shown in future ${currency.symbol} →`}
+            ? t('charts:visuals.shownToday', { symbol })
+            : t('charts:visuals.shownFuture', { symbol })}
         </div>
       </section>
 
       <ChartCard
-        title="Where are you on the road?"
-        subtitle="Your financial life as a horizontal track — accumulating, then drawing down."
+        title={t('charts:visuals.roadmap.title')}
+        subtitle={t('charts:visuals.roadmap.subtitle')}
       >
         <LifeRoadmap state={appState} summary={summary} />
       </ChartCard>
 
       <div className="chart-split-two">
         <ChartCard
-          title="Where does your monthly investment go?"
-          subtitle={`Per-product split of your monthly ${currency.symbol} contributions. State bonuses are added on top, not shown in the slices.`}
+          title={t('charts:visuals.contribPie.title')}
+          subtitle={t('charts:visuals.contribPie.subtitle', { symbol })}
         >
-          <EChart option={contributionsPie} height={280} ariaLabel="Contributions pie" />
+          <EChart
+            option={contributionsPie}
+            height={280}
+            ariaLabel={t('charts:visuals.contribPie.aria')}
+          />
         </ChartCard>
 
         <ChartCard
-          title="By product at retirement"
-          subtitle={`Per-product split of your projected retirement balance (${appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`})`}
+          title={t('dashboard:byProduct.title')}
+          subtitle={t('charts:visuals.fvPie.subtitle', { basis })}
         >
           <EChart
             option={retirementFvPie}
             height={280}
-            ariaLabel="Projected retirement balance by product"
+            ariaLabel={t('charts:visuals.fvPie.aria')}
           />
         </ChartCard>
       </div>
 
       <ChartCard
-        title="Portfolio over your lifetime"
-        subtitle="Stacked balances (left axis) and accumulation flows: avg. monthly invested + gross salary (right axis)."
+        title={t('charts:visuals.stacked.title')}
+        subtitle={t('charts:visuals.stacked.subtitle')}
       >
         <EChart
           option={stackedPortfolioChartOption}
           height={320}
-          ariaLabel="Stacked portfolio by age"
+          ariaLabel={t('charts:visuals.stacked.aria')}
         />
       </ChartCard>
 
       <ChartCard
-        title="How much of your retirement pot is just growth?"
-        subtitle="Contributions sit at the bottom; everything above is compound interest doing its job."
+        title={t('charts:visuals.wedge.title')}
+        subtitle={t('charts:visuals.wedge.subtitle')}
       >
-        <EChart option={compoundWedge} height={340} ariaLabel="Compound wedge" />
+        <EChart option={compoundWedge} height={340} ariaLabel={t('charts:visuals.wedge.aria')} />
         <CompoundGrowthReadout
           {...compoundGrowth}
           realMode={appState.realMode}
@@ -248,12 +241,12 @@ export function VisualsView() {
       </ChartCard>
 
       <ChartCard
-        title="What if markets misbehave?"
-        subtitle={`${MC_PATH_COUNT} simulated portfolio-balance paths across your whole life — accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median.${
+        title={t('charts:visuals.mc.title')}
+        subtitle={
           appState.realMode && mc?.inflationVol
-            ? " In today's-money mode each path is deflated by its own simulated inflation while the dashed line uses your average inflation, so with inflation volatility on it need not land on the median."
-            : ''
-        } The readout below shows how often the portfolio survives to life expectancy.`}
+            ? t('charts:visuals.mc.subtitleInflVol', { count: MC_PATH_COUNT })
+            : t('charts:visuals.mc.subtitle', { count: MC_PATH_COUNT })
+        }
       >
         {mc === null ? (
           <div
@@ -270,7 +263,7 @@ export function VisualsView() {
               borderRadius: 6,
             }}
           >
-            Simulating {MC_PATH_COUNT} futures…
+            {t('charts:shared.simulating', { count: MC_PATH_COUNT })}
           </div>
         ) : (
           <div style={{ position: 'relative' }}>
@@ -289,7 +282,7 @@ export function VisualsView() {
                   padding: '2px 6px',
                 }}
               >
-                recalculating…
+                {t('charts:shared.recalculating')}
               </span>
             )}
             <div
@@ -303,7 +296,7 @@ export function VisualsView() {
                 <EChart
                   option={monteCarloChartOption}
                   height={340}
-                  ariaLabel="Monte Carlo fan chart"
+                  ariaLabel={t('charts:visuals.mc.aria')}
                 />
               )}
               {mc.swr && (
@@ -333,10 +326,8 @@ export function VisualsView() {
 
       {mc !== null && retireBand && (
         <ChartCard
-          title={`How big might the pot be at age ${appState.retireAge}?`}
-          subtitle={`Spread of the portfolio at the retirement date across the ${mc.run.N} simulated paths — how much uncertainty sits in the starting pot before any drawdown. Portfolio only; the state pension is not in these paths. Shown in ${
-            appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
-          }.`}
+          title={t('charts:visuals.retireWealth.title', { age: appState.retireAge })}
+          subtitle={t('charts:visuals.retireWealth.subtitle', { count: mc.run.N, basis })}
         >
           <RetirementWealthReadout
             band={retireBand}
@@ -351,10 +342,8 @@ export function VisualsView() {
 
       {mc !== null && mcIncome && (
         <ChartCard
-          title="What monthly income might that pot deliver?"
-          subtitle={`The same ${mc.run.N} simulated retirement pots translated into monthly income through your draw rule, plus the fixed state-pension floor — the figure you actually plan around. Shown in ${
-            appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
-          }.`}
+          title={t('charts:visuals.mcIncome.title')}
+          subtitle={t('charts:visuals.mcIncome.subtitle', { count: mc.run.N, basis })}
         >
           <McIncomeReadout
             income={mcIncome}
@@ -367,14 +356,14 @@ export function VisualsView() {
 
       {mc !== null && (
         <ChartCard
-          title="Will the money still be there at each age?"
-          subtitle="Share of the simulated paths whose portfolio still has money left at each retirement age — it ends at the plan-success rate above. Portfolio only; the state pension is not in these paths."
+          title={t('charts:visuals.survival.title')}
+          subtitle={t('charts:visuals.survival.subtitle')}
         >
           {survivalChartOption && (
             <EChart
               option={survivalChartOption}
               height={260}
-              ariaLabel="Portfolio survival by age"
+              ariaLabel={t('charts:visuals.survival.aria')}
             />
           )}
         </ChartCard>
@@ -382,16 +371,14 @@ export function VisualsView() {
 
       {mc !== null && (
         <ChartCard
-          title={`What might be left at age ${appState.lifeExp}?`}
-          subtitle={`Distribution of each simulated path's ending balance — the cushion (or bequest) left after a lifetime of drawdown. Paths that ran the pot dry sit in the red leftmost bar. Portfolio only; the state pension is not in these balances. Shown in ${
-            appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
-          }.`}
+          title={t('charts:visuals.ending.title', { age: appState.lifeExp })}
+          subtitle={t('charts:visuals.ending.subtitle', { basis })}
         >
           {endingBalanceChartOption && (
             <EChart
               option={endingBalanceChartOption}
               height={300}
-              ariaLabel="Ending-balance distribution"
+              ariaLabel={t('charts:visuals.ending.aria')}
             />
           )}
           <EndingWealthReadout
@@ -405,15 +392,13 @@ export function VisualsView() {
 
       <div className="chart-split-two">
         <ChartCard
-          title="Will it actually be enough?"
+          title={t('charts:visuals.enough.title')}
           subtitle={
             appState.realMode
-              ? `Two personal yardsticks (today's ${currency.symbol}): your projected income against your net salary, and against your own spending target. Net pay uses the simplified single-person ${countryName} payroll model.`
-              : `Two personal yardsticks (future ${currency.symbol}): your projected income against your ${
-                  appState.scaleSalaryWithInflation
-                    ? 'net salary at retirement'
-                    : 'flat nominal net salary'
-                }, and against your spending target escalated to that year. Net pay uses the simplified single-person ${countryName} payroll model.`
+              ? t('charts:visuals.enough.subtitleReal', { symbol, country: countryName })
+              : appState.scaleSalaryWithInflation
+                ? t('charts:visuals.enough.subtitleNominalScaled', { symbol, country: countryName })
+                : t('charts:visuals.enough.subtitleNominalFlat', { symbol, country: countryName })
           }
         >
           <ThermometerMeter {...meters.replacement} />
@@ -421,11 +406,11 @@ export function VisualsView() {
         </ChartCard>
 
         <ChartCard
-          title={`How does that compare to ${countryName} living standards?`}
+          title={t('charts:visuals.living.title', { country: countryName })}
           subtitle={
             appState.realMode
-              ? `Rough net monthly bands for a single person (today's ${currency.symbol}): tight near a typical pension, green ≈ median-wage territory, blue ≈ comfortable.`
-              : 'Same bands escalated to retirement year with your inflation assumption — comparable to the figures on the left.'
+              ? t('charts:visuals.living.subtitleReal', { symbol })
+              : t('charts:visuals.living.subtitleNominal')
           }
         >
           <ThermometerMeter {...meters.living} />
@@ -440,48 +425,62 @@ export function VisualsView() {
               gap: '4px 10px',
             }}
           >
-            <span>≈ under {fmt.moneyShort(lsModest, currency)} tight</span>
             <span>
-              {fmt.moneyShort(lsModest, currency)} – {fmt.moneyShort(lsMiddle, currency)} modest
+              {t('charts:visuals.living.tight', { amount: fmt.moneyShort(lsModest, currency) })}
             </span>
             <span>
-              {fmt.moneyShort(lsMiddle, currency)} – {fmt.moneyShort(lsComfort, currency)} middle
+              {t('charts:visuals.livingBands.modest', {
+                from: fmt.moneyShort(lsModest, currency),
+                to: fmt.moneyShort(lsMiddle, currency),
+              })}
             </span>
-            <span>{fmt.moneyShort(lsComfort, currency)}+ comfortable</span>
+            <span>
+              {t('charts:visuals.livingBands.middle', {
+                from: fmt.moneyShort(lsMiddle, currency),
+                to: fmt.moneyShort(lsComfort, currency),
+              })}
+            </span>
+            <span>
+              {t('charts:visuals.livingBands.comfortable', {
+                amount: fmt.moneyShort(lsComfort, currency),
+              })}
+            </span>
           </div>
         </ChartCard>
       </div>
 
       <ChartCard
-        title="Where does the monthly cheque come from?"
-        subtitle="Income waterfall: gross draw → tax → + state pension → take-home."
+        title={t('charts:visuals.waterfall.title')}
+        subtitle={t('charts:visuals.waterfall.subtitle')}
       >
         <IncomeWaterfall appState={appState} summary={summary} />
       </ChartCard>
 
       <ChartCard
-        title="Which pot funds each year?"
-        subtitle={`Monthly draw split by product across retirement (${
-          appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`
-        }). ${
+        title={t('charts:visuals.drawSource.title')}
+        subtitle={
           appState.withdrawalStrategy === 'proRata'
-            ? 'Pro-rata: every product gives the same share each year.'
-            : 'Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time.'
-        } State pension is added on top and not shown here.`}
+            ? t('charts:visuals.drawSource.subtitleProRata', { basis })
+            : t('charts:visuals.drawSource.subtitleSequenced', { basis })
+        }
       >
-        <EChart option={drawSourceChartOption} height={300} ariaLabel="Draw source by year" />
+        <EChart
+          option={drawSourceChartOption}
+          height={300}
+          ariaLabel={t('charts:visuals.drawSource.aria')}
+        />
       </ChartCard>
 
       <ChartCard
-        title="Follow the money"
-        subtitle={`Salary → products → retirement income. Flow widths reflect monthly ${currency.symbol}; product labels show totals in and FV at retirement.`}
+        title={t('charts:visuals.sankey.title')}
+        subtitle={t('charts:visuals.sankey.subtitle', { symbol })}
       >
         <MoneyFlowSankey state={appState} summary={summary} />
       </ChartCard>
 
       <ChartCard
-        title="Which lever moves things most?"
-        subtitle="Each row: what happens if one input shifts, holding everything else constant."
+        title={t('charts:visuals.tornado.title')}
+        subtitle={t('charts:visuals.tornado.subtitle')}
       >
         <SensitivityTornado
           appState={appState}
@@ -492,10 +491,7 @@ export function VisualsView() {
         />
       </ChartCard>
 
-      <div className="note-callout">
-        The tornado chart is the most useful view when deciding which input to tweak first — it
-        holds everything else steady.
-      </div>
+      <div className="note-callout">{t('charts:visuals.tornadoNote')}</div>
     </CalculatorLayout>
   )
 }

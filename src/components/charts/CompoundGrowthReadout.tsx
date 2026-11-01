@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { CompoundGrowthSplit } from './chartOptions/compoundWedge'
 import { fmt } from '../../lib/format'
 import { growthPillClass } from '../../lib/chartVerdicts'
+import { moneyLabel } from './chartOptions/_shared'
 
 interface Props extends CompoundGrowthSplit {
   /** Real vs nominal framing — the split is already deflated when true. */
@@ -24,17 +26,20 @@ export function CompoundGrowthReadout({
   retireAge,
   currency,
 }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const pct = Math.round(growthPct)
-  const moneyLabel = realMode ? "today's money" : `future ${currency.symbol}`
   const pillClass = growthPillClass(growthPct)
 
   const verdict =
     total <= 0
-      ? 'No projected pot to break down yet — check your contributions and returns.'
-      : `Of your ${fmt.moneyShort(total, currency)} pot at age ${retireAge} (${moneyLabel}), ${fmt.moneyShort(
-          growth,
-          currency,
-        )} is compound growth and ${fmt.moneyShort(contributions, currency)} is money you put in.`
+      ? t('charts:compoundGrowth.empty')
+      : t('charts:compoundGrowth.verdict', {
+          total: fmt.moneyShort(total, currency),
+          age: retireAge,
+          money: moneyLabel(t, realMode, currency.symbol),
+          growth: fmt.moneyShort(growth, currency),
+          contributions: fmt.moneyShort(contributions, currency),
+        })
 
   return (
     <div
@@ -49,7 +54,7 @@ export function CompoundGrowthReadout({
         borderRadius: 6,
       }}
     >
-      <span className={`pill ${pillClass}`}>Growth {pct}%</span>
+      <span className={`pill ${pillClass}`}>{t('charts:compoundGrowth.pill', { pct })}</span>
       <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
     </div>
   )

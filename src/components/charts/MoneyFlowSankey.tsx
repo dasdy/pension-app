@@ -13,7 +13,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   state: AppState
   summary: Summary
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'charts'])
   const layout = computeSankeyLayout(state, summary)
   const {
     currency,
@@ -36,7 +36,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
 
   return (
     <figure
-      aria-label={`Money flow from gross salary through investment products to retirement income in ${currency.symbol}.`}
+      aria-label={t('charts:sankeyChart.aria', { symbol: currency.symbol })}
       style={{ margin: 0 }}
     >
       <svg
@@ -45,7 +45,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
         aria-hidden="true"
         style={{ display: 'block', minHeight: 460 }}
       >
-        <title>Salary to products to retirement income flow</title>
+        <title>{t('charts:sankeyChart.svgTitle')}</title>
         <text
           x={colSalaryX + nodeWidth / 2}
           y={22}
@@ -55,7 +55,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={13}
           fill="var(--ink)"
         >
-          SOURCES
+          {t('charts:sankeyChart.sources')}
         </text>
         <text
           x={colSalaryX + nodeWidth / 2}
@@ -65,7 +65,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={11}
           fill="var(--muted)"
         >
-          where money comes from
+          {t('charts:sankeyChart.sourcesSub')}
         </text>
         <text
           x={colProductsX + nodeWidth / 2}
@@ -76,7 +76,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={13}
           fill="var(--ink)"
         >
-          PRODUCTS
+          {t('charts:sankeyChart.products')}
         </text>
         <text
           x={colProductsX + nodeWidth / 2}
@@ -86,7 +86,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={11}
           fill="var(--muted)"
         >
-          where it grows
+          {t('charts:sankeyChart.productsSub')}
         </text>
         <text
           x={colIncomeX + nodeWidth / 2}
@@ -97,7 +97,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={13}
           fill="var(--ink)"
         >
-          INCOME @ {state.retireAge}
+          {t('charts:sankeyChart.income', { age: state.retireAge })}
         </text>
         <text
           x={colIncomeX + nodeWidth / 2}
@@ -107,7 +107,9 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={11}
           fill="var(--muted)"
         >
-          monthly, {state.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`}
+          {state.realMode
+            ? t('charts:sankeyChart.incomeSubReal', { symbol: currency.symbol })
+            : t('charts:sankeyChart.incomeSubNominal', { symbol: currency.symbol })}
         </text>
 
         <rect
@@ -127,7 +129,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={13}
           fill="var(--ink)"
         >
-          Your salary
+          {t('charts:sankeyChart.salary')}
         </text>
         <text
           x={colSalaryX - 10}
@@ -137,7 +139,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={11}
           fill="var(--muted)"
         >
-          {fmt.money(totalOwnContrib, currency)}/mo invested
+          {t('charts:sankeyChart.invested', { amount: fmt.money(totalOwnContrib, currency) })}
         </text>
         <text
           x={colSalaryX - 10}
@@ -147,7 +149,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={14}
           fill="var(--muted)"
         >
-          of {fmt.moneyShort(state.salary, currency)} gross
+          {t('charts:sankeyChart.ofGross', { amount: fmt.moneyShort(state.salary, currency) })}
         </text>
 
         {totalBonus > 0 && (
@@ -169,7 +171,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               fontSize={13}
               fill="var(--sage)"
             >
-              State bonus
+              {t('charts:sankeyChart.stateBonus')}
             </text>
             <text
               x={colSalaryX - 10}
@@ -179,7 +181,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               fontSize={11}
               fill="var(--muted)"
             >
-              +{fmt.money(totalBonus, currency)}/mo
+              {t('charts:sankeyChart.bonus', { amount: fmt.money(totalBonus, currency) })}
             </text>
           </>
         )}
@@ -213,7 +215,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontSize={11}
                 fill="var(--muted)"
               >
-                {fmt.money(p.inflow, currency)}/mo in
+                {t('charts:sankeyChart.inflow', { amount: fmt.money(p.inflow, currency) })}
               </text>
               {p.h > 50 && (
                 <text
@@ -252,7 +254,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontSize={11}
                 fill="var(--muted)"
               >
-                {fmt.money(n.value, currency)}/mo
+                {t('charts:shared.perMonth', { amount: fmt.money(n.value, currency) })}
               </text>
             </g>
           )
@@ -304,7 +306,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               fontSize={14}
               fill="var(--muted)"
             >
-              automatic →
+              {t('charts:sankeyChart.automatic')}
             </text>
           </g>
         )}
@@ -317,7 +319,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={16}
           fill="var(--muted)"
         >
-          {summary.yearsToRetire} years of contributing ↓
+          {t('charts:sankeyChart.contributing', { count: summary.yearsToRetire })}
         </text>
         <text
           x={(colProductsX + colIncomeX) / 2}
@@ -327,7 +329,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           fontSize={16}
           fill="var(--muted)"
         >
-          + compound growth → big pot → monthly draw
+          {t('charts:sankeyChart.growth')}
         </text>
       </svg>
     </figure>

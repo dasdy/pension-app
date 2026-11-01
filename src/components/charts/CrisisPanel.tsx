@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { GlossaryLink } from '../GlossaryLink'
+import { GlossaryHtml } from '../GlossaryHtml'
 import { InfoBtn } from '../inputs/InfoBtn'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 
 export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'charts'])
   const scenarioId = useId()
   const crisisAgeId = useId()
   const state = useAppStore(
@@ -28,32 +28,33 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
   let crisisNote: string | null = null
   if (crisis.enabled) {
     const y0 = mc.crisisStartY
-    const a0 = state.currentAge + y0
-    const a1 = state.currentAge + y0 + preset.shocks.length - 1
-    crisisNote = `Equity-factor return at ages ${a0}–${a1} is forced to the preset shock; bonds and cash still draw normally.`
+    crisisNote = t('charts:crisisPanel.windowNote', {
+      from: state.currentAge + y0,
+      to: state.currentAge + y0 + preset.shocks.length - 1,
+    })
   }
+  const pct1 = (v: number) => (v * 100).toFixed(1)
+  const inflationPct = (state.inflation * 100).toFixed(2)
 
   return (
     <div className="crisis-panel">
       <div className="crisis-head">
         <div>
-          <h3 className="crisis-title">What if a crisis hits?</h3>
-          <p className="crisis-sub">
-            Force a specific market shock — most damaging in the years just after retirement
-          </p>
+          <h3 className="crisis-title">{t('charts:crisisPanel.title')}</h3>
+          <p className="crisis-sub">{t('charts:crisisPanel.subtitle')}</p>
         </div>
         <button
           type="button"
           className={`crisis-toggle ${crisis.enabled ? 'on' : ''}`}
           onClick={() => state.setMcCrisis({ enabled: !crisis.enabled })}
         >
-          <span>{crisis.enabled ? 'Crisis ON' : 'Crisis OFF'}</span>
+          <span>{crisis.enabled ? t('charts:crisisPanel.on') : t('charts:crisisPanel.off')}</span>
           <span className="crisis-switch" />
         </button>
       </div>
       <div className={`crisis-controls ${crisis.enabled ? '' : 'hidden'}`}>
         <div className="crisis-field">
-          <label htmlFor={scenarioId}>Scenario</label>
+          <label htmlFor={scenarioId}>{t('charts:crisisPanel.scenario')}</label>
           <select
             id={scenarioId}
             className="crisis-select"
@@ -62,13 +63,16 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
           >
             {Object.entries(CRISIS_PRESETS).map(([key, v]) => (
               <option key={key} value={key}>
-                {tMsg(t, v.labelKey)} — {tMsg(t, v.summaryKey)}
+                {t('charts:crisisPanel.option', {
+                  label: tMsg(t, v.labelKey),
+                  summary: tMsg(t, v.summaryKey),
+                })}
               </option>
             ))}
           </select>
         </div>
         <div className="crisis-field">
-          <label htmlFor={crisisAgeId}>Hits at age</label>
+          <label htmlFor={crisisAgeId}>{t('charts:crisisPanel.hitsAt')}</label>
           <div className="crisis-age-row">
             <input
               id={crisisAgeId}
@@ -79,56 +83,61 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
               value={crisis.age}
               onChange={(e) => state.setMcCrisis({ age: parseInt(e.target.value, 10) })}
             />
-            <span className="crisis-age-val num">age {crisis.age}</span>
+            <span className="crisis-age-val num">
+              {t('charts:crisisPanel.ageValue', { age: crisis.age })}
+            </span>
           </div>
         </div>
       </div>
       {crisis.enabled && (
         <div className="crisis-note">
-          Showing <strong>{tMsg(t, preset.labelKey)}</strong>: {tMsg(t, preset.summaryKey)}
+          <GlossaryHtml
+            html={t('charts:crisisPanel.showingHtml', {
+              label: tMsg(t, preset.labelKey),
+              summary: tMsg(t, preset.summaryKey),
+            })}
+          />
         </div>
       )}
       <div className="mc-meta" style={{ marginTop: 12 }}>
         <div className="mc-meta-col">
-          <h3>Varied across paths</h3>
+          <h3>{t('charts:crisisPanel.variedTitle')}</h3>
           <ul>
             <li>
-              Three correlated factors (equity / bonds / cash) drive returns. Your portfolio mix is{' '}
-              <span className="num">{Math.round(mc.portfolioMix.equity * 100)}%</span> equity ·{' '}
-              <span className="num">{Math.round(mc.portfolioMix.bonds * 100)}%</span> bonds ·{' '}
-              <span className="num">{Math.round(mc.portfolioMix.cash * 100)}%</span> cash, giving an
-              expected return of <span className="num">{(mc.avgReturn * 100).toFixed(1)}%</span>{' '}
-              with portfolio <GlossaryLink term="sigma">σ</GlossaryLink>{' '}
-              <span className="num">{(mc.sd * 100).toFixed(1)}%</span> implied by the factor mix.{' '}
+              <GlossaryHtml
+                html={t('charts:crisisPanel.factorsHtml', {
+                  equity: Math.round(mc.portfolioMix.equity * 100),
+                  bonds: Math.round(mc.portfolioMix.bonds * 100),
+                  cash: Math.round(mc.portfolioMix.cash * 100),
+                  ret: pct1(mc.avgReturn),
+                  sd: pct1(mc.sd),
+                })}
+              />{' '}
               <InfoBtn info={INFO.eli5Factors} />
             </li>
             <li>
               {state.modelInflationVolatility && mc.inflationSigma > 0 ? (
                 <>
-                  Inflation follows an <GlossaryLink term="ar1">AR(1)</GlossaryLink> process around
-                  your <span className="num">{(state.inflation * 100).toFixed(2)}%</span> mean (
-                  <GlossaryLink term="sigma">σ</GlossaryLink> ={' '}
-                  <span className="num">{(mc.inflationSigma * 100).toFixed(1)}%</span>, persistence{' '}
-                  <GlossaryLink term="rho">ρ</GlossaryLink> ={' '}
-                  <span className="num">{mc.inflationPersistence.toFixed(2)}</span>) — so each path
-                  has its own price level. In “Real” mode bands are deflated by each path's own
-                  cumulative inflation, not a single deterministic deflator. Deterministic charts
-                  use a conservative rate (mean + 0.5σ) when volatility is enabled in Assumptions.{' '}
+                  <GlossaryHtml
+                    html={t('charts:crisisPanel.inflationOnHtml', {
+                      mean: inflationPct,
+                      sigma: pct1(mc.inflationSigma),
+                      rho: mc.inflationPersistence.toFixed(2),
+                    })}
+                  />{' '}
                   <InfoBtn info={INFO.eli5InflationOn} />
                 </>
               ) : (
                 <>
-                  Inflation is fixed at your{' '}
-                  <span className="num">{(state.inflation * 100).toFixed(2)}%</span> assumption on
-                  every path (volatility off in Assumptions). In “Real” mode bands use that same
-                  cumulative deflator on all paths. <InfoBtn info={INFO.eli5InflationOff} />
+                  <GlossaryHtml
+                    html={t('charts:crisisPanel.inflationOffHtml', { mean: inflationPct })}
+                  />{' '}
+                  <InfoBtn info={INFO.eli5InflationOff} />
                 </>
               )}
             </li>
             <li>
-              In drawdown each path takes a <strong>real-constant</strong> monthly draw set at
-              retirement from that path's own portfolio. Returns stay stochastic — so a bad year
-              right after retirement is what drives plan failure.{' '}
+              <GlossaryHtml html={t('charts:crisisPanel.drawdownHtml')} />{' '}
               <InfoBtn info={INFO.eli5Drawdown} />
             </li>
             {crisisNote && (
@@ -139,38 +148,35 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
           </ul>
         </div>
         <div className="mc-meta-col">
-          <h3>Held fixed</h3>
+          <h3>{t('charts:crisisPanel.fixedTitle')}</h3>
           <ul>
             <li>
-              Total yearly contribution
-              {state.scaleContributionsWithInflation ? (
-                <>
-                  : steps up each year with that path's inflation (deterministic projection uses the
-                  mean). Year 1{' '}
-                  <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>/yr;
-                  mean-path final accumulation year{' '}
-                  <span className="num">{fmt.moneyShort(mc.annualContribLastYear, currency)}</span>
-                  /yr.
-                </>
-              ) : (
-                <>
-                  {' '}
-                  held at <span className="num">{fmt.moneyShort(mc.annualContrib, currency)}</span>
-                  /yr ({fmt.moneyShort(mc.annualContrib / 12, currency)}/mo equivalent).
-                </>
-              )}
+              <GlossaryHtml
+                html={
+                  state.scaleContributionsWithInflation
+                    ? t('charts:crisisPanel.contribScaledHtml', {
+                        first: fmt.moneyShort(mc.annualContrib, currency),
+                        last: fmt.moneyShort(mc.annualContribLastYear, currency),
+                      })
+                    : t('charts:crisisPanel.contribFlatHtml', {
+                        annual: fmt.moneyShort(mc.annualContrib, currency),
+                        monthly: fmt.moneyShort(mc.annualContrib / 12, currency),
+                      })
+                }
+              />
             </li>
             <li>
-              Horizon: <span className="num">{mc.years}</span> years total (
-              <span className="num">{mc.yearsToRetire}</span> to retirement +{' '}
-              <span className="num">{mc.years - mc.yearsToRetire}</span> drawdown);{' '}
-              <span className="num">{mc.N}</span> paths
+              <GlossaryHtml
+                html={t('charts:crisisPanel.horizonHtml', {
+                  years: mc.years,
+                  toRetire: mc.yearsToRetire,
+                  drawdown: mc.years - mc.yearsToRetire,
+                  count: mc.N,
+                })}
+              />
             </li>
             <li>
-              While accumulating, each product evolves with its own factor-driven returns (so
-              diversification shows in the spread). After retirement the whole pot grows at your{' '}
-              <em>return during retirement</em> assumption and the draw is taken using your chosen
-              withdrawal sequencing.
+              <GlossaryHtml html={t('charts:crisisPanel.productsHtml')} />
             </li>
           </ul>
         </div>

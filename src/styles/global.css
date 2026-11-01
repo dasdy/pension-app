@@ -1362,6 +1362,11 @@ body {
   color: var(--blue);
 }
 
+/* Visuals intro bullets: lead-in phrases come from catalog HTML (`<strong>`) */
+.visuals-intro li strong {
+  color: var(--ink);
+}
+
 .note-callout {
   display: inline-flex;
   align-items: center;

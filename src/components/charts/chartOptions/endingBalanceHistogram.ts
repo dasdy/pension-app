@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState } from '../../../lib/types'
-import { font } from './_shared'
+import { basisLabel, type ChartT, font } from './_shared'
 
 const BINS = 12
 
@@ -20,6 +20,7 @@ const BINS = 12
 export function endingBalanceHistogramOption(
   state: AppState,
   endingBalances: number[],
+  t: ChartT,
 ): EChartsOption {
   const currency = getCountry(state.countryId).currency
   const n = endingBalances.length
@@ -63,15 +64,16 @@ export function endingBalanceHistogramOption(
             ? `≥ ${fmt.moneyShort(lo, currency)}`
             : `${fmt.moneyShort(lo, currency)} – ${fmt.moneyShort(lo + width, currency)}`
         const pct = n > 0 ? Math.round((p.value / n) * 100) : 0
-        return `${range}<br/>${p.value} of ${n} paths (${pct}%)`
+        return t('charts:tooltip.histogram', { range, value: p.value, count: n, pct })
       },
     },
     xAxis: {
       type: 'category',
       data: labels,
-      name: `Ending balance at age ${state.lifeExp} (${
-        state.realMode ? "today's" : 'future'
-      } ${currency.symbol})`,
+      name: t('charts:axis.endingBalance', {
+        age: state.lifeExp,
+        basis: basisLabel(t, state.realMode, currency.symbol),
+      }),
       nameLocation: 'middle',
       nameGap: 46,
       nameTextStyle: { fontFamily: font, fontSize: 11 },
@@ -79,7 +81,7 @@ export function endingBalanceHistogramOption(
     },
     yAxis: {
       type: 'value',
-      name: 'paths',
+      name: t('charts:axis.paths'),
       nameTextStyle: { fontFamily: font, fontSize: 10 },
       axisLabel: { fontFamily: font, fontSize: 10 },
     },
