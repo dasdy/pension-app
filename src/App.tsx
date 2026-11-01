@@ -25,6 +25,9 @@ function AppContent() {
   useEffect(() => {
     const appTitle = t('app.title')
     document.title = isMobile ? appTitle : `${t(`tabs.${activeTab}`)} · ${appTitle}`
+    // The skip link lives in index.html (outside React), so its text follows the language here.
+    const skipLink = document.querySelector('.skip-link')
+    if (skipLink) skipLink.textContent = t('skipLink')
   }, [activeTab, isMobile, t])
 
   if (isMobile) {

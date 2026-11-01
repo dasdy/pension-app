@@ -7,15 +7,14 @@ import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput } from '../NumInput'
 import { useTranslation } from 'react-i18next'
-import { tMsg } from '../../../i18n/msg'
+import { statePensionText } from '../../../i18n/countryText'
 
 export function StatePensionSection({ layout }: { layout: InputsLayout }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'inputs'])
   const state = useAppStore(useShallow((s) => ({ ...selectCountrySlice(s), setField: s.setField })))
   const country = getCountry(state.countryId)
   const currency = country.currency
-  const provider = tMsg(t, country.statePensionProviderKey)
-  const programLabel = tMsg(t, country.statePensionLabelKey)
+  const { provider, programLabel } = statePensionText(t, country)
   const providerHtml = country.statePensionProviderGloss
     ? glPlaceholder(country.statePensionProviderGloss, provider)
     : `<strong>${provider}</strong>`
@@ -24,15 +23,15 @@ export function StatePensionSection({ layout }: { layout: InputsLayout }) {
   return (
     <InputSection
       layout={layout}
-      title="4. State pension"
-      subtitle={`your expected monthly ${programLabel}`}
+      title={t('inputs:statePension.title')}
+      subtitle={t('inputs:statePension.subtitle', { program: programLabel })}
       defaultOpen={layout === 'grid'}
     >
       <fieldset>
-        <legend className="sr-only">4. State pension</legend>
+        <legend className="sr-only">{t('inputs:statePension.title')}</legend>
         <InputRow
-          label={`Estimated monthly ${programLabel}`}
-          hint="in today's money"
+          label={t('inputs:statePension.estimated', { program: programLabel })}
+          hint={t('inputs:statePension.hint')}
           info={<InfoBtn info={statePensionInfo} />}
         >
           <NumInput

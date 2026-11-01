@@ -1,6 +1,6 @@
 import type { EChartsOption } from 'echarts'
 import type { TFunction } from 'i18next'
-import { tMsg } from '../../../i18n/msg'
+import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
@@ -26,7 +26,7 @@ export function drawSourceOption(
   const agesAxis = rows.map((pt) => pt.age)
 
   const productSeries = country.products.map((p) => ({
-    name: tMsg(t, p.shortNameKey),
+    name: productShortName(t, p),
     type: 'line' as const,
     stack: 'draw',
     areaStyle: { opacity: 0.75 },

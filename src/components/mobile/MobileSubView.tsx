@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 const AssumptionsView = lazy(() =>
   import('../../views/AssumptionsView').then((m) => ({ default: m.AssumptionsView })),
@@ -7,12 +8,8 @@ const FaqView = lazy(() => import('../../views/FaqView').then((m) => ({ default:
 
 export type MobileSubViewKind = 'assumptions' | 'faq'
 
-const TITLES: Record<MobileSubViewKind, string> = {
-  assumptions: 'Assumptions',
-  faq: 'FAQ',
-}
-
 export function MobileSubView({ kind, onClose }: { kind: MobileSubViewKind; onClose: () => void }) {
+  const { t } = useTranslation()
   const backRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   let body: ReactNode = null
@@ -31,11 +28,16 @@ export function MobileSubView({ kind, onClose }: { kind: MobileSubViewKind; onCl
   return (
     <dialog open className="m-subview" aria-modal="true" aria-labelledby={titleId}>
       <div className="m-subview-bar">
-        <button ref={backRef} type="button" onClick={onClose} aria-label="Back to dashboard">
-          ← Back
+        <button
+          ref={backRef}
+          type="button"
+          onClick={onClose}
+          aria-label={t('mobile.subView.backAria')}
+        >
+          {t('mobile.subView.back')}
         </button>
         <h1 id={titleId} className="m-subview-title">
-          {TITLES[kind]}
+          {t(`tabs.${kind}`)}
         </h1>
       </div>
       <div className="m-subview-body">

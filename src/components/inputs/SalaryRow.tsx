@@ -1,6 +1,8 @@
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { CurrencyDef } from '../../lib/countries/types'
 import { fmt } from '../../lib/format'
+import { GlossaryHtml } from '../GlossaryHtml'
 import { INFO } from '../../lib/info'
 import { InfoBtn } from './InfoBtn'
 import { NumInput } from './NumInput'
@@ -20,29 +22,29 @@ export function SalaryRow({
   onSalaryChange: (v: number) => void
   onModeChange: (m: 'monthly' | 'yearly') => void
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   const salaryInputId = useId()
   const isYearly = salaryMode === 'yearly'
   const displayValue = isYearly ? Math.round(salary * 12) : salary
   const step = isYearly ? 12000 : 1000
-  const altLabel = isYearly ? 'monthly' : 'yearly'
   const altAmount = isYearly ? salary : Math.round(salary * 12)
 
   return (
     <div className="in-row salary-row">
       <div className="salary-row-left">
         <label htmlFor={salaryInputId}>
-          Gross salary
+          {t('inputs:salary.label')}
           <InfoBtn info={INFO.salary} />
         </label>
         <fieldset className="real-toggle salary-period-toggle">
-          <legend className="sr-only">Salary period</legend>
+          <legend className="sr-only">{t('inputs:salary.period')}</legend>
           <button
             type="button"
             className={`rt-btn ${!isYearly ? 'on' : ''}`}
             aria-pressed={!isYearly}
             onClick={() => onModeChange('monthly')}
           >
-            /mo
+            {t('units.perMonth')}
           </button>
           <button
             type="button"
@@ -50,7 +52,7 @@ export function SalaryRow({
             aria-pressed={isYearly}
             onClick={() => onModeChange('yearly')}
           >
-            /yr
+            {t('units.perYear')}
           </button>
         </fieldset>
       </div>
@@ -65,7 +67,11 @@ export function SalaryRow({
         />
       </div>
       <div className="in-hint">
-        gross <span className="num">{fmt.money(altAmount, currency)}</span> {altLabel}
+        <GlossaryHtml
+          html={t(isYearly ? 'inputs:salary.altMonthlyHtml' : 'inputs:salary.altYearlyHtml', {
+            amount: fmt.money(altAmount, currency),
+          })}
+        />
       </div>
     </div>
   )

@@ -5,7 +5,7 @@ import { LanguageSwitch } from './LanguageSwitch'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
-import { tMsg } from '../../i18n/msg'
+import { countryName } from '../../i18n/countryText'
 
 const TABS = ['dashboard', 'inputs', 'visuals', 'assumptions', 'faq'] as const
 
@@ -30,12 +30,12 @@ export function TopBar() {
           </div>
         </div>
         <div className="topbar-actions">
-          <label className="country-picker" aria-label="Country">
+          <label className="country-picker" aria-label={t('country.label')}>
             <select value={countryId} onChange={(e) => setCountry(e.target.value)}>
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.flag ? `${c.flag} ` : ''}
-                  {tMsg(t, c.nameKey)}
+                  {countryName(t, c)}
                 </option>
               ))}
             </select>
@@ -43,23 +43,23 @@ export function TopBar() {
           <LanguageSwitch />
           <RealToggle />
           <button type="button" className="btn ghost" onClick={() => setConfirmReset(true)}>
-            Reset
+            {t('reset.button')}
           </button>
         </div>
       </div>
       <ConfirmDialog
         open={confirmReset}
         destructive
-        title="Reset all inputs?"
-        message="This clears your saved values for this country and can't be undone."
-        confirmLabel="Reset"
+        title={t('reset.title')}
+        message={t('reset.message')}
+        confirmLabel={t('reset.button')}
         onConfirm={() => {
           reset()
           setConfirmReset(false)
         }}
         onCancel={() => setConfirmReset(false)}
       />
-      <nav className="tab-bar" aria-label="Main views">
+      <nav className="tab-bar" aria-label={t('nav.mainViews')}>
         {TABS.map((tab) => (
           <button
             key={tab}

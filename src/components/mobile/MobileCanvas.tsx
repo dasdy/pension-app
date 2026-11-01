@@ -42,22 +42,21 @@ import { MobileSankey } from './MobileSankey'
 import { MobileTornado } from './MobileTornado'
 import { MobileWaterfall } from './MobileWaterfall'
 import { MobileYearList } from './MobileYearList'
-import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
+import { sectionDomId, type MobileSectionId } from './mobileSections'
 import { useTranslation } from 'react-i18next'
-import { tMsg } from '../../i18n/msg'
+import { countryName, productShortName } from '../../i18n/countryText'
 
 /**
  * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
  * the scroll anchor that MobileSectionNav jumps to / scrollspies on.
  */
-function MobileSection({ sectionId }: { sectionId: string }) {
+function MobileSection({ sectionId }: { sectionId: MobileSectionId }) {
+  const { t } = useTranslation()
   const headingId = useId()
-  const def = MOBILE_SECTIONS.find((s) => s.id === sectionId)
-  const title = def?.full ?? sectionId
   return (
     <section id={sectionDomId(sectionId)} className="m-section" aria-labelledby={headingId}>
       <h2 id={headingId} className="m-section-label">
-        {title}
+        {t(`mobile.sections.${sectionId}.full`)}
       </h2>
     </section>
   )
@@ -164,7 +163,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         </MobileCard>
 
         <MobileCard
-          title={`Versus ${tMsg(t, country.nameKey)} living standards`}
+          title={`Versus ${countryName(t, country)} living standards`}
           subtitle="Where your projected income lands among typical retirement bands."
         >
           <ThermometerMeter {...meters.living} />
@@ -254,7 +253,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                   <div className="compare-card-header" style={{ background: p.accent }}>
-                    {tMsg(t, p.shortNameKey)}
+                    {productShortName(t, p)}
                   </div>
                   <div className="compare-card-body">
                     {isBest && (
@@ -285,7 +284,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         onChange={(e) =>
                           state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                         }
-                        aria-label={`${tMsg(t, p.shortNameKey)} monthly contribution`}
+                        aria-label={`${productShortName(t, p)} monthly contribution`}
                       />
                     </div>
                     <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
@@ -482,11 +481,11 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         {capGauges.length > 0 && (
           <MobileCard
             title="Are you capturing your country benefits?"
-            subtitle={`How full your ${tMsg(t, country.nameKey)} deduction and state-bonus caps are.`}
+            subtitle={`How full your ${countryName(t, country)} deduction and state-bonus caps are.`}
           >
             <BenefitCapGauges
               rows={capGauges}
-              countryName={tMsg(t, country.nameKey)}
+              countryName={countryName(t, country)}
               currency={currency}
             />
           </MobileCard>

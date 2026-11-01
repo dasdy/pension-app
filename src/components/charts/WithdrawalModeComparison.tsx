@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, WithdrawalMode } from '../../lib/types'
 import { compareWithdrawalModes } from '../../lib/withdrawalModeCompare'
 
 export function WithdrawalModeComparison({ appState }: { appState: AppState }) {
+  const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
   const real = appState.realMode
   const rows = compareWithdrawalModes(appState)
@@ -11,22 +13,24 @@ export function WithdrawalModeComparison({ appState }: { appState: AppState }) {
   // The fixed-rate row uses the user's own withdrawal rate, so label it with that rate.
   const ratePct = Math.round(appState.withdrawalRate * 1000) / 10
   const labelFor = (mode: WithdrawalMode) =>
-    mode === 'amortized' ? 'Amortized' : `Fixed ${ratePct}%`
+    mode === 'amortized'
+      ? t('charts:modeCompare.amortized')
+      : t('charts:modeCompare.fixed', { rate: ratePct })
 
   return (
     <table className="snapshot-table">
-      <caption className="sr-only">Withdrawal sizing comparison: amortized vs fixed-rate</caption>
+      <caption className="sr-only">{t('charts:modeCompare.caption')}</caption>
       <thead>
         <tr>
-          <th scope="col">Sizing</th>
+          <th scope="col">{t('charts:modeCompare.column')}</th>
           <th scope="col" style={{ textAlign: 'right' }}>
-            After-tax / mo
+            {t('charts:compareTable.afterTax')}
           </th>
           <th scope="col" style={{ textAlign: 'right' }}>
-            Lifetime tax
+            {t('charts:compareTable.lifetimeTax')}
           </th>
           <th scope="col" style={{ textAlign: 'right' }}>
-            Depletes at
+            {t('charts:compareTable.depletesAt')}
           </th>
         </tr>
       </thead>
@@ -39,14 +43,17 @@ export function WithdrawalModeComparison({ appState }: { appState: AppState }) {
             <tr key={r.mode}>
               <td>
                 <span className={`pill ${isActive ? 'pill-info' : 'pill-good'}`}>
-                  {labelFor(r.mode)}
-                  {isActive ? ' · active' : ''}
+                  {isActive
+                    ? t('charts:compareTable.active', { label: labelFor(r.mode) })
+                    : labelFor(r.mode)}
                 </span>
               </td>
               <td className="num num-col">{fmt.moneyShort(afterTax, currency)}</td>
               <td className="num num-col">{fmt.moneyShort(tax, currency)}</td>
               <td className="num num-col">
-                {r.depletionAge === null ? `lasts to ${appState.lifeExp}` : `age ${r.depletionAge}`}
+                {r.depletionAge === null
+                  ? t('charts:compareTable.lastsTo', { age: appState.lifeExp })
+                  : t('charts:compareTable.depletesAge', { age: r.depletionAge })}
               </td>
             </tr>
           )

@@ -1,6 +1,6 @@
 import type { EChartsOption } from 'echarts'
 import type { TFunction } from 'i18next'
-import { tMsg } from '../../../i18n/msg'
+import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
@@ -16,7 +16,7 @@ export function retirementFvPieOption(
   const data = country.products
     .filter((p) => (picked.fvByProduct[p.key] ?? 0) > 0)
     .map((p) => ({
-      name: tMsg(t, p.shortNameKey),
+      name: productShortName(t, p),
       value: picked.fvByProduct[p.key],
       itemStyle: { color: p.accent },
     }))

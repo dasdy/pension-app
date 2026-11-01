@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { getCountry } from '../../../lib/countries'
 import { necessaryExpensesSliderStep } from '../../../lib/countries/_macro'
 import { fmt } from '../../../lib/format'
@@ -37,6 +38,7 @@ export function InvestmentRateSection({
   maxExp: number
   investPctSlider: number
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   const state = useAppStore(
     useShallow((s) => ({
       ...selectCountrySlice(s),
@@ -58,49 +60,55 @@ export function InvestmentRateSection({
   return (
     <InputSection
       layout={layout}
-      title="2. Investment rate"
-      subtitle="how much of your net goes to investing"
+      title={t('inputs:investRate.title')}
+      subtitle={t('inputs:investRate.subtitle')}
       defaultOpen
     >
       <fieldset>
-        <legend className="sr-only">2. Investment rate</legend>
+        <legend className="sr-only">{t('inputs:investRate.title')}</legend>
         <NetSalaryBreakdown breakdown={breakdown} currency={currency} />
         <div className="sec-note">
           <span style={{ fontFamily: 'cursive', color: 'var(--ink-2)' }}>
-            drag sliders — investment scales all pots together
+            {t('inputs:investRate.dragHint')}
           </span>
         </div>
         <div className="rate-head-3">
           <div className="rate-kpi rate-kpi-invest">
-            <div className="rate-kpi-label">INVEST</div>
+            <div className="rate-kpi-label">{t('inputs:investRate.kpiInvest')}</div>
             <div className="rate-kpi-value num">
               {fmt.money(total, currency)}
-              <span className="rate-kpi-sub">/mo</span>
+              <span className="rate-kpi-sub">{t('units.perMonth')}</span>
             </div>
-            <div className="rate-kpi-pct num">{(rate * 100).toFixed(1)}% of net</div>
+            <div className="rate-kpi-pct num">
+              {t('inputs:investRate.pctOfNet', { pct: (rate * 100).toFixed(1) })}
+            </div>
           </div>
           <div className="rate-kpi rate-kpi-needs">
-            <div className="rate-kpi-label">NECESSARY</div>
+            <div className="rate-kpi-label">{t('inputs:investRate.kpiNecessary')}</div>
             <div className="rate-kpi-value num">{fmt.money(necessary, currency)}</div>
             <div className="rate-kpi-pct num">
-              {((necessary / net) * 100 || 0).toFixed(1)}% of net
+              {t('inputs:investRate.pctOfNet', {
+                pct: ((necessary / net) * 100 || 0).toFixed(1),
+              })}
             </div>
           </div>
           {deficit > 0 ? (
             <div className="rate-kpi rate-kpi-deficit">
-              <div className="rate-kpi-label">DEFICIT</div>
+              <div className="rate-kpi-label">{t('inputs:investRate.kpiDeficit')}</div>
               <div className="rate-kpi-value num">
                 {fmt.money(deficit, currency)}
-                <span className="rate-kpi-sub">/mo</span>
+                <span className="rate-kpi-sub">{t('units.perMonth')}</span>
               </div>
-              <div className="rate-kpi-pct">you're spending more than you earn</div>
+              <div className="rate-kpi-pct">{t('inputs:investRate.overspending')}</div>
             </div>
           ) : (
             <div className="rate-kpi rate-kpi-spend">
-              <div className="rate-kpi-label">DISCRETIONARY</div>
+              <div className="rate-kpi-label">{t('inputs:investRate.kpiDiscretionary')}</div>
               <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
               <div className="rate-kpi-pct num">
-                {((discretionary / net) * 100 || 0).toFixed(1)}% of net
+                {t('inputs:investRate.pctOfNet', {
+                  pct: ((discretionary / net) * 100 || 0).toFixed(1),
+                })}
               </div>
             </div>
           )}
@@ -109,7 +117,7 @@ export function InvestmentRateSection({
         <div className="rate-slider-wrap">
           <div className="rate-slider-title">
             <span className="rate-slider-title-dot" style={{ background: 'var(--terracotta)' }} />
-            Investment rate
+            {t('inputs:investRate.slider')}
             <InfoBtn info={INFO.investRate} />
           </div>
           <input
@@ -121,7 +129,7 @@ export function InvestmentRateSection({
             value={investPctSlider}
             onInput={(e) => handleInvestSlider((e.target as HTMLInputElement).value)}
             onChange={(e) => handleInvestSlider(e.target.value)}
-            aria-label="Investment rate percent of net salary"
+            aria-label={t('inputs:investRate.sliderAria')}
           />
           <div className="rate-slider-axis" aria-hidden>
             <span>0%</span>
@@ -130,14 +138,14 @@ export function InvestmentRateSection({
             <span>45%</span>
             <span>60%</span>
           </div>
-          <div className="rate-slider-axis-caption">% of net salary (all products combined)</div>
+          <div className="rate-slider-axis-caption">{t('inputs:investRate.sliderCaption')}</div>
         </div>
 
         <div className="rate-slider-wrap">
           <div className="rate-slider-title">
             <span className="rate-slider-title-dot" style={{ background: 'var(--gray)' }} />
-            Necessary expenses
-            <span className="rate-slider-title-sub">rent, food, bills</span>
+            {t('inputs:investRate.necessary')}
+            <span className="rate-slider-title-sub">{t('inputs:investRate.necessarySub')}</span>
             <InfoBtn info={INFO.necessary} />
           </div>
           <input
@@ -154,33 +162,35 @@ export function InvestmentRateSection({
               )
             }
             onChange={(e) => state.setField('necessaryExpenses', parseFloat(e.target.value) || 0)}
-            aria-label="Necessary monthly expenses"
+            aria-label={t('inputs:investRate.necessaryAria')}
           />
           <div className="rate-slider-axis" aria-hidden>
-            {[0, 0.25, 0.5, 0.75, 1].map((t, i) => (
-              <span key={i}>{pctOfNetLabel(net, t * maxExp)}</span>
+            {[0, 0.25, 0.5, 0.75, 1].map((frac, i) => (
+              <span key={i}>{pctOfNetLabel(net, frac * maxExp)}</span>
             ))}
           </div>
           <div className="rate-slider-axis-caption">
-            % of net at each tick (slider is {currency.symbol}/mo; right end{' '}
-            {fmt.money(maxExp, currency)})
+            {t('inputs:investRate.necessaryCaption', {
+              symbol: currency.symbol,
+              max: fmt.money(maxExp, currency),
+            })}
           </div>
         </div>
 
         <div className="fi-target-row">
           <div className="fi-target-label">
-            FI target
+            {t('inputs:investRate.fiTarget')}
             <InfoBtn info={INFO.fi} />
           </div>
           <fieldset className="real-toggle">
-            <legend className="sr-only">FI target baseline</legend>
+            <legend className="sr-only">{t('inputs:investRate.fiBaseline')}</legend>
             <button
               type="button"
               className={`rt-btn ${state.fiTargetMode === 'lifestyle' ? 'on' : ''}`}
               aria-pressed={state.fiTargetMode === 'lifestyle'}
               onClick={() => state.setField('fiTargetMode', 'lifestyle')}
             >
-              Lifestyle
+              {t('inputs:investRate.lifestyle')}
             </button>
             <button
               type="button"
@@ -188,7 +198,7 @@ export function InvestmentRateSection({
               aria-pressed={state.fiTargetMode === 'lean'}
               onClick={() => state.setField('fiTargetMode', 'lean')}
             >
-              Lean
+              {t('inputs:investRate.lean')}
             </button>
           </fieldset>
         </div>

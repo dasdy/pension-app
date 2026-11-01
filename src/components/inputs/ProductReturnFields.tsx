@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import type { ProductDef } from '../../lib/countries/types'
 import { INFO } from '../../lib/info'
 import { effectiveReturnRate, grossReturnRate } from '../../lib/returns'
 import type { ProductConfig } from '../../lib/types'
+import { GlossaryHtml } from '../GlossaryHtml'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
 
@@ -12,8 +14,9 @@ function FeesRow({
   prod: ProductConfig
   onSet: <K extends keyof ProductConfig>(field: K, value: ProductConfig[K]) => void
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   return (
-    <InputRow label="Fees (TER)" info={<InfoBtn info={INFO.fees} />}>
+    <InputRow label={t('inputs:returns.fees')} info={<InfoBtn info={INFO.fees} />}>
       <PctInput
         value01={prod.feesAnnual ?? 0}
         onChange={(v) => onSet('feesAnnual', v)}
@@ -28,30 +31,41 @@ function EffectiveReturnLine({
   p,
   inflation,
   currencySymbol,
-  prefix,
+  kind,
 }: {
   prod: ProductConfig
   p: ProductDef
   inflation: number
   currencySymbol: string
-  prefix: string
+  /** `netOfFees` for simple returns (hidden when fee-free); `effective` for the FX-blended return. */
+  kind: 'netOfFees' | 'effective'
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   const gross = grossReturnRate(prod, p, inflation)
   const net = effectiveReturnRate(prod, p, inflation)
   const fees = prod.feesAnnual ?? 0
   // For FX-blended rows the gross figure shown is already the blended ₴ return, so we always
   // surface the line — fees are the only thing it expresses for the simple branch.
-  if (fees <= 0 && prefix === 'Net of fees') return null
+  if (fees <= 0 && kind === 'netOfFees') return null
+  const params = {
+    symbol: currencySymbol,
+    net: (net * 100).toFixed(2),
+    gross: (gross * 100).toFixed(2),
+    fees: (fees * 100).toFixed(2),
+  }
+  const html =
+    kind === 'netOfFees'
+      ? t(
+          fees > 0 ? 'inputs:returns.netOfFeesWithFeesHtml' : 'inputs:returns.netOfFeesHtml',
+          params,
+        )
+      : t(
+          fees > 0 ? 'inputs:returns.effectiveWithFeesHtml' : 'inputs:returns.effectiveHtml',
+          params,
+        )
   return (
     <div className="product-effective-return">
-      {prefix} in {currencySymbol}: <span className="num">{(net * 100).toFixed(2)}%</span>
-      {fees > 0 ? (
-        <>
-          {' '}
-          (<span className="num">{(gross * 100).toFixed(2)}%</span> −{' '}
-          <span className="num">{(fees * 100).toFixed(2)}%</span> fees)
-        </>
-      ) : null}
+      <GlossaryHtml html={html} />
     </div>
   )
 }
@@ -69,6 +83,7 @@ export function ProductReturnFields({
   inflation: number
   onSet: <K extends keyof ProductConfig>(field: K, value: ProductConfig[K]) => void
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   const supportsFx = p.returnModel === 'fxBlended'
   const fxActive = supportsFx && prod.returnModel === 'fxBlended'
   const fc = p.foreignCurrencyCode ?? 'USD'
@@ -77,7 +92,7 @@ export function ProductReturnFields({
     return (
       <>
         <InputRow
-          label="Return (nominal)"
+          label={t('inputs:returns.nominal')}
           info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
         >
           <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
@@ -88,7 +103,7 @@ export function ProductReturnFields({
           p={p}
           inflation={inflation}
           currencySymbol={currencySymbol}
-          prefix="Net of fees"
+          kind="netOfFees"
         />
       </>
     )
@@ -97,7 +112,7 @@ export function ProductReturnFields({
   return (
     <>
       <fieldset className="product-return-mode">
-        <legend className="sr-only">Return modelling mode</legend>
+        <legend className="sr-only">{t('inputs:returns.modeLegend')}</legend>
         <label className="product-return-mode-opt">
           <input
             type="radio"
@@ -105,7 +120,7 @@ export function ProductReturnFields({
             checked={!fxActive}
             onChange={() => onSet('returnModel', 'simple')}
           />
-          <span>Simple return</span>
+          <span>{t('inputs:returns.simple')}</span>
         </label>
         <label className="product-return-mode-opt">
           <input
@@ -114,27 +129,27 @@ export function ProductReturnFields({
             checked={fxActive}
             onChange={() => onSet('returnModel', 'fxBlended')}
           />
-          <span>FX-adjusted</span>
+          <span>{t('inputs:returns.fxAdjusted')}</span>
         </label>
       </fieldset>
       {fxActive ? (
         <>
           <InputRow
-            label={`Return (${fc}, nominal)`}
+            label={t('inputs:returns.foreignNominal', { currency: fc })}
             info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
           >
             <PctInput value01={prod.assetReturn} onChange={(v) => onSet('assetReturn', v)} />
           </InputRow>
-          <InputRow label="Link FX drift to inflation">
+          <InputRow label={t('inputs:returns.linkFx')}>
             <input
               type="checkbox"
               checked={prod.fxDriftLinked}
               onChange={(e) => onSet('fxDriftLinked', e.target.checked)}
-              aria-label="Use inflation rate as UAH per USD drift"
+              aria-label={t('inputs:returns.linkFxAria')}
             />
           </InputRow>
           {!prod.fxDriftLinked && (
-            <InputRow label="UAH/USD drift">
+            <InputRow label={t('inputs:returns.fxDrift')}>
               <PctInput value01={prod.fxDrift} onChange={(v) => onSet('fxDrift', v)} />
             </InputRow>
           )}
@@ -144,13 +159,13 @@ export function ProductReturnFields({
             p={p}
             inflation={inflation}
             currencySymbol={currencySymbol}
-            prefix="Effective return"
+            kind="effective"
           />
         </>
       ) : (
         <>
           <InputRow
-            label="Return (nominal)"
+            label={t('inputs:returns.nominal')}
             info={<InfoBtn info={p.infoReturnRate ?? INFO.returnRate} />}
           >
             <PctInput value01={prod.returnRate} onChange={(v) => onSet('returnRate', v)} />
@@ -161,7 +176,7 @@ export function ProductReturnFields({
             p={p}
             inflation={inflation}
             currencySymbol={currencySymbol}
-            prefix="Net of fees"
+            kind="netOfFees"
           />
         </>
       )}

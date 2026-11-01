@@ -8,6 +8,7 @@ import {
 import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../i18n/msg'
+import { countryName } from '../i18n/countryText'
 
 export function FaqView({ embed = false }: { embed?: boolean }) {
   const { t } = useTranslation()
@@ -49,7 +50,7 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
       <section className="card card-pad-lg assumptions-section">
         <h2 className="chart-card-title assumptions-section-title">Recommended data sources</h2>
         <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Where the bundled defaults for <strong>{tMsg(t, country.nameKey)}</strong> come from, and
+          Where the bundled defaults for <strong>{countryName(t, country)}</strong> come from, and
           where to check for fresher figures. Sources may move or change their URLs over time.
         </p>
 

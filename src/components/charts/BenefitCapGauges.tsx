@@ -18,12 +18,11 @@ interface Props {
  * the table. Today's-money snapshot — independent of the real/nominal toggle.
  */
 export function BenefitCapGauges({ rows, countryName, currency }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <p style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5, margin: 0 }}>
-        How much of {countryName}&apos;s annual contribution perks your current monthly payments
-        capture. Subsidy bars are free state money — top up to fill them; the deduction-pool bar is
-        your unused tax-deductible headroom (today&apos;s money).
+        {t('charts:benefitGauges.intro', { country: countryName })}
       </p>
       {rows.map((r) => (
         <GaugeRow key={r.id} row={r} currency={currency} />
@@ -33,7 +32,7 @@ export function BenefitCapGauges({ rows, countryName, currency }: Props) {
 }
 
 function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyDef }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'charts'])
   const label = tMsg(t, row.label)
   const pct = Math.round(row.fillPct)
   const full = row.fillPct >= 99.5
@@ -41,10 +40,15 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
   const pillClass = row.kind === 'subsidy' ? (full ? 'pill-good' : 'pill-warn') : 'pill-info'
   const fillColor = row.kind === 'subsidy' ? (full ? 'var(--sage)' : 'var(--warn)') : 'var(--blue)'
 
+  const amounts = {
+    used: fmt.money(row.used, currency),
+    cap: fmt.money(row.cap, currency),
+    refund: fmt.money(row.refundAnnual, currency),
+  }
   const caption =
     row.kind === 'deduction'
-      ? `${fmt.money(row.used, currency)} of ${fmt.money(row.cap, currency)} deducted · refund ≈ ${fmt.money(row.refundAnnual, currency)}/yr`
-      : `${fmt.money(row.used, currency)} of ${fmt.money(row.cap, currency)} captured per year`
+      ? t('charts:benefitGauges.captionDeduction', amounts)
+      : t('charts:benefitGauges.captionSubsidy', amounts)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -54,7 +58,10 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
         <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{label}</span>
         <span className={`pill ${pillClass}`}>{pct}%</span>
       </div>
-      <figure className="waterfall-bar-track" aria-label={`${label}: ${pct}% of cap, ${caption}`}>
+      <figure
+        className="waterfall-bar-track"
+        aria-label={t('charts:benefitGauges.aria', { label, pct, caption })}
+      >
         <div
           className="waterfall-bar-fill"
           style={{ width: `${Math.max(0, Math.min(100, row.fillPct))}%`, background: fillColor }}

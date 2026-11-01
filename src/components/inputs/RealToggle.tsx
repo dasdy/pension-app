@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { getCountry } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 
 export function RealToggle() {
+  const { t } = useTranslation()
   const realMode = useAppStore((s) => s.realMode)
   const setRealMode = useAppStore((s) => s.setRealMode)
   const countryId = useAppStore((s) => s.countryId)
@@ -9,14 +11,14 @@ export function RealToggle() {
 
   return (
     <fieldset className="real-toggle">
-      <legend className="sr-only">Money display mode</legend>
+      <legend className="sr-only">{t('money.legend')}</legend>
       <button
         type="button"
         className={`rt-btn ${realMode ? 'on' : ''}`}
         aria-pressed={realMode}
         onClick={() => setRealMode(true)}
       >
-        Today&apos;s {symbol}
+        {t('money.today', { symbol })}
       </button>
       <button
         type="button"
@@ -24,7 +26,7 @@ export function RealToggle() {
         aria-pressed={!realMode}
         onClick={() => setRealMode(false)}
       >
-        Future {symbol}
+        {t('money.future', { symbol })}
       </button>
     </fieldset>
   )

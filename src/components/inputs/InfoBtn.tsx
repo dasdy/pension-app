@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useInfoContent } from '../../hooks/useInfoContent'
 import type { InfoRef } from '../../lib/info'
 import { Popover } from '../Popover'
@@ -8,6 +9,7 @@ interface InfoBtnProps {
 }
 
 export function InfoBtn({ info: infoRef }: InfoBtnProps) {
+  const { t } = useTranslation()
   const info = useInfoContent(infoRef)
   const bodyId = useId()
   // The open state *is* the anchor element
@@ -37,7 +39,7 @@ export function InfoBtn({ info: infoRef }: InfoBtnProps) {
       <button
         type="button"
         className={`info-btn ${open ? 'active' : ''}`}
-        aria-label={`More info: ${info.title}`}
+        aria-label={t('info.moreInfo', { title: info.title })}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => {

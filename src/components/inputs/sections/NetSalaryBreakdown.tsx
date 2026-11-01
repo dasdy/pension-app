@@ -11,18 +11,18 @@ export function NetSalaryBreakdown({
   breakdown: SalaryBreakdown
   currency: CurrencyDef
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'inputs'])
   const { net, segments } = breakdown
   const labelOf = (seg: (typeof segments)[number]) => tMsg(t, seg.label)
   if (net <= 0) return null
 
   return (
-    <div className="salary-breakdown" aria-label="Net salary breakdown">
+    <div className="salary-breakdown" aria-label={t('inputs:salaryBreakdown.title')}>
       <div className="salary-breakdown-head">
-        <span className="salary-breakdown-title">Net salary breakdown</span>
+        <span className="salary-breakdown-title">{t('inputs:salaryBreakdown.title')}</span>
         <span className="salary-breakdown-total num">{fmt.money(net, currency)}</span>
       </div>
-      <figure className="salary-breakdown-track" aria-label="Net salary allocation bar">
+      <figure className="salary-breakdown-track" aria-label={t('inputs:salaryBreakdown.track')}>
         {segments.map((seg) => {
           const pct = (seg.amount / net) * 100
           const pctText = `${pct.toFixed(1)}%`
@@ -35,13 +35,17 @@ export function NetSalaryBreakdown({
               key={seg.id}
               className={className}
               style={{ flexBasis: `${pct}%`, background: seg.color }}
-              title={`${labelOf(seg)} — ${fmt.money(seg.amount, currency)} (${pctText})`}
+              title={t('inputs:salaryBreakdown.segment', {
+                label: labelOf(seg),
+                amount: fmt.money(seg.amount, currency),
+                pct: pctText,
+              })}
               data-segment-id={seg.id}
             />
           )
         })}
       </figure>
-      <ul className="salary-breakdown-legend" aria-label="Net salary breakdown legend">
+      <ul className="salary-breakdown-legend" aria-label={t('inputs:salaryBreakdown.legend')}>
         {segments.map((seg) => (
           <li key={seg.id} className="salary-breakdown-chip" data-chip-id={seg.id}>
             <span

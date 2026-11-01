@@ -1,5 +1,6 @@
 import { useEffect, useRef, useId } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { useModalDialog } from '../hooks/useModalDialog'
 
 interface ConfirmDialogProps {
@@ -9,9 +10,9 @@ interface ConfirmDialogProps {
   title: string
   /** Explanatory body text. */
   message: string
-  /** Confirm-button label (defaults to "Confirm"). */
+  /** Confirm-button label (defaults to the localized "Confirm"). */
   confirmLabel?: string
-  /** Cancel-button label (defaults to "Cancel"). */
+  /** Cancel-button label (defaults to the localized "Cancel"). */
   cancelLabel?: string
   /** Style the confirm button as a destructive (red) action. */
   destructive?: boolean
@@ -27,12 +28,13 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   destructive = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
   const skipDismissRef = useRef(false)
@@ -69,7 +71,7 @@ export function ConfirmDialog({
             className="btn ghost"
             onClick={() => dialogRef.current?.close()}
           >
-            {cancelLabel}
+            {cancelLabel ?? t('dialog.cancel')}
           </button>
           <button
             type="button"
@@ -80,7 +82,7 @@ export function ConfirmDialog({
               dialogRef.current?.close()
             }}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('dialog.confirm')}
           </button>
         </div>
       </div>

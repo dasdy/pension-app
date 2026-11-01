@@ -2,7 +2,7 @@ import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, PickedSummary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
-import { tMsg } from '../../i18n/msg'
+import { productShortName } from '../../i18n/countryText'
 
 interface Props {
   appState: AppState
@@ -122,7 +122,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
               }}
             />
             <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
-              {tMsg(t, s.p.shortNameKey)}
+              {productShortName(t, s.p)}
             </span>
             <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
               {((s.v / total) * 100).toFixed(0)}%

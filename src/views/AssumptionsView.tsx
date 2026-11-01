@@ -4,6 +4,11 @@ import { getCountry } from '../lib/countries'
 import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../i18n/msg'
+import {
+  countryName as resolveCountryName,
+  productName,
+  statePensionText,
+} from '../i18n/countryText'
 
 /**
  * Modelling-assumption notes. The structural sections (returns, inflation, tax model,
@@ -16,9 +21,8 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
   const countryId = useAppStore((s) => s.countryId)
   const country = getCountry(countryId)
   const symbol = country.currency.symbol
-  const countryName = tMsg(t, country.nameKey)
-  const provider = tMsg(t, country.statePensionProviderKey)
-  const programLabel = tMsg(t, country.statePensionLabelKey)
+  const countryName = resolveCountryName(t, country)
+  const { provider, programLabel } = statePensionText(t, country)
 
   const inner = (
     <div className="assumptions-inner">
@@ -74,9 +78,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
               <span key={p.key}>
                 <strong>
                   {p.nameGloss ? (
-                    <GlossaryLink term={p.nameGloss}>{tMsg(t, p.nameKey)}</GlossaryLink>
+                    <GlossaryLink term={p.nameGloss}>{productName(t, p)}</GlossaryLink>
                   ) : (
-                    tMsg(t, p.nameKey)
+                    productName(t, p)
                   )}
                 </strong>
                 {i < country.products.length - 1 ? ', ' : ''}

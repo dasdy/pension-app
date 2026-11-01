@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
+import { useTranslation } from 'react-i18next'
+import { MOBILE_SECTIONS, sectionDomId, type MobileSectionId } from './mobileSections'
 
 /**
  * Sticky scrollspy chip strip under the app bar.
@@ -12,7 +13,8 @@ import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
  * an answer even when no divider is on screen.
  */
 export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivElement | null> }) {
-  const [active, setActive] = useState(MOBILE_SECTIONS[0].id)
+  const { t } = useTranslation()
+  const [active, setActive] = useState<MobileSectionId>(MOBILE_SECTIONS[0])
   const stripRef = useRef<HTMLDivElement>(null)
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({})
 
@@ -26,11 +28,11 @@ export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivEl
       const rootRect = root.getBoundingClientRect()
       // Detection line sits ~28% down from the top of the canvas viewport.
       const line = rootRect.top + root.clientHeight * 0.28
-      let current = MOBILE_SECTIONS[0].id
-      for (const s of MOBILE_SECTIONS) {
-        const el = document.getElementById(sectionDomId(s.id))
+      let current: MobileSectionId = MOBILE_SECTIONS[0]
+      for (const id of MOBILE_SECTIONS) {
+        const el = document.getElementById(sectionDomId(id))
         if (!el) continue
-        if (el.getBoundingClientRect().top <= line) current = s.id
+        if (el.getBoundingClientRect().top <= line) current = id
         else break
       }
       setActive(current)
@@ -55,7 +57,7 @@ export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivEl
     strip.scrollTo({ left: target, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
   }, [active])
 
-  const jump = (id: string) => {
+  const jump = (id: MobileSectionId) => {
     const el = document.getElementById(sectionDomId(id))
     if (!el) return
     // Optimistically mark active so the chip lights up before the scroll settles.
@@ -64,21 +66,21 @@ export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivEl
   }
 
   return (
-    <nav className="m-secnav" aria-label="Sections" ref={stripRef}>
-      {MOBILE_SECTIONS.map((s) => {
-        const isActive = s.id === active
+    <nav className="m-secnav" aria-label={t('mobile.sections.nav')} ref={stripRef}>
+      {MOBILE_SECTIONS.map((id) => {
+        const isActive = id === active
         return (
           <button
-            key={s.id}
+            key={id}
             type="button"
             className="m-secnav-chip"
             aria-current={isActive ? 'true' : undefined}
             ref={(el) => {
-              chipRefs.current[s.id] = el
+              chipRefs.current[id] = el
             }}
-            onClick={() => jump(s.id)}
+            onClick={() => jump(id)}
           >
-            {s.label}
+            {t(`mobile.sections.${id}.label`)}
           </button>
         )
       })}

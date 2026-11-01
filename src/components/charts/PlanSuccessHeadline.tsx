@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { binomialSePp } from '../../lib/stats'
 import { successPillClass } from '../../lib/chartVerdicts'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
@@ -27,6 +28,7 @@ export function PlanSuccessHeadline({
   paths,
   stale,
 }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const containerStyle = {
     display: 'flex',
     alignItems: 'center',
@@ -44,7 +46,7 @@ export function PlanSuccessHeadline({
     return (
       <div style={containerStyle}>
         <span style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-          Simulating {MC_PATH_COUNT} possible futures…
+          {t('charts:planSuccess.simulating', { count: MC_PATH_COUNT })}
         </span>
       </div>
     )
@@ -56,23 +58,26 @@ export function PlanSuccessHeadline({
   const sePp = Math.round(binomialSePp(successRate, paths))
   const pillClass = successPillClass(successRate)
 
-  const verdict =
+  const verdictParams = { count: paths, age: lifeExp, pct, depletion: medianDepletionAge ?? '' }
+  const verdict = t(
     successRate >= 0.7
-      ? `Across ${paths} simulated futures your pot lasts to age ${lifeExp} in ${pct}% of them — the numbers below are just one central scenario.`
-      : `Across ${paths} simulated futures your pot lasts to age ${lifeExp} in only ${pct}% of them${
-          medianDepletionAge !== null ? ` — median depletion at age ${medianDepletionAge}` : ''
-        }. The numbers below are one optimistic scenario.`
+      ? 'charts:planSuccess.verdictGood'
+      : medianDepletionAge !== null
+        ? 'charts:planSuccess.verdictPoorDepletion'
+        : 'charts:planSuccess.verdictPoor',
+    verdictParams,
+  )
 
   return (
     <div style={containerStyle}>
-      <span className={`pill ${pillClass}`}>Plan success {pct}%</span>
+      <span className={`pill ${pillClass}`}>{t('charts:planSuccess.pill', { pct })}</span>
       {sePp > 0 && (
         <span
           className="num"
           style={{ fontSize: 11, color: 'var(--muted)' }}
-          title={`Binomial sampling error from ${paths} simulated paths`}
+          title={t('charts:planSuccess.sampling', { count: paths })}
         >
-          ±{sePp}pp
+          {t('charts:planSuccess.samplingValue', { se: sePp })}
         </span>
       )}
       <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>

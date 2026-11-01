@@ -37,7 +37,7 @@ import { fmt } from '../lib/format'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
-import { tMsg } from '../i18n/msg'
+import { countryName as resolveCountryName } from '../i18n/countryText'
 
 export function VisualsView() {
   const { t } = useTranslation()
@@ -49,7 +49,7 @@ export function VisualsView() {
   const appState = useMemo(() => structuredClone(slice), [slice])
   const tornadoMode = appState.tornadoMode
   const country = getCountry(appState.countryId)
-  const countryName = tMsg(t, country.nameKey)
+  const countryName = resolveCountryName(t, country)
   const currency = country.currency
   const summary = useMemo(() => calc.summary(appState), [appState])
   const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])

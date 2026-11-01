@@ -5,7 +5,6 @@ import { fmt } from '../../lib/format'
 import { INFO } from '../../lib/info'
 import type { AppState } from '../../lib/types'
 import { GlossaryHtml } from '../GlossaryHtml'
-import { GlossaryLink } from '../GlossaryLink'
 import { InfoBtn } from './InfoBtn'
 import { InputRow, PctInput } from './NumInput'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +19,7 @@ export function ContributionBenefitsNote({
   p: ProductDef
   onSetEmployerMatch?: (patch: { enabled?: boolean; matchRate?: number }) => void
 }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'inputs'])
   const country = getCountry(state.countryId)
   const currency = country.currency
   const note = tMsg(t, p.noteKey)
@@ -45,17 +44,18 @@ export function ContributionBenefitsNote({
 
   const lineParts: string[] = []
   if (benefits) {
-    lineParts.push(`You pay ${fmt.money(benefits.outOfPocketMonthly, currency)}/mo`)
+    const money = (amount: number) => ({ amount: fmt.money(amount, currency) })
+    lineParts.push(t('inputs:benefits.youPay', money(benefits.outOfPocketMonthly)))
     if (benefits.stateBonusMonthly > 0) {
-      lineParts.push(`+${fmt.money(benefits.stateBonusMonthly, currency)} state`)
+      lineParts.push(t('inputs:benefits.state', money(benefits.stateBonusMonthly)))
     }
     if (benefits.employerMatchMonthly > 0) {
-      lineParts.push(`+${fmt.money(benefits.employerMatchMonthly, currency)} employer`)
+      lineParts.push(t('inputs:benefits.employer', money(benefits.employerMatchMonthly)))
     }
     if (benefits.taxRefundMonthly > 0) {
-      lineParts.push(`+${fmt.money(benefits.taxRefundMonthly, currency)} tax reinvest`)
+      lineParts.push(t('inputs:benefits.taxReinvest', money(benefits.taxRefundMonthly)))
     }
-    lineParts.push(`→ ${fmt.money(benefits.totalInPotMonthly, currency)} in pot`)
+    lineParts.push(t('inputs:benefits.inPot', money(benefits.totalInPotMonthly)))
   } else {
     lineParts.push(note)
   }
@@ -70,14 +70,17 @@ export function ContributionBenefitsNote({
     <>
       {matchDef && onSetEmployerMatch && em && (
         <div className="product-benefits-extra">
-          <InputRow label="Employer match" info={<InfoBtn info={INFO.employerMatch} />}>
+          <InputRow
+            label={t('inputs:benefits.employerMatch')}
+            info={<InfoBtn info={INFO.employerMatch} />}
+          >
             <label className="checkbox-inline">
               <input
                 type="checkbox"
                 checked={em.enabled}
                 onChange={(e) => onSetEmployerMatch({ enabled: e.target.checked })}
               />
-              <span>On</span>
+              <span>{t('inputs:benefits.on')}</span>
             </label>
             <PctInput value01={matchRate} onChange={(v) => onSetEmployerMatch({ matchRate: v })} />
           </InputRow>
@@ -85,15 +88,19 @@ export function ContributionBenefitsNote({
       )}
       {poolForProduct && productDeductible > 0 && (
         <div className="product-cap-readout">
-          <GlossaryLink term="taxDeduction" /> used: {fmt.money(productDeductible, currency)}/yr of{' '}
-          {fmt.money(poolForProduct.annualCap, currency)} cap
-          {productRefundShare > 0 && (
-            <>
-              {' '}
-              · est. refund {fmt.money(productRefundShare, currency)}/yr at{' '}
-              {(poolForProduct.marginalRate * 100).toFixed(0)}%
-            </>
-          )}
+          <GlossaryHtml
+            html={t(
+              productRefundShare > 0
+                ? 'inputs:benefits.capUsedWithRefundHtml'
+                : 'inputs:benefits.capUsedHtml',
+              {
+                used: fmt.money(productDeductible, currency),
+                cap: fmt.money(poolForProduct.annualCap, currency),
+                refund: fmt.money(productRefundShare, currency),
+                rate: (poolForProduct.marginalRate * 100).toFixed(0),
+              },
+            )}
+          />
           <InfoBtn info={INFO.taxDeductionRefund} />
         </div>
       )}

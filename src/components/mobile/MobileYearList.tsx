@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function MobileYearList({ appState, summary, picked }: Props) {
+  const { t } = useTranslation(['common', 'dashboard'])
   const { retireAge, lifeExp, realMode } = appState
   const currency = getCountry(appState.countryId).currency
   const rows = picked.series.filter(
@@ -32,8 +34,12 @@ export function MobileYearList({ appState, summary, picked }: Props) {
           justifyContent: 'space-between',
         }}
       >
-        <span>Bar = portfolio vs. its peak</span>
-        <span>{realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`}</span>
+        <span>{t('dashboard:mobile.years.barNote')}</span>
+        <span>
+          {realMode
+            ? t('dashboard:mobile.years.basisReal', { symbol: currency.symbol })
+            : t('dashboard:mobile.years.basisNominal', { symbol: currency.symbol })}
+        </span>
       </div>
       {rows.map((pt) => {
         const isRet = pt.age >= retireAge
@@ -42,10 +48,12 @@ export function MobileYearList({ appState, summary, picked }: Props) {
         const pct = (pt.total / maxPort) * 100
         const subLabel = isRet
           ? annualDraw != null
-            ? `draws ~${fmt.moneyShort(annualDraw, currency)}/yr`
+            ? t('dashboard:mobile.years.draws', { amount: fmt.moneyShort(annualDraw, currency) })
             : ''
           : annualInvest != null
-            ? `invests ~${fmt.moneyShort(annualInvest, currency)}/yr`
+            ? t('dashboard:mobile.years.invests', {
+                amount: fmt.moneyShort(annualInvest, currency),
+              })
             : ''
         return (
           <div
@@ -56,12 +64,12 @@ export function MobileYearList({ appState, summary, picked }: Props) {
           >
             <div className="m-year-age">
               <div className="num m-year-age-num">{pt.age}</div>
-              <div className="m-year-age-label">age</div>
+              <div className="m-year-age-label">{t('dashboard:mobile.years.age')}</div>
             </div>
             <div className="m-year-meat">
               <div className="m-year-top">
                 <span className={`pill ${isRet ? 'pill-info' : 'pill-good'}`}>
-                  {isRet ? 'drawdown' : 'accumulating'}
+                  {t(isRet ? 'phase.drawdown' : 'phase.accumulating')}
                 </span>
                 <span className="num m-year-port">{fmt.moneyShort(pt.total, currency)}</span>
               </div>

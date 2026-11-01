@@ -1,4 +1,5 @@
 import { Children, cloneElement, isValidElement, useId } from 'react'
+import { useTranslation } from 'react-i18next'
 
 interface NumInputProps {
   id?: string | undefined
@@ -11,6 +12,7 @@ interface NumInputProps {
 }
 
 export function NumInput({ id, value, onChange, step, min, max, suffix }: NumInputProps) {
+  const { t } = useTranslation()
   return (
     <div className="num-wrap">
       <input
@@ -21,7 +23,9 @@ export function NumInput({ id, value, onChange, step, min, max, suffix }: NumInp
         min={min}
         max={max}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-        aria-label={id ? undefined : suffix ? `Value in ${suffix}` : 'Numeric value'}
+        aria-label={
+          id ? undefined : suffix ? t('numInput.valueIn', { unit: suffix }) : t('numInput.numeric')
+        }
       />
       {suffix && <span className="num-suffix">{suffix}</span>}
     </div>

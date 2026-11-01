@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { InputsPanel } from '../inputs/InputsPanel'
 
 /**
@@ -13,11 +14,12 @@ export function CalculatorLayout({
   inputsSubtitle: string
   children: React.ReactNode
 }) {
+  const { t } = useTranslation(['common', 'inputs'])
   return (
     <div className="view-wrap view-grid">
-      <aside className="view-col-scroll" aria-label="Calculator inputs">
+      <aside className="view-col-scroll" aria-label={t('inputs:panel.aside')}>
         <div className="panel-title-wrap">
-          <h2 className="panel-title">Your inputs</h2>
+          <h2 className="panel-title">{t('inputs:panel.title')}</h2>
           <p className="panel-sub">{inputsSubtitle}</p>
         </div>
         <InputsPanel />

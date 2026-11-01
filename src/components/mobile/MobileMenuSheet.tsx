@@ -4,7 +4,7 @@ import { ConfirmDialog } from '../ConfirmDialog'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
-import { tMsg } from '../../i18n/msg'
+import { countryName } from '../../i18n/countryText'
 
 export function MobileMenuSheet({
   onClose,
@@ -38,15 +38,15 @@ export function MobileMenuSheet({
         type="button"
         className="m-menu-backdrop"
         onClick={onClose}
-        aria-label="Close menu"
+        aria-label={t('mobile.menu.close')}
         tabIndex={-1}
       />
-      <dialog open className="m-menu-sheet" aria-modal="true" aria-label="App menu">
+      <dialog open className="m-menu-sheet" aria-modal="true" aria-label={t('mobile.menu.aria')}>
         <div className="m-menu-grip" />
 
         <div className="m-menu-row">
           <label className="label" htmlFor={countrySelectId}>
-            Country
+            {t('country.label')}
           </label>
           <label className="country-picker">
             <select
@@ -57,7 +57,7 @@ export function MobileMenuSheet({
               {COUNTRIES.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.flag ? `${c.flag} ` : ''}
-                  {tMsg(t, c.nameKey)}
+                  {countryName(t, c)}
                 </option>
               ))}
             </select>
@@ -72,7 +72,7 @@ export function MobileMenuSheet({
         </div>
 
         <div className="m-menu-row">
-          <span className="label">What's modelled</span>
+          <span className="label">{t('mobile.menu.modelled')}</span>
           <button
             type="button"
             onClick={() => {
@@ -80,12 +80,12 @@ export function MobileMenuSheet({
               onClose()
             }}
           >
-            Assumptions →
+            {t('mobile.menu.openAssumptions')}
           </button>
         </div>
 
         <div className="m-menu-row">
-          <span className="label">Frequently asked</span>
+          <span className="label">{t('mobile.menu.frequentlyAsked')}</span>
           <button
             type="button"
             onClick={() => {
@@ -93,23 +93,23 @@ export function MobileMenuSheet({
               onClose()
             }}
           >
-            FAQ →
+            {t('mobile.menu.openFaq')}
           </button>
         </div>
 
         <div className="m-menu-row">
-          <span className="label">Start over</span>
+          <span className="label">{t('mobile.menu.startOver')}</span>
           <button type="button" onClick={() => setConfirmReset(true)}>
-            Reset
+            {t('reset.button')}
           </button>
         </div>
       </dialog>
       <ConfirmDialog
         open={confirmReset}
         destructive
-        title="Reset all inputs?"
-        message="This clears your saved values for this country and can't be undone."
-        confirmLabel="Reset"
+        title={t('reset.title')}
+        message={t('reset.message')}
+        confirmLabel={t('reset.button')}
         onConfirm={() => {
           reset()
           setConfirmReset(false)

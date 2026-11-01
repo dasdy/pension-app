@@ -5,7 +5,11 @@
   "benefitGauges": {
     "deductionPool": "Tax-deduction pool",
     "productBonus": "{{product}} bonus",
-    "stateBonus": "State bonus"
+    "stateBonus": "State bonus",
+    "intro": "How much of {{country}}'s annual contribution perks your current monthly payments capture. Subsidy bars are free state money — top up to fill them; the deduction-pool bar is your unused tax-deductible headroom (today's money).",
+    "captionDeduction": "{{used}} of {{cap}} deducted · refund ≈ {{refund}}/yr",
+    "captionSubsidy": "{{used}} of {{cap}} captured per year",
+    "aria": "{{label}}: {{pct}}% of cap, {{caption}}"
   },
   "verdict": {
     "replacement": {
@@ -58,7 +62,12 @@
     "portfolio": "Portfolio at retirement",
     "totalIncome": "Total income / month",
     "fromInvestments": "From investments / month",
-    "statePension": "State pension / month"
+    "statePension": "State pension / month",
+    "empty": "Nothing to compare yet — add contributions or a longer horizon and the two money bases will diverge.",
+    "verdictReal_one": "You're viewing today's {{symbol}} (real purchasing power). The same plan in future {{symbol}} shows numbers about {{gap}}% larger — that's {{count}} year of inflation inflating the sticker price, not extra spending power.",
+    "verdictReal_other": "You're viewing today's {{symbol}} (real purchasing power). The same plan in future {{symbol}} shows numbers about {{gap}}% larger — that's {{count}} years of inflation inflating the sticker price, not extra spending power.",
+    "verdictNominal_one": "You're viewing future {{symbol}} (the sticker numbers at retirement). They run about {{gap}}% above today's {{symbol}}; switch the toggle to see what that buys in today's prices after {{count}} year of inflation.",
+    "verdictNominal_other": "You're viewing future {{symbol}} (the sticker numbers at retirement). They run about {{gap}}% above today's {{symbol}}; switch the toggle to see what that buys in today's prices after {{count}} years of inflation."
   },
   "crisis": {
     "presets": {
@@ -83,5 +92,50 @@
         "summary": "2020: sharp drop, fast snap-back"
       }
     }
+  },
+  "planSuccess": {
+    "simulating_one": "Simulating {{count}} possible future…",
+    "simulating_other": "Simulating {{count}} possible futures…",
+    "pill": "Plan success {{pct}}%",
+    "sampling_one": "Binomial sampling error from {{count}} simulated path",
+    "sampling_other": "Binomial sampling error from {{count}} simulated paths",
+    "samplingValue": "±{{se}}pp",
+    "verdictGood_one": "Across {{count}} simulated future your pot lasts to age {{age}} in {{pct}}% of them — the numbers below are just one central scenario.",
+    "verdictGood_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in {{pct}}% of them — the numbers below are just one central scenario.",
+    "verdictPoor_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
+    "verdictPoor_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
+    "verdictPoorDepletion_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them — median depletion at age {{depletion}}. The numbers below are one optimistic scenario.",
+    "verdictPoorDepletion_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them — median depletion at age {{depletion}}. The numbers below are one optimistic scenario."
+  },
+  "lifetimeTotals": {
+    "tax": "Lifetime withdrawal tax",
+    "taxSubReal": "tax on every gross draw across retirement (today's money)",
+    "taxSubNominal": "tax on every gross draw across retirement (future {{symbol}})",
+    "fees": "Lifetime fees paid",
+    "feesSubReal": "product fees during accumulation (today's money)",
+    "feesSubNominal": "product fees during accumulation (future {{symbol}})",
+    "support": "State + employer support",
+    "supportSub": "subsidies & matches added for free (nominal, summed over working life)"
+  },
+  "compareTable": {
+    "afterTax": "After-tax / mo",
+    "lifetimeTax": "Lifetime tax",
+    "depletesAt": "Depletes at",
+    "active": "{{label}} · active",
+    "lastsTo": "lasts to {{age}}",
+    "depletesAge": "age {{age}}"
+  },
+  "strategyCompare": {
+    "caption": "Withdrawal strategy comparison",
+    "column": "Strategy",
+    "proRata": "Pro-rata",
+    "taxableFirst": "Taxable first",
+    "taxEfficient": "Lowest-tax first"
+  },
+  "modeCompare": {
+    "caption": "Withdrawal sizing comparison: amortized vs fixed-rate",
+    "column": "Sizing",
+    "amortized": "Amortized",
+    "fixed": "Fixed {{rate}}%"
   }
 }

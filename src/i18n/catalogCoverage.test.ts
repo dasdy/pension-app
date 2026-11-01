@@ -36,32 +36,33 @@ function descriptorKeys(d: MsgDescriptor): string[] {
   return [d.key, ...nested]
 }
 
+/** `*Key` fields in profiles that hold a product id, not a catalog key. */
+const NON_CATALOG_KEY_FIELDS = new Set(['productKey'])
+
+/**
+ * Every catalog key a profile references, found generically so a new field is
+ * covered without listing it here: any `*Key` string field, any `info*` field
+ * (an `InfoRef`), and `breakdownNote` (a descriptor, or a function of revenue
+ * probed across `GROSS_PROBES`).
+ */
+function profileKeys(node: unknown, field = ''): string[] {
+  if (typeof node === 'string') {
+    return field.endsWith('Key') && !NON_CATALOG_KEY_FIELDS.has(field) ? [node] : []
+  }
+  if (field === 'breakdownNote') {
+    const notes =
+      typeof node === 'function'
+        ? GROSS_PROBES.map(node as (gross: number) => MsgDescriptor)
+        : [node as MsgDescriptor]
+    return notes.flatMap(descriptorKeys)
+  }
+  if (!node || typeof node !== 'object') return []
+  if (/^info[A-Z]?/.test(field)) return infoKeys(node as InfoRef)
+  return Object.entries(node).flatMap(([k, v]) => profileKeys(v, Array.isArray(node) ? field : k))
+}
+
 function countryKeys(c: CountryProfile): string[] {
-  const keys = [
-    c.nameKey,
-    c.payrollBreakdownNoteKey,
-    c.statePensionLabelKey,
-    c.statePensionProviderKey,
-  ]
-  if (c.subnationalNoteKey) keys.push(c.subnationalNoteKey)
-  if (c.taxModelNoteKey) keys.push(c.taxModelNoteKey)
-  if (c.contractor) {
-    keys.push(c.contractor.checkboxLabelKey)
-    for (const m of c.contractor.modes) {
-      keys.push(m.labelKey)
-      const { breakdownNote } = m
-      const notes =
-        typeof breakdownNote === 'function' ? GROSS_PROBES.map(breakdownNote) : [breakdownNote]
-      keys.push(...notes.flatMap(descriptorKeys))
-    }
-  }
-  for (const p of c.products) {
-    keys.push(p.nameKey, p.shortNameKey, p.noteKey, ...infoKeys(p.info))
-    for (const ref of [p.infoReturnRate, p.infoWithdrawTax, p.infoContributionBenefits]) {
-      if (ref) keys.push(...infoKeys(ref))
-    }
-  }
-  return keys
+  return profileKeys(c)
 }
 
 function leafKeys(ns: string, obj: unknown, prefix = ''): string[] {

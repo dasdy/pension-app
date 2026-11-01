@@ -8,10 +8,10 @@ import { InputSection, type InputsLayout } from '../InputSection'
 import { InputRow, NumInput, PctInput } from '../NumInput'
 import { ProductReturnFields } from '../ProductReturnFields'
 import { useTranslation } from 'react-i18next'
-import { tMsg } from '../../../i18n/msg'
+import { productName } from '../../../i18n/countryText'
 
 export function ContributionsSection({ layout }: { layout: InputsLayout }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'inputs'])
   const state = useAppStore(
     useShallow((s) => ({
       ...selectCountrySlice(s),
@@ -29,11 +29,11 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
       <div key={p.key} className="product-row" style={{ ['--accent' as string]: p.accent }}>
         <div className="product-head">
           <span className="dot" />
-          <span className="pname">{tMsg(t, p.nameKey)}</span>
+          <span className="pname">{productName(t, p)}</span>
           <InfoBtn info={p.info} />
         </div>
         <div className="product-grid">
-          <InputRow label="Monthly">
+          <InputRow label={t('inputs:contributions.monthly')}>
             <NumInput
               value={prod.monthly}
               onChange={(v) => state.setProduct(p.key, 'monthly', v)}
@@ -42,7 +42,7 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
               suffix={currency.symbol}
             />
           </InputRow>
-          <InputRow label="Already invested">
+          <InputRow label={t('inputs:contributions.alreadyInvested')}>
             <NumInput
               value={prod.initialBalance}
               onChange={(v) => state.setProduct(p.key, 'initialBalance', v)}
@@ -59,7 +59,7 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
             onSet={(field, value) => state.setProduct(p.key, field, value)}
           />
           <InputRow
-            label="Withdraw tax"
+            label={t('inputs:contributions.withdrawTax')}
             info={<InfoBtn info={p.infoWithdrawTax ?? INFO.withdrawTax} />}
           >
             <PctInput
@@ -93,13 +93,13 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
   return (
     <InputSection
       layout={layout}
-      title="3. Monthly contributions"
-      subtitle="per-product split, return, tax"
+      title={t('inputs:contributions.title')}
+      subtitle={t('inputs:contributions.subtitle')}
       defaultOpen
       spanFull
     >
       <fieldset>
-        <legend className="sr-only">3. Monthly contributions</legend>
+        <legend className="sr-only">{t('inputs:contributions.title')}</legend>
         {layout === 'grid' ? (
           <div className="inputs-products-grid">{productCards}</div>
         ) : (
