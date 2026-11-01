@@ -1,6 +1,6 @@
 # Ukrainian localization (EN + UK switcher) — implementation plan
 
-**Status: Phases 0–1 done (2026-10-30); Phase 2 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
+**Status: Phases 0–2 done (Phase 2: 2026-11-01); Phase 3 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
 
 ## Decisions (locked in with the user, 2026-07-10)
 
@@ -248,7 +248,7 @@ with `tMsg(t, d)`. Their unit tests assert keys/params (or resolve via en catalo
 >   duplicate the provider/program-label pair), and derive `countryKeys()` in the coverage test
 >   from every `*Key` field generically instead of listing them by hand.
 
-## Phase 2 — Ukrainian: chrome, inputs, dashboard
+## Phase 2 — Ukrainian: chrome, inputs, dashboard ✅ DONE (2026-11-01)
 
 Translate `common`, `inputs`, `dashboard` namespaces (extracting any component-level literals
 missed so far — tabs, `document.title`, skip-link (set its text from the catalog in `main.tsx`),
@@ -262,6 +262,36 @@ mobile hero/app bar/section nav/bottom sheet/live sheet/year list).
 
 **Done when**: with UK selected, Dashboard + Inputs tabs contain no English (except product names
 and original-script terms); parity test green for these namespaces; `npm run ci` green.
+
+> **Phase 2 implementation notes** (landed as 2a = English extraction, 2b = uk catalogs):
+>
+> - **Scope widened**: the six Dashboard readouts (`PlanSuccessHeadline`, `ModeDeltaReadout`,
+>   `BenefitCapGauges`, `LifetimeTotals`, `StrategyComparison`, `WithdrawalModeComparison`) were
+>   pulled forward from Phase 3 so the Dashboard is genuinely Ukrainian. Their keys live in
+>   `charts`; `uk/charts.json` is **partial** and `charts` stays in `PENDING_NAMESPACES`. The
+>   parity test now also checks partial pending catalogs (uk keys ⊆ en, same plurals/vars).
+>   Phase 3 completes the rest of `charts`.
+> - **Typed namespaces**: components call `useTranslation(['common', '<ns>', …])` and write
+>   `ns:`-prefixed keys for non-`common` namespaces (common-first keeps `t` assignable to
+>   `tMsg`/`countryText` helpers).
+> - **Inline markup** (`<strong>`, `<span class="num">`, a glossary link) → `*Html` keys rendered
+>   with `<GlossaryHtml>`; no `<Trans>`.
+> - **Helpers** (carried from Phase 1): `src/i18n/countryText.ts` — `countryName`,
+>   `productName`, `productShortName`, `statePensionText`. `catalogCoverage.test.ts` derives
+>   profile keys generically (every `*Key` / `info*` / `breakdownNote` field).
+> - Strings identical across namespaces live once in `common:figures.*` (e.g.
+>   `portfolioAtRetirement`, `monthly`); `%` always sits in the template and params carry bare
+>   numbers. Phase 3: reuse existing `dashboard:*` keys for the `MobileCanvas` cards (still
+>   English) instead of adding mobile duplicates.
+> - Skip link text is set in `App`'s title effect (follows language switches), not `main.tsx`.
+> - `MOBILE_SECTIONS` holds ids only; labels are `common:mobile.sections.<id>.{label,full}`.
+> - English deltas: counts use plural keys, so singulars now read correctly ("1 year",
+>   "1 product"); otherwise English output is unchanged (131-spec English e2e suite unmodified
+>   except `i18n-switch.spec.ts`, whose post-switch lookups now use the translated aria-labels).
+> - Still English in UK mode (by plan): info popovers + glossary (Phase 4), product
+>   names/notes, payroll notes and state-pension program labels from country profiles (Phase 5).
+> - New spec: `e2e/i18n-uk-dashboard-inputs.spec.ts` (Dashboard, Inputs + reset dialog, mobile
+>   chrome; Ukrainian anchors, no former English copy, no raw keys / `{{`, no JS errors).
 
 ## Phase 3 — Ukrainian: visuals, charts, mobile charts
 

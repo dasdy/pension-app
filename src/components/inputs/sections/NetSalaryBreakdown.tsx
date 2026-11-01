@@ -25,7 +25,6 @@ export function NetSalaryBreakdown({
       <figure className="salary-breakdown-track" aria-label={t('inputs:salaryBreakdown.track')}>
         {segments.map((seg) => {
           const pct = (seg.amount / net) * 100
-          const pctText = `${pct.toFixed(1)}%`
           const className =
             seg.kind === 'discretionary'
               ? 'salary-breakdown-seg salary-breakdown-stripes'
@@ -38,7 +37,7 @@ export function NetSalaryBreakdown({
               title={t('inputs:salaryBreakdown.segment', {
                 label: labelOf(seg),
                 amount: fmt.money(seg.amount, currency),
-                pct: pctText,
+                pct: pct.toFixed(1),
               })}
               data-segment-id={seg.id}
             />

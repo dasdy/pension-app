@@ -128,7 +128,7 @@ export function DashboardView() {
             </dd>
           </div>
           <div>
-            <dt className="kpi-label">{t('dashboard:kpi.portfolio')}</dt>
+            <dt className="kpi-label">{t('figures.portfolioAtRetirement')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
               {fmt.moneyShort(portfolio, currency)}
             </dd>
@@ -260,7 +260,7 @@ export function DashboardView() {
                     htmlFor={`dash-compare-${p.key}-monthly`}
                     style={{ fontSize: 11, color: 'var(--muted)' }}
                   >
-                    {t('dashboard:compare.monthly')}
+                    {t('figures.monthly')}
                   </label>
                   <div
                     className="num-wrap"

@@ -116,5 +116,9 @@
       "back": "← Back",
       "backAria": "Back to dashboard"
     }
+  },
+  "figures": {
+    "portfolioAtRetirement": "Portfolio at retirement",
+    "monthly": "Monthly"
   }
 }

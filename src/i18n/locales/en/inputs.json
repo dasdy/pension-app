@@ -33,7 +33,7 @@
     "title": "Net salary breakdown",
     "track": "Net salary allocation bar",
     "legend": "Net salary breakdown legend",
-    "segment": "{{label}} — {{amount}} ({{pct}})"
+    "segment": "{{label}} — {{amount}} ({{pct}}%)"
   },
   "investRate": {
     "title": "2. Investment rate",
@@ -60,7 +60,6 @@
   "contributions": {
     "title": "3. Monthly contributions",
     "subtitle": "per-product split, return, tax",
-    "monthly": "Monthly",
     "alreadyInvested": "Already invested",
     "withdrawTax": "Withdraw tax"
   },

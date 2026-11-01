@@ -33,7 +33,7 @@ export function ContributionsSection({ layout }: { layout: InputsLayout }) {
           <InfoBtn info={p.info} />
         </div>
         <div className="product-grid">
-          <InputRow label={t('inputs:contributions.monthly')}>
+          <InputRow label={t('figures.monthly')}>
             <NumInput
               value={prod.monthly}
               onChange={(v) => state.setProduct(p.key, 'monthly', v)}

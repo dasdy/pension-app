@@ -14,7 +14,6 @@
     "fromInvestments": "From investments",
     "fromState": "From state pension",
     "pctOfTotal": "{{pct}}% of total",
-    "portfolio": "Portfolio at retirement",
     "retirementYears_one": "over {{count}} retirement year",
     "retirementYears_other": "over {{count}} retirement years",
     "fiYears": "Years until FI",
@@ -25,9 +24,9 @@
     "fiTargetUnreachable": "{{target}} target · not at this rate",
     "fiTargetLean": "{{target}} target · necessities only",
     "fiTargetLifestyle": "{{target}} target · today's spending",
-    "coast": "Coast-FIRE:",
     "coastReached": "reached — savings coast to target by {{age}}",
-    "coastNotYet": "not yet — needs ongoing saving"
+    "coastNotYet": "not yet — needs ongoing saving",
+    "coast": "Coast-FIRE:"
   },
   "goalSeek": {
     "title": "Reach your target",
@@ -60,7 +59,6 @@
     "subtitle": "edit monthly amounts — highest projected value per contribution highlighted",
     "bestTitle": "Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only — it ignores risk, liquidity, lock-ups, contribution caps, and any starting balance.",
     "best": "best value per contribution",
-    "monthly": "Monthly",
     "monthlyAria": "{{product}} monthly contribution",
     "atRetirement": "At retirement",
     "shareOfPortfolio": "{{pct}}% of portfolio"

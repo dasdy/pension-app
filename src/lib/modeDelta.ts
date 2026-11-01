@@ -47,7 +47,7 @@ export function modeDelta(summary: Summary): ModeDelta {
   const rows: ModeDeltaRow[] = [
     {
       key: 'portfolio',
-      label: msg('charts:modeDelta.portfolio'),
+      label: msg('common:figures.portfolioAtRetirement'),
       real: summary.portfolioReal,
       nominal: summary.portfolioNom,
     },

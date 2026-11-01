@@ -102,7 +102,7 @@ const MC_LOADING = (
 )
 
 export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
-  const { t } = useTranslation()
+  const { t } = useTranslation(['common', 'dashboard'])
   const state = useAppStore()
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
@@ -543,7 +543,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             lineHeight: 1.5,
           }}
         >
-          These are projections — markets vary year to year. Not financial advice.
+          {t('dashboard:disclaimer')}
         </div>
       </div>
     </div>

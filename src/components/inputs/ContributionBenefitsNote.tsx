@@ -56,8 +56,6 @@ export function ContributionBenefitsNote({
       lineParts.push(t('inputs:benefits.taxReinvest', money(benefits.taxRefundMonthly)))
     }
     lineParts.push(t('inputs:benefits.inPot', money(benefits.totalInPotMonthly)))
-  } else {
-    lineParts.push(note)
   }
 
   const productDeductible = poolForProduct?.byProduct[p.key]?.deductibleAnnual ?? 0

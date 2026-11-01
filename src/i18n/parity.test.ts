@@ -10,16 +10,10 @@ import { uk } from './locales/uk'
  *
  * Shrinking `PENDING_NAMESPACES` is part of each translation phase's definition
  * of done (docs/plans/i18n-uk.md); once empty, delete it so any mismatch fails.
+ * A pending namespace may already be partially translated: its uk keys must then
+ * be a subset of en's, with the same plural forms and variables.
  */
-const PENDING_NAMESPACES: readonly string[] = [
-  'inputs',
-  'dashboard',
-  'charts',
-  'info',
-  'glossary',
-  'countries',
-  'faq',
-]
+const PENDING_NAMESPACES: readonly string[] = ['charts', 'info', 'glossary', 'countries', 'faq']
 
 type Catalog = Record<string, unknown>
 
@@ -78,8 +72,10 @@ describe('i18n catalog parity (en ↔ uk)', () => {
     for (const ns of Object.keys(uk)) expect(enNamespaces).toContain(ns)
   })
 
-  for (const ns of enNamespaces.filter((n) => !PENDING_NAMESPACES.includes(n))) {
-    describe(ns, () => {
+  for (const ns of enNamespaces) {
+    const pending = PENDING_NAMESPACES.includes(ns)
+    if (pending && !ukCatalogs[ns]) continue
+    describe(pending ? `${ns} (partial)` : ns, () => {
       const enFlat = flatten(enCatalogs[ns])
       const ukCatalog = ukCatalogs[ns]
 
@@ -95,13 +91,15 @@ describe('i18n catalog parity (en ↔ uk)', () => {
       const enGroups = groupPlurals(enFlat)
       const ukGroups = groupPlurals(ukFlat)
 
-      it('has identical key trees', () => {
-        expect([...ukGroups.keys()].sort()).toEqual([...enGroups.keys()].sort())
+      it(pending ? 'only has keys en has' : 'has identical key trees', () => {
+        const ukKeys = [...ukGroups.keys()].sort()
+        if (pending) expect(ukKeys.filter((k) => !enGroups.has(k))).toEqual([])
+        else expect(ukKeys).toEqual([...enGroups.keys()].sort())
       })
 
       it('uses each language’s full plural forms', () => {
         for (const [base, cats] of enGroups) {
-          if (cats.size === 0) continue
+          if (cats.size === 0 || (pending && !ukGroups.has(base))) continue
           expect([...cats].sort(), `en ${ns}:${base}`).toEqual(pluralCategories('en'))
           expect([...(ukGroups.get(base) ?? [])].sort(), `uk ${ns}:${base}`).toEqual(
             pluralCategories('uk'),
