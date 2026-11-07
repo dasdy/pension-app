@@ -1,6 +1,6 @@
 # Ukrainian localization (EN + UK switcher) — implementation plan
 
-**Status: Phases 0–3 done (Phase 3: 2026-11-01); Phase 4 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
+**Status: Phases 0–6 done (Phase 6: 2026-11-07); Phase 7 next.** Mark phases/steps `✅ DONE (date)` in place as they land, like `open-tasks-2605.md`.
 
 ## Decisions (locked in with the user, 2026-07-10)
 
@@ -336,7 +336,7 @@ components, readouts (`*Readout.tsx`, `PlanSuccessHeadline`, `StrategyComparison
 >   country-profile text (Phase 5). Label truncation on the tornado/Sankey in Ukrainian
 >   is left to the Phase 8 layout pass.
 
-## Phase 4 — Ukrainian: glossary + info popovers
+## Phase 4 — Ukrainian: glossary + info popovers ✅ DONE (2026-11-01)
 
 Translate `glossary.json` (~200 terms) and `info.json` (~40 blurbs) into uk.
 
@@ -351,7 +351,25 @@ Translate `glossary.json` (~200 terms) and `info.json` (~40 blurbs) into uk.
 **Done when**: `glossary` + `info` out of `PENDING_NAMESPACES`; spot-check popovers in UK mode via
 the (extended) `e2e/glossary.spec.ts` companion added in Phase 8; `npm run ci` green.
 
-## Phase 5 — Ukrainian: country content (11 countries)
+> **Phase 4 implementation notes**:
+>
+> - `uk/glossary.json` (216 terms) + `uk/info.json` (27 blurbs) registered in `locales/uk/index.ts`;
+>   `glossary`/`info` out of `PENDING_NAMESPACES` (now `countries`, `faq`). No code changes.
+> - **No uk `href` overrides** (user decision): every link still points at English Wikipedia, so uk
+>   `linkText`s say «(Вікіпедія, англ.)». Localized links are a possible later pass.
+> - Labels are nominative, lowercase for common nouns, so `{{gl:term}}` reads mid-sentence; info
+>   bodies use `{{gl:term|…}}` where Ukrainian grammar needs another case. Phase 5 copy should do the
+>   same. Generic PIT → ПДФО, CPI → ІСЦ, FX → «валютний курс», FI → «фінансова незалежність»;
+>   foreign proper nouns keep original-script labels, explained in Ukrainian in `title`.
+> - Info bodies quote the on-screen uk control labels (e.g. «Сьогоднішні / Майбутні» for the
+>   Real toggle, «Звичний рівень»/«Мінімум»); static prose uses Ukrainian decimal commas.
+> - **English source issue flagged, not fixed**: the en `psp`/`npf`/`nsz` titles call the 18%
+>   ПДФО refund on НПФ/НСЖ premiums ПСП; in Ukrainian law that is a «податкова знижка» (ПСП is the
+>   low-earner relief). uk titles for НПФ/НСЖ say «податкова знижка»; the ПСП entry mirrors en.
+> - New spec: `e2e/i18n-uk-popovers.spec.ts` (info popover title/body/link text, inline default +
+>   custom glossary labels, stacked glossary popover; no raw keys / `{{`, no JS errors).
+
+## Phase 5 — Ukrainian: country content (11 countries) ✅ DONE (2026-11-07)
 
 Translate `countries.json` uk: names, payroll notes, product names/notes/info bodies, contractor
 labels/breakdown notes, state-pension labels. Largest prose volume — split into three
@@ -360,7 +378,7 @@ agent-sized chunks, each independently shippable because the fallback is English
 - **5a**: `ua`, `cz`, `pl` (ua first — its НПФ/ОВДП/ФОП copy becomes fully native and should read
   best; cz/pl have the most cross-references to it in user expectations).
 - **5b**: `uk`, `us`, `ca`.
-- **5c**: `de`, `nl`, `es`, `pt`, `hr`.
+- **5c**: `de`, `nl`, `es`, `pt`, `hr` (plus shared `eu`).
 
 Rules: product/wrapper proper nouns stay original (ISA, SIPP, 401(k), TFSA, Riester, paušál, Box
 3, PPR…); explain in Ukrainian on first mention within a blurb; monetary examples keep the
@@ -369,7 +387,12 @@ country's currency and formatting.
 **Done when**: `countries` out of `PENDING_NAMESPACES` (after 5c); switching any country in UK mode
 shows no English product content; `npm run ci` green after each chunk.
 
-## Phase 6 — Ukrainian: Assumptions + FAQ + data sources
+> **Phase 5 implementation notes**: Three fragment files (`countries-5a/b/c.json`) were deep-merged
+> into `uk/countries.json` (en top-level key order; 723 leaf keys, exact parity with en). Registered
+> in `locales/uk/index.ts`; fragments deleted. Spec: `e2e/i18n-uk-countries.spec.ts` (Ukrainian
+> country names in the select; UA/CZ Inputs payroll + product-note anchors; no raw keys / `{{`).
+
+## Phase 6 — Ukrainian: Assumptions + FAQ + data sources ✅ DONE (2026-11-07)
 
 - **`AssumptionsView.tsx` (421 lines of narrative JSX)**: restructure into data-driven sections —
   each section = `{ titleKey, bodyHtmlKey(s) }` rendered via `GlossaryHtml`, matching the app's
@@ -385,6 +408,12 @@ shows no English product content; `npm run ci` green after each chunk.
 **Done when**: both tabs fully Ukrainian in UK mode; `PENDING_NAMESPACES` is empty and the array is
 **deleted** from the parity test (any future key mismatch fails CI unconditionally); `npm run ci`
 green.
+
+> **Phase 6 implementation notes**: `uk/assumptions.json` + `uk/faq.json` registered alongside
+> `countries`. `PENDING_NAMESPACES` deleted from `parity.test.ts` (full en↔uk key-tree parity for
+> every namespace). Spec: `e2e/i18n-uk-assumptions-faq.spec.ts` (both tabs; blended-tax glossary
+> button; no raw keys / JS errors). English extraction for Assumptions/FAQ was already done before
+> this wiring pass.
 
 ## Phase 7 — README, meta, dev docs
 

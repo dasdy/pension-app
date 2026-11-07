@@ -14,7 +14,7 @@ test('mobile section nav lists every section and jumps to it', async ({ page }) 
     'Where it goes',
     'How it grows',
     'Bad markets',
-    'Income & levers',
+    'Income and inputs',
     'Benefits & costs',
     'Year by year',
   ]
@@ -30,7 +30,7 @@ test('mobile section nav lists every section and jumps to it', async ({ page }) 
 
   // Tapping a chip scrolls the matching section heading into view.
   await nav.getByRole('button', { name: 'Bad markets', exact: true }).click()
-  const markets = page.getByRole('heading', { name: 'What if markets misbehave?' })
+  const markets = page.getByRole('heading', { name: 'Market path simulations' })
   await expect(markets).toBeInViewport()
   // and marks that chip current.
   await expect(nav.getByRole('button', { name: 'Bad markets', exact: true })).toHaveAttribute(

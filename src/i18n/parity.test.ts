@@ -3,18 +3,11 @@ import { en } from './locales/en'
 import { uk } from './locales/uk'
 
 /**
- * en ↔ uk catalog parity. Every namespace not listed in `PENDING_NAMESPACES` must
- * have the same key tree in both languages (missing and extra keys both fail),
- * with each language's own CLDR plural suffixes (en: one/other; uk:
- * one/few/many/other) and the same `{{var}}` interpolation variables.
- *
- * Shrinking `PENDING_NAMESPACES` is part of each translation phase's definition
- * of done (docs/plans/i18n-uk.md); once empty, delete it so any mismatch fails.
- * A pending namespace may already be partially translated: its uk keys must then
- * be a subset of en's, with the same plural forms and variables.
+ * en ↔ uk catalog parity. Every namespace must have the same key tree in both
+ * languages (missing and extra keys both fail), with each language's own CLDR
+ * plural suffixes (en: one/other; uk: one/few/many/other) and the same
+ * `{{var}}` interpolation variables.
  */
-const PENDING_NAMESPACES: readonly string[] = ['info', 'glossary', 'countries', 'faq']
-
 type Catalog = Record<string, unknown>
 
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/
@@ -64,26 +57,17 @@ const ukCatalogs: Record<string, Catalog | undefined> = uk
 const enCatalogs = en as Record<string, Catalog>
 
 describe('i18n catalog parity (en ↔ uk)', () => {
-  it('PENDING_NAMESPACES only names real en namespaces', () => {
-    for (const ns of PENDING_NAMESPACES) expect(enNamespaces).toContain(ns)
-  })
-
   it('uk has no namespace that en lacks', () => {
     for (const ns of Object.keys(uk)) expect(enNamespaces).toContain(ns)
   })
 
   for (const ns of enNamespaces) {
-    const pending = PENDING_NAMESPACES.includes(ns)
-    if (pending && !ukCatalogs[ns]) continue
-    describe(pending ? `${ns} (partial)` : ns, () => {
+    describe(ns, () => {
       const enFlat = flatten(enCatalogs[ns])
       const ukCatalog = ukCatalogs[ns]
 
       it('exists in uk', () => {
-        expect(
-          ukCatalog,
-          `uk/${ns}.json missing — translate it or add to PENDING_NAMESPACES`,
-        ).toBeDefined()
+        expect(ukCatalog, `uk/${ns}.json missing`).toBeDefined()
       })
       if (!ukCatalog) return
       const optional = OPTIONAL_UK_LEAF[ns]
@@ -91,15 +75,13 @@ describe('i18n catalog parity (en ↔ uk)', () => {
       const enGroups = groupPlurals(enFlat)
       const ukGroups = groupPlurals(ukFlat)
 
-      it(pending ? 'only has keys en has' : 'has identical key trees', () => {
-        const ukKeys = [...ukGroups.keys()].sort()
-        if (pending) expect(ukKeys.filter((k) => !enGroups.has(k))).toEqual([])
-        else expect(ukKeys).toEqual([...enGroups.keys()].sort())
+      it('has identical key trees', () => {
+        expect([...ukGroups.keys()].sort()).toEqual([...enGroups.keys()].sort())
       })
 
       it('uses each language’s full plural forms', () => {
         for (const [base, cats] of enGroups) {
-          if (cats.size === 0 || (pending && !ukGroups.has(base))) continue
+          if (cats.size === 0) continue
           expect([...cats].sort(), `en ${ns}:${base}`).toEqual(pluralCategories('en'))
           expect([...(ukGroups.get(base) ?? [])].sort(), `uk ${ns}:${base}`).toEqual(
             pluralCategories('uk'),

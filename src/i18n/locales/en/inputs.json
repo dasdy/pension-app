@@ -13,7 +13,7 @@
     "longevityGroup": "Plan to a longevity percentile",
     "longevityCustomTitle": "Use the age you typed above",
     "longevityPercentileTitle": "Plan to the {{percentile}}-percentile longevity age",
-    "longevityReadout": "Planning to age {{age}} — about {{pct}}% of {{currentAge}}-year-olds are expected to live longer (generic estimate; not country- or sex-specific). Higher percentiles guard against outliving the plan; type an age for a custom horizon.",
+    "longevityReadout": "Planning to age {{age}}. About {{pct}}% of {{currentAge}}-year-olds are expected to live longer (generic estimate; not country- or sex-specific). Higher percentiles guard against outliving the plan; type an age for a custom horizon.",
     "afterTax": "after tax & insurance",
     "netSalary": "Net salary",
     "takeHome": "your take-home",
@@ -33,12 +33,12 @@
     "title": "Net salary breakdown",
     "track": "Net salary allocation bar",
     "legend": "Net salary breakdown legend",
-    "segment": "{{label}} — {{amount}} ({{pct}}%)"
+    "segment": "{{label}}, {{amount}} ({{pct}}%)"
   },
   "investRate": {
     "title": "2. Investment rate",
     "subtitle": "how much of your net goes to investing",
-    "dragHint": "drag sliders — investment scales all pots together",
+    "dragHint": "drag sliders. Investment scales all pots together",
     "kpiInvest": "INVEST",
     "kpiNecessary": "NECESSARY",
     "kpiDeficit": "DEFICIT",
@@ -101,7 +101,7 @@
     "variesFixed": "What varies vs fixed in projections?",
     "inflation": "Inflation",
     "inflationVolatility": "Model inflation volatility (AR(1))",
-    "inflationVolatilityParams": "Model inflation volatility (AR(1)) — σ {{sigma}}%, ρ {{rho}}",
+    "inflationVolatilityParams": "Model inflation volatility (AR(1)), σ {{sigma}}%, ρ {{rho}}",
     "retirementReturn": "Return during retirement",
     "sizing": "Withdrawal sizing",
     "withdrawalRate": "Withdrawal rate",
@@ -118,7 +118,7 @@
     },
     "mode": {
       "amortized": "Amortise to life expectancy (deplete the pot by then)",
-      "fixedRate": "Fixed rate — draw a % of the pot (the “4% rule”)"
+      "fixedRate": "Fixed rate. Draw a % of the pot (the \"4% rule\")"
     }
   },
   "longevity": {

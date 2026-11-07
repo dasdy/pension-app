@@ -47,7 +47,7 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   // 25% of the pot per year, held real, empties an ordinary plan well before life expectancy —
   // the engine-mode draw feeds the Dashboard depletion alert.
   await expect(
-    page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i }),
+    page.getByRole('alert').filter({ hasText: /portfolio runs out at age/i }),
   ).toBeVisible()
 
   // Headline honesty: once the pot depletes, the income KPI must not read as a
@@ -55,7 +55,7 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   // qualify it with the depletion age instead of "real-constant across retirement".
   const income = page.getByRole('main')
   await expect(
-    income.getByText(/holds only until age \d+, then the state pension alone/),
+    income.getByText(/holds only until age \d+, then the state pension alone/i),
   ).toBeVisible()
   await expect(income.getByText(/after tax \+ state pension · until age \d+/)).toBeVisible()
 })

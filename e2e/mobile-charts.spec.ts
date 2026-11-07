@@ -7,7 +7,7 @@ test('mobile Sankey renders as a vertical 3-tier SVG, no horizontal scroll', asy
 
   const card = page
     .locator('.m-card')
-    .filter({ has: page.getByRole('heading', { name: 'Follow the money' }) })
+    .filter({ has: page.getByRole('heading', { name: 'From salary to retirement income' }) })
   await expect(card).toBeVisible()
   const svg = card.locator('figure[aria-label*="Money flow"] svg')
   await expect(svg).toBeVisible()
@@ -26,7 +26,7 @@ test('mobile tornado has the segmented control, ≥5 rows, and toggle changes ba
 
   const card = page
     .locator('.m-card')
-    .filter({ has: page.getByRole('heading', { name: 'Which lever moves things most?' }) })
+    .filter({ has: page.getByRole('heading', { name: 'Which input changes the result most?' }) })
   await expect(card).toBeVisible()
 
   const group = card.getByRole('group', { name: 'Tornado comparison metric' })
@@ -80,7 +80,7 @@ test('mobile waterfall stacks label above a full-width bar per row', async ({ pa
 
   const card = page
     .locator('.m-card')
-    .filter({ has: page.getByRole('heading', { name: 'The monthly cheque' }) })
+    .filter({ has: page.getByRole('heading', { name: 'Monthly income' }) })
   await expect(card).toBeVisible()
 
   const rows = card.locator('.m-waterfall-row')

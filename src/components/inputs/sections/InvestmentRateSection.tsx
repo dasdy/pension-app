@@ -67,11 +67,7 @@ export function InvestmentRateSection({
       <fieldset>
         <legend className="sr-only">{t('inputs:investRate.title')}</legend>
         <NetSalaryBreakdown breakdown={breakdown} currency={currency} />
-        <div className="sec-note">
-          <span style={{ fontFamily: 'cursive', color: 'var(--ink-2)' }}>
-            {t('inputs:investRate.dragHint')}
-          </span>
-        </div>
+        <p className="sec-note">{t('inputs:investRate.dragHint')}</p>
         <div className="rate-head-3">
           <div className="rate-kpi rate-kpi-invest">
             <div className="rate-kpi-label">{t('inputs:investRate.kpiInvest')}</div>

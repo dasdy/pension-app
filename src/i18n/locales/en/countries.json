@@ -6,11 +6,11 @@
         "shortName": "Brokerage",
         "info": {
           "title": "Brokerage (stocks / ETFs)",
-          "body": "Self-directed portfolio at an EU broker (Degiro, Trade Republic, Interactive Brokers). Most flexible long-term bucket — no contribution cap, no withdrawal age. Most local capital-gains regimes tax realised gains on top of any product-specific wrapper."
+          "body": "Self-directed portfolio at an EU broker (Degiro, Trade Republic, Interactive Brokers). Most flexible long-term holding. No contribution cap and no withdrawal age. Most local capital-gains regimes tax realised gains on top of any product-specific wrapper."
         },
         "infoReturnRate": {
-          "title": "Brokerage — expected annual return",
-          "body": "Global equity index funds historically deliver <strong>6–9% nominal</strong> (~5–7% real) in EUR over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons."
+          "title": "Brokerage. Expected annual return",
+          "body": "Global equity index funds historically deliver <strong>6–9% nominal</strong> (~5–7% real) in EUR over the long run. Year-to-year swings of ±15–25% are normal. The average only shows up over 15+ year horizons."
         }
       },
       "bankDeposits": {
@@ -21,7 +21,7 @@
           "body": "Savings or term-deposit accounts at a licensed EU bank, covered by the deposit-guarantee scheme up to <strong>€100 000</strong> per institution. Easy access and capital-safe; rates rarely beat inflation over decades. Useful for the emergency buffer, not as a long-term retirement engine."
         },
         "infoReturnRate": {
-          "title": "Bank deposits — expected return",
+          "title": "Bank deposits. Expected return",
           "body": "Eurozone deposit rates track the ECB deposit-facility rate: <strong>0–3.5%</strong> in recent years, almost always below inflation over long horizons."
         }
       }
@@ -34,12 +34,12 @@
       "checkboxLabel": "Working as {{gl:osvc}} (individual contractor)",
       "modes": {
         "pausal": {
-          "label": "OSVČ — paušální daň (auto-banded by yearly revenue)",
-          "overflow": "⚠ revenue exceeds 2 000 000 Kč/yr — {{gl:pausal}} not available; income tax 15% / 23% applied",
+          "label": "OSVČ. Paušální daň (auto-banded by yearly revenue)",
+          "overflow": "⚠ revenue exceeds 2 000 000 Kč/yr. {{gl:pausal}} not available; income tax 15% / 23% applied",
           "band": "{{gl:pausal|paušální daň}} · band {{band}} (revenue ≤ {{capMillions}}M Kč/yr) · flat {{flat}} Kč/mo"
         },
         "income-tax": {
-          "label": "OSVČ — income tax (15% / 23% above 1.7M/yr)",
+          "label": "OSVČ. Income tax (15% / 23% above 1.7M/yr)",
           "breakdownNote": "income tax 15% up to 1 700 000 Kč/yr revenue · 23% on the excess"
         }
       }
@@ -57,11 +57,11 @@
           "linkText": "Finanční správa: 2026 tax changes"
         },
         "infoReturnRate": {
-          "title": "Stocks — expected annual return",
-          "body": "Long-run nominal returns of <strong>6–9%</strong> for global equity index funds (≈ 5–7% real). Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons."
+          "title": "Stocks. Expected annual return",
+          "body": "Long-run nominal returns of <strong>6–9%</strong> for global equity index funds (≈ 5–7% real). Year-to-year swings of ±15–25% are normal. The average only shows up over 15+ year horizons."
         },
         "infoWithdrawTax": {
-          "title": "Stocks — withdrawal tax",
+          "title": "Stocks. Withdrawal tax",
           "body": "<strong>0%</strong> if positions are held 3+ years ({{gl:casovyTest}}) or if you realise ≤ <span class=\"num\">100 000 Kč</span> of sales/year. Sell sooner above the limit → <strong>15%</strong> on the gain.",
           "linkText": "Finanční správa: 2026 tax changes"
         }
@@ -71,16 +71,16 @@
         "shortName": "DIP",
         "note": "Deductible up to 48 000 Kč/yr (combined)",
         "info": {
-          "title": "DIP — Dlouhodobý investiční produkt",
-          "body": "Long-Term Investment Product introduced 2024. Contributions are {{gl:taxDeduction|tax-deductible}} up to <strong>48 000 Kč/yr</strong> (shared {{gl:cap}} with {{gl:dps}} + {{gl:zivotniPojisteni}} — the model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.",
+          "title": "DIP is Dlouhodobý investiční produkt",
+          "body": "Long-Term Investment Product introduced 2024. Contributions are {{gl:taxDeduction|tax-deductible}} up to <strong>48 000 Kč/yr</strong> (shared {{gl:cap}} with {{gl:dps}} + {{gl:zivotniPojisteni}}. The model allocates the cap across products). Employer can also contribute up to 50 000 Kč/yr tax-free (not modelled here). Locked until age 60 and held at least 10 years.",
           "linkText": "Wikipedia (CS)"
         },
         "infoReturnRate": {
-          "title": "DIP — expected annual return",
-          "body": "Depends on the fund you pick — typically <strong>4–7%</strong> for balanced or equity-tilted DIP funds. Choose conservative funds in your last decade before 60 to lock in gains."
+          "title": "DIP. Expected annual return",
+          "body": "Depends on the fund you pick, typically <strong>4–7%</strong> for balanced or equity-tilted DIP funds. Choose conservative funds in your last decade before 60 to lock in gains."
         },
         "infoWithdrawTax": {
-          "title": "DIP — withdrawal tax",
+          "title": "DIP. Withdrawal tax",
           "body": "<strong>0%</strong> if held to age 60 AND for at least 10 years from the first deposit. Withdrawing earlier → past tax deductions must be repaid; no extra income tax on the gains themselves."
         }
       },
@@ -89,20 +89,20 @@
         "shortName": "DPS",
         "note": "State contrib. up to 340 Kč/mo · employer match optional",
         "info": {
-          "title": "DPS — Doplňkové penzijní spoření",
-          "body": "State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full {{gl:stateBonus|state bonus}} (up to 340 Kč/mo) — contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are {{gl:taxDeduction|tax-deductible}} up to the shared <strong>48 000 Kč/yr</strong> {{gl:cap}} with {{gl:dip}} and {{gl:zivotniPojisteni}}. Many employers add an {{gl:employerMatch|employer match}} (often 3–5% of gross salary) — enable it under this row. Withdraw from age 60.",
+          "title": "DPS is Doplňkové penzijní spoření",
+          "body": "State-supported supplementary pension. Pay <strong>1 700–3 400 Kč/mo</strong> to capture the full {{gl:stateBonus|state bonus}} (up to 340 Kč/mo). Contributions above <strong>3 400 Kč/mo</strong> do not increase the state bonus. Your own premiums are {{gl:taxDeduction|tax-deductible}} up to the shared <strong>48 000 Kč/yr</strong> {{gl:cap}} with {{gl:dip}} and {{gl:zivotniPojisteni}}. Many employers add an {{gl:employerMatch|employer match}} (often 3–5% of gross salary). Enable it under this row. Withdraw from age 60.",
           "linkText": "Wikipedia (CS)"
         },
         "infoReturnRate": {
-          "title": "DPS — expected annual return",
+          "title": "DPS. Expected annual return",
           "body": "Conservative funds <strong>2–3%</strong>; balanced/dynamic DPS funds <strong>3–5%</strong>. Fees are regulated and lower than older \"transformed\" pension funds."
         },
         "infoWithdrawTax": {
-          "title": "DPS — withdrawal tax",
+          "title": "DPS. Withdrawal tax",
           "body": "<strong>0%</strong> on the lump sum at age 60+ with 10+ years of contributions. Early termination → forfeit all state contributions accumulated."
         },
         "infoContributionBenefits": {
-          "title": "DPS — state bonus & employer match",
+          "title": "DPS. State bonus & employer match",
           "body": "The {{gl:stateBonus|state bonus}} is <strong>20% of contributions between 1 700 and 3 400 Kč/mo</strong>, capped at 340 Kč/mo. Above 3 400 Kč/mo your own payment still counts toward the shared 48k {{gl:taxDeduction|deduction}} but the state co-pay stops increasing. Optional {{gl:employerMatch|employer match}} is modelled as a % of gross salary added to the pot."
         }
       },
@@ -116,11 +116,11 @@
           "linkText": "Stavebky.cz: historie podpory"
         },
         "infoReturnRate": {
-          "title": "Stavební spoření — expected return",
+          "title": "Stavební spoření. Expected return",
           "body": "Bank-set interest rate, typically <strong>2–3%</strong>. The 5% state subsidy on the first <span class=\"num\">20 000 Kč</span>/yr effectively boosts the real return for small deposits."
         },
         "infoWithdrawTax": {
-          "title": "Stavební spoření — withdrawal tax",
+          "title": "Stavební spoření. Withdrawal tax",
           "body": "<strong>0%</strong> after the 6-year lock-in. Pulling out earlier forfeits the state subsidies but the interest itself is still tax-free."
         }
       },
@@ -130,14 +130,14 @@
         "note": "Deductible up to 48 000 Kč/yr (combined)",
         "info": {
           "title": "Životní pojištění (investment life insurance)",
-          "body": "Life insurance with a savings/investment component. Premiums are {{gl:taxDeduction|tax-deductible}} up to <strong>48 000 Kč/yr</strong> (shared {{gl:cap}} with {{gl:dip}} + {{gl:dps}}). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high — compare carefully with {{gl:dip}}."
+          "body": "Life insurance with a savings/investment component. Premiums are {{gl:taxDeduction|tax-deductible}} up to <strong>48 000 Kč/yr</strong> (shared {{gl:cap}} with {{gl:dip}} + {{gl:dps}}). Withdrawals tax-free if held until age 60 + at least 5 years. Fees tend to be high. Compare carefully with {{gl:dip}}."
         },
         "infoReturnRate": {
-          "title": "Životní pojištění — expected return",
-          "body": "Investment-life-insurance funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don't match what lands in your account."
+          "title": "Životní pojištění. Expected return",
+          "body": "Investment-life-insurance funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER, quoted gross returns often don't match what lands in your account."
         },
         "infoWithdrawTax": {
-          "title": "Životní pojištění — withdrawal tax",
+          "title": "Životní pojištění. Withdrawal tax",
           "body": "<strong>0%</strong> if paid out at age 60+ AND the contract was active 5+ years. Cashing in early → past deductions must be repaid; gains may be taxed at 15%."
         }
       },
@@ -151,12 +151,12 @@
           "linkText": "MFCR: státní dluhopisy"
         },
         "infoReturnRate": {
-          "title": "Státní dluhopisy — expected return",
+          "title": "Státní dluhopisy. Expected return",
           "body": "Recent retail issuances have offered <strong>4–6%</strong> nominal on medium maturities, tracking CNB policy rates. Inflation-linked tranches add CPI protection but quoted yields are harder to compare with a simple fixed rate."
         },
         "infoWithdrawTax": {
-          "title": "Státní dluhopisy — withdrawal tax",
-          "body": "<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities ({{gl:casovyTest}} / annual exemption may apply) — not modelled separately here."
+          "title": "Státní dluhopisy. Withdrawal tax",
+          "body": "<strong>15%</strong> withholding on coupon interest. Capital gains on secondary-market sales follow the same rules as other securities ({{gl:casovyTest}} / annual exemption may apply), not modelled separately here."
         }
       },
       "deposits": {
@@ -165,15 +165,15 @@
         "note": "15% tax on interest",
         "info": {
           "title": "Bank deposits",
-          "body": "Plain savings or term-deposit accounts. Interest is taxed at <strong>15%</strong> withholding. Liquid and capital-safe but typically yields at or below inflation — useful for the emergency buffer, not as a long-term retirement engine."
+          "body": "Plain savings or term-deposit accounts. Interest is taxed at <strong>15%</strong> withholding. Liquid and capital-safe but typically yields at or below inflation. Useful for the emergency buffer, not as a long-term retirement engine."
         },
         "infoReturnRate": {
-          "title": "Bank deposits — expected return",
+          "title": "Bank deposits. Expected return",
           "body": "Savings and term-deposit rates track the CNB base rate: <strong>0–4%</strong> nominal in normal times, almost always below inflation over long horizons."
         },
         "infoWithdrawTax": {
-          "title": "Bank deposits — withdrawal tax",
-          "body": "<strong>15%</strong> withholding on interest, deducted automatically by the bank. The principal is never taxed — but inflation quietly chips away at it."
+          "title": "Bank deposits. Withdrawal tax",
+          "body": "<strong>15%</strong> withholding on interest, deducted automatically by the bank. The principal is never taxed. But inflation quietly chips away at it."
         }
       }
     }
@@ -185,7 +185,7 @@
       "checkboxLabel": "Working as a sole trader (self-employed)",
       "modes": {
         "sole-trader": {
-          "label": "Sole trader — income tax + Class 4 NI",
+          "label": "Sole trader. Income tax + Class 4 NI",
           "breakdownNote": "{{gl:pit|income tax}} 20%/40%/45% · {{gl:class4Ni|Class 4 NI}} 6%/2% · {{gl:personalAllowance|personal allowance}} £12 570/yr (tapered above £100k)"
         }
       }
@@ -199,11 +199,11 @@
         "note": "Tax-free wrapper, £20 000/yr limit",
         "info": {
           "title": "Stocks & shares ISA",
-          "body": "Tax-free investment wrapper ({{gl:isa}}). Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the {{gl:isa}} are <strong>not taxable</strong>. Most flexible long-term bucket — no minimum hold, no withdrawal age.",
+          "body": "Tax-free investment wrapper ({{gl:isa}}). Up to <strong>£20 000/yr</strong> can be paid in across all your ISAs combined. Capital gains and dividends inside the {{gl:isa}} are <strong>not taxable</strong>. Most flexible long-term holding. No minimum hold and no withdrawal age.",
           "linkText": "gov.uk: ISAs"
         },
         "infoReturnRate": {
-          "title": "ISA — expected annual return",
+          "title": "ISA. Expected annual return",
           "body": "Driven by what you hold inside it. Global equity index funds historically deliver <strong>5–8% real</strong> over the long run; balanced funds 3–5%."
         }
       },
@@ -213,12 +213,12 @@
         "note": "{{gl:cgt}} on gains; {{gl:dividendAllowance|dividend tax}} above allowance",
         "info": {
           "title": "General Investment Account (GIA)",
-          "body": "Taxable {{gl:gia}} outside an {{gl:isa}}. No annual contribution cap and no withdrawal age — use for amounts above the <strong>£20 000/yr {{gl:isa}} allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an {{gl:isa}}).",
+          "body": "Taxable {{gl:gia}} outside an {{gl:isa}}. No annual contribution cap and no withdrawal age. Use for amounts above the <strong>£20 000/yr {{gl:isa}} allowance</strong>, inherited portfolios, or assets you cannot shelter. Realised capital gains and dividends are taxable each year (unlike inside an {{gl:isa}}).",
           "linkText": "gov.uk: Capital Gains Tax"
         },
         "infoWithdrawTax": {
-          "title": "GIA — capital gains & dividends",
-          "body": "Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> {{gl:cgt}} allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> {{gl:dividendAllowance}}. Blended assumption <strong>20%</strong> on the modelled draw — raise if you expect to be a higher-rate taxpayer in retirement."
+          "title": "GIA. Capital gains & dividends",
+          "body": "Long-term capital gains: <strong>18%</strong> (basic-rate) or <strong>24%</strong> (higher/additional) on gains above the <strong>£3 000/yr</strong> {{gl:cgt}} allowance (2024/25). Dividends taxed at <strong>8.75%</strong> / <strong>33.75%</strong> above the <strong>£500/yr</strong> {{gl:dividendAllowance}}. Blended assumption <strong>20%</strong> on the modelled draw. Raise if you expect to be a higher-rate taxpayer in retirement."
         }
       },
       "sipp": {
@@ -226,17 +226,17 @@
         "shortName": "SIPP",
         "note": "{{gl:pcls|25% tax-free lump sum}}; rest taxed as income",
         "info": {
-          "title": "SIPP — Self-Invested Personal Pension",
+          "title": "SIPP is Self-Invested Personal Pension",
           "body": "Personal pension you control ({{gl:sipp}}). Contributions get <strong>{{gl:reliefAtSource|tax relief at source}}</strong> at your {{gl:marginalRate|marginal rate}} (basic-rate added automatically; higher-rate claimed via {{gl:selfAssessment}}). At retirement (currently 55, rising to 57), <strong>{{gl:pcls|25% can be taken tax-free}}</strong>; the remaining 75% is taxed as income when drawn.",
           "linkText": "gov.uk: personal pensions"
         },
         "infoWithdrawTax": {
-          "title": "SIPP — withdrawal tax",
+          "title": "SIPP. Withdrawal tax",
           "body": "Blended assumption: 25% of withdrawals tax-free, remaining 75% taxed at basic rate (20%) → roughly <strong>15%</strong> on the gross monthly draw. Edit if you expect a higher-rate retirement income."
         },
         "infoContributionBenefits": {
-          "title": "SIPP — tax relief at source",
-          "body": "Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate ({{gl:reliefAtSource}} — basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr {{gl:annualAllowance}}</strong>. <strong>Simplification:</strong> in reality only basic-rate relief is added to the pot at source — higher-rate relief comes back as a <strong>tax refund</strong> (cash in hand) via {{gl:selfAssessment}}, which you'd have to reinvest yourself. The model instead adds all relief straight into the pot, so higher-rate contributions grow a little faster here than they would by default."
+          "title": "SIPP. Tax relief at source",
+          "body": "Enter the <strong>net amount</strong> you pay out of pocket. The model grosses up by your marginal income-tax rate ({{gl:reliefAtSource}}. Basic 20% → £80 net + £20 relief = £100 in pot; higher 40% → £60 net + £40 = £100). Capped at the <strong>£60 000/yr {{gl:annualAllowance}}</strong>. <strong>Simplification:</strong> in reality only basic-rate relief is added to the pot at source. Higher-rate relief comes back as a <strong>tax refund</strong> (cash in hand) via {{gl:selfAssessment}}, which you'd have to reinvest yourself. The model instead adds all relief straight into the pot, so higher-rate contributions grow a little faster here than they would by default."
         }
       },
       "lisa": {
@@ -255,15 +255,15 @@
         "note": "{{gl:employerMatch|Employer match}} (3% of gross, cap £400/mo)",
         "info": {
           "title": "Workplace pension (auto-enrolment)",
-          "body": "{{gl:autoEnrolment|Auto-enrolment}} pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross {{gl:employerMatch|employer match}} capped at £400/mo</strong> — toggle and edit on the row.",
+          "body": "{{gl:autoEnrolment|Auto-enrolment}} pension at your employer. Statutory minimum is <strong>5% employee + 3% employer</strong> of qualifying earnings, but many employers match more. Modelled here with a <strong>3%-of-gross {{gl:employerMatch|employer match}} capped at £400/mo</strong>. Toggle and edit on the row.",
           "linkText": "gov.uk: workplace pensions"
         },
         "infoWithdrawTax": {
-          "title": "Workplace pension — withdrawal tax",
+          "title": "Workplace pension. Withdrawal tax",
           "body": "Same as {{gl:sipp}}: 25% tax-free, remainder taxed as income. Blended assumption ~<strong>15%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Workplace pension — employer match",
+          "title": "Workplace pension. Employer match",
           "body": "Modelled as <strong>3% of gross salary</strong>, capped at <strong>£400/mo</strong>, on by default. The <strong>employee</strong> contribution is treated as gross (i.e. paid pre-tax via {{gl:netPayArrangement}} or already grossed up). If your scheme is {{gl:reliefAtSource}} instead, prefer {{gl:sipp}} for the explicit gross-up."
         }
       },
@@ -276,7 +276,7 @@
           "body": "Easy-access or fixed-term savings outside an {{gl:isa}}. First <strong>£1 000/yr</strong> of interest is tax-free under the {{gl:personalSavingsAllowance}} (basic-rate taxpayers); above that, taxed at your marginal rate. Useful for emergency funds; rarely beats inflation over decades."
         },
         "infoWithdrawTax": {
-          "title": "Cash savings — withdrawal tax",
+          "title": "Cash savings. Withdrawal tax",
           "body": "Withdrawing principal is never taxed; <strong>interest</strong> is taxed at your marginal rate beyond the savings allowance. Default 20% (basic-rate) applied to the modelled draw."
         }
       },
@@ -286,7 +286,7 @@
         "note": "{{gl:nsi}} prize draws, tax-free",
         "info": {
           "title": "Premium Bonds (NS&I)",
-          "body": "UK government savings product from {{gl:nsi}} where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised — but it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.",
+          "body": "UK government savings product from {{gl:nsi}} where instead of interest you enter a monthly prize draw. The <strong>prize-fund rate is currently ≈ 4%</strong> annualised. But it's an expected average, not a guaranteed return. All prizes are <strong>tax-free</strong>. Max holding £50 000.",
           "linkText": "NS&I: Premium Bonds"
         }
       },
@@ -296,16 +296,16 @@
         "note": "Coupon taxed as income; no CGT on qualifying gilts",
         "info": {
           "title": "UK government gilts",
-          "body": "British government bonds (conventional gilts, index-linked gilts, Treasury bills) bought via a broker or at <strong>DMO</strong> auctions. Coupon income is taxable as income. Qualifying gilt holdings are generally <strong>exempt from {{gl:cgt}}</strong> on redemption — a reason higher-rate taxpayers hold them outside an {{gl:isa}}.",
+          "body": "British government bonds (conventional gilts, index-linked gilts, Treasury bills) bought via a broker or at <strong>DMO</strong> auctions. Coupon income is taxable as income. Qualifying gilt holdings are generally <strong>exempt from {{gl:cgt}}</strong> on redemption. A reason higher-rate taxpayers hold them outside an {{gl:isa}}.",
           "linkText": "DMO: About gilts"
         },
         "infoReturnRate": {
-          "title": "Gilts — expected return",
+          "title": "Gilts. Expected return",
           "body": "10-year conventional gilt yields track Bank of England rates: <strong>3–5%</strong> nominal in recent years. Index-linked gilts add RPI/CPI protection but quoted returns are harder to compare with equities."
         },
         "infoWithdrawTax": {
-          "title": "Gilts — withdrawal tax",
-          "body": "Coupon income taxed as <strong>income</strong> at your marginal rate (blended <strong>20%</strong> here). No CGT on qualifying gilts held to maturity; secondary-market sales of index-linked gilts can trigger CGT — not modelled separately."
+          "title": "Gilts. Withdrawal tax",
+          "body": "Coupon income taxed as <strong>income</strong> at your marginal rate (blended <strong>20%</strong> here). No CGT on qualifying gilts held to maturity; secondary-market sales of index-linked gilts can trigger CGT, not modelled separately."
         }
       }
     }
@@ -339,14 +339,14 @@
         "note": "23% on gains (18% ПДФО + 5% військовий збір)",
         "info": {
           "title": "Stocks / foreign brokerage",
-          "body": "Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% {{gl:pit}} + 5% {{gl:militaryTax}} = 23%</strong> on realised gains and dividends. Most flexible long-term bucket; currency-diversified by default."
+          "body": "Self-directed portfolio at an international broker (Interactive Brokers, Freedom Finance, etc.). Foreign-source investment income is reported in your annual declaration and taxed at <strong>18% {{gl:pit}} + 5% {{gl:militaryTax}} = 23%</strong> on realised gains and dividends. Most flexible long-term holding; currency-diversified by default."
         },
         "infoReturnRate": {
-          "title": "Stocks — expected annual return",
+          "title": "Stocks. Expected annual return",
           "body": "In <strong>{{gl:fx|FX}}-adjusted</strong> mode, enter the expected return on the foreign asset (e.g. <strong>6–9% nominal</strong> for global equities in USD) and UAH/USD drift (linked to your inflation assumption by default). The app derives the effective nominal return in <strong>₴</strong>: (1 + asset) × (1 + {{gl:fx}}) − 1. Switch to <strong>simple</strong> mode to enter one blended ₴ rate directly."
         },
         "infoWithdrawTax": {
-          "title": "Stocks — withdrawal tax",
+          "title": "Stocks. Withdrawal tax",
           "body": "<strong>23%</strong> on realised gains and dividends (18% {{gl:pit}} + 5% {{gl:militaryTax}}), declared annually. No equivalent of the Czech 3-year holding exemption."
         }
       },
@@ -360,16 +360,16 @@
           "linkText": "NSSMC: NPF administrators"
         },
         "infoReturnRate": {
-          "title": "НПФ — expected annual return",
+          "title": "НПФ. Expected annual return",
           "body": "Conservative or balanced NPF funds typically target <strong>4–8% nominal</strong>. Funds invest mostly in domestic government bonds and bank deposits, so returns track UAH interest rates."
         },
         "infoWithdrawTax": {
-          "title": "НПФ — withdrawal tax",
-          "body": "At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% {{gl:pit}}</strong> plus <strong>5% {{gl:militaryTax}}</strong> — roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%."
+          "title": "НПФ. Withdrawal tax",
+          "body": "At retirement, payouts are taxed at <strong>60% × 18% ≈ 10.8% {{gl:pit}}</strong> plus <strong>5% {{gl:militaryTax}}</strong>, roughly <strong>16%</strong> blended on the gross draw. Early withdrawal forfeits the tax benefits and is taxed at the standard 23%."
         },
         "infoContributionBenefits": {
-          "title": "НПФ — tax social benefit & optional employer match",
-          "body": "Personal {{gl:npf}} premiums qualify for a tax credit (податкова знижка) that refunds <strong>18% {{gl:pit}}</strong> on contributions, up to a shared annual {{gl:cap}} of roughly <strong>50 400 ₴/yr</strong> with {{gl:nsz}} (≈ subsistence × 1.4 × 12, inflation-linked). The {{gl:militaryTax}} 5% is not refunded. Some employers add an optional {{gl:employerMatch|employer match}} — enable it under this row."
+          "title": "НПФ. Tax social benefit & optional employer match",
+          "body": "Personal {{gl:npf}} premiums qualify for a tax credit (податкова знижка) that refunds <strong>18% {{gl:pit}}</strong> on contributions, up to a shared annual {{gl:cap}} of roughly <strong>50 400 ₴/yr</strong> with {{gl:nsz}} (≈ subsistence × 1.4 × 12, inflation-linked). The {{gl:militaryTax}} 5% is not refunded. Some employers add an optional {{gl:employerMatch|employer match}}. Enable it under this row."
         }
       },
       "ovdp": {
@@ -377,16 +377,16 @@
         "shortName": "ОВДП",
         "note": "Coupon exempt from ПДФО; 5% військовий збір only",
         "info": {
-          "title": "ОВДП — облігації внутрішньої державної позики",
-          "body": "Domestic government bonds ({{gl:ovdp}}) issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from {{gl:pit}} (18%)</strong> — only the <strong>5% {{gl:militaryTax}}</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).",
+          "title": "ОВДП. Облігації внутрішньої державної позики",
+          "body": "Domestic government bonds ({{gl:ovdp}}) issued by the Ministry of Finance, available in UAH, USD and EUR. Coupon income is <strong>exempt from {{gl:pit}} (18%)</strong>, only the <strong>5% {{gl:militaryTax}}</strong> applies. Considered the lowest-risk hryvnia instrument; popular through bank apps (Privat24, monobank).",
           "linkText": "Ministry of Finance: domestic bonds"
         },
         "infoReturnRate": {
-          "title": "ОВДП — expected annual return",
-          "body": "UAH OVDP yields move with the NBU policy rate — recently <strong>13–18%</strong> nominal. Foreign-currency OVDP yield <strong>3–5%</strong> in USD/EUR. Nominal hryvnia returns are high but largely offset by inflation over long horizons."
+          "title": "ОВДП. Expected annual return",
+          "body": "UAH OVDP yields move with the NBU policy rate. Recently <strong>13–18%</strong> nominal. Foreign-currency OVDP yield <strong>3–5%</strong> in USD/EUR. Nominal hryvnia returns are high but largely offset by inflation over long horizons."
         },
         "infoWithdrawTax": {
-          "title": "ОВДП — withdrawal tax",
+          "title": "ОВДП. Withdrawal tax",
           "body": "<strong>0% {{gl:pit}}</strong> on the coupon; only <strong>5% {{gl:militaryTax}}</strong> applies. Capital gains from secondary-market sales are taxed at the standard 23%."
         }
       },
@@ -396,14 +396,14 @@
         "note": "Premiums deductible up to a salary-based cap",
         "info": {
           "title": "Накопичувальне страхування життя (НСЖ)",
-          "body": "Endowment-style life insurance ({{gl:nsz}}) with a savings component. Premiums qualify for the same <strong>{{gl:psp}}</strong> as {{gl:npf}} contributions (shared {{gl:cap}}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high — compare carefully with {{gl:npf}}."
+          "body": "Endowment-style life insurance ({{gl:nsz}}) with a savings component. Premiums qualify for the same <strong>{{gl:psp}}</strong> as {{gl:npf}} contributions (shared {{gl:cap}}). Payouts at the end of the contract are tax-free up to the cumulative premiums paid; investment income above premiums is taxed at the standard rate. Fees and commissions tend to be high. Compare carefully with {{gl:npf}}."
         },
         "infoReturnRate": {
-          "title": "НСЖ — expected return",
-          "body": "Guaranteed portion typically <strong>3–4%</strong>; total return including bonuses rarely exceeds <strong>5–6%</strong> after fees. Often quoted on premiums net of commissions — read the contract carefully."
+          "title": "НСЖ. Expected return",
+          "body": "Guaranteed portion typically <strong>3–4%</strong>; total return including bonuses rarely exceeds <strong>5–6%</strong> after fees. Often quoted on premiums net of commissions. Read the contract carefully."
         },
         "infoContributionBenefits": {
-          "title": "НСЖ — tax social benefit",
+          "title": "НСЖ. Tax social benefit",
           "body": "{{gl:nsz}} premiums share the same <strong>50 400 ₴/yr</strong> annual {{gl:cap}} with {{gl:npf}} for the {{gl:psp}}, refunding <strong>18% {{gl:pit}}</strong>. The cap is inflation-linked. If you also pay into {{gl:npf}}, the model splits the cap pro-rata between the two."
         }
       },
@@ -417,11 +417,11 @@
           "linkText": "DGF: depositor protection"
         },
         "infoReturnRate": {
-          "title": "Bank deposits — expected return",
+          "title": "Bank deposits. Expected return",
           "body": "UAH deposit rates follow the NBU policy rate: <strong>10–17%</strong> nominal in recent years. USD/EUR deposits at Ukrainian banks pay <strong>0.5–3%</strong>. Real returns are typically negative once inflation is taken into account."
         },
         "infoWithdrawTax": {
-          "title": "Bank deposits — withdrawal tax",
+          "title": "Bank deposits. Withdrawal tax",
           "body": "<strong>23%</strong> on interest (18% {{gl:pit}} + 5% {{gl:militaryTax}}), withheld by the bank. The principal is never taxed."
         }
       },
@@ -431,14 +431,14 @@
         "note": "23% on gains if proposed regime passes",
         "info": {
           "title": "Cryptocurrency",
-          "body": "<strong>Not a pension product.</strong> Cryptocurrency is a speculative, highly volatile asset with no guaranteed return — it is offered here only because it is widely used in Ukraine for cross-border savings, not as a retirement vehicle, and should be sized accordingly (see the return note). The tax treatment is also <strong>not settled law</strong>: the 2022 \"On Virtual Assets\" law set a framework but the regime is still being finalised — current draft proposals tax realised gains at the <strong>standard 18% {{gl:pit}} + 5% {{gl:militaryTax}} = 23%</strong>. Treat every number here as a placeholder and verify against current Ukrainian law before relying on it."
+          "body": "<strong>Not a pension product.</strong> Cryptocurrency is a speculative, highly volatile asset with no guaranteed return. It is offered here only because it is widely used in Ukraine for cross-border savings, not as a retirement vehicle, and should be sized accordingly (see the return note). The tax treatment is also <strong>not settled law</strong>: the 2022 \"On Virtual Assets\" law set a framework but the regime is still being finalised. Current draft proposals tax realised gains at the <strong>standard 18% {{gl:pit}} + 5% {{gl:militaryTax}} = 23%</strong>. Treat every number here as a placeholder and verify against current Ukrainian law before relying on it."
         },
         "infoReturnRate": {
-          "title": "Crypto — expected return",
-          "body": "No meaningful long-run \"expected return\" — historical realised returns have been very high but with drawdowns of 70–80%. Size positions for total loss."
+          "title": "Crypto. Expected return",
+          "body": "No meaningful long-run \"expected return\". Historical realised returns have been very high but with drawdowns of 70–80%. Size positions for total loss."
         },
         "infoWithdrawTax": {
-          "title": "Crypto — withdrawal tax",
+          "title": "Crypto. Withdrawal tax",
           "body": "Most likely <strong>23%</strong> on realised gains once the regime is finalised. Until then, declared as ordinary \"other income\"."
         }
       }
@@ -451,17 +451,17 @@
       "checkboxLabel": "Working as {{gl:jdg|JDG}} (jednoosobowa działalność)",
       "modes": {
         "ryczalt-12": {
-          "label": "JDG — ryczałt 12% (IT, auto-banded health)",
+          "label": "JDG. Ryczałt 12% (IT, auto-banded health)",
           "band1": "{{gl:ryczalt}} 12% · {{gl:nfz}} band 1 (revenue 60k zł/yr) · ~{{flat}} zł/mo",
           "band2": "{{gl:ryczalt}} 12% · {{gl:nfz}} band 2 (revenue 300k zł/yr) · ~{{flat}} zł/mo",
           "band3": "{{gl:ryczalt}} 12% · {{gl:nfz}} band 3 (revenue >300k zł/yr) · ~{{flat}} zł/mo"
         },
         "liniowy-19": {
-          "label": "JDG — podatek liniowy (19% on profit)",
+          "label": "JDG. Podatek liniowy (19% on profit)",
           "breakdownNote": "{{gl:liniowy|liniowy 19%}} on profit · {{gl:zus}} ~1 600 zł/mo · {{gl:nfz}} 4.9% of profit (min 314 zł)"
         },
         "skala-12-32": {
-          "label": "JDG — zasady ogólne (12% / 32% scale)",
+          "label": "JDG. Zasady ogólne (12% / 32% scale)",
           "breakdownNote": "{{gl:skalaPodatkowa|scale 12% / 32%}} on profit · {{gl:zus}} ~1 600 zł/mo · {{gl:nfz}} 9% of profit (min 314 zł)"
         }
       }
@@ -474,17 +474,17 @@
         "shortName": "PPK",
         "note": "Employer 1.5% + state bonus (250 zł welcome + 240 zł/yr)",
         "info": {
-          "title": "PPK — Pracownicze Plany Kapitałowe",
+          "title": "PPK is Pracownicze Plany Kapitałowe",
           "body": "Workplace capital plan ({{gl:ppk}}), {{gl:autoEnrolment|auto-enrolled}}. Employee pays <strong>2%</strong> of gross (can drop to 0.5% or raise to 4%), employer adds <strong>1.5%</strong> (can raise to 4%), state adds a <strong>250 PLN welcome bonus + 240 PLN/yr {{gl:stateBonus|state top-up}}</strong>. Locked until age 60; can withdraw earlier with penalties. After 60: <strong>25% lump-sum tax-free</strong>, remaining 75% paid out over ≥10 years tax-free.",
           "linkText": "MojePPK"
         },
         "infoWithdrawTax": {
-          "title": "PPK — withdrawal tax",
+          "title": "PPK. Withdrawal tax",
           "body": "<strong>0%</strong> on qualifying withdrawals after age 60 (25% lump sum + 75% paid out over ≥120 monthly instalments). Earlier withdrawals lose the {{gl:stateBonus|state bonus}} and pay 19% {{gl:belka}} on gains."
         },
         "infoContributionBenefits": {
-          "title": "PPK — state top-up & employer match",
-          "body": "State adds a flat <strong>240 zł/yr</strong> annual {{gl:stateBonus|top-up}} (paid as long as you contribute at least 6× the statutory minimum during the year). The 250 zł welcome bonus is one-off and not modelled. <strong>{{gl:employerMatch|Employer match}}</strong> is 1.5% of gross by default (employer can raise it to 4%); off by default — toggle on if your employer participates."
+          "title": "PPK. State top-up & employer match",
+          "body": "State adds a flat <strong>240 zł/yr</strong> annual {{gl:stateBonus|top-up}} (paid as long as you contribute at least 6× the statutory minimum during the year). The 250 zł welcome bonus is one-off and not modelled. <strong>{{gl:employerMatch|Employer match}}</strong> is 1.5% of gross by default (employer can raise it to 4%); off by default. Toggle on if your employer participates."
         }
       },
       "ike": {
@@ -492,11 +492,11 @@
         "shortName": "IKE",
         "note": "Tax-free at 60 if held 5+ years; 23 472 zł/yr (2024)",
         "info": {
-          "title": "IKE — Indywidualne Konto Emerytalne",
+          "title": "IKE is Indywidualne Konto Emerytalne",
           "body": "Individual retirement account ({{gl:ike}}). Contributions <strong>not {{gl:taxDeduction|deductible}}</strong>, but qualifying withdrawals are <strong>completely free of {{gl:belka}} tax</strong>. 2024 limit <strong>23 472 PLN/yr</strong> (3× average wage forecast). To qualify: age 60+ (or 55+ if retired) <strong>and</strong> contributed in at least 5 calendar years."
         },
         "infoWithdrawTax": {
-          "title": "IKE — withdrawal tax",
+          "title": "IKE. Withdrawal tax",
           "body": "<strong>0%</strong> on qualifying withdrawals. Early withdrawals taxed at the standard 19% {{gl:belka}} on gains."
         }
       },
@@ -505,16 +505,16 @@
         "shortName": "IKZE",
         "note": "PIT-deductible; 10 407.60 zł/yr (2025); 10% flat at 65",
         "info": {
-          "title": "IKZE — Indywidualne Konto Zabezpieczenia Emerytalnego",
-          "body": "Individual pension-protection account ({{gl:ikze}}). Contributions are <strong>{{gl:taxDeduction|deductible}} from {{gl:pit}} taxable income</strong> (immediate tax saving at 12% or 32%). 2025 limit <strong>10 407.60 PLN/yr</strong> (employees) or 15 611.40 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% {{gl:pit}}</strong> — much lower than the marginal rate at retirement."
+          "title": "IKZE is Indywidualne Konto Zabezpieczenia Emerytalnego",
+          "body": "Individual pension-protection account ({{gl:ikze}}). Contributions are <strong>{{gl:taxDeduction|deductible}} from {{gl:pit}} taxable income</strong> (immediate tax saving at 12% or 32%). 2025 limit <strong>10 407.60 PLN/yr</strong> (employees) or 15 611.40 PLN/yr (self-employed). Withdrawals from age 65 are taxed at a <strong>flat 10% {{gl:pit}}</strong>. Much lower than the marginal rate at retirement."
         },
         "infoWithdrawTax": {
-          "title": "IKZE — withdrawal tax",
+          "title": "IKZE. Withdrawal tax",
           "body": "<strong>10% flat {{gl:pit}}</strong> on the gross withdrawal at age 65+. No {{gl:belka}} tax on gains."
         },
         "infoContributionBenefits": {
-          "title": "IKZE — PIT deduction",
-          "body": "Contributions are {{gl:taxDeduction|deducted}} from your {{gl:pit}} taxable income up to <strong>10 407 zł/yr</strong> (employees; self-employed cap is higher but not modelled separately here). The refund is computed at your {{gl:marginalRate|marginal rate}} (12% or 32%) and reinvested into the pot in the same year — slightly optimistic compared to spending the refund."
+          "title": "IKZE is PIT deduction",
+          "body": "Contributions are {{gl:taxDeduction|deducted}} from your {{gl:pit}} taxable income up to <strong>10 407 zł/yr</strong> (employees; self-employed cap is higher but not modelled separately here). The refund is computed at your {{gl:marginalRate|marginal rate}} (12% or 32%) and reinvested into the pot in the same year. Slightly optimistic compared to spending the refund."
         }
       },
       "brokerage": {
@@ -526,12 +526,12 @@
           "body": "Self-directed account at a Polish broker (mBank, BM Pekao, XTB) or EU broker (Trade Republic, IBKR). Realised gains and dividends taxed at <strong>19% ({{gl:belka}})</strong>, reported annually on {{gl:pit38}}. No contribution {{gl:cap}}, no withdrawal age."
         },
         "infoReturnRate": {
-          "title": "Brokerage — expected annual return",
+          "title": "Brokerage. Expected annual return",
           "body": "Global equity index funds historically deliver <strong>6–9% nominal</strong> (~4–6% real) in PLN over the long run. WIG (Polish equities) carries higher volatility than developed markets."
         },
         "infoWithdrawTax": {
-          "title": "Brokerage — Belka tax",
-          "body": "<strong>19%</strong> {{gl:belka}} on realised capital gains and dividends. Losses can offset gains within the same year and carry forward for 5 years. No tax-loss harvesting wrappers — keep contemporaneous records."
+          "title": "Brokerage. Belka tax",
+          "body": "<strong>19%</strong> {{gl:belka}} on realised capital gains and dividends. Losses can offset gains within the same year and carry forward for 5 years. No tax-loss harvesting wrappers. Keep contemporaneous records."
         }
       },
       "lokaty": {
@@ -543,11 +543,11 @@
           "body": "Savings accounts and term deposits at a Polish bank, covered by the <strong>{{gl:bfg}}</strong> up to €100 000 per institution. Easy access and capital-safe. Interest withheld at source by the bank."
         },
         "infoReturnRate": {
-          "title": "Lokaty — expected return",
+          "title": "Lokaty. Expected return",
           "body": "Polish deposit rates track the {{gl:nbp}} reference rate: <strong>3–7%</strong> in recent years. Promotional offers for new money can be higher; standard rates well below inflation over long horizons."
         },
         "infoWithdrawTax": {
-          "title": "Lokaty — Belka tax",
+          "title": "Lokaty. Belka tax",
           "body": "<strong>19%</strong> {{gl:belka}} on interest, withheld automatically by the bank. Principal is never taxed."
         }
       },
@@ -561,11 +561,11 @@
           "linkText": "obligacjeskarbowe.pl"
         },
         "infoReturnRate": {
-          "title": "Obligacje — expected return",
+          "title": "Obligacje. Expected return",
           "body": "Recent issuances: TOS <strong>~3%</strong>, ROR <strong>~4.5%</strong>, COI/EDO inflation + <strong>1.0–2.0%</strong> margin. Inflation-indexed bonds beat short-term deposits during high-inflation periods."
         },
         "infoWithdrawTax": {
-          "title": "Obligacje — Belka tax",
+          "title": "Obligacje. Belka tax",
           "body": "<strong>19%</strong> {{gl:belka}} on coupon interest, withheld at payment. Can be held inside an <strong>{{gl:ike}}/{{gl:ikze}}</strong> wrapper to avoid {{gl:belka}} entirely."
         }
       }
@@ -579,7 +579,7 @@
       "checkboxLabel": "Working as a sole proprietor ({{gl:scheduleC|Schedule C}} / 1099)",
       "modes": {
         "schedule-c": {
-          "label": "Sole proprietor — SE tax + federal + CA",
+          "label": "Sole proprietor. SE tax + federal + CA",
           "breakdownNote": "{{gl:seTax}} 15.3% (on 92.35% of net earnings, {{gl:socialSecurity|SS}} capped at $168 600) · federal 10–37% · {{gl:caStateTax}} 1–12.3% · ½ SE tax deductible federally"
         }
       }
@@ -592,17 +592,17 @@
         "shortName": "401(k)",
         "note": "Pre-tax; deductible up to $23 000/yr · employer match",
         "info": {
-          "title": "401(k) — workplace retirement plan",
-          "body": "Employer-sponsored retirement plan ({{gl:k401}}). Contributions are <strong>pre-tax</strong> (traditional {{gl:k401}}) and {{gl:taxDeduction|reduce current taxable income}} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an {{gl:employerMatch|employer match}} — modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. {{gl:rmd|Required Minimum Distributions}} begin at age 73.",
+          "title": "401(k). Workplace retirement plan",
+          "body": "Employer-sponsored retirement plan ({{gl:k401}}). Contributions are <strong>pre-tax</strong> (traditional {{gl:k401}}) and {{gl:taxDeduction|reduce current taxable income}} dollar-for-dollar. 2024 employee limit <strong>$23 000/yr</strong> ($30 500 if 50+). Many employers add an {{gl:employerMatch|employer match}}. Modelled here as <strong>5% of gross</strong> capped at <strong>$1 500/mo</strong> (toggle on the row). Withdrawals after age 59½ taxed as ordinary income; 10% penalty for early withdrawals. {{gl:rmd|Required Minimum Distributions}} begin at age 73.",
           "linkText": "IRS: 401(k) plans"
         },
         "infoWithdrawTax": {
-          "title": "401(k) — withdrawal tax",
+          "title": "401(k). Withdrawal tax",
           "body": "Withdrawals taxed as {{gl:ordinaryIncome|ordinary income}} at your retirement marginal rate. Blended assumption <strong>22%</strong> (typical middle-bracket retiree). {{gl:rmd|Required Minimum Distributions}} begin at age 73."
         },
         "infoContributionBenefits": {
-          "title": "401(k) — pre-tax deduction & employer match",
-          "body": "Pre-tax contributions are deducted up to the <strong>$23 000/yr</strong> 401(k) limit (inflation-linked); the refund is estimated at your federal marginal rate and reinvested in the pot. The {{gl:employerMatch|employer match}} adds <strong>5% of gross</strong> on top (cap $1 500/mo), enabled by default — adjust to your plan's actual formula."
+          "title": "401(k). Pre-tax deduction & employer match",
+          "body": "Pre-tax contributions are deducted up to the <strong>$23 000/yr</strong> 401(k) limit (inflation-linked); the refund is estimated at your federal marginal rate and reinvested in the pot. The {{gl:employerMatch|employer match}} adds <strong>5% of gross</strong> on top (cap $1 500/mo), enabled by default. Adjust to your plan's actual formula."
         }
       },
       "traditionalira": {
@@ -611,16 +611,16 @@
         "note": "Pre-tax; federal deduction capped at $7 000/yr",
         "info": {
           "title": "Traditional IRA",
-          "body": "Individual retirement account ({{gl:tradIra}}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan — not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is <strong>shared with {{gl:rothIra}}</strong> contributions. The model caps only this row's deduction at $7 000/yr and <strong>does not enforce the shared limit</strong> across both IRAs — split your total yourself. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. {{gl:rmd|Required Minimum Distributions}} begin at age 73.",
+          "body": "Individual retirement account ({{gl:tradIra}}) with <strong>pre-tax contributions</strong> (full deductibility phases out at higher incomes if you're covered by a workplace plan, not modelled). 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is <strong>shared with {{gl:rothIra}}</strong> contributions. The model caps only this row's deduction at $7 000/yr and <strong>does not enforce the shared limit</strong> across both IRAs. Split your total yourself. Withdrawals after 59½ taxed as ordinary income; 10% penalty before. {{gl:rmd|Required Minimum Distributions}} begin at age 73.",
           "linkText": "IRS: Traditional IRA"
         },
         "infoWithdrawTax": {
-          "title": "Traditional IRA — withdrawal tax",
+          "title": "Traditional IRA. Withdrawal tax",
           "body": "Withdrawals taxed as {{gl:ordinaryIncome|ordinary income}} at your retirement marginal rate. Blended assumption <strong>22%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Traditional IRA — federal deduction",
-          "body": "Contributions are deducted up to the <strong>$7 000/yr</strong> IRA limit (inflation-linked). The estimated federal refund is reinvested into the {{gl:tradIra}} pot. <strong>Note:</strong> the $7 000 cap is shared between {{gl:tradIra}} and {{gl:rothIra}} contributions in real life — split your total between the two products on the inputs panel."
+          "title": "Traditional IRA. Federal deduction",
+          "body": "Contributions are deducted up to the <strong>$7 000/yr</strong> IRA limit (inflation-linked). The estimated federal refund is reinvested into the {{gl:tradIra}} pot. <strong>Note:</strong> the $7 000 cap is shared between {{gl:tradIra}} and {{gl:rothIra}} contributions in real life. Split your total between the two products on the inputs panel."
         }
       },
       "rothira": {
@@ -629,11 +629,11 @@
         "note": "After-tax; tax-free withdrawals after 59½",
         "info": {
           "title": "Roth IRA",
-          "body": "Individual retirement account ({{gl:rothIra}}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with {{gl:tradIra}}; contribution phase-out starts at $146 000 {{gl:magi}} (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong> — keep your own total within $7 000/yr across both IRAs. No {{gl:rmd|Required Minimum Distributions}} in your lifetime.",
+          "body": "Individual retirement account ({{gl:rothIra}}) with <strong>after-tax contributions</strong>. Qualified withdrawals (after age 59½ and 5-year hold) are <strong>completely tax-free</strong>, including gains. 2024 limit <strong>$7 000/yr</strong> ($8 000 if 50+), which in law is shared with {{gl:tradIra}}; contribution phase-out starts at $146 000 {{gl:magi}} (single). The model <strong>does not enforce the Roth contribution limit or the shared cap</strong>. Keep your own total within $7 000/yr across both IRAs. No {{gl:rmd|Required Minimum Distributions}} in your lifetime.",
           "linkText": "IRS: Roth IRA"
         },
         "infoWithdrawTax": {
-          "title": "Roth IRA — withdrawal tax",
+          "title": "Roth IRA. Withdrawal tax",
           "body": "<strong>0%</strong> on qualified withdrawals. Contributions (basis) can be withdrawn anytime tax- and penalty-free. Earnings withdrawn before 59½ or before the 5-year mark are taxed plus a 10% penalty."
         }
       },
@@ -643,15 +643,15 @@
         "note": "15% long-term capital gains (federal) + CA ordinary rate",
         "info": {
           "title": "Taxable brokerage account",
-          "body": "Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term bucket alongside the {{gl:rothIra}}."
+          "body": "Self-directed account at a US broker (Fidelity, Schwab, Vanguard, IBKR). No contribution cap, no withdrawal age, full flexibility. Realised gains and dividends taxed yearly. The most flexible long-term holding alongside the {{gl:rothIra}}."
         },
         "infoReturnRate": {
-          "title": "Brokerage — expected annual return",
-          "body": "US equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons."
+          "title": "Brokerage. Expected annual return",
+          "body": "US equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal. The average only shows up over 15+ year horizons."
         },
         "infoWithdrawTax": {
-          "title": "Brokerage — capital-gains tax",
-          "body": "Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal {{gl:ltcg}} depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%) — no preferential rate. Blended assumption <strong>15% federal {{gl:ltcg}}</strong>; adjust upward if you expect to be in the top bracket or include CA state on top."
+          "title": "Brokerage. Capital-gains tax",
+          "body": "Long-term gains (held 1+ year) taxed at <strong>0%/15%/20%</strong> federal {{gl:ltcg}} depending on income; short-term gains taxed as ordinary income. California taxes all gains as <strong>ordinary income</strong> (1–12.3%), no preferential rate. Blended assumption <strong>15% federal {{gl:ltcg}}</strong>; adjust upward if you expect to be in the top bracket or include CA state on top."
         }
       },
       "hysa": {
@@ -663,11 +663,11 @@
           "body": "{{gl:fdic}}-insured {{gl:hysa}} accounts and {{gl:cd|CDs}}, covered up to <strong>$250 000</strong> per depositor per bank. {{gl:hysa}} rates track the Fed funds rate (recent <strong>4–5%</strong>); {{gl:cd|CDs}} lock a rate for 6mo–5yr. Useful for the emergency buffer and short-term goals; rarely beats inflation over decades."
         },
         "infoReturnRate": {
-          "title": "HYSA / CDs — expected return",
+          "title": "HYSA / CDs. Expected return",
           "body": "HYSA rates: <strong>3–5%</strong> in recent years (tracks Fed funds). CDs add a small term premium. Both fall sharply when the Fed cuts."
         },
         "infoWithdrawTax": {
-          "title": "HYSA / CDs — withdrawal tax",
+          "title": "HYSA / CDs. Withdrawal tax",
           "body": "Interest taxed as <strong>{{gl:ordinaryIncome|ordinary income}}</strong> at your federal + state rate. Blended assumption <strong>22%</strong> (federal middle bracket); California adds 6–9% on top for most savers."
         }
       },
@@ -681,12 +681,12 @@
           "linkText": "TreasuryDirect"
         },
         "infoReturnRate": {
-          "title": "Treasuries — expected return",
+          "title": "Treasuries. Expected return",
           "body": "10-year Treasury yields track Fed expectations and term premium: <strong>3–5%</strong> in recent years. Shorter bills pay slightly more or less than long bonds depending on the curve."
         },
         "infoWithdrawTax": {
-          "title": "Treasuries — withdrawal tax",
-          "body": "Interest taxed at <strong>federal ordinary-income rates</strong> (assumed 22%) but <strong>exempt from state & local tax</strong> — meaningful in high-tax states like California. Capital gains on secondary-market sales taxed normally."
+          "title": "Treasuries. Withdrawal tax",
+          "body": "Interest taxed at <strong>federal ordinary-income rates</strong> (assumed 22%) but <strong>exempt from state & local tax</strong>. Meaningful in high-tax states like California. Capital gains on secondary-market sales taxed normally."
         }
       }
     }
@@ -699,7 +699,7 @@
       "checkboxLabel": "Working as self-employed (sole proprietor)",
       "modes": {
         "self-employed": {
-          "label": "Self-employed — CPP both halves + federal + Ontario",
+          "label": "Self-employed. CPP both halves + federal + Ontario",
           "breakdownNote": "{{gl:cppSelfEmployed}} 11.9% (on $3 500–$68 500/yr) · federal 15–33% · Ontario 5.05–13.16% · ½ CPP deductible · no {{gl:ei}} (opt-in)"
         }
       }
@@ -712,17 +712,17 @@
         "shortName": "RRSP",
         "note": "Pre-tax; 18% of earned income (cap $31 560/yr)",
         "info": {
-          "title": "RRSP — Registered Retirement Savings Plan",
-          "body": "Tax-deferred {{gl:rrsp}} account. Contributions are <strong>{{gl:taxDeduction|deductible from taxable income}}</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room — not modelled here). Must be converted to a {{gl:rrif}} by age 71.",
+          "title": "RRSP is Registered Retirement Savings Plan",
+          "body": "Tax-deferred {{gl:rrsp}} account. Contributions are <strong>{{gl:taxDeduction|deductible from taxable income}}</strong>; growth is tax-free inside the plan; withdrawals taxed as ordinary income. 2024 limit is <strong>18% of last year's earned income</strong>, capped at $31 560/yr (plus carry-forward room, not modelled here). Must be converted to a {{gl:rrif}} by age 71.",
           "linkText": "CRA: RRSPs"
         },
         "infoWithdrawTax": {
-          "title": "RRSP — withdrawal tax",
+          "title": "RRSP. Withdrawal tax",
           "body": "Withdrawals taxed as ordinary income (federal + provincial). Blended assumption <strong>25%</strong> (typical mid-bracket retiree); higher if you draw large amounts in one year."
         },
         "infoContributionBenefits": {
-          "title": "RRSP — deduction room & tax refund",
-          "body": "The model computes annual room as <strong>18% of gross salary</strong>, capped at <strong>$31 560/yr</strong> (inflation-linked). Your contribution is deductible up to that room; the estimated federal + Ontario refund is reinvested into the RRSP pot. Carry-forward of unused room is not modelled — if you have a large accumulated room, you can deduct more in any single year than the formula shows."
+          "title": "RRSP. Deduction room & tax refund",
+          "body": "The model computes annual room as <strong>18% of gross salary</strong>, capped at <strong>$31 560/yr</strong> (inflation-linked). Your contribution is deductible up to that room; the estimated federal + Ontario refund is reinvested into the RRSP pot. Carry-forward of unused room is not modelled, if you have a large accumulated room, you can deduct more in any single year than the formula shows."
         }
       },
       "tfsa": {
@@ -730,13 +730,13 @@
         "shortName": "TFSA",
         "note": "After-tax; tax-free growth & withdrawals",
         "info": {
-          "title": "TFSA — Tax-Free Savings Account",
+          "title": "TFSA is Tax-Free Savings Account",
           "body": "After-tax {{gl:tfsa}} savings/investing account. Contributions are <strong>not deductible</strong> but growth and withdrawals are <strong>completely tax-free</strong>. 2024 annual room <strong>$7 000</strong>; cumulative room since 2009 is ~$95 000 for those eligible from the start. Withdrawals create new room the following year.",
           "linkText": "CRA: TFSA"
         },
         "infoWithdrawTax": {
-          "title": "TFSA — withdrawal tax",
-          "body": "<strong>0%</strong> on all withdrawals — capital, growth, and dividends. No age restriction, no penalty."
+          "title": "TFSA. Withdrawal tax",
+          "body": "<strong>0%</strong> on all withdrawals. Capital, growth, and dividends. No age restriction, no penalty."
         }
       },
       "workplace": {
@@ -745,15 +745,15 @@
         "note": "DC plan / group RRSP · employer match (5% of gross, cap $250/mo)",
         "info": {
           "title": "Workplace pension (DC plan / group RRSP)",
-          "body": "Employer-sponsored retirement plan: {{gl:dcPlan}} or {{gl:groupRrsp}}. Employer typically matches a portion of your contribution — modelled here as <strong>5% of gross</strong> capped at <strong>$250/mo</strong> (toggle on the row). Money is locked in until retirement (DC pensions) or treated like personal {{gl:rrsp}} (group RRSP). Withdrawals taxed as ordinary income."
+          "body": "Employer-sponsored retirement plan: {{gl:dcPlan}} or {{gl:groupRrsp}}. Employer typically matches a portion of your contribution. Modelled here as <strong>5% of gross</strong> capped at <strong>$250/mo</strong> (toggle on the row). Money is locked in until retirement (DC pensions) or treated like personal {{gl:rrsp}} (group RRSP). Withdrawals taxed as ordinary income."
         },
         "infoWithdrawTax": {
-          "title": "Workplace pension — withdrawal tax",
-          "body": "Same treatment as RRSP — taxed as ordinary income on withdrawal. Blended assumption <strong>25%</strong>."
+          "title": "Workplace pension. Withdrawal tax",
+          "body": "Same treatment as RRSP. Taxed as ordinary income on withdrawal. Blended assumption <strong>25%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Workplace pension — employer match",
-          "body": "Modelled as <strong>5% of gross salary</strong>, capped at <strong>$250/mo</strong>, on by default. In reality the {{gl:employerMatch|employer match}} reduces your {{gl:rrsp}} room via the {{gl:pensionAdjustment}} — this is not modelled, so for high earners filling both the workplace plan and the RRSP, the deductible amount shown is slightly optimistic."
+          "title": "Workplace pension. Employer match",
+          "body": "Modelled as <strong>5% of gross salary</strong>, capped at <strong>$250/mo</strong>, on by default. In reality the {{gl:employerMatch|employer match}} reduces your {{gl:rrsp}} room via the {{gl:pensionAdjustment}}. This is not modelled, so for high earners filling both the workplace plan and the RRSP, the deductible amount shown is slightly optimistic."
         }
       },
       "brokerage": {
@@ -765,11 +765,11 @@
           "body": "Self-directed account outside {{gl:rrsp}}/{{gl:tfsa}} (Questrade, Wealthsimple, IBKR, big-bank brokers). No contribution {{gl:cap}}, no withdrawal age. Realised capital gains are subject to the <strong>{{gl:capitalGainsInclusion}}</strong> at your marginal {{gl:pit|income tax}} rate. Eligible Canadian dividends benefit from the {{gl:dividendTaxCredit}}; foreign dividends taxed as ordinary income."
         },
         "infoReturnRate": {
-          "title": "Brokerage — expected annual return",
+          "title": "Brokerage. Expected annual return",
           "body": "Global equity index funds historically deliver <strong>7–10% nominal</strong> (~5–7% real) over the long run. Year-to-year swings of ±15–25% are normal."
         },
         "infoWithdrawTax": {
-          "title": "Brokerage — capital-gains tax",
+          "title": "Brokerage. Capital-gains tax",
           "body": "Capital gains: <strong>{{gl:capitalGainsInclusion}}</strong> at your marginal rate (federal + provincial). At a 26%+13% combined marginal rate, effective drag is ~<strong>19.5%</strong> of the realised gain; blended assumption here <strong>13%</strong> for a mid-bracket retiree. (Federal proposal to raise inclusion rate to 66.67% above $250 000 of gains is not modelled.)"
         }
       },
@@ -782,11 +782,11 @@
           "body": "{{gl:cdic}}-insured savings accounts and {{gl:gic|GICs}}, covered up to <strong>$100 000</strong> per deposit type per bank. {{gl:hisa}} rates track the Bank of Canada overnight rate; {{gl:gic|GICs}} lock a rate for 30 days–5 years. Useful for the emergency buffer; rarely beats inflation over decades."
         },
         "infoReturnRate": {
-          "title": "HISA / GICs — expected return",
+          "title": "HISA / GICs. Expected return",
           "body": "{{gl:hisa}}: <strong>2–5%</strong> in recent years. {{gl:gic|GICs}} add a small term premium; locked-in GICs pay more than ones you can cash out early."
         },
         "infoWithdrawTax": {
-          "title": "HISA / GICs — withdrawal tax",
+          "title": "HISA / GICs. Withdrawal tax",
           "body": "Interest taxed at your <strong>full marginal rate</strong> (federal + provincial). Blended assumption <strong>30%</strong> for a mid-bracket retiree."
         }
       },
@@ -799,11 +799,11 @@
           "body": "Canadian federal (Government of Canada bonds, treasury bills) and provincial bonds. Buy via a broker or held inside fixed-income ETFs. Investment-grade CAD exposure; provincial bonds offer a small spread over GoC."
         },
         "infoReturnRate": {
-          "title": "Government bonds — expected return",
+          "title": "Government bonds. Expected return",
           "body": "10-year GoC yields track Bank of Canada policy: <strong>3–4%</strong> in recent years. Shorter T-bills move with the overnight rate."
         },
         "infoWithdrawTax": {
-          "title": "Government bonds — withdrawal tax",
+          "title": "Government bonds. Withdrawal tax",
           "body": "Coupon interest taxed as <strong>ordinary income</strong> at your marginal rate. Capital gains on secondary-market sales are 50% taxable. Blended assumption <strong>30%</strong>."
         }
       }
@@ -816,7 +816,7 @@
       "checkboxLabel": "Working as {{gl:freiberufler}} (self-employed)",
       "modes": {
         "freiberufler": {
-          "label": "Freiberufler — liberal profession",
+          "label": "Freiberufler. Liberal profession",
           "breakdownNote": "{{gl:freiberufler}} · 20% expense lump · private/voluntary {{gl:gkv}} ~15% (capped) · {{gl:est}} brackets + {{gl:soli}}"
         }
       }
@@ -830,16 +830,16 @@
         "note": "Employer top-up 15% (mandatory on Entgeltumwandlung)",
         "info": {
           "title": "Betriebliche Altersvorsorge (occupational pension, 2nd pillar)",
-          "body": "Workplace {{gl:bav}} funded via <strong>{{gl:entgeltumwandlung}}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the {{gl:bbg}}. Since 2019 the employer must add a <strong>15% {{gl:employerMatch|top-up}}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full {{gl:gkv}}/{{gl:pflegeversicherung}} contributions — the so-called <strong>{{gl:doppelteVerbeitragung}}</strong> that has made bAV less attractive than headline numbers suggest.",
-          "linkText": "BMAS — Zusätzliche Altersvorsorge"
+          "body": "Workplace {{gl:bav}} funded via <strong>{{gl:entgeltumwandlung}}</strong> (salary conversion): contributions come out of pre-tax salary and skip social-insurance contributions up to 4% of the {{gl:bbg}}. Since 2019 the employer must add a <strong>15% {{gl:employerMatch|top-up}}</strong> on the converted amount. Payouts in retirement are taxed as income and pay full {{gl:gkv}}/{{gl:pflegeversicherung}} contributions. The so-called <strong>{{gl:doppelteVerbeitragung}}</strong> that has made bAV less attractive than headline numbers suggest.",
+          "linkText": "BMAS is Zusätzliche Altersvorsorge"
         },
         "infoWithdrawTax": {
-          "title": "bAV — withdrawal tax",
+          "title": "bAV. Withdrawal tax",
           "body": "Payouts taxed as ordinary income (pensioner bracket) and subject to full {{gl:gkv}} + {{gl:pflegeversicherung}} contributions. Blended assumption <strong>~30%</strong>; the KV/PV drag alone is ~11% on top."
         },
         "infoContributionBenefits": {
-          "title": "bAV — employer top-up + tax pool",
-          "body": "Two stacked benefits. <strong>Mandatory 15% {{gl:employerMatch|Arbeitgeberzuschuss}}</strong> on your {{gl:entgeltumwandlung}} amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>{{gl:est}} + SI exempt</strong>; modelled as a {{gl:taxDeduction|deduction pool}} that adds a {{gl:marginalRate|marginal-rate}} refund. The 4–8% slice gets {{gl:est}}-exempt only — not modelled separately, so the refund is a conservative floor."
+          "title": "bAV. Employer top-up + tax pool",
+          "body": "Two stacked benefits. <strong>Mandatory 15% {{gl:employerMatch|Arbeitgeberzuschuss}}</strong> on your {{gl:entgeltumwandlung}} amount (since 2019, on by default). Contributions up to <strong>4% of the BBG-West (~€3 864/yr)</strong> are <strong>{{gl:est}} + SI exempt</strong>; modelled as a {{gl:taxDeduction|deduction pool}} that adds a {{gl:marginalRate|marginal-rate}} refund. The 4–8% slice gets {{gl:est}}-exempt only, not modelled separately, so the refund is a conservative floor."
         }
       },
       "riester": {
@@ -849,19 +849,19 @@
         "info": {
           "title": "Riester-Rente (state-subsidised private pension)",
           "body": "Private {{gl:riester}} contract with {{gl:stateBonus|state subsidies}} aimed at employees with statutory-pension coverage. <strong>{{gl:grundzulage}} €175/yr</strong> + <strong>{{gl:kinderzulage}} €300/yr per child</strong> (born from 2008), plus contributions deductible up to <strong>€2 100/yr</strong> ({{gl:sonderausgaben}}). Requires you to contribute at least 4% of the prior year's gross income (incl. {{gl:zulagen}}) to get the full subsidy. Payouts taxed as income ({{gl:nachgelagerteBesteuerung}}); maximum 30% lump sum at retirement.",
-          "linkText": "BMAS — Riester-Rente"
+          "linkText": "BMAS is Riester-Rente"
         },
         "infoReturnRate": {
-          "title": "Riester — expected return",
-          "body": "Headline returns are dragged down by guarantee costs and provider fees — typical net returns <strong>2–4%</strong>. Subsidies and tax deductibility are the bigger draw than the underlying investment."
+          "title": "Riester. Expected return",
+          "body": "Headline returns are dragged down by guarantee costs and provider fees. Typical net returns <strong>2–4%</strong>. Subsidies and tax deductibility are the bigger draw than the underlying investment."
         },
         "infoWithdrawTax": {
-          "title": "Riester — withdrawal tax",
+          "title": "Riester. Withdrawal tax",
           "body": "Annuity payouts taxed as ordinary income, but pensioners usually drop into a lower bracket. Blended assumption <strong>~25%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Riester — Grundzulage + Sonderausgaben",
-          "body": "<strong>{{gl:grundzulage}} €175/yr</strong> paid in full when annual contributions reach €175 (scales down below that — stand-in for the 4%-of-prior-income requirement). On top, contributions are deductible as <strong>{{gl:sonderausgaben}} up to €2 100/yr</strong>; the refund at your marginal rate is added back into the pot. {{gl:kinderzulage}} (€300/yr per child born 2008+) not modelled."
+          "title": "Riester. Grundzulage + Sonderausgaben",
+          "body": "<strong>{{gl:grundzulage}} €175/yr</strong> paid in full when annual contributions reach €175 (scales down below that. Stand-in for the 4%-of-prior-income requirement). On top, contributions are deductible as <strong>{{gl:sonderausgaben}} up to €2 100/yr</strong>; the refund at your marginal rate is added back into the pot. {{gl:kinderzulage}} (€300/yr per child born 2008+) not modelled."
         }
       },
       "ruerup": {
@@ -871,21 +871,21 @@
         "info": {
           "title": "Basisrente / Rürup-Rente",
           "body": "Tax-deductible private {{gl:annuity|annuity}} ({{gl:ruerup|Rürup}}) targeted at <strong>self-employed</strong> workers who lack the bAV/Riester options. Contributions are deductible as {{gl:sonderausgaben}} up to ~<strong>€29 344/yr</strong> (single, 2025). Strict rules: paid as a lifetime {{gl:annuity|annuity}} from age 62, no lump sum, not transferable, not inheritable except to surviving spouses/children. Payouts taxed as income; the taxable share rises each cohort year (100% from cohort 2058).",
-          "linkText": "BMF — Altersvorsorgeprodukte"
+          "linkText": "BMF is Altersvorsorgeprodukte"
         },
         "infoWithdrawTax": {
-          "title": "Basisrente — withdrawal tax",
+          "title": "Basisrente. Withdrawal tax",
           "body": "Annuity payouts taxed as ordinary income at the pensioner bracket. Blended assumption <strong>~30%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Basisrente — Sonderausgaben deduction",
+          "title": "Basisrente. Sonderausgaben deduction",
           "body": "Premiums deductible as {{gl:sonderausgaben}} up to <strong>€29 344/yr</strong> (single, 2025). The refund is computed at your {{gl:marginalRate|marginal income-tax rate}} and reinvested into the pot. The deduction is fully phased in for 2025 (100% of premium counts)."
         }
       },
       "brokerage": {
         "note": "{{gl:abgeltungsteuer}} 25% (+ {{gl:soli}}) · ETF {{gl:teilfreistellung}} 30%",
         "infoWithdrawTax": {
-          "title": "Brokerage — Abgeltungsteuer",
+          "title": "Brokerage. Abgeltungsteuer",
           "body": "Realised capital gains and dividends taxed at the flat <strong>{{gl:abgeltungsteuer}} 25%</strong> plus 5.5% {{gl:soli}} ≈ <strong>26.375%</strong> effective. Equity ETFs get a <strong>30% {{gl:teilfreistellung}}</strong> (30% of gains exempt) so the effective rate drops to ~18.5%. €1 000/yr {{gl:sparerpauschbetrag}} exempts the first €1 000 of investment income each year."
         }
       },
@@ -898,7 +898,7 @@
           "body": "{{gl:tagesgeld}} or {{gl:festgeld}} at a German bank, covered by {{gl:einlagensicherung}} up to <strong>€100 000</strong> per institution. Interest is taxed under the {{gl:abgeltungsteuer}} (25% + {{gl:soli}} ≈ 26.375%), with the {{gl:sparerpauschbetrag}} applied across all capital income."
         },
         "infoWithdrawTax": {
-          "title": "Tagesgeld — Abgeltungsteuer",
+          "title": "Tagesgeld. Abgeltungsteuer",
           "body": "Interest taxed at <strong>25% + 5.5% {{gl:soli}} ≈ 26.375%</strong>, withheld at source by the bank. €1 000/yr {{gl:sparerpauschbetrag}} applies across all capital income."
         }
       },
@@ -908,12 +908,12 @@
         "note": "{{gl:abgeltungsteuer}} 25% + {{gl:soli}} on coupon",
         "info": {
           "title": "Bundesanleihen (German government bonds)",
-          "body": "Bunds issued by the Finanzagentur — the core long-duration eurozone investment-grade benchmark. Available via brokerage; coupons and realised gains fall under the {{gl:abgeltungsteuer}}.",
+          "body": "Bunds issued by the Finanzagentur. The core long-duration eurozone investment-grade benchmark. Available via brokerage; coupons and realised gains fall under the {{gl:abgeltungsteuer}}.",
           "linkText": "Deutsche Finanzagentur"
         },
         "infoReturnRate": {
-          "title": "Bundesanleihen — expected return",
-          "body": "10-year Bund yields anchor the eurozone curve — <strong>2–3.5%</strong> in recent years. Sensitive to ECB policy; capital values fall when rates rise."
+          "title": "Bundesanleihen. Expected return",
+          "body": "10-year Bund yields anchor the eurozone curve. <strong>2–3.5%</strong> in recent years. Sensitive to ECB policy; capital values fall when rates rise."
         }
       }
     }
@@ -921,12 +921,12 @@
   "nl": {
     "name": "Netherlands",
     "payrollBreakdownNote": "{{gl:ib}} + {{gl:niNl}} bundled 35.82% / 37.48% / 49.5% · {{gl:heffingskorting}} (max €280/mo) + {{gl:arbeidskorting}} (max €467/mo, both phase out)",
-    "taxModelNote": "{{gl:box3}} is an <strong>annual wealth tax</strong>: ~36% on a {{gl:fictiefRendement|fictief (assumed) return}} of your net assets above the {{gl:heffingsvrijVermogen|tax-free threshold}}, charged every year you hold the assets — not a tax on the eventual withdrawal. The engine has no annual-wealth-tax channel, so for brokerage, deposits and bonds it folds that lifetime drag into a <strong>flat withdrawal tax on the gross draw</strong> instead — a crude stand-in for the real per-year mechanics. The proposed {{gl:werkelijkRendement}} reform (taxing actual gains from 2027) is <strong>not</strong> reflected.",
+    "taxModelNote": "{{gl:box3}} is an <strong>annual wealth tax</strong>: ~36% on a {{gl:fictiefRendement|fictief (assumed) return}} of your net assets above the {{gl:heffingsvrijVermogen|tax-free threshold}}, charged every year you hold the assets, not a tax on the eventual withdrawal. The engine has no annual-wealth-tax channel, so for brokerage, deposits and bonds it folds that lifetime drag into a <strong>flat withdrawal tax on the gross draw</strong> instead. A crude stand-in for the real per-year mechanics. The proposed {{gl:werkelijkRendement}} reform (taxing actual gains from 2027) is <strong>not</strong> reflected.",
     "contractor": {
       "checkboxLabel": "Working as {{gl:zzp|ZZP}} (self-employed)",
       "modes": {
         "zzp": {
-          "label": "ZZP — eenmanszaak (self-employed)",
+          "label": "ZZP. Eenmanszaak (self-employed)",
           "breakdownNote": "{{gl:eenmanszaak}} · {{gl:zelfstandigenaftrek}} €2 470/yr · {{gl:mkbWinstvrijstelling}} 12.7% · {{gl:zvw}} 5.32% · {{gl:ib}} brackets"
         }
       }
@@ -943,12 +943,12 @@
           "body": "Mandatory or sector-collective {{gl:pensioenfonds}} run by your employer (2nd pillar, on top of {{gl:aow}}). Contributions split between employee and employer; the {{gl:employerMatch|employer share}} is the headline benefit. Payouts are taxed as {{gl:ib|income}} at retirement."
         },
         "infoWithdrawTax": {
-          "title": "Workplace pension — withdrawal tax",
+          "title": "Workplace pension. Withdrawal tax",
           "body": "Payouts taxed as {{gl:ib|income}}, but pensioners drop into a lower-rate bracket ({{gl:aow}} recipients skip the {{gl:aowPremie}} component of bracket 1). Blended assumption ~<strong>37%</strong>; adjust if you expect to be in the top bracket in retirement."
         },
         "infoContributionBenefits": {
-          "title": "Workplace pension — employer match",
-          "body": "Modelled as <strong>10% of gross capped at €250/mo</strong>, off by default — toggle on if your {{gl:employerMatch|employer scheme}} matches. Edit the % to fit your scheme. Note: this is a percentage of gross salary; if your employer matches your contribution 1:1, set % so that gross × % ≈ your contribution."
+          "title": "Workplace pension. Employer match",
+          "body": "Modelled as <strong>10% of gross capped at €250/mo</strong>, off by default. Toggle on if your {{gl:employerMatch|employer scheme}} matches. Edit the % to fit your scheme. Note: this is a percentage of gross salary; if your employer matches your contribution 1:1, set % so that gross × % ≈ your contribution."
         }
       },
       "lijfrente": {
@@ -961,12 +961,12 @@
           "linkText": "Belastingdienst: lijfrente"
         },
         "infoWithdrawTax": {
-          "title": "Lijfrente — withdrawal tax",
+          "title": "Lijfrente. Withdrawal tax",
           "body": "{{gl:annuity|Annuity}} payouts taxed as {{gl:ib|income}} at retirement. Same blended ~<strong>37%</strong> assumption as the workplace pension."
         },
         "infoContributionBenefits": {
-          "title": "Lijfrente — jaarruimte deduction",
-          "body": "Premiums are {{gl:taxDeduction|deductible}} up to your <strong>{{gl:jaarruimte}}</strong>, approximated here as <strong>13.3% × (gross − {{gl:aow}} franchise of €17 545/yr)</strong>, capped at the statutory annual max (~€17 500). The refund is computed at your {{gl:box1|Box 1}} {{gl:marginalRate|marginal rate}} and reinvested. The real formula also subtracts {{gl:factorA}} for any existing workplace-pension build-up — not modelled."
+          "title": "Lijfrente. Jaarruimte deduction",
+          "body": "Premiums are {{gl:taxDeduction|deductible}} up to your <strong>{{gl:jaarruimte}}</strong>, approximated here as <strong>13.3% × (gross − {{gl:aow}} franchise of €17 545/yr)</strong>, capped at the statutory annual max (~€17 500). The refund is computed at your {{gl:box1|Box 1}} {{gl:marginalRate|marginal rate}} and reinvested. The real formula also subtracts {{gl:factorA}} for any existing workplace-pension build-up, not modelled."
         }
       },
       "brokerage": {
@@ -977,8 +977,8 @@
           "linkText": "Belastingdienst: Box 3"
         },
         "infoWithdrawTax": {
-          "title": "Brokerage — Box 3 tax",
-          "body": "In reality {{gl:box3}} is an <strong>annual</strong> tax: ~36% on an assumed return ({{gl:fictiefRendement}}) of your net assets above the {{gl:heffingsvrijVermogen|threshold}}. The model has no annual-wealth-tax channel, so it <strong>approximates the lifetime drag as a flat ~36% on the gross retirement draw</strong> instead — a crude stand-in, not the real annual mechanics."
+          "title": "Brokerage. Box 3 tax",
+          "body": "In reality {{gl:box3}} is an <strong>annual</strong> tax: ~36% on an assumed return ({{gl:fictiefRendement}}) of your net assets above the {{gl:heffingsvrijVermogen|threshold}}. The model has no annual-wealth-tax channel, so it <strong>approximates the lifetime drag as a flat ~36% on the gross retirement draw</strong> instead. A crude stand-in, not the real annual mechanics."
         }
       },
       "lifeinsurance": {
@@ -987,22 +987,22 @@
         "note": "KEW / unit-linked, fee-heavy",
         "info": {
           "title": "Levensverzekering (life insurance)",
-          "body": "Endowment / unit-linked life insurance with a savings component. Older {{gl:kew}} policies have favourable tax treatment if held long enough; newer policies sit in {{gl:box3}} like brokerage. Fees and commissions tend to be high — compare carefully with {{gl:lijfrente}}."
+          "body": "Endowment / unit-linked life insurance with a savings component. Older {{gl:kew}} policies have favourable tax treatment if held long enough; newer policies sit in {{gl:box3}} like brokerage. Fees and commissions tend to be high. Compare carefully with {{gl:lijfrente}}."
         },
         "infoReturnRate": {
-          "title": "Levensverzekering — expected return",
-          "body": "Unit-linked funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER — quoted gross returns often don't match what lands in your account."
+          "title": "Levensverzekering. Expected return",
+          "body": "Unit-linked funds typically <strong>2–4%</strong> after fees. Watch out for entry loads and TER, quoted gross returns often don't match what lands in your account."
         }
       },
       "savings": {
         "note": "{{gl:box3}}: tax on assumed return",
         "info": {
           "title": "Bank deposits (Box 3)",
-          "body": "Savings or term-deposit accounts at a licensed Dutch bank, covered by the {{gl:depositogarantiestelsel}} up to <strong>€100 000</strong> per institution. Cash balances count toward {{gl:box3}} — taxed on {{gl:fictiefRendement}} above {{gl:heffingsvrijVermogen}}, not on actual interest. Useful for the emergency buffer; rarely beats inflation over decades."
+          "body": "Savings or term-deposit accounts at a licensed Dutch bank, covered by the {{gl:depositogarantiestelsel}} up to <strong>€100 000</strong> per institution. Cash balances count toward {{gl:box3}}. Taxed on {{gl:fictiefRendement}} above {{gl:heffingsvrijVermogen}}, not on actual interest. Useful for the emergency buffer; rarely beats inflation over decades."
         },
         "infoWithdrawTax": {
-          "title": "Bank deposits — Box 3 tax",
-          "body": "Cash savings are also in {{gl:box3}}, taxed annually at a lower assumed return than investments — real-world drag is typically a fraction of a percent of the balance per year. Like the brokerage row, the model can only apply a withdrawal tax, so it uses the same <strong>~36%</strong> on the gross draw as a simplification rather than the real annual {{gl:fictiefRendement}} mechanics."
+          "title": "Bank deposits. Box 3 tax",
+          "body": "Cash savings are also in {{gl:box3}}, taxed annually at a lower assumed return than investments. Real-world drag is typically a fraction of a percent of the balance per year. Like the brokerage row, the model can only apply a withdrawal tax, so it uses the same <strong>~36%</strong> on the gross draw as a simplification rather than the real annual {{gl:fictiefRendement}} mechanics."
         }
       },
       "staatsobligaties": {
@@ -1011,12 +1011,12 @@
         "note": "{{gl:box3}}: tax on assumed return",
         "info": {
           "title": "Staatsobligaties (Dutch government bonds)",
-          "body": "Dutch government bonds (DSL — Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in {{gl:box3}} like brokerage.",
+          "body": "Dutch government bonds (DSL. Dutch State Loans) issued by the Agent of the Treasury. Long-duration eurozone investment-grade exposure. Held in {{gl:box3}} like brokerage.",
           "linkText": "Dutch State Treasury Agency"
         },
         "infoReturnRate": {
-          "title": "Staatsobligaties — expected return",
-          "body": "10-year DSL yields track core eurozone rates — <strong>2–4%</strong> in recent years. Sensitive to ECB policy; can drop sharply when rates fall."
+          "title": "Staatsobligaties. Expected return",
+          "body": "10-year DSL yields track core eurozone rates. <strong>2–4%</strong> in recent years. Sensitive to ECB policy; can drop sharply when rates fall."
         }
       }
     }
@@ -1028,7 +1028,7 @@
       "checkboxLabel": "Working as {{gl:autonomo|autónomo}} (self-employed)",
       "modes": {
         "reta": {
-          "label": "RETA — autónomo (progressive cuota)",
+          "label": "RETA. Autónomo (progressive cuota)",
           "breakdownNote": "{{gl:reta|RETA}} · {{gl:cuota}} €230–590/mo based on income band · 5% {{gl:gastosAutonomo}} · {{gl:irpf}} brackets"
         }
       }
@@ -1046,12 +1046,12 @@
           "linkText": "Agencia Tributaria"
         },
         "infoWithdrawTax": {
-          "title": "Plan de pensiones — withdrawal tax",
+          "title": "Plan de pensiones. Withdrawal tax",
           "body": "Withdrawals taxed as ordinary income (added to your {{gl:irpf}} base). Lump-sum withdrawals can benefit from a {{gl:reduccion40}} on contributions made before 2007. Blended assumption <strong>30%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Plan de pensiones — IRPF deduction",
-          "body": "Contributions are {{gl:taxDeduction|deducted}} from your {{gl:irpf}} base up to <strong>€1 500/yr</strong> (individual plans; inflation-linked). The refund is computed at your {{gl:marginalRate|marginal}} {{gl:irpf}} rate and reinvested into the pot each year. Combined with a <strong>{{gl:planDeEmpleo}}</strong>, statutory reductions are capped at <strong>€10 000/yr</strong> and at <strong>30% of net employment income</strong> — both limits are enforced in the projection."
+          "title": "Plan de pensiones. IRPF deduction",
+          "body": "Contributions are {{gl:taxDeduction|deducted}} from your {{gl:irpf}} base up to <strong>€1 500/yr</strong> (individual plans; inflation-linked). The refund is computed at your {{gl:marginalRate|marginal}} {{gl:irpf}} rate and reinvested into the pot each year. Combined with a <strong>{{gl:planDeEmpleo}}</strong>, statutory reductions are capped at <strong>€10 000/yr</strong> and at <strong>30% of net employment income</strong>. Both limits are enforced in the projection."
         }
       },
       "planempleo": {
@@ -1060,15 +1060,15 @@
         "note": "Deductible up to €8 500/yr (employee); employer match",
         "info": {
           "title": "Plan de pensiones de empleo",
-          "body": "Workplace {{gl:planDeEmpleo}} sponsored by your employer. Employee contributions are <strong>{{gl:taxDeduction|deductible}} from the {{gl:irpf}} base up to €8 500/yr</strong> (on top of the €1 500/yr {{gl:planDePensiones}} allowance). Employer contributions are also deductible for the company and boost the pot — modelled here as an optional {{gl:employerMatch|match}}. Locked until retirement with the same exceptions as individual plans. Regulated by the {{gl:agenciaTributaria}}.",
+          "body": "Workplace {{gl:planDeEmpleo}} sponsored by your employer. Employee contributions are <strong>{{gl:taxDeduction|deductible}} from the {{gl:irpf}} base up to €8 500/yr</strong> (on top of the €1 500/yr {{gl:planDePensiones}} allowance). Employer contributions are also deductible for the company and boost the pot. Modelled here as an optional {{gl:employerMatch|match}}. Locked until retirement with the same exceptions as individual plans. Regulated by the {{gl:agenciaTributaria}}.",
           "linkText": "Agencia Tributaria"
         },
         "infoWithdrawTax": {
-          "title": "Plan de empleo — withdrawal tax",
+          "title": "Plan de empleo. Withdrawal tax",
           "body": "Withdrawals taxed as ordinary income (added to your {{gl:irpf}} base). Blended assumption <strong>30%</strong>."
         },
         "infoContributionBenefits": {
-          "title": "Plan de empleo — IRPF deduction & employer match",
+          "title": "Plan de empleo. IRPF deduction & employer match",
           "body": "Employee premiums to a workplace plan can add up to <strong>€8 500/yr</strong> on top of the €1 500 individual allowance (inflation-linked; requires employer contributions or matched salary sacrifice in practice). Combined statutory cap <strong>€10 000/yr</strong> and <strong>30% of net income</strong> are enforced. Toggle <strong>{{gl:employerMatch|employer match}}</strong> if your company contributes on top of your premium."
         }
       },
@@ -1077,15 +1077,15 @@
         "shortName": "PIAS",
         "note": "Tax-free if held 5+ years & paid as annuity",
         "info": {
-          "title": "PIAS — Plan Individual de Ahorro Sistemático",
-          "body": "Long-term savings insurance product ({{gl:pias}}). If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>{{gl:annuityPurchase|life annuity}}</strong>, the investment returns are exempt from {{gl:irpf}}. Annual contribution cap €8 000, cumulative cap €240 000. No upfront {{gl:taxDeduction|tax deduction}} — the benefit is at withdrawal."
+          "title": "PIAS is Plan Individual de Ahorro Sistemático",
+          "body": "Long-term savings insurance product ({{gl:pias}}). If held for <strong>at least 5 years</strong> and the accumulated capital is converted into a <strong>{{gl:annuityPurchase|life annuity}}</strong>, the investment returns are exempt from {{gl:irpf}}. Annual contribution cap €8 000, cumulative cap €240 000. No upfront {{gl:taxDeduction|tax deduction}}. The benefit is at withdrawal."
         },
         "infoReturnRate": {
-          "title": "PIAS — expected return",
-          "body": "Typically <strong>2–5%</strong> depending on the underlying fund (conservative or unit-linked). Insurance fees and entry loads can be heavy — compare TER carefully."
+          "title": "PIAS. Expected return",
+          "body": "Typically <strong>2–5%</strong> depending on the underlying fund (conservative or unit-linked). Insurance fees and entry loads can be heavy. Compare TER carefully."
         },
         "infoWithdrawTax": {
-          "title": "PIAS — withdrawal tax",
+          "title": "PIAS. Withdrawal tax",
           "body": "<strong>0%</strong> on returns if held 5+ years and converted to a {{gl:annuityPurchase|life annuity}}. Lump-sum or early withdrawals taxed as {{gl:rendimientosCapitalMobiliario|savings income}} (19%/21%/23%/27%/30% from 2025; top bracket was 28% through 2024)."
         }
       },
@@ -1094,8 +1094,8 @@
         "shortName": "Fondos",
         "note": "{{gl:rendimientosCapitalMobiliario|Savings income}}: 19%/21%/23%/27%/30%",
         "infoWithdrawTax": {
-          "title": "Fondos / brokerage — savings-income tax",
-          "body": "Realised gains and dividends taxed under the {{gl:rendimientosCapitalMobiliario|savings-income}} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (Ley 7/2024; was 28% through 2024). Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> ({{gl:traspasos}}) — useful for rebalancing without tax drag."
+          "title": "Fondos / brokerage. Savings-income tax",
+          "body": "Realised gains and dividends taxed under the {{gl:rendimientosCapitalMobiliario|savings-income}} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (Ley 7/2024; was 28% through 2024). Spanish-domiciled mutual funds can be <strong>swapped between funds without realising gains</strong> ({{gl:traspasos}}). Useful for rebalancing without tax drag."
         }
       },
       "segurovida": {
@@ -1104,17 +1104,17 @@
         "note": "Unit-linked / savings life insurance",
         "info": {
           "title": "Seguro de vida ahorro",
-          "body": "{{gl:seguroVidaAhorro}} products (unit-linked or guaranteed). Generally taxed as {{gl:rendimientosCapitalMobiliario|savings income}} on withdrawal. Often bundled with mortgage products — fees and surrender charges can be heavy. Compare with {{gl:pias}}, which has a clearer tax benefit."
+          "body": "{{gl:seguroVidaAhorro}} products (unit-linked or guaranteed). Generally taxed as {{gl:rendimientosCapitalMobiliario|savings income}} on withdrawal. Often bundled with mortgage products. Fees and surrender charges can be heavy. Compare with {{gl:pias}}, which has a clearer tax benefit."
         },
         "infoReturnRate": {
-          "title": "Seguro de vida — expected return",
-          "body": "Guaranteed-rate policies <strong>1–3%</strong>; unit-linked <strong>3–5%</strong> after fees. Quoted gross returns rarely match what reaches your account — read the TER."
+          "title": "Seguro de vida. Expected return",
+          "body": "Guaranteed-rate policies <strong>1–3%</strong>; unit-linked <strong>3–5%</strong> after fees. Quoted gross returns rarely match what reaches your account. Read the TER."
         }
       },
       "depositos": {
         "note": "{{gl:rendimientosCapitalMobiliario|Savings income}}: 19%/21%/23%/27%/30%",
         "infoWithdrawTax": {
-          "title": "Bank deposits — savings-income tax",
+          "title": "Bank deposits. Savings-income tax",
           "body": "Interest taxed under the {{gl:rendimientosCapitalMobiliario|savings-income}} schedule: <strong>19%</strong> to €6 000, <strong>21%</strong> to €50 000, <strong>23%</strong> to €200 000, <strong>27%</strong> to €300 000, <strong>30%</strong> above (from 2025). Withheld at source by the bank. Principal is never taxed."
         }
       },
@@ -1128,7 +1128,7 @@
           "linkText": "Tesoro Público"
         },
         "infoReturnRate": {
-          "title": "Bonos — expected return",
+          "title": "Bonos. Expected return",
           "body": "10-year Bono yields track ECB rates and the Bund-spread: <strong>2–4%</strong> in recent years. Shorter Letras pay slightly less."
         }
       }
@@ -1141,23 +1141,23 @@
       "checkboxLabel": "Self-employed ({{gl:recibosVerdes}}) or {{gl:irsJovem}} (special regime)",
       "modes": {
         "simplificado": {
-          "label": "Recibos verdes — regime simplificado (cat. B)",
+          "label": "Recibos verdes. Regime simplificado (cat. B)",
           "breakdownNote": "{{gl:recibosVerdes}} · {{gl:regimeSimplificado|75% of revenue taxable}} ({{gl:categoriaB}}) · {{gl:segurancaSocial|SS}} 21.4% on 70% of revenue · {{gl:irs}} brackets"
         },
         "jovem-y1": {
-          "label": "IRS-Jovem — year 1 (100% relief)",
+          "label": "IRS-Jovem. Year 1 (100% relief)",
           "breakdownNote": "100% {{gl:irsJovem|IRS-Jovem}} relief on labour income up to 55× {{gl:ias}} (~€28 738/yr) · {{gl:segurancaSocial|SS}} 11%"
         },
         "jovem-y2-4": {
-          "label": "IRS-Jovem — years 2–4 (75% relief)",
+          "label": "IRS-Jovem. Years 2–4 (75% relief)",
           "breakdownNote": "75% {{gl:irsJovem|IRS-Jovem}} relief on labour income up to 55× {{gl:ias}} · {{gl:segurancaSocial|SS}} 11%"
         },
         "jovem-y5-7": {
-          "label": "IRS-Jovem — years 5–7 (50% relief)",
+          "label": "IRS-Jovem. Years 5–7 (50% relief)",
           "breakdownNote": "50% {{gl:irsJovem|IRS-Jovem}} relief on labour income up to 55× {{gl:ias}} · {{gl:segurancaSocial|SS}} 11%"
         },
         "jovem-y8-10": {
-          "label": "IRS-Jovem — years 8–10 (25% relief)",
+          "label": "IRS-Jovem. Years 8–10 (25% relief)",
           "breakdownNote": "25% {{gl:irsJovem|IRS-Jovem}} relief on labour income up to 55× {{gl:ias}} · {{gl:segurancaSocial|SS}} 11%"
         }
       }
@@ -1170,20 +1170,20 @@
         "shortName": "PPR",
         "note": "20% IRS credit, capped at €400/yr (model uses the under-35 cap)",
         "info": {
-          "title": "PPR — Plano Poupança Reforma",
-          "body": "Long-term retirement plan ({{gl:ppr}}), the headline tax-advantaged product in Portugal. Contributions get an <strong>{{gl:irs}} credit of 20%</strong>. In law the cap falls with age — <strong>€400/yr (under 35), €350/yr (35–50), €300/yr (50+)</strong> — but the model applies the <strong>€400 under-35 cap at every age</strong>, so older users see a slightly generous credit. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.",
+          "title": "PPR is Plano Poupança Reforma",
+          "body": "Long-term retirement plan ({{gl:ppr}}), the headline tax-advantaged product in Portugal. Contributions get an <strong>{{gl:irs}} credit of 20%</strong>. In law the cap falls with age. <strong>€400/yr (under 35), €350/yr (35–50), €300/yr (50+)</strong>. But the model applies the <strong>€400 under-35 cap at every age</strong>, so older users see a slightly generous credit. Withdrawals after age 60 (or 5+ years for retirement / unemployment / illness) taxed at <strong>8%</strong>; early withdrawals taxed at 21.5% plus repayment of past credits.",
           "linkText": "CMVM"
         },
         "infoReturnRate": {
-          "title": "PPR — expected annual return",
+          "title": "PPR. Expected annual return",
           "body": "PPR funds vary widely: conservative fixed-income PPRs <strong>2–4%</strong>, balanced PPRs <strong>4–6%</strong>, equity-heavy PPRs <strong>5–8%</strong>. Insurance-wrapped {{gl:pprSeguros}} often have higher fees than fund-based ones."
         },
         "infoWithdrawTax": {
-          "title": "PPR — withdrawal tax",
+          "title": "PPR. Withdrawal tax",
           "body": "<strong>8%</strong> on gains if withdrawn under qualifying conditions (age 60+, unemployment, severe illness, mortgage payment, or 5+ years to retirement). Non-qualifying early withdrawals taxed at the higher of <strong>21.5%</strong> or your marginal IRS rate, plus past credits must be repaid."
         },
         "infoContributionBenefits": {
-          "title": "PPR — IRS credit",
+          "title": "PPR is IRS credit",
           "body": "<strong>20% {{gl:irs}} credit</strong> on contributions, capped at <strong>€400/yr</strong> under 35 (= €2 000/yr eligible), <strong>€350/yr</strong> ages 35–50, <strong>€300/yr</strong> 50+. The cap is <strong>shared with {{gl:pprSeguros}}</strong>: the model splits the credit pro-rata across both rows. Defaults use the under-35 cap."
         }
       },
@@ -1193,14 +1193,14 @@
         "note": "Insurance-wrapped PPR with capital guarantee",
         "info": {
           "title": "PPR-Seguros (insurance-wrapped PPR)",
-          "body": "Insurance variant of the {{gl:ppr}} ({{gl:pprSeguros}}), often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs ({{gl:irs}} credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher — check the {{gl:ter}} before committing."
+          "body": "Insurance variant of the {{gl:ppr}} ({{gl:pprSeguros}}), often marketed with a <strong>capital guarantee</strong> and a small annual minimum return. Same tax treatment as fund-PPRs ({{gl:irs}} credit on contributions, 8% on withdrawals under qualifying conditions). Fees tend to be higher. Check the {{gl:ter}} before committing."
         },
         "infoReturnRate": {
-          "title": "PPR-Seguros — expected return",
+          "title": "PPR-Seguros. Expected return",
           "body": "Guaranteed-rate PPR-Seguros pay <strong>0.5–2%</strong> baseline, plus a profit-sharing bonus that historically adds up to <strong>3–4%</strong> total. Read the contract for the guarantee mechanics."
         },
         "infoContributionBenefits": {
-          "title": "PPR-Seguros — IRS credit (shared cap)",
+          "title": "PPR-Seguros. IRS credit (shared cap)",
           "body": "<strong>Same 20% {{gl:irs}} credit</strong> as fund-PPRs, sharing the <strong>€400/yr cap</strong> (under 35). If you contribute to both {{gl:ppr}} and {{gl:pprSeguros}} the credit is split pro-rata across the two rows."
         }
       },
@@ -1214,11 +1214,11 @@
           "linkText": "CMVM"
         },
         "infoWithdrawTax": {
-          "title": "Fundo de pensões — withdrawal tax",
+          "title": "Fundo de pensões. Withdrawal tax",
           "body": "<strong>8%</strong> on qualifying withdrawals (same conditions as PPR). Early or non-qualifying withdrawals taxed at <strong>21.5%</strong> or your marginal IRS rate, plus credit clawback."
         },
         "infoContributionBenefits": {
-          "title": "Fundo de pensões — IRS credit (shared) & employer match",
+          "title": "Fundo de pensões. IRS credit (shared) & employer match",
           "body": "Employee premiums share the <strong>€400/yr {{gl:irs}} credit cap</strong> with {{gl:ppr}} and {{gl:pprSeguros}} (pro-rata split). Toggle <strong>{{gl:employerMatch|employer match}}</strong> if your company contributes on top of your salary."
         }
       },
@@ -1226,8 +1226,8 @@
         "name": "Brokerage (ações / ETFs)",
         "note": "28% on realised gains (or marginal IRS)",
         "infoWithdrawTax": {
-          "title": "Brokerage — withdrawal tax",
-          "body": "<strong>28% flat</strong> on realised capital gains and dividends, or your marginal {{gl:irs}} rate if you opt for {{gl:englobamento}}. Positions held <strong>more than 1 year</strong> may benefit from {{gl:englobamento}} at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you're in the top brackets — check current rules."
+          "title": "Brokerage. Withdrawal tax",
+          "body": "<strong>28% flat</strong> on realised capital gains and dividends, or your marginal {{gl:irs}} rate if you opt for {{gl:englobamento}}. Positions held <strong>more than 1 year</strong> may benefit from {{gl:englobamento}} at 50% of the gain. Gains on assets held <strong>less than 1 year</strong> are always taxed at your marginal rate if you're in the top brackets. Check current rules."
         }
       },
       "certificados": {
@@ -1237,21 +1237,21 @@
         "info": {
           "title": "Certificados de Aforro (state savings certificates)",
           "body": "State-issued retail savings product ({{gl:certificadosAforro}}, série E) with a base rate indexed to <strong>Euribor 3M</strong>, plus a permanence bonus. Capped at <strong>€250 000</strong> per holder. Capital-guaranteed and very liquid (3-month notice). Interest taxed at the standard 28% {{gl:withholdingTax|withholding}}.",
-          "linkText": "IGCP — Treasury"
+          "linkText": "IGCP is Treasury"
         },
         "infoReturnRate": {
-          "title": "Certificados de Aforro — expected return",
+          "title": "Certificados de Aforro. Expected return",
           "body": "Base rate = Euribor 3M capped at 2.5% (série E), plus a permanence bonus of up to 1.75% from year 5 onwards. Recent yields: <strong>2.5–3.5%</strong>. Below pure brokerage but above bank deposits."
         },
         "infoWithdrawTax": {
-          "title": "Certificados — withdrawal tax",
+          "title": "Certificados. Withdrawal tax",
           "body": "<strong>28%</strong> withholding on interest. Principal is never taxed."
         }
       },
       "deposits": {
         "note": "28% withholding on interest",
         "infoWithdrawTax": {
-          "title": "Bank deposits — withdrawal tax",
+          "title": "Bank deposits. Withdrawal tax",
           "body": "<strong>28%</strong> withholding on interest, deducted automatically by the bank. Principal is never taxed."
         }
       },
@@ -1261,14 +1261,14 @@
         "note": "Reduced tax if held 5+ / 8+ years",
         "info": {
           "title": "Seguro de vida (life insurance with savings)",
-          "body": "Endowment / unit-linked life insurance. Tax on gains is reduced if held long enough: <strong>22.4%</strong> if 5+ years, <strong>11.2%</strong> if 8+ years (compared with 28% flat for shorter holding). Fees and surrender charges can be heavy — compare carefully with PPRs and brokerage."
+          "body": "Endowment / unit-linked life insurance. Tax on gains is reduced if held long enough: <strong>22.4%</strong> if 5+ years, <strong>11.2%</strong> if 8+ years (compared with 28% flat for shorter holding). Fees and surrender charges can be heavy. Compare carefully with PPRs and brokerage."
         },
         "infoReturnRate": {
-          "title": "Seguro de vida — expected return",
+          "title": "Seguro de vida. Expected return",
           "body": "Guaranteed portion <strong>1–3%</strong>; total return including bonuses rarely exceeds <strong>3–5%</strong> after fees."
         },
         "infoWithdrawTax": {
-          "title": "Seguro de vida — withdrawal tax",
+          "title": "Seguro de vida. Withdrawal tax",
           "body": "Default <strong>22.4%</strong> (5+ year holding). Drops to <strong>11.2%</strong> if held 8+ years and the bulk of premiums are paid in the first half of the contract life."
         }
       }
@@ -1296,18 +1296,18 @@
         "info": {
           "title": "Dobrovoljni mirovinski stup (3rd pillar)",
           "body": "Voluntary funded pension ({{gl:hrPillar3}}), regulated by {{gl:hanfa}}. The state adds a <strong>15% {{gl:stateBonus|bonus}}</strong> on contributions up to €663/yr, capped at <strong>€99.54/yr</strong>. Payouts from age 55 (lump sum up to 30%, the rest as periodic withdrawals). The lump-sum portion is tax-free; periodic withdrawals are tax-free up to a cap and taxed above it.",
-          "linkText": "HANFA — voluntary pension (3rd pillar)"
+          "linkText": "HANFA. Voluntary pension (3rd pillar)"
         },
         "infoReturnRate": {
-          "title": "3rd pillar — expected return",
+          "title": "3rd pillar. Expected return",
           "body": "Conservative / balanced funds <strong>3–5%</strong>; dynamic <strong>5–7%</strong>. Fees are regulated and lower than insurance products."
         },
         "infoWithdrawTax": {
-          "title": "3rd pillar — withdrawal tax",
+          "title": "3rd pillar. Withdrawal tax",
           "body": "Lump sum up to 30% tax-free; periodic withdrawals tax-free up to a {{gl:osobniOdbitak}} threshold and taxed at the standard {{gl:pit|income}} rate above it. Default <strong>0%</strong> here assumes a moderate periodic-withdrawal strategy."
         },
         "infoContributionBenefits": {
-          "title": "3rd pillar — state bonus",
+          "title": "3rd pillar. State bonus",
           "body": "The state pays a <strong>15% {{gl:stateBonus|bonus}}</strong> on your contributions up to <strong>€663/yr</strong>, so the maximum subsidy is <strong>€99.54/yr</strong> (≈ €8.30/mo). Contributions above €663/yr still earn returns but no additional state co-pay. The {{gl:taxDeduction|income-tax deduction}} for 3rd-pillar premiums was abolished in the 2024 reform."
         }
       },
@@ -1320,7 +1320,7 @@
           "body": "EU-regulated mutual funds ({{gl:ucits}}) offered by Croatian asset managers (Erste, Raiffeisen, ZB Invest, …) or by EU brokers. Capital-gains tax of <strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> applies if you sell within <strong>2 years</strong> of purchase ({{gl:hrCgTwoYear}}). After 2 years gains are tax-free."
         },
         "infoWithdrawTax": {
-          "title": "UCITS fond — withdrawal tax",
+          "title": "UCITS fond. Withdrawal tax",
           "body": "<strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> on gains realised within 2 years of purchase; <strong>0%</strong> on positions held 2+ years ({{gl:hrCgTwoYear}}). Mirrors the equity-brokerage regime."
         }
       },
@@ -1329,10 +1329,10 @@
         "note": "12% + {{gl:hrPrirez|municipal surtax}} on gains <2yr; 0% after 2yr",
         "info": {
           "title": "Brokerage (dionice / ETFs)",
-          "body": "Self-directed stock and ETF portfolio at a Croatian or EU broker. Capital-gains tax of <strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> applies if you sell within <strong>2 years</strong> of purchase ({{gl:hrCgTwoYear}}); after 2 years gains are tax-free. Dividends taxed separately at 12% + {{gl:hrPrirez|municipal surtax}}. No contribution cap or withdrawal age — the most flexible long-term bucket."
+          "body": "Self-directed stock and ETF portfolio at a Croatian or EU broker. Capital-gains tax of <strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> applies if you sell within <strong>2 years</strong> of purchase ({{gl:hrCgTwoYear}}); after 2 years gains are tax-free. Dividends taxed separately at 12% + {{gl:hrPrirez|municipal surtax}}. No contribution cap or withdrawal age. The most flexible long-term holding."
         },
         "infoWithdrawTax": {
-          "title": "Brokerage — withdrawal tax",
+          "title": "Brokerage. Withdrawal tax",
           "body": "<strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> on realised gains within 2 years of purchase; <strong>0%</strong> on positions held 2+ years ({{gl:hrCgTwoYear}}). Dividends taxed separately at 12% + {{gl:hrPrirez|municipal surtax}}."
         }
       },
@@ -1342,10 +1342,10 @@
         "note": "Endowment life-insurance, fee-heavy",
         "info": {
           "title": "Životno osiguranje (life insurance)",
-          "body": "Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high — compare carefully with the {{gl:hrPillar3}} or a {{gl:ucits}}."
+          "body": "Endowment-style life insurance with a savings component. Payouts at the end of the contract are tax-free up to cumulative premiums paid. Fees and surrender charges tend to be high. Compare carefully with the {{gl:hrPillar3}} or a {{gl:ucits}}."
         },
         "infoReturnRate": {
-          "title": "Životno osiguranje — expected return",
+          "title": "Životno osiguranje. Expected return",
           "body": "Guaranteed portion <strong>1.5–3%</strong>; total return including bonuses rarely exceeds <strong>3–4%</strong> after fees."
         }
       },
@@ -1353,10 +1353,10 @@
         "note": "12% + {{gl:hrPrirez|municipal surtax}} on interest",
         "info": {
           "title": "Bank deposits",
-          "body": "Savings or term-deposit accounts at a licensed Croatian bank, covered by {{gl:hrOsiguranjeDepozita}} up to <strong>€100 000</strong> per institution. Interest taxed at <strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong>, withheld by the bank. Easy access and capital-safe; rates rarely beat inflation over decades — useful for the emergency buffer, not as a long-term retirement engine."
+          "body": "Savings or term-deposit accounts at a licensed Croatian bank, covered by {{gl:hrOsiguranjeDepozita}} up to <strong>€100 000</strong> per institution. Interest taxed at <strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong>, withheld by the bank. Easy access and capital-safe; rates rarely beat inflation over decades. Useful for the emergency buffer, not as a long-term retirement engine."
         },
         "infoWithdrawTax": {
-          "title": "Bank deposits — withdrawal tax",
+          "title": "Bank deposits. Withdrawal tax",
           "body": "<strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> on interest, withheld by the bank. Principal is never taxed."
         }
       },
@@ -1367,14 +1367,14 @@
         "info": {
           "title": "Državne obveznice (Croatian government bonds)",
           "body": "Croatian government debt issued by the Ministry of Finance. Retail-targeted issuances (since 2023) are popular for their above-deposit yields. Eurozone investment-grade exposure with a small spread over Bunds.",
-          "linkText": "MFIN — retail government bond offers"
+          "linkText": "MFIN. Retail government bond offers"
         },
         "infoReturnRate": {
-          "title": "Bonds — expected return",
+          "title": "Bonds. Expected return",
           "body": "Recent retail issuances paid <strong>3–4%</strong>. Yields track ECB policy and the HR–Bund spread."
         },
         "infoWithdrawTax": {
-          "title": "Bonds — withdrawal tax",
+          "title": "Bonds. Withdrawal tax",
           "body": "<strong>12% (+ {{gl:hrPrirez|municipal surtax}})</strong> on coupon interest. Capital gains on secondary-market sales follow the {{gl:hrCgTwoYear}}."
         }
       }

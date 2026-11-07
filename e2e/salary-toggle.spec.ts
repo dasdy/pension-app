@@ -38,8 +38,8 @@ test.describe('CZ paušál auto-banding', () => {
     const select = page.locator('.derived-contractor-select')
     const options = await select.locator('option').allTextContents()
     expect(options).toEqual([
-      'OSVČ — paušální daň (auto-banded by yearly revenue)',
-      'OSVČ — income tax (15% / 23% above 1.7M/yr)',
+      'OSVČ. Paušální daň (auto-banded by yearly revenue)',
+      'OSVČ. Income tax (15% / 23% above 1.7M/yr)',
     ])
   })
 
@@ -50,7 +50,7 @@ test.describe('CZ paušál auto-banding', () => {
     await page.getByLabel(/working as OSVČ/i).check()
     await page
       .locator('.derived-contractor-select')
-      .selectOption({ label: 'OSVČ — paušální daň (auto-banded by yearly revenue)' })
+      .selectOption({ label: 'OSVČ. Paušální daň (auto-banded by yearly revenue)' })
 
     const note = page.locator('.derived-breakdown')
     const yearlyBtn = page.locator('.salary-row .salary-period-toggle .rt-btn', { hasText: '/yr' })

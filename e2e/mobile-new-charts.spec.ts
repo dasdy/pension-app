@@ -38,7 +38,7 @@ test('mobile renders the newly-added Visuals charts', async ({ page }) => {
   await page.goto('/')
 
   const headings = [
-    'Where are you on the road?',
+    'Saving, then withdrawals',
     'Portfolio over your lifetime',
     'Where it grows to',
     'Which pot funds each year?',
@@ -59,7 +59,7 @@ test('mobile roadmap is a vertical HTML timeline, not a scaled SVG', async ({ pa
 
   const card = page
     .locator('.m-card')
-    .filter({ has: page.getByRole('heading', { name: 'Where are you on the road?' }) })
+    .filter({ has: page.getByRole('heading', { name: 'Saving, then withdrawals' }) })
   await expect(card).toBeVisible()
 
   // Vertical timeline built from real text — no SVG to shrink into illegibility.
@@ -115,8 +115,8 @@ test('mobile groups the canvas into labelled sections', async ({ page }) => {
     'Will it be enough?',
     'Where it goes',
     'How it grows',
-    'If markets misbehave',
-    'Income & levers',
+    'Market path simulations',
+    'Income and inputs',
     'Benefits & costs',
     'Year by year',
   ]) {

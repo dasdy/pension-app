@@ -65,7 +65,7 @@ test('negligible contributions show a zero pot, not a false depletion warning', 
     .poll(async () => Number((await portfolioValue.textContent())?.replace(/[^\d-]/g, '') ?? ''))
     .toBe(0)
   await expect(
-    page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i }),
+    page.getByRole('alert').filter({ hasText: /portfolio runs out at age/i }),
   ).toHaveCount(0)
 })
 

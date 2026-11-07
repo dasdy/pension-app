@@ -4,7 +4,7 @@ import { attachJsErrorCollector } from './js-error-collector'
 
 // Phase 3 of docs/plans/i18n-uk.md: in UK mode the Visuals tab and the mobile chart
 // canvas render Ukrainian — card copy, readouts, ECharts legends/axes, SVG charts.
-// Product names, info popovers and glossary labels stay English until Phases 4–5, so
+// Product names and country-profile text stay English until Phase 5, so
 // these specs assert Ukrainian anchors, the absence of the former English copy, and no
 // raw catalog keys / unexpanded interpolation.
 
@@ -42,15 +42,15 @@ test('Visuals tab renders in Ukrainian, incl. memoized ECharts after a live swit
   await switchToUk(page)
 
   const main = page.locator('#main-content')
-  await expect(main.getByRole('heading', { name: 'Багато графіків, один план.' })).toBeVisible()
+  await expect(main.getByRole('heading', { name: 'Графіки для цього плану.' })).toBeVisible()
   for (const heading of [
-    'Де ви зараз на цьому шляху?',
+    'Накопичення, потім зняття',
     'Портфель протягом життя',
-    'Що, як ринки поведуться погано?',
+    'Змодельовані ринкові сценарії',
     'Чи справді цього вистачить?',
-    'З чого складається щомісячна виплата?',
-    'Простежте гроші',
-    'Який важіль впливає найбільше?',
+    'Звідки береться щомісячний дохід?',
+    'Від зарплати до пенсійного доходу',
+    'Який параметр найбільше змінює результат?',
   ]) {
     await expect(main.getByRole('heading', { name: heading })).toBeVisible()
   }
@@ -71,10 +71,10 @@ test('Visuals tab renders in Ukrainian, incl. memoized ECharts after a live swit
   await expect(main.getByText('ДЖЕРЕЛА')).toBeAttached()
 
   for (const english of [
-    'Where are you on the road?',
-    'What if markets misbehave?',
-    'Which lever moves things most?',
-    'Follow the money',
+    'Saving, then withdrawals',
+    'Simulated market paths',
+    'Which input changes the result most?',
+    'From salary to retirement income',
     'Compare against:',
     'Crisis OFF',
     'Gross monthly draw',
@@ -103,11 +103,11 @@ test('mobile chart canvas renders in Ukrainian', async ({ page }) => {
   const canvas = page.locator('.m-canvas')
   for (const heading of [
     'Коефіцієнт заміщення та витрати',
-    'Щомісячна виплата',
+    'Щомісячний дохід',
     'Що ви вкладаєте',
-    'Простежте гроші',
-    'Де ви зараз на цьому шляху?',
-    'Який важіль впливає найбільше?',
+    'Від зарплати до пенсійного доходу',
+    'Накопичення, потім зняття',
+    'Який параметр найбільше змінює результат?',
   ]) {
     await expect(canvas.getByRole('heading', { name: heading })).toBeAttached()
   }
@@ -117,7 +117,7 @@ test('mobile chart canvas renders in Ukrainian', async ({ page }) => {
 
   for (const english of [
     'Replacement rate & spending',
-    'The monthly cheque',
+    'Monthly income',
     'YOU PUT IN',
     '← worse',
     'Life expectancy',

@@ -115,15 +115,9 @@ export function VisualsView() {
         }}
       >
         <header style={{ marginBottom: 12 }}>
-          <p className="kpi-label" style={{ margin: 0 }}>
-            {t('charts:visuals.kicker')}
-          </p>
-          <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>
+          <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
             {t('charts:visuals.title')}
           </h1>
-          <p style={{ fontSize: 13, color: 'var(--muted)', marginTop: 4 }}>
-            {t('charts:visuals.lede')}
-          </p>
         </header>
         <div
           className="visuals-intro"

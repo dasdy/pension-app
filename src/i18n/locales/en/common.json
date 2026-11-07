@@ -71,7 +71,7 @@
       "cycle": "Cycle sheet position",
       "collapseScrim": "Collapse details sheet",
       "title": "Your plan",
-      "sub": "tap to adjust — results update live",
+      "sub": "tap to adjust. Results update live",
       "adjust": "Adjust ↑",
       "expand": "Expand ↑",
       "collapse": "Collapse ↓",
@@ -97,11 +97,11 @@
       },
       "markets": {
         "label": "Bad markets",
-        "full": "If markets misbehave"
+        "full": "Market path simulations"
       },
       "income": {
-        "label": "Income & levers",
-        "full": "Income & levers"
+        "label": "Income and inputs",
+        "full": "Income and inputs"
       },
       "benefits": {
         "label": "Benefits & costs",

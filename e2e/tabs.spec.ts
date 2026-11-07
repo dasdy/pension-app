@@ -15,6 +15,11 @@ test('switches between Dashboard, Input, Visuals, Assumptions, and FAQ tabs', as
   await expect(nav.getByRole('button', { name: 'Visuals' })).toHaveClass(/active/)
   // Dashboard-only KPI is gone; a Visuals heading is up.
   await expect(page.getByText('Your projected retirement income')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Charts for this plan.' })).toBeVisible()
+  await expect(page.getByText('Different ways to look at the same plan')).toHaveCount(0)
+  await expect(
+    page.getByText('Each chart answers a different question about this plan.'),
+  ).toHaveCount(0)
 
   await nav.getByRole('button', { name: 'Assumptions' }).click()
   await expect(nav.getByRole('button', { name: 'Assumptions' })).toHaveClass(/active/)
