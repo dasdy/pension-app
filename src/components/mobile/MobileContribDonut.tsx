@@ -1,6 +1,8 @@
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, PickedSummary } from '../../lib/types'
+import { useTranslation } from 'react-i18next'
+import { productShortName } from '../../i18n/countryText'
 
 interface Props {
   appState: AppState
@@ -21,6 +23,7 @@ function polar(cx: number, cy: number, r: number, deg: number) {
 }
 
 export function MobileContribDonut({ appState, picked, mode }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const country = getCountry(appState.countryId)
   const products = country.products
   const currency = country.currency
@@ -51,13 +54,14 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
     return { d, color: s.p.accent, key: s.p.key }
   })
 
-  const centerSub = mode === 'contributions' ? '/ month' : 'at retirement'
+  const centerSub =
+    mode === 'contributions' ? t('charts:donut.perMonth') : t('charts:donut.atRetirement')
   const totalLabel = fmt.moneyShort(total, currency)
 
   const ariaLabel =
     mode === 'contributions'
-      ? `Monthly contributions split by product. Total ${fmt.money(total, currency)} per month.`
-      : `Portfolio at retirement split by product. Total ${fmt.money(total, currency)}.`
+      ? t('charts:donut.ariaContributions', { total: fmt.money(total, currency) })
+      : t('charts:donut.ariaRetirement', { total: fmt.money(total, currency) })
 
   return (
     <figure aria-label={ariaLabel} style={{ margin: 0 }}>
@@ -118,7 +122,9 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
                 flexShrink: 0,
               }}
             />
-            <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>{s.p.shortName}</span>
+            <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
+              {productShortName(t, s.p)}
+            </span>
             <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
               {((s.v / total) * 100).toFixed(0)}%
             </span>

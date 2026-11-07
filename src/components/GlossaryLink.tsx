@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { GLOSSARY, type GlossaryTerm } from '../lib/glossary'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../i18n/msg'
+import type { GlossaryTerm } from '../lib/glossary'
 import { useGlossaryOpen } from '../hooks/useGlossaryOpen'
 
 interface GlossaryLinkProps {
@@ -9,9 +11,10 @@ interface GlossaryLinkProps {
 
 /**
  * Glossary term for JSX (Assumptions page, chart footnotes). Clicks are handled
- * by `GlossaryPopoverHost` via capture-phase delegation (same as `gl()` markup).
+ * by `GlossaryPopoverHost` via capture-phase delegation (same as `{{gl:…}}` markup).
  */
 export function GlossaryLink({ term, children }: GlossaryLinkProps) {
+  const { t } = useTranslation()
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
   const { active } = useGlossaryOpen()
   const expanded = active?.anchor === button
@@ -25,7 +28,7 @@ export function GlossaryLink({ term, children }: GlossaryLinkProps) {
       aria-haspopup="dialog"
       aria-expanded={expanded}
     >
-      {children ?? GLOSSARY[term].label}
+      {children ?? tMsg(t, `glossary:${term}.label`)}
     </button>
   )
 }

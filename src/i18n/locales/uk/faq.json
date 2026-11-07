@@ -1,0 +1,114 @@
+{
+  "title": "Часті запитання",
+  "intro": "Конфіденційність, обробка даних і те, звідки беруться значення за замовчуванням.",
+  "privacy": {
+    "title": "Чи надсилаються мої дані кудись?",
+    "localHtml": "<strong>Ні.</strong> Усе, що ви вводите, лишається у вашому браузері: вік, зарплата, внески та налаштування продуктів. Застосунок працює повністю на стороні клієнта й зберігає ваші вхідні дані в <code>localStorage</code> браузера на вашому пристрої.",
+    "noServerHtml": "Цей сайт <strong>не</strong> надсилає ваші вхідні дані, результати чи будь-яку аналітику на сервер. Немає облікового запису, входу й пікселя відстеження. Очищення сховища браузера назавжди видаляє ваші дані.",
+    "cloudflareHtml": "Сайт обслуговується через <strong>Cloudflare</strong>, який може встановити короткоживучу cookie <code>__cf_bm</code>. Це cookie для боротьби з ботами, що відрізняє автоматичний трафік від реальних відвідувачів і захищає сайт від зловживань; вона закінчується приблизно через 30 хвилин бездіяльності й не ідентифікує вас і не відстежує на інших сайтах."
+  },
+  "dataSources": {
+    "title": "Рекомендовані джерела даних",
+    "introHtml": "Звідки беруться значення за замовчуванням для <strong>{{country}}</strong> і де перевірити свіжіші цифри. Джерела можуть переїжджати або змінювати URL з часом.",
+    "empty": "Поки немає підібраних джерел саме для цієї країни. Скористайтеся загальними посиланнями нижче.",
+    "crossCountryTitle": "Міжкраїнові довідники",
+    "crossCountryIntro": "Порівняльні набори даних між країнами, корисні для перевірки вхідних даних на міжнародних орієнтирах."
+  },
+  "sources": {
+    "categories": {
+      "pensionsRetirementSystems": "Пенсії та пенсійні системи",
+      "inflationMacro": "Інфляція та макроекономіка",
+      "demographicsLifeExpectancy": "Демографія та очікувана тривалість життя",
+      "taxPolicy": "Податкова політика",
+      "assetClassReturnsVolatility": "Дохідність і волатильність класів активів",
+      "costOfLivingRetirementBudgets": "Вартість життя та пенсійні бюджети",
+      "demographicsRetirementAge": "Демографія та пенсійний вік",
+      "inflation": "Інфляція",
+      "incomeStatePension": "Доходи та державна пенсія",
+      "taxPayroll": "Податки та нарахування на зарплату",
+      "pensionProducts": "Пенсійні продукти"
+    },
+    "general": {
+      "oecdPensionsAtAGlance": "Порівняльний звіт про пенсійну політику та коефіцієнти заміщення в країнах ОЕСР.",
+      "iloWorldSocialProtectionReport": "Статутний пенсійний вік і параметри пенсій у світі.",
+      "worldBankInflationConsumerPricesAnnual": "Довгострокові ряди ІСЦ за країнами; корисно для вибору реалістичних μ і σ.",
+      "imfWorldEconomicOutlook": "Прогнози інфляції, ВВП і безробіття, що оновлюються двічі на рік.",
+      "whoGlobalHealthObservatoryLifeTables": "Очікувана тривалість життя при народженні та у віці 60 років за країною й статтю.",
+      "oecdTaxDatabase": "Шкали ПДФО, ставки соціальних внесків і ефективні податкові клини.",
+      "damodaranNyuSternHistoricalReturnsStocks": "Річна дохідність S&P 500 / 10-річних Treasury / 3-місячних T-Bill. Використовується для виведення довгострокової σ і міжфакторних кореляцій 3-факторної моделі Монте-Карло (акції ≈17%, облігації ≈6%, готівка ≈1%; акції↔облігації ≈0,15).",
+      "numbeoCostOfLiving": "Краудсорсинговий індекс споживчих цін за містом/країною (продукти, оренда, комунальні, транспорт).",
+      "eurostatHouseholdBudgetSurveys": "Гармонізовані обстеження бюджетів домогосподарств у країнах ЄС; корисні для порівняння реальних споживчих кошиків."
+    },
+    "cz": {
+      "csuLifeExpectancyAndMortalityTables": "Річні таблиці тривалості життя (úmrtnostní tabulky) за статтю та віком.",
+      "mpsvStatutoryRetirementAge": "Důchodový věk за роком народження; чинний графік за законами пенсійної реформи.",
+      "csuConsumerPriceIndicesCpi": "Місячний ІСЦ плюс історичні ряди — основа для μ і σ за замовчуванням.",
+      "csuAverageGrossMonthlyWage": "Квартальна průměrná hrubá mzda за галуззю та регіоном.",
+      "csszPensionStatistics": "Середня виплачена пенсія за віком (starobní důchod), оновлюється щокварталу.",
+      "financniSprava": "Шкали прибуткового податку, časový test для акцій, ліміти відрахувань для DIP/DPS/страхування життя.",
+      "mfcrMinistryOfFinance": "Законодавчі зміни щодо пенсійних продуктів і податкової політики.",
+      "csuRodinneUctyHouseholdBudgetSurvey": "Річні витрати за категоріями для типових чеських домогосподарств. Їжа, житло, енергія, транспорт.",
+      "mpsvZivotniAExistencniMinimum": "Статутні пороги прожиткового мінімуму; корисна підлога для «мінімально прийнятного» пенсійного доходу.",
+      "apsCrAssociationOfPensionCompanies": "Квартальна дохідність і комісії DPS / трансформованих фондів у розрізі провайдерів."
+    },
+    "ua": {
+      "demographicStatistics": "Таблиці очікуваної тривалості життя та населення за віком.",
+      "retirementAgeRules": "Статутний пенсійний вік і вимоги до страхового стажу.",
+      "consumerPriceIndex": "Місячні ряди ІСЦ; інфляція в UA волатильна (σ ≈ 5%+), перевіряйте останні роки.",
+      "averageWages": "Середньомісячна заробітна плата за галуззю та регіоном.",
+      "pensionPayments": "Середня державна пенсія за категоріями.",
+      "tax": "Ставки ПДФО та військового збору; правила ФОП (єдиний податок) груп 1–4.",
+      "ukrstat": "Обстеження доходів і витрат домогосподарств; структура витрат за квінтилями."
+    },
+    "uk": {
+      "plsaRetirementLivingStandards": "Річні цільові доходи для мінімальної / помірної / комфортної пенсії (одинока особа та пара).",
+      "onsFamilySpendingInTheUk": "Середні тижневі витрати домогосподарства за категорією та віковою групою."
+    },
+    "us": {
+      "ssaContributionAndBenefitBase": "Ставки payroll OASDI/Medicare та база зарплати.",
+      "blsConsumerExpenditureSurvey": "Річні витрати за категоріями для домогосподарств віком 65+ та інших демографічних груп.",
+      "epiFamilyBudgetCalculator": "Вартість скромного, але достатнього рівня життя на рівні округу."
+    },
+    "ca": {
+      "statisticsCanadaHouseholdSpending": "Survey of Household Spending: річні витрати за категорією та провінцією.",
+      "esdcMarketBasketMeasure": "Офіційна лінія бідності — вартість скромного базового кошика товарів і послуг за регіоном."
+    },
+    "de": {
+      "deutscheRentenversicherungRegelaltersgrenze": "Статутний пенсійний вік; зараз зростає до 67 до 2031 року.",
+      "deutscheRentenversicherungRentenbestandHohe": "Середня брутто-пенсія за віком (Altersrente) за статтю та Bundesland.",
+      "bmfEinkommensteuertarif": "Офіційний податковий калькулятор і прогресивна формула ESt 2025 (Grundfreibetrag, Knotenpunkte, Spitzensteuersatz).",
+      "gkvSpitzenverbandBeitragssatzeUndBeitragsbemessungsgrenzen": "Річні ставки KV/PV/RV/AV і стелі BBG, використані в моделі чистої зарплати.",
+      "destatisEinkommensUndVerbrauchsstichprobeEvs": "П'ятирічне обстеження споживання домогосподарств за категорією, типом домогосподарства та квінтилем доходу.",
+      "bmasZusatzlicheAltersvorsorge": "Авторитетний огляд bAV, Riester-Rente та Basisrente (Rürup), включно з Zulagen і податковим режимом."
+    },
+    "nl": {
+      "belastingdienstMostImportantRatesAmountsAnd": "Канонічні шкали Box 1 2025, максимуми algemene heffingskorting і arbeidskorting плюс параметри їхнього згортання — джерело для моделі чистої зарплати NL.",
+      "nibudReferenceBudgets": "Національний інститут бюджетів; орієнтовні бюджети домогосподарств, включно з прикладами пенсіонерів (AOW).",
+      "cbsHouseholdConsumption": "Споживчі витрати домогосподарств за категоріями."
+    },
+    "pl": {
+      "kasTaxPortal": "Шкали PIT і ліміти IKE / IKZE.",
+      "gusHouseholdBudgetSurveys": "Річні витрати домогосподарств за категорією, типом домогосподарства та квінтилем доходу."
+    },
+    "pt": {
+      "autoridadeTributariaEAduaneiraAt": "Шкали IRS і ставки внесків соціального страхування (TSU).",
+      "portalDasFinancasArtigo68O": "Статутний графік шкал IRS — джерело стель і ставок 2025 (13% / 16,5% / 22% / 25% / 32% / 35,5% / 43,5% / 45% / 48%).",
+      "portalDasFinancasIrsJovem2025": "Офіційний гід 2025: рівні пільг (100% рік 1 → 25% роки 8–10), річна стеля 55× IAS, право для осіб до 35 на доходи категорій A/B.",
+      "ineInqueritoAsDespesasDasFamilias": "Обстеження витрат домогосподарств за категорією, віковою групою та регіоном."
+    },
+    "es": {
+      "ineEpaWageDecilesMeanGross": "Середня брутто-зарплата на місяць €2 385,6 (2024); медіана €2 001,4 — основа зарплати за замовчуванням.",
+      "seguridadSocialPensionStatistics": "Розрізняйте pensión media del sistema (~€1 307) і pensión media de jubilación (~€1 501, 2025). У застосунку за замовчуванням — jubilación.",
+      "agenciaTributariaIrpfGeneralBase": "Державна шкала {{gl:irpf}}; надбавки {{gl:comunidadAutonoma|comunidad autónoma}} додають кілька пунктів у багатьох регіонах.",
+      "agenciaTributariaBaseDelAhorro2025": "Шкали {{gl:rendimientosCapitalMobiliario|доходу від заощаджень}} 19/21/23/27/30% (верхня ставка 30% з 1 січ. 2025, Ley 7/2024).",
+      "agenciaTributariaPensionContributionDeductionLimits": "€1 500 індивідуально + до €8 500 приріст за планом роботодавця; разом €10 000; стеля 30% чистого доходу.",
+      "seguridadSocialCotizacionAutonomosReta": "Офіційні tramos cuota RETA. У застосунку — стилізована драбина.",
+      "dgsfpDirectorateGeneralForInsuranceAnd": "Регулювання та нагляд за пенсійними планами, PIAS і страховими ощадними продуктами.",
+      "ineEncuestaDePresupuestosFamiliares": "Обстеження бюджетів домогосподарств: річні витрати за категорією та типом домогосподарства."
+    },
+    "hr": {
+      "poreznaUpravaIncomeTaxGeneralRules": "Графік шкал (нижча / вища ставка до та понад €60 000/рік), особиста пільга €600/міс, обов'язкова пенсія 20% і ставки муніципальної надбавки, що змінюють заголовну нижчу ставку (Zagreb 23%, у менших містах нижче).",
+      "dzsHouseholdBudgetSurvey": "Річні витрати домогосподарств за категорією та складом домогосподарства."
+    }
+  }
+}

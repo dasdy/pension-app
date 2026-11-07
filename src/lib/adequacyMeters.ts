@@ -5,6 +5,7 @@ import { needsVsIncome } from './needsVsIncome'
 import { cumulativeInflationFactor } from './inflation'
 import { coveragePillClass, replacementPillClass, replacementVerdictLabel } from './chartVerdicts'
 import { fmt } from './format'
+import { msg, type MsgDescriptor } from './msg'
 
 /** One colour band of a {@link ThermometerMeter} track (matches its `MeterSegment`). */
 export interface MeterBand {
@@ -14,12 +15,12 @@ export interface MeterBand {
 
 /** Props for a single `ThermometerMeter`, ready to spread into the component. */
 export interface MeterProps {
-  label: string
+  label: MsgDescriptor
   marker: number
   segments: MeterBand[]
-  pill?: { text: string; className: string } | undefined
-  note: string
-  ariaLabel: string
+  pill?: { text: MsgDescriptor; className: string } | undefined
+  note: MsgDescriptor
+  ariaLabel: MsgDescriptor
 }
 
 /** Country living-standard band edges (active money mode) for the legend footer. */
@@ -59,11 +60,14 @@ export function adequacyMeters(
   const ratio = calc.replacementRatio(state, summary)
   const needsCover = needsVsIncome(state, summary)
 
-  const replLabel = state.realMode
-    ? 'vs net salary today'
-    : state.scaleSalaryWithInflation
-      ? 'vs net salary at retirement'
-      : 'vs net salary (flat nominal)'
+  const replLabel = msg(
+    state.realMode
+      ? 'charts:meters.replacement.labelToday'
+      : state.scaleSalaryWithInflation
+        ? 'charts:meters.replacement.labelAtRetirement'
+        : 'charts:meters.replacement.labelFlatNominal',
+  )
+  const replPct = Math.round(ratio * 100)
 
   const replacement: MeterProps = {
     label: replLabel,
@@ -74,26 +78,44 @@ export function adequacyMeters(
       { end: 0.85, color: '#6b8e4e' },
       { end: 1, color: '#4a6b8a' },
     ],
-    pill: { text: `${Math.round(ratio * 100)}%`, className: replacementPillClass(ratio) },
-    note: `${replacementVerdictLabel(ratio)} — ${fmt.moneyShort(
-      retIncome,
-      currency,
-    )}/mo vs ${fmt.moneyShort(baselineNet, currency)} net.`,
-    ariaLabel: `Replacement rate ${Math.round(ratio * 100)} percent of net salary`,
+    pill: {
+      text: msg('charts:meters.replacement.pill', { pct: replPct }),
+      className: replacementPillClass(ratio),
+    },
+    note: msg('charts:meters.replacement.note', {
+      verdict: replacementVerdictLabel(ratio),
+      income: fmt.moneyShort(retIncome, currency),
+      net: fmt.moneyShort(baselineNet, currency),
+    }),
+    ariaLabel: msg('charts:meters.replacement.aria', { pct: replPct }),
   }
 
-  const moneyLabel = state.realMode ? "today's money" : `future ${currency.symbol}`
-  const needWord = needsCover.basis === 'lean' ? 'necessary spending' : "today's lifestyle"
+  const money = state.realMode
+    ? msg('charts:meters.coverage.moneyToday')
+    : msg('charts:meters.coverage.moneyFuture', { symbol: currency.symbol })
+  const need = msg(
+    needsCover.basis === 'lean'
+      ? 'charts:meters.coverage.needLean'
+      : 'charts:meters.coverage.needLifestyle',
+  )
   const covPct = Math.round(needsCover.coverageRatio * 100)
   const coverageNote =
     needsCover.need <= 0
-      ? 'Set a spending target in the inputs to see whether your plan covers it.'
+      ? msg('charts:meters.coverage.noTarget')
       : needsCover.coversNeed
-        ? `Covers your ${needWord} with ${fmt.moneyShort(needsCover.surplus, currency)}/mo to spare (${moneyLabel}).`
-        : `Falls ${fmt.moneyShort(-needsCover.surplus, currency)}/mo short of your ${needWord} (${moneyLabel}).`
+        ? msg('charts:meters.coverage.covers', {
+            need,
+            surplus: fmt.moneyShort(needsCover.surplus, currency),
+            money,
+          })
+        : msg('charts:meters.coverage.short', {
+            need,
+            shortfall: fmt.moneyShort(-needsCover.surplus, currency),
+            money,
+          })
 
   const coverage: MeterProps = {
-    label: 'vs your spending target',
+    label: msg('charts:meters.coverage.label'),
     marker: Math.min(1, needsCover.coverageRatio / 2),
     segments: [
       { end: 0.5, color: '#c14e26' },
@@ -102,10 +124,13 @@ export function adequacyMeters(
     ],
     pill:
       needsCover.need > 0
-        ? { text: `${covPct}% covered`, className: coveragePillClass(needsCover.coverageRatio) }
+        ? {
+            text: msg('charts:meters.coverage.pill', { pct: covPct }),
+            className: coveragePillClass(needsCover.coverageRatio),
+          }
         : undefined,
     note: coverageNote,
-    ariaLabel: `Spending coverage ${covPct} percent of your target`,
+    ariaLabel: msg('charts:meters.coverage.aria', { pct: covPct }),
   }
 
   const bandsInfl = state.realMode
@@ -120,15 +145,16 @@ export function adequacyMeters(
   const lsMax = Math.max(lsCeiling, retIncome * 1.12, lsComfort * 1.05)
   const lsBand =
     retIncome < lsModest
-      ? { name: 'Tight', cls: 'pill-bad' }
+      ? { id: 'tight', cls: 'pill-bad' }
       : retIncome < lsMiddle
-        ? { name: 'Modest', cls: 'pill-warn' }
+        ? { id: 'modest', cls: 'pill-warn' }
         : retIncome < lsComfort
-          ? { name: 'Middle', cls: 'pill-good' }
-          : { name: 'Comfortable', cls: 'pill-info' }
+          ? { id: 'middle', cls: 'pill-good' }
+          : { id: 'comfortable', cls: 'pill-info' }
+  const incomeShort = fmt.moneyShort(retIncome, currency)
 
   const living: MeterProps = {
-    label: 'your projected income',
+    label: msg('charts:meters.living.label'),
     marker: Math.min(1, retIncome / lsMax),
     segments: [
       { end: lsModest / lsMax, color: '#c14e26' },
@@ -136,9 +162,15 @@ export function adequacyMeters(
       { end: lsComfort / lsMax, color: '#6b8e4e' },
       { end: 1, color: '#4a6b8a' },
     ],
-    pill: { text: lsBand.name, className: lsBand.cls },
-    note: `${fmt.moneyShort(retIncome, currency)}/mo lands in the ${lsBand.name.toLowerCase()} band.`,
-    ariaLabel: `Projected income ${fmt.moneyShort(retIncome, currency)} is in the ${lsBand.name} band`,
+    pill: { text: msg(`charts:meters.living.band.${lsBand.id}`), className: lsBand.cls },
+    note: msg('charts:meters.living.note', {
+      income: incomeShort,
+      band: msg(`charts:meters.living.bandInline.${lsBand.id}`),
+    }),
+    ariaLabel: msg('charts:meters.living.aria', {
+      income: incomeShort,
+      band: msg(`charts:meters.living.band.${lsBand.id}`),
+    }),
   }
 
   return {

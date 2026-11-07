@@ -1,0 +1,133 @@
+{
+  "panel": {
+    "title": "Your inputs",
+    "subtitle": "edit anything, everything updates",
+    "aside": "Calculator inputs"
+  },
+  "aboutYou": {
+    "title": "1. About you",
+    "subtitle": "age, retirement, gross salary",
+    "currentAge": "Current age",
+    "retireAge": "Retirement age",
+    "lifeExp": "Life expectancy",
+    "longevityGroup": "Plan to a longevity percentile",
+    "longevityCustomTitle": "Use the age you typed above",
+    "longevityPercentileTitle": "Plan to the {{percentile}}-percentile longevity age",
+    "longevityReadout": "Planning to age {{age}}. About {{pct}}% of {{currentAge}}-year-olds are expected to live longer (generic estimate; not country- or sex-specific). Higher percentiles guard against outliving the plan; type an age for a custom horizon.",
+    "afterTax": "after tax & insurance",
+    "netSalary": "Net salary",
+    "takeHome": "your take-home",
+    "contractorRegime": "Individual contractor tax regime",
+    "growContributions": "Grow contributions with inflation",
+    "scaleSalary": "Show salary rising with inflation (nominal benchmarks)"
+  },
+  "salary": {
+    "label": "Gross salary",
+    "period": "Salary period",
+    "altMonthlyHtml": "gross <span class=\"num\">{{amount}}</span> monthly",
+    "altYearlyHtml": "gross <span class=\"num\">{{amount}}</span> yearly"
+  },
+  "salaryBreakdown": {
+    "necessary": "necessary expenses",
+    "discretionary": "discretionary",
+    "title": "Net salary breakdown",
+    "track": "Net salary allocation bar",
+    "legend": "Net salary breakdown legend",
+    "segment": "{{label}}, {{amount}} ({{pct}}%)"
+  },
+  "investRate": {
+    "title": "2. Investment rate",
+    "subtitle": "how much of your net goes to investing",
+    "dragHint": "drag sliders. Investment scales all pots together",
+    "kpiInvest": "INVEST",
+    "kpiNecessary": "NECESSARY",
+    "kpiDeficit": "DEFICIT",
+    "kpiDiscretionary": "DISCRETIONARY",
+    "pctOfNet": "{{pct}}% of net",
+    "overspending": "you're spending more than you earn",
+    "slider": "Investment rate",
+    "sliderAria": "Investment rate percent of net salary",
+    "sliderCaption": "% of net salary (all products combined)",
+    "necessary": "Necessary expenses",
+    "necessarySub": "rent, food, bills",
+    "necessaryAria": "Necessary monthly expenses",
+    "necessaryCaption": "% of net at each tick (slider is {{symbol}}/mo; right end {{max}})",
+    "fiTarget": "FI target",
+    "fiBaseline": "FI target baseline",
+    "lifestyle": "Lifestyle",
+    "lean": "Lean"
+  },
+  "contributions": {
+    "title": "3. Monthly contributions",
+    "subtitle": "per-product split, return, tax",
+    "alreadyInvested": "Already invested",
+    "withdrawTax": "Withdraw tax"
+  },
+  "returns": {
+    "fees": "Fees (TER)",
+    "nominal": "Return (nominal)",
+    "foreignNominal": "Return ({{currency}}, nominal)",
+    "modeLegend": "Return modelling mode",
+    "simple": "Simple return",
+    "fxAdjusted": "FX-adjusted",
+    "linkFx": "Link FX drift to inflation",
+    "linkFxAria": "Use inflation rate as UAH per USD drift",
+    "fxDrift": "UAH/USD drift",
+    "netOfFeesHtml": "Net of fees in {{symbol}}: <span class=\"num\">{{net}}%</span>",
+    "netOfFeesWithFeesHtml": "Net of fees in {{symbol}}: <span class=\"num\">{{net}}%</span> (<span class=\"num\">{{gross}}%</span> − <span class=\"num\">{{fees}}%</span> fees)",
+    "effectiveHtml": "Effective return in {{symbol}}: <span class=\"num\">{{net}}%</span>",
+    "effectiveWithFeesHtml": "Effective return in {{symbol}}: <span class=\"num\">{{net}}%</span> (<span class=\"num\">{{gross}}%</span> − <span class=\"num\">{{fees}}%</span> fees)"
+  },
+  "benefits": {
+    "employerMatch": "Employer match",
+    "on": "On",
+    "capUsedHtml": "{{gl:taxDeduction}} used: {{used}}/yr of {{cap}} cap",
+    "capUsedWithRefundHtml": "{{gl:taxDeduction}} used: {{used}}/yr of {{cap}} cap · est. refund {{refund}}/yr at {{rate}}%",
+    "youPay": "You pay {{amount}}/mo",
+    "state": "+{{amount}} state",
+    "employer": "+{{amount}} employer",
+    "taxReinvest": "+{{amount}} tax reinvest",
+    "inPot": "→ {{amount}} in pot"
+  },
+  "statePension": {
+    "title": "4. State pension",
+    "subtitle": "your expected monthly {{program}}",
+    "estimated": "Estimated monthly {{program}}",
+    "hint": "in today's money"
+  },
+  "assumptions": {
+    "title": "5. Assumptions",
+    "subtitle": "inflation, return during retirement",
+    "variesFixed": "What varies vs fixed in projections?",
+    "inflation": "Inflation",
+    "inflationVolatility": "Model inflation volatility (AR(1))",
+    "inflationVolatilityParams": "Model inflation volatility (AR(1)), σ {{sigma}}%, ρ {{rho}}",
+    "retirementReturn": "Return during retirement",
+    "sizing": "Withdrawal sizing",
+    "withdrawalRate": "Withdrawal rate",
+    "sizingHintFixedRate": "Draw this % of the pot in year one, then hold that amount constant in real terms. Too high depletes early; the Monte Carlo card shows the highest rate that survived 90% of simulated paths.",
+    "sizingHintAmortized": "The draw is solved so the deterministic projection spends the pot down to zero exactly at your life-expectancy age. Actual returns vary, so the Monte Carlo paths can run out earlier or leave a balance.",
+    "sequencing": "Withdrawal sequencing",
+    "sequencingHint": "Taxable-first usually minimises lifetime tax; lowest-tax-first is counter-intuitive."
+  },
+  "withdrawal": {
+    "strategy": {
+      "proRata": "Pro-rata (every product gives the same share)",
+      "taxableFirst": "Taxable → tax-deferred → tax-free (standard advisor heuristic)",
+      "taxEfficient": "Lowest-tax bucket first (note: usually maximises lifetime tax)"
+    },
+    "mode": {
+      "amortized": "Amortise to life expectancy (deplete the pot by then)",
+      "fixedRate": "Fixed rate. Draw a % of the pot (the \"4% rule\")"
+    }
+  },
+  "longevity": {
+    "mode": {
+      "custom": "Custom",
+      "median": "Median",
+      "p75": "75th",
+      "p90": "90th",
+      "p95": "95th"
+    }
+  }
+}

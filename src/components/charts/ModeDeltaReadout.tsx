@@ -1,6 +1,8 @@
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { ModeDelta } from '../../lib/modeDelta'
 import { fmt } from '../../lib/format'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../i18n/msg'
 
 interface Props extends ModeDelta {
   /** Which money basis the rest of the page is currently showing. */
@@ -21,15 +23,17 @@ export function ModeDeltaReadout({
   realMode,
   currency,
 }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const gapPct = Math.round(inflationGapPct)
   const symbol = currency.symbol
   const hasGap = gapPct > 0 && rows.some((r) => r.real > 0 || r.nominal > 0)
 
+  const verdictParams = { symbol, gap: gapPct, count: yearsToRetire }
   const verdict = !hasGap
-    ? `Nothing to compare yet — add contributions or a longer horizon and the two money bases will diverge.`
+    ? t('charts:modeDelta.empty')
     : realMode
-      ? `You're viewing today's ${symbol} (real purchasing power). The same plan in future ${symbol} shows numbers about ${gapPct}% larger — that's ${yearsToRetire} years of inflation inflating the sticker price, not extra spending power.`
-      : `You're viewing future ${symbol} (the sticker numbers at retirement). They run about ${gapPct}% above today's ${symbol}; switch the toggle to see what that buys in today's prices after ${yearsToRetire} years of inflation.`
+      ? t('charts:modeDelta.verdictReal', verdictParams)
+      : t('charts:modeDelta.verdictNominal', verdictParams)
 
   return (
     <div
@@ -55,7 +59,7 @@ export function ModeDeltaReadout({
             fontWeight: realMode ? 700 : 400,
           }}
         >
-          Today's {symbol}
+          {t('money.today', { symbol })}
         </div>
         <div
           style={{
@@ -66,12 +70,12 @@ export function ModeDeltaReadout({
             fontWeight: realMode ? 400 : 700,
           }}
         >
-          Future {symbol}
+          {t('money.future', { symbol })}
         </div>
         {rows.map((r) => (
           <FragmentRow
             key={r.key}
-            label={r.label}
+            label={tMsg(t, r.label)}
             real={r.real}
             nominal={r.nominal}
             realMode={realMode}

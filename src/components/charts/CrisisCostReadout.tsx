@@ -1,5 +1,7 @@
 import type { MonteCarloResult } from '../../lib/monteCarlo'
 import { crisisNegligible, crisisPillClass } from '../../lib/chartVerdicts'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../i18n/msg'
 
 interface Props {
   /** Crisis-on Monte Carlo run (`mc.run`). */
@@ -16,6 +18,7 @@ interface Props {
  * `PlanSuccessReadout`, this is portfolio-survival only — not income adequacy or the state pension.
  */
 export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const n = crisis.N
   const basePct = Math.round(baseline.successRate * 100)
   const crisisPct = Math.round(crisis.successRate * 100)
@@ -25,18 +28,37 @@ export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
   const dropLabel = dropPp.toFixed(dropPp % 1 === 0 ? 0 : 1)
 
   const pillClass = crisisPillClass(dropPp)
+  const presetLabel = tMsg(t, crisis.preset.labelKey)
 
   const verdict = negligible
-    ? `The ${crisis.preset.label} barely moves this plan — portfolio survival to age ${lifeExp} stays near ${basePct}% of ${n} simulated paths.`
-    : `The ${crisis.preset.label} cuts portfolio survival to age ${lifeExp} from ${basePct}% to ${crisisPct}% of ${n} simulated paths — a ${dropLabel}pp hit, all else equal.`
+    ? t('charts:crisisCost.negligible', {
+        preset: presetLabel,
+        age: lifeExp,
+        pct: basePct,
+        count: n,
+      })
+    : t('charts:crisisCost.cuts', {
+        preset: presetLabel,
+        age: lifeExp,
+        basePct,
+        crisisPct,
+        count: n,
+        drop: dropLabel,
+      })
 
   // Median-depletion-age shift, only when the crisis pushes the median path into (earlier) depletion.
   let depletionNote: string | null = null
   if (!negligible && crisis.medianDepletionAge !== null) {
     if (baseline.medianDepletionAge === null) {
-      depletionNote = `It also drops the median path into depletion before age ${lifeExp}, at age ${crisis.medianDepletionAge}.`
+      depletionNote = t('charts:crisisCost.newDepletion', {
+        lifeExp,
+        age: crisis.medianDepletionAge,
+      })
     } else if (crisis.medianDepletionAge < baseline.medianDepletionAge) {
-      depletionNote = `Median depletion moves earlier, from age ${baseline.medianDepletionAge} to age ${crisis.medianDepletionAge}.`
+      depletionNote = t('charts:crisisCost.earlierDepletion', {
+        from: baseline.medianDepletionAge,
+        to: crisis.medianDepletionAge,
+      })
     }
   }
 
@@ -55,7 +77,9 @@ export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <span className={`pill ${pillClass}`}>
-          {negligible ? 'Crisis cost ~0pp' : `Crisis cost −${dropLabel}pp`}
+          {negligible
+            ? t('charts:crisisCost.pillNegligible')
+            : t('charts:crisisCost.pill', { drop: dropLabel })}
         </span>
         <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
       </div>

@@ -1,0 +1,114 @@
+{
+  "title": "FAQ",
+  "intro": "Privacy, data handling, and where the bundled defaults come from.",
+  "privacy": {
+    "title": "Is my data sent anywhere?",
+    "localHtml": "<strong>No.</strong> Everything you type stays in your browser: age, salary, contributions, and product settings. The app runs entirely client-side and saves your inputs to your browser's <code>localStorage</code> on your own device.",
+    "noServerHtml": "This site does <strong>not</strong> send your inputs, results, or any analytics to a server. There is no account, no sign-in, and no tracking pixel. Clearing your browser storage wipes your data permanently.",
+    "cloudflareHtml": "The site is served through <strong>Cloudflare</strong>, which may set a short-lived <code>__cf_bm</code> cookie. It is a bot-management cookie used to distinguish automated traffic from real visitors and protect the site from abuse; it expires after about 30 minutes of inactivity and does not identify you or track you across other websites."
+  },
+  "dataSources": {
+    "title": "Recommended data sources",
+    "introHtml": "Where the bundled defaults for <strong>{{country}}</strong> come from, and where to check for fresher figures. Sources may move or change their URLs over time.",
+    "empty": "No curated country-specific sources yet. Use the general references below.",
+    "crossCountryTitle": "Cross-country references",
+    "crossCountryIntro": "Comparable datasets across countries, useful for sanity-checking inputs against international benchmarks."
+  },
+  "sources": {
+    "categories": {
+      "pensionsRetirementSystems": "Pensions & retirement systems",
+      "inflationMacro": "Inflation & macro",
+      "demographicsLifeExpectancy": "Demographics & life expectancy",
+      "taxPolicy": "Tax policy",
+      "assetClassReturnsVolatility": "Asset-class returns & volatility",
+      "costOfLivingRetirementBudgets": "Cost of living & retirement budgets",
+      "demographicsRetirementAge": "Demographics & retirement age",
+      "inflation": "Inflation",
+      "incomeStatePension": "Income & state pension",
+      "taxPayroll": "Tax & payroll",
+      "pensionProducts": "Pension products"
+    },
+    "general": {
+      "oecdPensionsAtAGlance": "Comparative report on pension policies and replacement rates across OECD countries.",
+      "iloWorldSocialProtectionReport": "Statutory retirement ages and pension parameters worldwide.",
+      "worldBankInflationConsumerPricesAnnual": "Long-run CPI series by country; useful for picking realistic μ and σ.",
+      "imfWorldEconomicOutlook": "Inflation, GDP and unemployment forecasts updated twice yearly.",
+      "whoGlobalHealthObservatoryLifeTables": "Life expectancy at birth and at age 60, by country and sex.",
+      "oecdTaxDatabase": "Personal income tax brackets, social-contribution rates and effective tax wedges.",
+      "damodaranNyuSternHistoricalReturnsStocks": "Annual S&P 500 / 10-year Treasury / 3-month T-Bill returns. Used to derive the long-run σ and cross-asset correlations behind the Monte Carlo 3-factor model (equity ≈17%, bonds ≈6%, cash ≈1%; equity↔bonds ≈0.15).",
+      "numbeoCostOfLiving": "Crowdsourced consumer-price index by city/country (groceries, rent, utilities, transport).",
+      "eurostatHouseholdBudgetSurveys": "Harmonised household-budget surveys across EU countries; useful for comparing real consumption baskets."
+    },
+    "cz": {
+      "csuLifeExpectancyAndMortalityTables": "Annual life tables (úmrtnostní tabulky) by sex and age.",
+      "mpsvStatutoryRetirementAge": "Důchodový věk by year of birth; current schedule under the pension-reform laws.",
+      "csuConsumerPriceIndicesCpi": "Monthly CPI plus historical series, the basis for both μ and σ defaults.",
+      "csuAverageGrossMonthlyWage": "Quarterly průměrná hrubá mzda by sector and region.",
+      "csszPensionStatistics": "Average old-age pension paid (starobní důchod), updated quarterly.",
+      "financniSprava": "Income-tax brackets, časový test for stocks, deduction caps for DIP/DPS/life insurance.",
+      "mfcrMinistryOfFinance": "Legislative changes to pension products and tax policy.",
+      "csuRodinneUctyHouseholdBudgetSurvey": "Annual spending by category for typical Czech households. Food, housing, energy, transport.",
+      "mpsvZivotniAExistencniMinimum": "Statutory subsistence thresholds; a useful floor for \"minimum acceptable\" retirement income.",
+      "apsCrAssociationOfPensionCompanies": "Quarterly DPS / transformed-fund returns and fees across providers."
+    },
+    "ua": {
+      "demographicStatistics": "Life expectancy tables and population by age.",
+      "retirementAgeRules": "Statutory pension age and insured-service requirements.",
+      "consumerPriceIndex": "Monthly CPI series; UA inflation is volatile (σ ≈ 5%+), check recent years.",
+      "averageWages": "Середньомісячна заробітна плата by sector and region.",
+      "pensionPayments": "Average state pension by category.",
+      "tax": "PIT and military tax rates; ФОП (single-tax) Groups 1–4 rules.",
+      "ukrstat": "Household income and expenditure survey; structure of spending by quintile."
+    },
+    "uk": {
+      "plsaRetirementLivingStandards": "Annual income targets for a Minimum / Moderate / Comfortable retirement (single and couple).",
+      "onsFamilySpendingInTheUk": "Average weekly household expenditure by category and age group."
+    },
+    "us": {
+      "ssaContributionAndBenefitBase": "OASDI/Medicare payroll rates and wage base.",
+      "blsConsumerExpenditureSurvey": "Annual spending by category for households aged 65+ and other demographics.",
+      "epiFamilyBudgetCalculator": "County-level cost of a modest but adequate standard of living."
+    },
+    "ca": {
+      "statisticsCanadaHouseholdSpending": "Survey of Household Spending: annual expenditure by category and province.",
+      "esdcMarketBasketMeasure": "Official poverty line, the cost of a modest, basic basket of goods and services by region."
+    },
+    "de": {
+      "deutscheRentenversicherungRegelaltersgrenze": "Statutory retirement age, currently rising to 67 by 2031.",
+      "deutscheRentenversicherungRentenbestandHohe": "Average gross old-age pension (Altersrente) by sex and Bundesland.",
+      "bmfEinkommensteuertarif": "Official tax calculator and the 2025 progressive ESt formula (Grundfreibetrag, Knotenpunkte, Spitzensteuersatz).",
+      "gkvSpitzenverbandBeitragssatzeUndBeitragsbemessungsgrenzen": "Annual KV/PV/RV/AV rates and the BBG ceilings used in the bundled net-salary model.",
+      "destatisEinkommensUndVerbrauchsstichprobeEvs": "Five-yearly household consumption survey by category, household type, and income quintile.",
+      "bmasZusatzlicheAltersvorsorge": "Authoritative overview of bAV, Riester-Rente and Basisrente (Rürup), incl. Zulagen and tax treatment."
+    },
+    "nl": {
+      "belastingdienstMostImportantRatesAmountsAnd": "Canonical 2025 Box 1 brackets, algemene heffingskorting and arbeidskorting maxima plus their phase-out parameters, the source for the bundled NL net-salary model.",
+      "nibudReferenceBudgets": "National budget institute; benchmark household budgets including retiree (AOW) examples.",
+      "cbsHouseholdConsumption": "Household consumption expenditure by category."
+    },
+    "pl": {
+      "kasTaxPortal": "PIT brackets and IKE / IKZE limits.",
+      "gusHouseholdBudgetSurveys": "Annual household expenditure by category, household type, and income quintile."
+    },
+    "pt": {
+      "autoridadeTributariaEAduaneiraAt": "IRS brackets and social-security contribution rates (TSU).",
+      "portalDasFinancasArtigo68O": "Statutory IRS bracket schedule, source for the 2025 ceilings and rates (13% / 16.5% / 22% / 25% / 32% / 35.5% / 43.5% / 45% / 48%).",
+      "portalDasFinancasIrsJovem2025": "Official 2025 guide: relief tiers (100% year 1 → 25% years 8–10), 55× IAS annual cap, eligibility for under-35s on category A/B income.",
+      "ineInqueritoAsDespesasDasFamilias": "Household expenditure survey by category, age group and region."
+    },
+    "es": {
+      "ineEpaWageDecilesMeanGross": "Mean gross monthly wage €2 385.6 (2024); median €2 001.4, basis for the salary default.",
+      "seguridadSocialPensionStatistics": "Distinguish pensión media del sistema (~€1 307) vs pensión media de jubilación (~€1 501, 2025). The app default tracks jubilación.",
+      "agenciaTributariaIrpfGeneralBase": "State {{gl:irpf}} schedule; {{gl:comunidadAutonoma|comunidad autónoma}} surcharges add several points in many regions.",
+      "agenciaTributariaBaseDelAhorro2025": "{{gl:rendimientosCapitalMobiliario|Savings-income}} brackets 19/21/23/27/30% (top rate 30% from 1 Jan 2025, Ley 7/2024).",
+      "agenciaTributariaPensionContributionDeductionLimits": "€1 500 individual + up to €8 500 employer-plan increment; €10 000 combined; 30% of net income cap.",
+      "seguridadSocialCotizacionAutonomosReta": "Official RETA cuota tramos. The app uses a stylised ladder.",
+      "dgsfpDirectorateGeneralForInsuranceAnd": "Regulation and supervision of pension plans, PIAS and insurance-wrapped savings.",
+      "ineEncuestaDePresupuestosFamiliares": "Household budget survey: annual spending by category and household type."
+    },
+    "hr": {
+      "poreznaUpravaIncomeTaxGeneralRules": "Bracket schedule (lower / higher rate up to and above €60 000/yr), €600/mo personal allowance, mandatory pension 20%, and the municipal-surtax rates that vary the headline lower-band figure (Zagreb 23%, smaller towns lower).",
+      "dzsHouseholdBudgetSurvey": "Annual household expenditure by category and household composition."
+    }
+  }
+}

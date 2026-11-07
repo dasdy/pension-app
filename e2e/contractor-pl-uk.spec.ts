@@ -11,12 +11,12 @@ test.describe('PL JDG contractor regimes', () => {
     const select = page.locator('.derived-contractor-select')
     const options = await select.locator('option').allTextContents()
     expect(options).toEqual([
-      'JDG — ryczałt 12% (IT, auto-banded health)',
-      'JDG — podatek liniowy (19% on profit)',
-      'JDG — zasady ogólne (12% / 32% scale)',
+      'JDG. Ryczałt 12% (IT, auto-banded health)',
+      'JDG. Podatek liniowy (19% on profit)',
+      'JDG. Zasady ogólne (12% / 32% scale)',
     ])
 
-    await select.selectOption({ label: 'JDG — ryczałt 12% (IT, auto-banded health)' })
+    await select.selectOption({ label: 'JDG. Ryczałt 12% (IT, auto-banded health)' })
     const note = page.locator('.derived-breakdown')
     const yearlyBtn = page.locator('.salary-row .salary-period-toggle .rt-btn', { hasText: '/yr' })
     await yearlyBtn.click()
@@ -48,10 +48,10 @@ test.describe('PL JDG contractor regimes', () => {
     const note = page.locator('.derived-breakdown')
     const select = page.locator('.derived-contractor-select')
 
-    await select.selectOption({ label: 'JDG — podatek liniowy (19% on profit)' })
+    await select.selectOption({ label: 'JDG. Podatek liniowy (19% on profit)' })
     await expect(note).toContainText('liniowy 19%')
 
-    await select.selectOption({ label: 'JDG — zasady ogólne (12% / 32% scale)' })
+    await select.selectOption({ label: 'JDG. Zasady ogólne (12% / 32% scale)' })
     await expect(note).toContainText('scale 12% / 32%')
   })
 })

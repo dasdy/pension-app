@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MobileAppBar } from '../components/mobile/MobileAppBar'
 import { MobileBottomSheet } from '../components/mobile/MobileBottomSheet'
 import { nextDetent, type Detent } from '../components/mobile/sheetDetent'
@@ -8,6 +9,7 @@ import { MobileMenuSheet } from '../components/mobile/MobileMenuSheet'
 import { MobileSubView, type MobileSubViewKind } from '../components/mobile/MobileSubView'
 
 export function MobileLiveSheetView() {
+  const { t } = useTranslation()
   const [detent, setDetent] = useState<Detent>('peek')
   const [menuOpen, setMenuOpen] = useState(false)
   const [subView, setSubView] = useState<MobileSubViewKind | null>(null)
@@ -34,7 +36,7 @@ export function MobileLiveSheetView() {
             type="button"
             className="m-scrim"
             onClick={collapseSheet}
-            aria-label="Collapse details sheet"
+            aria-label={t('mobile.sheet.collapseScrim')}
             tabIndex={detent === 'peek' ? -1 : 0}
             aria-hidden={detent === 'peek'}
           />

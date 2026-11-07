@@ -25,15 +25,15 @@ export const EU_INFLATION_VOLATILITY = { sigma: 0.012, persistence: 0.5 }
 
 /**
  * Generic brokerage product (global equity index funds via an EU broker).
- * Country files spread this and override `defaultTaxRate`, `note`, and
+ * Country files spread this and override `defaultTaxRate`, `noteKey` (required), and
  * `infoWithdrawTax` with the local capital-gains regime.
  */
 export function brokerageProduct(
-  overrides: Partial<ProductDef> & Pick<ProductDef, 'key'>,
+  overrides: Partial<ProductDef> & Pick<ProductDef, 'key' | 'noteKey'>,
 ): ProductDef {
   return {
-    name: 'Brokerage (stocks / ETFs)',
-    shortName: 'Brokerage',
+    nameKey: 'countries:eu.products.brokerage.name',
+    shortNameKey: 'countries:eu.products.brokerage.shortName',
     accent: '#4a6b8a',
     taxCategory: 'taxable',
     defaultMonthly: 200,
@@ -42,15 +42,8 @@ export function brokerageProduct(
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.35,
     factorMix: { equity: 1.0, bonds: 0.0, cash: 0.0 },
-    note: 'Self-directed ETF / stock portfolio',
-    info: {
-      title: 'Brokerage (stocks / ETFs)',
-      body: 'Self-directed portfolio at an EU broker (Degiro, Trade Republic, Interactive Brokers). Most flexible long-term bucket — no contribution cap, no withdrawal age. Most local capital-gains regimes tax realised gains on top of any product-specific wrapper.',
-    },
-    infoReturnRate: {
-      title: 'Brokerage — expected annual return',
-      body: 'Global equity index funds historically deliver <strong>6–9% nominal</strong> (~5–7% real) in EUR over the long run. Year-to-year swings of ±15–25% are normal — the average only shows up over 15+ year horizons.',
-    },
+    info: { key: 'countries:eu.products.brokerage.info' },
+    infoReturnRate: { key: 'countries:eu.products.brokerage.infoReturnRate' },
     ...overrides,
   }
 }
@@ -61,11 +54,11 @@ export function brokerageProduct(
  * the local withholding-tax regime.
  */
 export function bankDepositsProduct(
-  overrides: Partial<ProductDef> & Pick<ProductDef, 'key'>,
+  overrides: Partial<ProductDef> & Pick<ProductDef, 'key' | 'noteKey'>,
 ): ProductDef {
   return {
-    name: 'Bank deposits',
-    shortName: 'Deposits',
+    nameKey: 'countries:eu.products.bankDeposits.name',
+    shortNameKey: 'countries:eu.products.bankDeposits.shortName',
     accent: '#6b7280',
     taxCategory: 'taxable',
     defaultMonthly: 100,
@@ -74,15 +67,8 @@ export function bankDepositsProduct(
     defaultTaxRate: 0.19,
     defaultAllocationShare: 0.05,
     factorMix: { equity: 0.0, bonds: 0.0, cash: 1.0 },
-    note: 'Interest taxed at local withholding rate',
-    info: {
-      title: 'Bank deposits',
-      body: 'Savings or term-deposit accounts at a licensed EU bank, covered by the deposit-guarantee scheme up to <strong>€100 000</strong> per institution. Easy access and capital-safe; rates rarely beat inflation over decades. Useful for the emergency buffer, not as a long-term retirement engine.',
-    },
-    infoReturnRate: {
-      title: 'Bank deposits — expected return',
-      body: 'Eurozone deposit rates track the ECB deposit-facility rate: <strong>0–3.5%</strong> in recent years, almost always below inflation over long horizons.',
-    },
+    info: { key: 'countries:eu.products.bankDeposits.info' },
+    infoReturnRate: { key: 'countries:eu.products.bankDeposits.infoReturnRate' },
     ...overrides,
   }
 }

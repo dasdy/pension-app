@@ -10,6 +10,7 @@ import { PlanSuccessHeadline } from '../components/charts/PlanSuccessHeadline'
 import { BenefitCapGauges } from '../components/charts/BenefitCapGauges'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
+import { GlossaryHtml } from '../components/GlossaryHtml'
 import { calc } from '../lib/calc'
 import { benefitGauges } from '../lib/benefitGauges'
 import { modeDelta } from '../lib/modeDelta'
@@ -19,8 +20,11 @@ import { INFO } from '../lib/info'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
+import { useTranslation } from 'react-i18next'
+import { countryName, productShortName } from '../i18n/countryText'
 
 export function DashboardView() {
+  const { t } = useTranslation(['common', 'dashboard', 'inputs'])
   // Shallow slice → stable reference until a per-country field changes, so the headline-only MC
   // result landing doesn't invalidate the deterministic `appState`/`summary`/`picked` chain.
   const slice = useAppStore(useShallow(selectCountrySlice))
@@ -33,6 +37,7 @@ export function DashboardView() {
   const { data: mc, isStale: mcStale } = useMonteCarlo(appState, { headlineOnly: true })
   const country = getCountry(appState.countryId)
   const currency = country.currency
+  const symbol = currency.symbol
 
   const ttl = picked.total
   const fromInv = picked.afterTax
@@ -51,7 +56,7 @@ export function DashboardView() {
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
 
   return (
-    <CalculatorLayout inputsSubtitle="edit anything, everything updates">
+    <CalculatorLayout inputsSubtitle={t('inputs:panel.subtitle')}>
       <section
         className="card card-pad-lg"
         style={{
@@ -71,16 +76,16 @@ export function DashboardView() {
             className="kpi-label"
             style={{ fontSize: 'inherit', fontWeight: 'inherit', margin: 0 }}
           >
-            Your projected retirement income
+            {t('dashboard:hero.title')}
           </h1>
           <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
             {depletesAt !== null
               ? appState.realMode
-                ? `in today's ${currency.symbol} — holds only until age ${depletesAt}, then the state pension alone`
-                : `first retirement year, future ${currency.symbol} — holds until age ${depletesAt}, then the state pension alone`
+                ? t('dashboard:hero.basisRealDepletes', { symbol, age: depletesAt })
+                : t('dashboard:hero.basisNominalDepletes', { symbol, age: depletesAt })
               : appState.realMode
-                ? `in today's ${currency.symbol} — real-constant across retirement`
-                : `first retirement year, future ${currency.symbol} — nominal payments rise with inflation thereafter`}
+                ? t('dashboard:hero.basisReal', { symbol })
+                : t('dashboard:hero.basisNominal', { symbol })}
           </p>
         </header>
         <dl
@@ -92,72 +97,75 @@ export function DashboardView() {
           }}
         >
           <div>
-            <dt className="kpi-label">Total / month</dt>
+            <dt className="kpi-label">{t('dashboard:kpi.total')}</dt>
             <dd className="kpi-value big" style={{ margin: 0 }}>
               {fmt.money(ttl, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {depletesAt !== null
-                ? `after tax + state pension · until age ${depletesAt}`
+                ? t('dashboard:kpi.totalSubDepletes', { age: depletesAt })
                 : appState.realMode
-                  ? 'after tax + state pension'
-                  : 'after tax + state pension · year 1'}
+                  ? t('dashboard:kpi.totalSubReal')
+                  : t('dashboard:kpi.totalSubNominal')}
             </dd>
           </div>
           <div>
-            <dt className="kpi-label">From investments</dt>
+            <dt className="kpi-label">{t('dashboard:kpi.fromInvestments')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
               {fmt.money(fromInv, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
-              {((fromInv / ttl) * 100 || 0).toFixed(0)}% of total
+              {t('dashboard:kpi.pctOfTotal', { pct: ((fromInv / ttl) * 100 || 0).toFixed(0) })}
             </dd>
           </div>
           <div>
-            <dt className="kpi-label">From state pension</dt>
+            <dt className="kpi-label">{t('dashboard:kpi.fromState')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
               {fmt.money(fromState, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
-              {((fromState / ttl) * 100 || 0).toFixed(0)}% of total
+              {t('dashboard:kpi.pctOfTotal', { pct: ((fromState / ttl) * 100 || 0).toFixed(0) })}
             </dd>
           </div>
           <div>
-            <dt className="kpi-label">Portfolio at retirement</dt>
+            <dt className="kpi-label">{t('figures.portfolioAtRetirement')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
               {fmt.moneyShort(portfolio, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
-              over {summary.yearsInRetirement} retirement years
+              {t('dashboard:kpi.retirementYears', { count: summary.yearsInRetirement })}
             </dd>
           </div>
           <div>
             <dt className="kpi-label">
-              Years until FI
+              {t('dashboard:kpi.fiYears')}
               <InfoBtn info={INFO.fi} />
             </dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
-              {fi.years === null ? '—' : `${fi.years} years`}
+              {fi.years === null ? '—' : t('dashboard:kpi.years', { count: fi.years })}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {fi.target <= 0
-                ? appState.fiTargetMode === 'lean'
-                  ? 'set necessary expenses first'
-                  : 'set spending first'
-                : `${fmt.moneyShort(fi.target, currency)} target · ${
+                ? t(
+                    appState.fiTargetMode === 'lean'
+                      ? 'dashboard:kpi.fiSetNecessary'
+                      : 'dashboard:kpi.fiSetSpending',
+                  )
+                : t(
                     fi.years === null
-                      ? 'not at this rate'
+                      ? 'dashboard:kpi.fiTargetUnreachable'
                       : appState.fiTargetMode === 'lean'
-                        ? 'necessities only'
-                        : "today's spending"
-                  }`}
+                        ? 'dashboard:kpi.fiTargetLean'
+                        : 'dashboard:kpi.fiTargetLifestyle',
+                    { target: fmt.moneyShort(fi.target, currency) },
+                  )}
             </dd>
             {fi.target > 0 && (
               <dd className="kpi-sub" style={{ margin: '2px 0 0' }}>
-                <span style={{ fontWeight: 600 }}>Coast-FIRE:</span>{' '}
+                <span style={{ fontWeight: 600 }}>{t('dashboard:kpi.coast')}</span>{' '}
                 {coast.reached
-                  ? `reached — savings coast to target by ${coast.age}`
-                  : 'not yet — needs ongoing saving'}
+                  ? t('dashboard:kpi.coastReached', { age: coast.age })
+                  : t('dashboard:kpi.coastNotYet')}
                 <InfoBtn info={INFO.coastFi} />
               </dd>
             )}
@@ -168,8 +176,8 @@ export function DashboardView() {
       <GoalSeekCard />
 
       <ChartCard
-        title="Today's money or future money?"
-        subtitle={`What the ${currency.symbol} toggle above changes — the same plan in both bases, side by side.`}
+        title={t('dashboard:modeDelta.title')}
+        subtitle={t('dashboard:modeDelta.subtitle', { symbol })}
       >
         <ModeDeltaReadout
           {...modeDelta(summary)}
@@ -180,14 +188,21 @@ export function DashboardView() {
 
       {capGauges.length > 0 && (
         <ChartCard
-          title="Are you capturing your country benefits?"
-          subtitle={`How full your ${country.name} deduction and state-bonus caps are at this year's contributions.`}
+          title={t('dashboard:benefitCaps.title')}
+          subtitle={t('dashboard:benefitCaps.subtitle', { country: countryName(t, country) })}
         >
-          <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+          <BenefitCapGauges
+            rows={capGauges}
+            countryName={countryName(t, country)}
+            currency={currency}
+          />
         </ChartCard>
       )}
 
-      <ChartCard title="By product at retirement" subtitle="where your wealth comes from">
+      <ChartCard
+        title={t('dashboard:byProduct.title')}
+        subtitle={t('dashboard:byProduct.subtitle')}
+      >
         {country.products.map((p) => {
           const v = picked.fvByProduct[p.key] ?? 0
           const pct = tot > 0 ? v / tot : 0
@@ -206,7 +221,7 @@ export function DashboardView() {
                       verticalAlign: 'middle',
                     }}
                   />
-                  {p.shortName}
+                  {productShortName(t, p)}
                 </span>
                 <span className="num">
                   {fmt.moneyShort(v, currency)} · {(pct * 100).toFixed(0)}%
@@ -223,10 +238,7 @@ export function DashboardView() {
         })}
       </ChartCard>
 
-      <ChartCard
-        title="Compare products"
-        subtitle="edit monthly amounts — highest projected value per contribution highlighted"
-      >
+      <ChartCard title={t('dashboard:compare.title')} subtitle={t('dashboard:compare.subtitle')}>
         <div className="compare-grid">
           {country.products.map((p) => {
             const isBest = p.key === bestKey
@@ -236,22 +248,19 @@ export function DashboardView() {
             return (
               <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                 <div className="compare-card-header" style={{ background: p.accent }}>
-                  {p.shortName}
+                  {productShortName(t, p)}
                 </div>
                 <div className="compare-card-body">
                   {isBest && (
-                    <div
-                      className="compare-badge"
-                      title="Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only — it ignores risk, liquidity, lock-ups, contribution caps, and any starting balance."
-                    >
-                      best value per contribution
+                    <div className="compare-badge" title={t('dashboard:compare.bestTitle')}>
+                      {t('dashboard:compare.best')}
                     </div>
                   )}
                   <label
                     htmlFor={`dash-compare-${p.key}-monthly`}
                     style={{ fontSize: 11, color: 'var(--muted)' }}
                   >
-                    Monthly
+                    {t('figures.monthly')}
                   </label>
                   <div
                     className="num-wrap"
@@ -266,15 +275,19 @@ export function DashboardView() {
                       onChange={(e) =>
                         setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                       }
-                      aria-label={`${p.shortName} monthly contribution`}
+                      aria-label={t('dashboard:compare.monthlyAria', {
+                        product: productShortName(t, p),
+                      })}
                     />
                   </div>
-                  <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
+                  <div style={{ color: 'var(--muted)', fontSize: 11 }}>
+                    {t('dashboard:compare.atRetirement')}
+                  </div>
                   <div className="num" style={{ fontWeight: 600 }}>
                     {fmt.moneyShort(fv, currency)}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                    {share.toFixed(0)}% of portfolio
+                    {t('dashboard:compare.shareOfPortfolio', { pct: share.toFixed(0) })}
                   </div>
                 </div>
               </div>
@@ -283,48 +296,39 @@ export function DashboardView() {
         </div>
       </ChartCard>
 
-      <ChartCard
-        title="What it costs — and what you got for free"
-        subtitle="Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
-      >
+      <ChartCard title={t('dashboard:lifetime.title')} subtitle={t('dashboard:lifetime.subtitle')}>
         <LifetimeTotals appState={appState} summary={summary} />
       </ChartCard>
 
-      <ChartCard
-        title="Does the draining order change your tax bill?"
-        subtitle="Same plan, three ways to sequence which product you spend first — compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
-      >
+      <ChartCard title={t('dashboard:strategy.title')} subtitle={t('dashboard:strategy.subtitle')}>
         <StrategyComparison appState={appState} />
       </ChartCard>
 
-      <ChartCard
-        title="Spend the pot by your last year, or take a fixed %?"
-        subtitle="Same plan, two ways to size each year's draw — amortized lands the pot on zero at your planning age, a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
-      >
+      <ChartCard title={t('dashboard:sizing.title')} subtitle={t('dashboard:sizing.subtitle')}>
         <WithdrawalModeComparison appState={appState} />
       </ChartCard>
 
-      <ChartCard title="Year-by-year snapshot" subtitle="every 5 years">
+      <ChartCard title={t('dashboard:snapshot.title')} subtitle={t('dashboard:snapshot.subtitle')}>
         <table className="snapshot-table">
-          <caption className="sr-only">Year-by-year snapshot every 5 years</caption>
+          <caption className="sr-only">{t('dashboard:snapshot.caption')}</caption>
           <thead>
             <tr>
-              <th scope="col">Age</th>
-              <th scope="col">Phase</th>
+              <th scope="col">{t('dashboard:snapshot.age')}</th>
+              <th scope="col">{t('dashboard:snapshot.phase')}</th>
               <th scope="col" style={{ textAlign: 'right' }}>
-                Annual invest.
+                {t('dashboard:snapshot.annualInvest')}
               </th>
               <th scope="col" style={{ textAlign: 'right' }}>
-                Avg mo. invest
+                {t('dashboard:snapshot.avgMonthlyInvest')}
               </th>
               <th scope="col" style={{ textAlign: 'right' }}>
-                Gross salary
+                {t('dashboard:snapshot.grossSalary')}
               </th>
               <th scope="col" style={{ textAlign: 'right' }}>
-                Portfolio
+                {t('dashboard:snapshot.portfolio')}
               </th>
               <th scope="col" style={{ textAlign: 'right' }}>
-                Annual draw
+                {t('dashboard:snapshot.annualDraw')}
               </th>
             </tr>
           </thead>
@@ -343,7 +347,7 @@ export function DashboardView() {
                   <td className="num">{pt.age}</td>
                   <td>
                     <span className={`pill ${isRet ? 'pill-info' : 'pill-good'}`}>
-                      {isRet ? 'drawdown' : 'accumulating'}
+                      {t(isRet ? 'phase.drawdown' : 'phase.accumulating')}
                     </span>
                   </td>
                   <td className="num num-col">
@@ -375,16 +379,11 @@ export function DashboardView() {
             background: 'var(--warn-1, rgba(192, 134, 66, 0.08))',
           }}
         >
-          <strong>Heads up — portfolio depletes at age {picked.depletionAge}.</strong> The current
-          withdrawal sequencing leaves you living on the state pension alone from that age. Try a
-          more conservative draw, a different sequencing strategy in Inputs §5, or higher
-          contributions.
+          <GlossaryHtml html={t('dashboard:depletionHtml', { age: picked.depletionAge })} />
         </div>
       )}
 
-      <div className="note-callout">
-        These are projections — markets vary year to year. Not financial advice.
-      </div>
+      <div className="note-callout">{t('dashboard:disclaimer')}</div>
     </CalculatorLayout>
   )
 }

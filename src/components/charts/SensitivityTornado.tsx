@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { calc, cloneAppState } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -13,6 +14,7 @@ function ReplacementSalarySensitivity({
   appState: AppState
   baseSum: Summary
 }) {
+  const { t } = useTranslation(['common', 'charts'])
   if (appState.realMode) return null
 
   const baselineR = calc.replacementRatio(appState, baseSum)
@@ -26,12 +28,12 @@ function ReplacementSalarySensitivity({
 
   const fmtDeltaPp = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
-    return `${sign}${(Math.abs(v) * 100).toFixed(1)} pp`
+    return t('charts:tornado.pp', { value: `${sign}${(Math.abs(v) * 100).toFixed(1)}` })
   }
 
   const label = appState.scaleSalaryWithInflation
-    ? 'Flat nominal salary path (vs inflation-tracked)'
-    : 'Salary tracks inflation (vs flat nominal net)'
+    ? t('charts:tornado.rows.salaryFlat')
+    : t('charts:tornado.rows.salaryTracks')
 
   const wHi = (Math.abs(dHi) / maxAbs) * 100
   const wLo = (Math.abs(dLo) / maxAbs) * 100
@@ -39,10 +41,10 @@ function ReplacementSalarySensitivity({
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 10 }}>
-        Replacement-rate sensitivity · nominal mode
+        {t('charts:tornado.replacementTitle')}
       </div>
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>
-        Baseline replacement:{' '}
+        {t('charts:tornado.baselineReplacement')}{' '}
         <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
           {(baselineR * 100).toFixed(0)}%
         </span>
@@ -94,6 +96,7 @@ export function SensitivityTornado({
   /** MC inputs for the inflation-σ row, computed off-thread by the Visuals worker; null until it lands. */
   inflationVol: InflationVolTornado | null
 }) {
+  const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
   const pickValue = (sm: Summary) => {
     if (tornadoMode === 'pension') {
@@ -111,18 +114,16 @@ export function SensitivityTornado({
 
   const tests = [
     {
-      label: 'Retire later / earlier',
+      label: t('charts:tornado.rows.retire'),
       hi: sim((s) => {
         s.retireAge = Math.min(s.lifeExp - 1, s.retireAge + 2)
       }),
-      hiLab: '+2 years',
       lo: sim((s) => {
         s.retireAge = Math.max(s.currentAge + 1, s.retireAge - 2)
       }),
-      loLab: '−2 years',
     },
     {
-      label: 'Investment return ±1%/yr',
+      label: t('charts:tornado.rows.return'),
       hi: sim((s) => {
         const country = getCountry(s.countryId)
         for (const p of country.products) {
@@ -134,7 +135,6 @@ export function SensitivityTornado({
           }
         }
       }),
-      hiLab: '+1%',
       lo: sim((s) => {
         const country = getCountry(s.countryId)
         for (const p of country.products) {
@@ -146,61 +146,52 @@ export function SensitivityTornado({
           }
         }
       }),
-      loLab: '−1%',
     },
     {
-      label: 'Monthly contributions ±25%',
+      label: t('charts:tornado.rows.contrib'),
       hi: sim((s) => {
         for (const k of Object.keys(s.products)) {
           s.products[k].monthly *= 1.25
         }
       }),
-      hiLab: '+25%',
       lo: sim((s) => {
         for (const k of Object.keys(s.products)) {
           s.products[k].monthly *= 0.75
         }
       }),
-      loLab: '−25%',
     },
     {
-      label: 'Start saving 5 years earlier / later',
+      label: t('charts:tornado.rows.start'),
       hi: sim((s) => {
         s.currentAge = Math.max(18, s.currentAge - 5)
       }),
-      hiLab: '−5 yrs',
       lo: sim((s) => {
         s.currentAge = Math.min(s.retireAge - 1, s.currentAge + 5)
       }),
-      loLab: '+5 yrs',
     },
     {
-      label: 'Inflation ±1%',
+      label: t('charts:tornado.rows.inflation'),
       hi: sim((s) => {
         s.inflation = Math.max(0, s.inflation - 0.01)
       }),
-      hiLab: 'lower infl.',
       lo: sim((s) => {
         s.inflation += 0.01
       }),
-      loLab: 'higher infl.',
     },
     {
       label: appState.scaleContributionsWithInflation
-        ? 'Hold contributions flat (vs inflation-linked)'
-        : 'Grow contributions with inflation (vs flat nominal)',
+        ? t('charts:tornado.rows.holdFlat')
+        : t('charts:tornado.rows.growWithInflation'),
       hi: sim((s) => {
         s.scaleContributionsWithInflation = !appState.scaleContributionsWithInflation
       }),
-      hiLab: 'opposite',
       lo: baseValue,
-      loLab: 'baseline',
     },
-  ].map((t) => {
-    const dHiRaw = t.hi - baseValue
-    const dLoRaw = t.lo - baseValue
+  ].map((row) => {
+    const dHiRaw = row.hi - baseValue
+    const dLoRaw = row.lo - baseValue
     const { dHi, dLo } = balanceTornadoSingleSidedDeltas(dHiRaw, dLoRaw)
-    return { ...t, dHi, dLo }
+    return { ...row, dHi, dLo }
   })
 
   // Inflation-volatility row (real mode only): compares the MC 5th-percentile real
@@ -225,11 +216,9 @@ export function SensitivityTornado({
     const highP5 = toMetric(inflationVol.highSigmaP05)
     // Compare σ extremes on the same return paths (isolateInflationSigma); right = σ off, left = ×2σ.
     inflationVolRow = {
-      label: `Inflation σ (off / ×2) — downside p5`,
+      label: t('charts:tornado.rows.inflationSigma'),
       hi: lowP5,
-      hiLab: 'σ = 0',
       lo: highP5,
-      loLab: `σ = ${(defaultInflSigma * 200).toFixed(1)}%`,
       dHi: lowP5 - highP5,
       dLo: highP5 - lowP5,
     }
@@ -238,7 +227,7 @@ export function SensitivityTornado({
 
   // Fixed lever order: impact-based sorting would reshuffle rows when toggling portfolio vs monthly
   // pension because sensitivities rank differently by outcome metric.
-  const maxAbs = Math.max(1, ...allTests.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
+  const maxAbs = Math.max(1, ...allTests.flatMap((r) => [Math.abs(r.dHi), Math.abs(r.dLo)]))
   const fmtDelta = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
     return (
@@ -252,16 +241,18 @@ export function SensitivityTornado({
   return (
     <figure>
       <div className="tornado-header">
-        <span style={{ fontSize: 12, color: 'var(--muted)' }}>Compare against:</span>
+        <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+          {t('charts:tornado.compareAgainst')}
+        </span>
         <fieldset className="real-toggle">
-          <legend className="sr-only">Tornado comparison metric</legend>
+          <legend className="sr-only">{t('charts:tornado.metricLegend')}</legend>
           <button
             type="button"
             className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
             aria-pressed={tornadoMode === 'portfolio'}
             onClick={() => setTornadoMode('portfolio')}
           >
-            Portfolio at retirement
+            {t('figures.portfolioAtRetirement')}
           </button>
           <button
             type="button"
@@ -269,35 +260,35 @@ export function SensitivityTornado({
             aria-pressed={tornadoMode === 'pension'}
             onClick={() => setTornadoMode('pension')}
           >
-            Monthly pension
+            {t('charts:tornado.monthlyPension')}
           </button>
         </fieldset>
       </div>
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
-        Baseline:{' '}
+        {t('charts:tornado.baselineColon')}{' '}
         <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
           {tornadoMode === 'pension'
-            ? fmt.money(baseValue, currency) + '/mo'
+            ? t('charts:shared.perMonth', { amount: fmt.money(baseValue, currency) })
             : fmt.moneyShort(baseValue, currency)}
         </span>
       </div>
-      {allTests.map((t) => {
-        const wHi = (Math.abs(t.dHi) / maxAbs) * 100
-        const wLo = (Math.abs(t.dLo) / maxAbs) * 100
+      {allTests.map((r) => {
+        const wHi = (Math.abs(r.dHi) / maxAbs) * 100
+        const wLo = (Math.abs(r.dLo) / maxAbs) * 100
         return (
-          <div key={t.label} className="tornado-row">
-            <div style={{ textAlign: 'right', fontWeight: 500 }}>{t.label}</div>
+          <div key={r.label} className="tornado-row">
+            <div style={{ textAlign: 'right', fontWeight: 500 }}>{r.label}</div>
             <div className="tornado-half left">
               <div
                 className="tornado-bar"
                 style={{
                   right: 0,
                   width: `${wLo}%`,
-                  background: t.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                  background: r.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                 }}
               />
               <span className="num" style={{ position: 'absolute', right: 6, fontSize: 10 }}>
-                {fmtDelta(t.dLo)}
+                {fmtDelta(r.dLo)}
               </span>
             </div>
             <div className="tornado-half">
@@ -306,49 +297,41 @@ export function SensitivityTornado({
                 style={{
                   left: 0,
                   width: `${wHi}%`,
-                  background: t.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                  background: r.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                 }}
               />
               <span className="num" style={{ position: 'absolute', left: 6, fontSize: 10 }}>
-                {fmtDelta(t.dHi)}
+                {fmtDelta(r.dHi)}
               </span>
             </div>
           </div>
         )
       })}
       <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
-        The inflation-linked contribution row compares your current setting to the opposite
-        assumption (portfolio / monthly pension deltas). Salary path contrasts are in nominal mode
-        below — those change the replacement-rate benchmark, not the simulated pot.
-        {showInflationVolRow && (
-          <>
-            {' '}
-            The last row uses the Monte Carlo 5th-percentile real portfolio at retirement
-            (everything above is deterministic): right = σ off, left = doubled σ, on the same
-            simulated return paths.
-          </>
-        )}
+        {t('charts:tornado.footnote')}
+        {showInflationVolRow && <> {t('charts:tornado.footnoteInflationSigma')}</>}
       </p>
       <ReplacementSalarySensitivity appState={appState} baseSum={baseSum} />
       <figcaption className="sr-only">
         <table>
           <caption>
-            Sensitivity tornado: impact of changing one input at a time on{' '}
-            {tornadoMode === 'pension' ? 'monthly pension' : 'portfolio at retirement'}
+            {tornadoMode === 'pension'
+              ? t('charts:tornado.captionPension')
+              : t('charts:tornado.captionPortfolio')}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Input</th>
-              <th scope="col">Low-side change</th>
-              <th scope="col">High-side change</th>
+              <th scope="col">{t('charts:tornado.input')}</th>
+              <th scope="col">{t('charts:tornado.lowSide')}</th>
+              <th scope="col">{t('charts:tornado.highSide')}</th>
             </tr>
           </thead>
           <tbody>
-            {allTests.map((t) => (
-              <tr key={t.label}>
-                <th scope="row">{t.label}</th>
-                <td>{fmtDelta(t.dLo)}</td>
-                <td>{fmtDelta(t.dHi)}</td>
+            {allTests.map((r) => (
+              <tr key={r.label}>
+                <th scope="row">{r.label}</th>
+                <td>{fmtDelta(r.dLo)}</td>
+                <td>{fmtDelta(r.dHi)}</td>
               </tr>
             ))}
           </tbody>

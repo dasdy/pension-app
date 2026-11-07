@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
@@ -13,29 +14,36 @@ import type { AppState, Summary } from '../../lib/types'
  * we deliberately do NOT fake-deflate it.
  */
 export function LifetimeTotals({ appState, summary }: { appState: AppState; summary: Summary }) {
+  const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
   const real = appState.realMode
   const tax = real ? summary.lifetimeWithdrawalTaxReal : summary.lifetimeWithdrawalTaxNom
   const fees = real ? summary.lifetimeFeesReal : summary.lifetimeFeesNom
   const support = summary.stateContribCum
 
-  const moneyNote = real ? "today's money" : `future ${currency.symbol}`
-
+  const symbol = { symbol: currency.symbol }
   const tiles = [
     {
-      label: 'Lifetime withdrawal tax',
+      id: 'tax',
+      label: t('charts:lifetimeTotals.tax'),
       value: tax,
-      sub: `tax on every gross draw across retirement (${moneyNote})`,
+      sub: real
+        ? t('charts:lifetimeTotals.taxSubReal')
+        : t('charts:lifetimeTotals.taxSubNominal', symbol),
     },
     {
-      label: 'Lifetime fees paid',
+      id: 'fees',
+      label: t('charts:lifetimeTotals.fees'),
       value: fees,
-      sub: `product fees during accumulation (${moneyNote})`,
+      sub: real
+        ? t('charts:lifetimeTotals.feesSubReal')
+        : t('charts:lifetimeTotals.feesSubNominal', symbol),
     },
     {
-      label: 'State + employer support',
+      id: 'support',
+      label: t('charts:lifetimeTotals.support'),
       value: support,
-      sub: 'subsidies & matches added for free (nominal, summed over working life)',
+      sub: t('charts:lifetimeTotals.supportSub'),
     },
   ]
 
@@ -48,14 +56,14 @@ export function LifetimeTotals({ appState, summary }: { appState: AppState; summ
         margin: 0,
       }}
     >
-      {tiles.map((t) => (
-        <div key={t.label}>
-          <dt className="kpi-label">{t.label}</dt>
+      {tiles.map((tile) => (
+        <div key={tile.id}>
+          <dt className="kpi-label">{tile.label}</dt>
           <dd className="kpi-value" style={{ margin: 0 }}>
-            {fmt.moneyShort(t.value, currency)}
+            {fmt.moneyShort(tile.value, currency)}
           </dd>
           <dd className="kpi-sub" style={{ margin: 0 }}>
-            {t.sub}
+            {tile.sub}
           </dd>
         </div>
       ))}

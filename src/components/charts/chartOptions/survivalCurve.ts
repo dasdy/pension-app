@@ -1,7 +1,7 @@
 import type { EChartsOption } from 'echarts'
 import { survivalByAge } from '../../../lib/survival'
 import type { AppState } from '../../../lib/types'
-import { font, xAxisAge } from './_shared'
+import { type ChartT, font, xAxisAge } from './_shared'
 
 /**
  * Survival curve: % of Monte Carlo paths whose portfolio still has money at each
@@ -13,6 +13,7 @@ export function survivalCurveOption(
   state: AppState,
   depletionAges: (number | null)[],
   N: number,
+  t: ChartT,
 ): EChartsOption {
   const points = survivalByAge(depletionAges, state.retireAge, state.lifeExp)
   const ages = points.map((p) => p.age)
@@ -26,15 +27,15 @@ export function survivalCurveOption(
         const p = points[params[0]?.dataIndex ?? -1]
         if (!p) return ''
         const pct = Math.round(p.fraction * 100)
-        return `<div style="margin-bottom:4px">Age ${p.age}</div><b>${pct}%</b> of ${N} paths still have money`
+        return `<div style="margin-bottom:4px">${t('charts:tooltip.survivalAge', { age: p.age })}</div>${t('charts:tooltip.survival', { pct, count: N })}`
       },
     },
-    xAxis: { type: 'category', data: ages, ...xAxisAge },
+    xAxis: { type: 'category', data: ages, ...xAxisAge(t) },
     yAxis: {
       type: 'value',
       min: 0,
       max: 100,
-      name: '% with money left',
+      name: t('charts:axis.withMoneyLeft'),
       nameLocation: 'middle',
       nameGap: 38,
       nameTextStyle: { fontFamily: font, fontSize: 11, color: '#8a7f6a' },
@@ -42,7 +43,7 @@ export function survivalCurveOption(
     },
     series: [
       {
-        name: 'Survival',
+        name: t('charts:series.survival'),
         type: 'line',
         data: points.map((p) => Math.round(p.fraction * 1000) / 10),
         lineStyle: { color: '#4a6b8a', width: 2 },

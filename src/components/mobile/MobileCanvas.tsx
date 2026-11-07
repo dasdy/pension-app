@@ -42,20 +42,22 @@ import { MobileSankey } from './MobileSankey'
 import { MobileTornado } from './MobileTornado'
 import { MobileWaterfall } from './MobileWaterfall'
 import { MobileYearList } from './MobileYearList'
-import { MOBILE_SECTIONS, sectionDomId } from './mobileSections'
+import { sectionDomId, type MobileSectionId } from './mobileSections'
+import { useTranslation } from 'react-i18next'
+import { countryName, productShortName } from '../../i18n/countryText'
+import { GlossaryHtml } from '../GlossaryHtml'
 
 /**
  * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
  * the scroll anchor that MobileSectionNav jumps to / scrollspies on.
  */
-function MobileSection({ sectionId }: { sectionId: string }) {
+function MobileSection({ sectionId }: { sectionId: MobileSectionId }) {
+  const { t } = useTranslation()
   const headingId = useId()
-  const def = MOBILE_SECTIONS.find((s) => s.id === sectionId)
-  const title = def?.full ?? sectionId
   return (
     <section id={sectionDomId(sectionId)} className="m-section" aria-labelledby={headingId}>
       <h2 id={headingId} className="m-section-label">
-        {title}
+        {t(`mobile.sections.${sectionId}.full`)}
       </h2>
     </section>
   )
@@ -84,23 +86,27 @@ function MobileCard({
   )
 }
 
-const MC_LOADING = (
-  <div
-    aria-busy="true"
-    style={{
-      height: 240,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      color: 'var(--muted)',
-      fontSize: 13,
-    }}
-  >
-    Simulating {MC_PATH_COUNT} futures…
-  </div>
-)
+function McLoading() {
+  const { t } = useTranslation(['common', 'charts'])
+  return (
+    <div
+      aria-busy="true"
+      style={{
+        height: 240,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        color: 'var(--muted)',
+        fontSize: 13,
+      }}
+    >
+      {t('charts:shared.simulating', { count: MC_PATH_COUNT })}
+    </div>
+  )
+}
 
 export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
+  const { t } = useTranslation(['common', 'charts', 'dashboard'])
   const state = useAppStore()
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
@@ -123,6 +129,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
     () => (retireBand ? mcIncomePercentiles(retireBand, picked) : undefined),
     [retireBand, picked],
   )
+  const bands = meters.livingBands
 
   return (
     <div className="m-canvas" ref={scrollRef}>
@@ -141,28 +148,23 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               lineHeight: 1.45,
             }}
           >
-            <span>
-              <strong>Heads up — portfolio depletes at age {picked.depletionAge}.</strong> From that
-              age the current draw leaves you living on the state pension alone. Try a more
-              conservative draw, a different sequencing strategy, or higher contributions in the
-              plan inputs below.
-            </span>
+            <GlossaryHtml html={t('charts:mobile.depletionHtml', { age: picked.depletionAge })} />
           </div>
         )}
 
         <MobileSection sectionId="enough" />
 
         <MobileCard
-          title="Replacement rate & spending"
-          subtitle="Your projected income against your net pay today and your own spending target."
+          title={t('charts:mobile.replacement.title')}
+          subtitle={t('charts:mobile.replacement.subtitle')}
         >
           <ThermometerMeter {...meters.replacement} />
           <ThermometerMeter {...meters.coverage} />
         </MobileCard>
 
         <MobileCard
-          title={`Versus ${country.name} living standards`}
-          subtitle="Where your projected income lands among typical retirement bands."
+          title={t('charts:mobile.living.title', { country: countryName(t, country) })}
+          subtitle={t('charts:mobile.living.subtitle')}
         >
           <ThermometerMeter {...meters.living} />
           <div
@@ -177,27 +179,38 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               gap: '4px 10px',
             }}
           >
-            <span>under {fmt.moneyShort(meters.livingBands.modest, currency)} tight</span>
             <span>
-              {fmt.moneyShort(meters.livingBands.modest, currency)} –{' '}
-              {fmt.moneyShort(meters.livingBands.middle, currency)} modest
+              {t('charts:visuals.livingBands.tight', {
+                amount: fmt.moneyShort(bands.modest, currency),
+              })}
             </span>
             <span>
-              {fmt.moneyShort(meters.livingBands.middle, currency)} –{' '}
-              {fmt.moneyShort(meters.livingBands.comfort, currency)} middle
+              {t('charts:visuals.livingBands.modest', {
+                from: fmt.moneyShort(bands.modest, currency),
+                to: fmt.moneyShort(bands.middle, currency),
+              })}
             </span>
-            <span>{fmt.moneyShort(meters.livingBands.comfort, currency)}+ comfortable</span>
+            <span>
+              {t('charts:visuals.livingBands.middle', {
+                from: fmt.moneyShort(bands.middle, currency),
+                to: fmt.moneyShort(bands.comfort, currency),
+              })}
+            </span>
+            <span>
+              {t('charts:visuals.livingBands.comfortable', {
+                amount: fmt.moneyShort(bands.comfort, currency),
+              })}
+            </span>
           </div>
         </MobileCard>
 
-        <MobileCard
-          title="How soon could you stop working?"
-          subtitle="When today's spending is covered by your pots, in today's money."
-        >
+        <MobileCard title={t('charts:mobile.fi.title')} subtitle={t('charts:mobile.fi.subtitle')}>
           <div className="m-fi-grid">
             <div className="m-fi-stat">
-              <div className="m-fi-value">{fi.years === null ? '—' : `${fi.years} yrs`}</div>
-              <div className="m-fi-label">until financial independence</div>
+              <div className="m-fi-value">
+                {fi.years === null ? '—' : t('charts:mobile.fi.years', { count: fi.years })}
+              </div>
+              <div className="m-fi-label">{t('charts:mobile.fi.untilFi')}</div>
             </div>
             <div className="m-fi-stat">
               <div className="m-fi-value">
@@ -206,41 +219,50 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               <div className="m-fi-label">
                 {fi.target <= 0
                   ? appState.fiTargetMode === 'lean'
-                    ? 'set necessary expenses first'
-                    : 'set spending first'
-                  : `FI target · ${
-                      appState.fiTargetMode === 'lean' ? 'necessities only' : "today's spending"
-                    }`}
+                    ? t('dashboard:kpi.fiSetNecessary')
+                    : t('dashboard:kpi.fiSetSpending')
+                  : appState.fiTargetMode === 'lean'
+                    ? t('charts:mobile.fi.targetLean')
+                    : t('charts:mobile.fi.targetLifestyle')}
               </div>
             </div>
           </div>
           {fi.target > 0 && (
             <p className="m-fi-coast">
-              <strong>Coast-FIRE:</strong>{' '}
+              <strong>{t('dashboard:kpi.coast')}</strong>{' '}
               {coast.reached
-                ? `reached — savings coast to target by age ${coast.age}`
-                : 'not yet — needs ongoing saving'}
+                ? t('charts:mobile.fi.coastReached', { age: coast.age })
+                : t('dashboard:kpi.coastNotYet')}
             </p>
           )}
         </MobileCard>
 
-        <MobileCard title="The monthly cheque" subtitle="Gross draw → tax → + state → take-home.">
+        <MobileCard
+          title={t('charts:mobile.cheque.title')}
+          subtitle={t('charts:mobile.cheque.subtitle')}
+        >
           <MobileWaterfall appState={appState} summary={summary} />
         </MobileCard>
 
         <MobileSection sectionId="where" />
 
-        <MobileCard title="What you put in" subtitle="Monthly contributions split by product.">
+        <MobileCard
+          title={t('charts:mobile.contrib.title')}
+          subtitle={t('charts:mobile.contrib.subtitle')}
+        >
           <MobileContribDonut appState={appState} picked={picked} mode="contributions" />
         </MobileCard>
 
-        <MobileCard title="By product at retirement" subtitle="Where your wealth ends up.">
+        <MobileCard
+          title={t('dashboard:byProduct.title')}
+          subtitle={t('charts:mobile.byProductSubtitle')}
+        >
           <MobileContribDonut appState={appState} picked={picked} mode="retirementFv" />
         </MobileCard>
 
         <MobileCard
-          title="Compare products"
-          subtitle="Edit monthly amounts — best projected value per contribution is highlighted."
+          title={t('dashboard:compare.title')}
+          subtitle={t('charts:mobile.compareSubtitle')}
         >
           <div className="compare-grid">
             {country.products.map((p) => {
@@ -251,22 +273,19 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
                   <div className="compare-card-header" style={{ background: p.accent }}>
-                    {p.shortName}
+                    {productShortName(t, p)}
                   </div>
                   <div className="compare-card-body">
                     {isBest && (
-                      <div
-                        className="compare-badge"
-                        title="Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only — it ignores risk, liquidity, lock-ups, contribution caps, and any starting balance."
-                      >
-                        best value per contribution
+                      <div className="compare-badge" title={t('dashboard:compare.bestTitle')}>
+                        {t('dashboard:compare.best')}
                       </div>
                     )}
                     <label
                       htmlFor={`compare-${p.key}-monthly`}
                       style={{ fontSize: 11, color: 'var(--muted)' }}
                     >
-                      Monthly
+                      {t('figures.monthly')}
                     </label>
                     <div
                       className="num-wrap"
@@ -282,15 +301,19 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         onChange={(e) =>
                           state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
                         }
-                        aria-label={`${p.shortName} monthly contribution`}
+                        aria-label={t('dashboard:compare.monthlyAria', {
+                          product: productShortName(t, p),
+                        })}
                       />
                     </div>
-                    <div style={{ color: 'var(--muted)', fontSize: 11 }}>At retirement</div>
+                    <div style={{ color: 'var(--muted)', fontSize: 11 }}>
+                      {t('dashboard:compare.atRetirement')}
+                    </div>
                     <div className="num" style={{ fontWeight: 600 }}>
                       {fmt.moneyShort(fv, currency)}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                      {share.toFixed(0)}% of portfolio
+                      {t('dashboard:compare.shareOfPortfolio', { pct: share.toFixed(0) })}
                     </div>
                   </div>
                 </div>
@@ -299,35 +322,41 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           </div>
         </MobileCard>
 
-        <MobileCard title="Follow the money" subtitle="Salary → products → monthly income.">
+        <MobileCard
+          title={t('charts:visuals.sankey.title')}
+          subtitle={t('charts:mobile.sankeySubtitle')}
+        >
           <MobileSankey appState={appState} summary={summary} />
         </MobileCard>
 
         <MobileSection sectionId="grows" />
 
         <MobileCard
-          title="Where are you on the road?"
-          subtitle="Your financial life as a journey — accumulating, then drawing down."
+          title={t('charts:visuals.roadmap.title')}
+          subtitle={t('charts:mobile.roadmapSubtitle')}
         >
           <MobileRoadmap appState={appState} summary={summary} picked={picked} />
         </MobileCard>
 
         <MobileCard
-          title="Portfolio over your lifetime"
-          subtitle="Stacked balances by age, with accumulation flows."
+          title={t('charts:visuals.stacked.title')}
+          subtitle={t('charts:mobile.stackedSubtitle')}
         >
           <EChart
-            option={stackedPortfolioOption(appState, picked)}
+            option={stackedPortfolioOption(appState, picked, t)}
             height={260}
-            ariaLabel="Stacked portfolio by age"
+            ariaLabel={t('charts:visuals.stacked.aria')}
           />
         </MobileCard>
 
-        <MobileCard title="Where it grows to" subtitle="Your contributions vs. compound growth.">
+        <MobileCard
+          title={t('charts:mobile.wedge.title')}
+          subtitle={t('charts:mobile.wedge.subtitle')}
+        >
           <EChart
-            option={compoundWedgeOption(appState, picked)}
+            option={compoundWedgeOption(appState, picked, t)}
             height={280}
-            ariaLabel="Compound wedge"
+            ariaLabel={t('charts:visuals.wedge.aria')}
           />
           <CompoundGrowthReadout
             {...compoundGrowthSplit(appState, picked)}
@@ -340,11 +369,11 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         <MobileSection sectionId="markets" />
 
         <MobileCard
-          title="What if markets misbehave?"
-          subtitle={`${MC_PATH_COUNT} simulated futures around your mix. State pension not included.`}
+          title={t('charts:visuals.mc.title')}
+          subtitle={t('charts:mobile.mcSubtitle', { count: MC_PATH_COUNT })}
         >
           {mc === null ? (
-            MC_LOADING
+            <McLoading />
           ) : (
             <div
               aria-busy={mcStale}
@@ -354,9 +383,9 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               }}
             >
               <EChart
-                option={monteCarloOption(appState, mc.run.bands, summary)}
+                option={monteCarloOption(appState, mc.run.bands, summary, t)}
                 height={260}
-                ariaLabel="Monte Carlo fan chart"
+                ariaLabel={t('charts:visuals.mc.aria')}
               />
               {mc.swr && (
                 <PlanSuccessReadout
@@ -384,8 +413,8 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         {mc !== null && retireBand && (
           <MobileCard
-            title={`How big might the pot be at age ${appState.retireAge}?`}
-            subtitle={`Spread of the portfolio at retirement across the ${mc.run.N} paths.`}
+            title={t('charts:visuals.retireWealth.title', { age: appState.retireAge })}
+            subtitle={t('charts:mobile.retireWealthSubtitle', { count: mc.run.N })}
           >
             <RetirementWealthReadout
               band={retireBand}
@@ -400,8 +429,8 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         {mc !== null && mcIncome && (
           <MobileCard
-            title="What monthly income might that pot deliver?"
-            subtitle={`The ${mc.run.N} simulated pots turned into monthly income through your draw rule, plus the state-pension floor.`}
+            title={t('charts:visuals.mcIncome.title')}
+            subtitle={t('charts:mobile.mcIncomeSubtitle', { count: mc.run.N })}
           >
             <div className="m-scroll-x">
               <McIncomeReadout
@@ -416,26 +445,26 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         {mc !== null && (
           <MobileCard
-            title="Will the money still be there?"
-            subtitle="Share of paths whose portfolio still has money at each retirement age."
+            title={t('charts:mobile.survival.title')}
+            subtitle={t('charts:mobile.survival.subtitle')}
           >
             <EChart
-              option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N)}
+              option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N, t)}
               height={220}
-              ariaLabel="Portfolio survival by age"
+              ariaLabel={t('charts:visuals.survival.aria')}
             />
           </MobileCard>
         )}
 
         {mc !== null && (
           <MobileCard
-            title={`What might be left at age ${appState.lifeExp}?`}
-            subtitle="Distribution of each path's ending balance. Paths that ran dry sit in the red bar."
+            title={t('charts:visuals.ending.title', { age: appState.lifeExp })}
+            subtitle={t('charts:mobile.endingSubtitle')}
           >
             <EChart
-              option={endingBalanceHistogramOption(appState, mc.run.endingBalances)}
+              option={endingBalanceHistogramOption(appState, mc.run.endingBalances, t)}
               height={240}
-              ariaLabel="Ending-balance distribution"
+              ariaLabel={t('charts:visuals.ending.aria')}
             />
             <EndingWealthReadout
               endingBalances={mc.run.endingBalances}
@@ -449,19 +478,19 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         <MobileSection sectionId="income" />
 
         <MobileCard
-          title="Which pot funds each year?"
-          subtitle="Monthly draw split by product across retirement. State pension added on top."
+          title={t('charts:visuals.drawSource.title')}
+          subtitle={t('charts:mobile.drawSourceSubtitle')}
         >
           <EChart
-            option={drawSourceOption(appState, picked)}
+            option={drawSourceOption(appState, picked, t)}
             height={240}
-            ariaLabel="Draw source by year"
+            ariaLabel={t('charts:visuals.drawSource.aria')}
           />
         </MobileCard>
 
         <MobileCard
-          title="Which lever moves things most?"
-          subtitle="What shifts your outcome if one input changes."
+          title={t('charts:visuals.tornado.title')}
+          subtitle={t('charts:mobile.tornadoSubtitle')}
         >
           <MobileTornado
             appState={appState}
@@ -478,16 +507,20 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         {capGauges.length > 0 && (
           <MobileCard
-            title="Are you capturing your country benefits?"
-            subtitle={`How full your ${country.name} deduction and state-bonus caps are.`}
+            title={t('dashboard:benefitCaps.title')}
+            subtitle={t('charts:mobile.benefitCapsSubtitle', { country: countryName(t, country) })}
           >
-            <BenefitCapGauges rows={capGauges} countryName={country.name} currency={currency} />
+            <BenefitCapGauges
+              rows={capGauges}
+              countryName={countryName(t, country)}
+              currency={currency}
+            />
           </MobileCard>
         )}
 
         <MobileCard
-          title="Today's money or future money?"
-          subtitle="The same plan in both bases, side by side."
+          title={t('dashboard:modeDelta.title')}
+          subtitle={t('charts:mobile.modeDeltaSubtitle')}
         >
           <div className="m-scroll-x">
             <ModeDeltaReadout
@@ -499,15 +532,15 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         </MobileCard>
 
         <MobileCard
-          title="What it costs — and what you got free"
-          subtitle="Lifetime tax and fees paid, and the state + employer support added along the way."
+          title={t('charts:mobile.lifetime.title')}
+          subtitle={t('charts:mobile.lifetime.subtitle')}
         >
           <LifetimeTotals appState={appState} summary={summary} />
         </MobileCard>
 
         <MobileCard
-          title="Does the draining order change your tax bill?"
-          subtitle="Three ways to sequence which product you spend first. Switch the active one in inputs."
+          title={t('dashboard:strategy.title')}
+          subtitle={t('charts:mobile.strategySubtitle')}
         >
           <div className="m-scroll-x">
             <StrategyComparison appState={appState} />
@@ -515,8 +548,8 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
         </MobileCard>
 
         <MobileCard
-          title="Spend the pot, or take a fixed %?"
-          subtitle="Two ways to size each year's draw. Switch the active one in inputs."
+          title={t('charts:mobile.sizing.title')}
+          subtitle={t('charts:mobile.sizing.subtitle')}
         >
           <div className="m-scroll-x">
             <WithdrawalModeComparison appState={appState} />
@@ -525,7 +558,10 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         <MobileSection sectionId="years" />
 
-        <MobileCard title="Year by year" subtitle="Portfolio across the whole plan.">
+        <MobileCard
+          title={t('mobile.sections.years.full')}
+          subtitle={t('charts:mobile.yearsSubtitle')}
+        >
           <MobileYearList appState={appState} summary={summary} picked={picked} />
         </MobileCard>
 
@@ -537,7 +573,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             lineHeight: 1.5,
           }}
         >
-          These are projections — markets vary year to year. Not financial advice.
+          {t('dashboard:disclaimer')}
         </div>
       </div>
     </div>

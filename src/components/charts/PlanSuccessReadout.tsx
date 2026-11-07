@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { WithdrawalMode } from '../../lib/types'
 import { binomialSePp } from '../../lib/stats'
 import { successPillClass } from '../../lib/chartVerdicts'
@@ -42,6 +43,7 @@ export function PlanSuccessReadout({
   swrPaths,
   withdrawalMode,
 }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const pct = Math.round(successRate * 100)
   // Binomial sampling error on the success share at this path count, rounded to whole
   // pp (the resolution the verdict already implies). Honest framing: the headline % is
@@ -52,21 +54,25 @@ export function PlanSuccessReadout({
 
   // This measures portfolio survival only — not whether the income is adequate,
   // taxes are right, or the state pension fills the gap. Keep the language factual.
+  const verdictParams = { age: lifeExp, pct, count: paths }
   const verdict =
     successRate >= 0.7
-      ? `Portfolio lasts to age ${lifeExp} in ${pct}% of ${paths} simulated paths.`
-      : `Portfolio lasts to age ${lifeExp} in only ${pct}% of ${paths} simulated paths${
-          medianDepletionAge !== null ? ` — median depletion at age ${medianDepletionAge}` : ''
-        }.`
+      ? t('charts:planSuccessReadout.verdictGood', verdictParams)
+      : medianDepletionAge !== null
+        ? t('charts:planSuccessReadout.verdictPoorDepletion', {
+            ...verdictParams,
+            depletion: medianDepletionAge,
+          })
+        : t('charts:planSuccessReadout.verdictPoor', verdictParams)
 
-  const swrFrame =
-    withdrawalMode === 'fixedRate'
-      ? 'a Trinity-style “4% rule” read for your plan'
-      : 'a Trinity-style “4% rule” comparison if you switched to fixed-rate'
+  const swrRate = maxSafeRate === null ? null : roundSwrPct(maxSafeRate).toFixed(1)
+  const swrParams = { conf: confPct, rate: swrRate, count: swrPaths }
   const swrText =
-    maxSafeRate === null
-      ? `No fixed withdrawal rate clears ${confPct}% confidence at these settings — the plan leans on a shrinking-but-not-zero draw.`
-      : `Highest fixed rate that survived ${confPct}% of simulated paths: ${roundSwrPct(maxSafeRate).toFixed(1)}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at ${swrPaths} paths) — ${swrFrame}, not a guarantee.`
+    swrRate === null
+      ? t('charts:planSuccessReadout.swrNone', { conf: confPct })
+      : withdrawalMode === 'fixedRate'
+        ? t('charts:planSuccessReadout.swrFixed', swrParams)
+        : t('charts:planSuccessReadout.swrAmortized', swrParams)
 
   return (
     <div
@@ -82,14 +88,14 @@ export function PlanSuccessReadout({
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span className={`pill ${pillClass}`}>Plan success {pct}%</span>
+        <span className={`pill ${pillClass}`}>{t('charts:planSuccess.pill', { pct })}</span>
         {sePp > 0 && (
           <span
             className="num"
             style={{ fontSize: 11, color: 'var(--muted)' }}
-            title={`Binomial sampling error from ${paths} simulated paths`}
+            title={t('charts:planSuccess.sampling', { count: paths })}
           >
-            ±{sePp}pp
+            {t('charts:planSuccess.samplingValue', { se: sePp })}
           </span>
         )}
         <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
@@ -103,8 +109,10 @@ export function PlanSuccessReadout({
           paddingTop: 8,
         }}
       >
-        <span className={`pill ${maxSafeRate === null ? 'pill-warn' : 'pill-info'}`}>
-          {maxSafeRate === null ? 'SWR n/a' : `SWR ${roundSwrPct(maxSafeRate).toFixed(1)}%`}
+        <span className={`pill ${swrRate === null ? 'pill-warn' : 'pill-info'}`}>
+          {swrRate === null
+            ? t('charts:planSuccessReadout.swrNa')
+            : t('charts:planSuccessReadout.swrPill', { rate: swrRate })}
         </span>
         <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{swrText}</span>
       </div>

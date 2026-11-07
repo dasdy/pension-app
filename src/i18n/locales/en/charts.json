@@ -1,0 +1,560 @@
+{
+  "sankey": {
+    "statePension": "State pension"
+  },
+  "benefitGauges": {
+    "deductionPool": "Tax-deduction pool",
+    "productBonus": "{{product}} bonus",
+    "stateBonus": "State bonus",
+    "intro": "How much of {{country}}'s annual contribution perks your current monthly payments capture. Subsidy bars are free state money; top up to fill them. The deduction-pool bar is your unused tax-deductible headroom (today's money).",
+    "captionDeduction": "{{used}} of {{cap}} deducted · refund ≈ {{refund}}/yr",
+    "captionSubsidy": "{{used}} of {{cap}} captured per year",
+    "aria": "{{label}}: {{pct}}% of cap, {{caption}}"
+  },
+  "verdict": {
+    "replacement": {
+      "tight": "tight, boost contributions",
+      "workable": "workable, room to grow",
+      "coversMost": "covers most of today's net income",
+      "replaces": "≈ replaces today's net income"
+    }
+  },
+  "meters": {
+    "replacement": {
+      "labelToday": "vs net salary today",
+      "labelAtRetirement": "vs net salary at retirement",
+      "labelFlatNominal": "vs net salary (flat nominal)",
+      "pill": "{{pct}}%",
+      "note": "{{verdict}}. {{income}}/mo vs {{net}} net.",
+      "aria": "Replacement rate {{pct}} percent of net salary"
+    },
+    "coverage": {
+      "label": "vs your spending target",
+      "pill": "{{pct}}% covered",
+      "aria": "Spending coverage {{pct}} percent of your target",
+      "noTarget": "Set a spending target in the inputs to see whether your plan covers it.",
+      "covers": "Covers your {{need}} with {{surplus}}/mo to spare ({{money}}).",
+      "short": "Falls {{shortfall}}/mo short of your {{need}} ({{money}}).",
+      "needLean": "necessary spending",
+      "needLifestyle": "today's lifestyle",
+      "moneyToday": "today's money",
+      "moneyFuture": "future {{symbol}}"
+    },
+    "living": {
+      "label": "your projected income",
+      "note": "{{income}}/mo lands in the {{band}} band.",
+      "aria": "Projected income {{income}} is in the {{band}} band",
+      "band": {
+        "tight": "Tight",
+        "modest": "Modest",
+        "middle": "Middle",
+        "comfortable": "Comfortable"
+      },
+      "bandInline": {
+        "tight": "tight",
+        "modest": "modest",
+        "middle": "middle",
+        "comfortable": "comfortable"
+      }
+    }
+  },
+  "modeDelta": {
+    "totalIncome": "Total income / month",
+    "fromInvestments": "From investments / month",
+    "statePension": "State pension / month",
+    "empty": "Nothing to compare yet. Add contributions or a longer horizon and the two money bases will diverge.",
+    "verdictReal_one": "You're viewing today's {{symbol}} (real purchasing power). The same plan in future {{symbol}} shows numbers about {{gap}}% larger. That is {{count}} year of inflation raising the nominal figure, not extra spending power.",
+    "verdictReal_other": "You're viewing today's {{symbol}} (real purchasing power). The same plan in future {{symbol}} shows numbers about {{gap}}% larger. That is {{count}} years of inflation raising the nominal figure, not extra spending power.",
+    "verdictNominal_one": "You're viewing future {{symbol}} (the nominal numbers at retirement). They run about {{gap}}% above today's {{symbol}}. Switch the toggle to see what that buys in today's prices after {{count}} year of inflation.",
+    "verdictNominal_other": "You're viewing future {{symbol}} (the nominal numbers at retirement). They run about {{gap}}% above today's {{symbol}}. Switch the toggle to see what that buys in today's prices after {{count}} years of inflation."
+  },
+  "crisis": {
+    "presets": {
+      "mild": {
+        "label": "Mild recession",
+        "summary": "one −15% year (1990-style)"
+      },
+      "severe": {
+        "label": "Severe crisis",
+        "summary": "2008-style: −37% then +25% rebound"
+      },
+      "dotcom": {
+        "label": "Dot-com / 3-yr slump",
+        "summary": "2000–02: three losing years in a row"
+      },
+      "stagflation": {
+        "label": "Stagflation",
+        "summary": "4 flat-to-negative years"
+      },
+      "covid": {
+        "label": "COVID flash crash",
+        "summary": "2020: sharp drop, fast snap-back"
+      }
+    }
+  },
+  "planSuccess": {
+    "simulating_one": "Simulating {{count}} possible future…",
+    "simulating_other": "Simulating {{count}} possible futures…",
+    "pill": "Plan success {{pct}}%",
+    "sampling_one": "Binomial sampling error from {{count}} simulated path",
+    "sampling_other": "Binomial sampling error from {{count}} simulated paths",
+    "samplingValue": "±{{se}}pp",
+    "verdictGood_one": "Across {{count}} simulated future your pot lasts to age {{age}} in {{pct}}% of them. The numbers below are just one central scenario.",
+    "verdictGood_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in {{pct}}% of them. The numbers below are just one central scenario.",
+    "verdictPoor_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
+    "verdictPoor_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
+    "verdictPoorDepletion_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them. Median depletion is at age {{depletion}}. The numbers below are one optimistic scenario.",
+    "verdictPoorDepletion_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them. Median depletion is at age {{depletion}}. The numbers below are one optimistic scenario."
+  },
+  "lifetimeTotals": {
+    "tax": "Lifetime withdrawal tax",
+    "taxSubReal": "tax on every gross draw across retirement (today's money)",
+    "taxSubNominal": "tax on every gross draw across retirement (future {{symbol}})",
+    "fees": "Lifetime fees paid",
+    "feesSubReal": "product fees during accumulation (today's money)",
+    "feesSubNominal": "product fees during accumulation (future {{symbol}})",
+    "support": "State + employer support",
+    "supportSub": "subsidies & matches added for free (nominal, summed over working life)"
+  },
+  "compareTable": {
+    "afterTax": "After-tax / mo",
+    "lifetimeTax": "Lifetime tax",
+    "depletesAt": "Depletes at",
+    "active": "{{label}} · active",
+    "lastsTo": "lasts to {{age}}",
+    "depletesAge": "age {{age}}"
+  },
+  "strategyCompare": {
+    "caption": "Withdrawal strategy comparison",
+    "column": "Strategy",
+    "proRata": "Pro-rata",
+    "taxableFirst": "Taxable first",
+    "taxEfficient": "Lowest-tax first"
+  },
+  "modeCompare": {
+    "caption": "Withdrawal sizing comparison: amortized vs fixed-rate",
+    "column": "Sizing",
+    "amortized": "Amortized",
+    "fixed": "Fixed {{rate}}%"
+  },
+  "shared": {
+    "age": "Age",
+    "retirement": "retirement",
+    "moneyToday": "today's money",
+    "moneyFuture": "future {{symbol}}",
+    "basisToday": "today's {{symbol}}",
+    "basisFuture": "future {{symbol}}",
+    "perMonth": "{{amount}}/mo",
+    "simulating_one": "Simulating {{count}} future…",
+    "simulating_other": "Simulating {{count}} futures…",
+    "recalculating": "recalculating…",
+    "percentile": {
+      "p5": "5th",
+      "p10": "10th",
+      "p25": "25th",
+      "median": "Median",
+      "p75": "75th",
+      "p90": "90th",
+      "p95": "95th"
+    },
+    "position": {
+      "below": "below the lower quartile",
+      "above": "above the upper quartile",
+      "inside": "inside the middle half"
+    }
+  },
+  "series": {
+    "invested": "Invested (avg/mo)",
+    "grossSalary": "Gross salary",
+    "contributions": "Contributions",
+    "growth": "Growth",
+    "total": "Total",
+    "median": "Median",
+    "deterministic": "Deterministic",
+    "survival": "Survival"
+  },
+  "axis": {
+    "perMonth": "{{symbol}}/mo",
+    "portfolioBalance": "portfolio balance",
+    "withMoneyLeft": "% with money left",
+    "paths": "paths",
+    "endingBalance": "Ending balance at age {{age}} ({{basis}})"
+  },
+  "tooltip": {
+    "pieMonthly": "{b}: {c} {{symbol}}/mo ({d}%)",
+    "survivalAge": "Age {{age}}",
+    "survival_one": "<b>{{pct}}%</b> of {{count}} path still have money",
+    "survival_other": "<b>{{pct}}%</b> of {{count}} paths still have money",
+    "histogram_one": "{{range}}<br/>{{value}} of {{count}} path ({{pct}}%)",
+    "histogram_other": "{{range}}<br/>{{value}} of {{count}} paths ({{pct}}%)"
+  },
+  "visuals": {
+    "inputsSubtitle": "every chart updates live",
+    "title": "Charts for this plan.",
+    "findBelow": "What you'll find below",
+    "find": {
+      "roadmapHtml": "<strong>Saving and withdrawals</strong>. A roadmap of the accumulation and drawdown phases on a single timeline.",
+      "compositionHtml": "<strong>Composition.</strong> Two pies (where today's contributions go vs. what each product is worth at retirement) and a Sankey that follows {{symbol}} from salary through products to retirement income.",
+      "accumulationHtml": "<strong>Accumulation.</strong> A stacked portfolio chart over your lifetime and a compound-growth wedge that splits the final pot into contributions vs. interest.",
+      "adequacyHtml": "<strong>Adequacy.</strong> Replacement-rate gauge, a {{country}} living-standards band, and an income waterfall showing how monthly income arrives net of tax.",
+      "riskHtml_one": "<strong>Risk and inputs.</strong> A {{gl:monteCarlo|Monte Carlo}} fan of {{count}} simulated portfolio-balance path (state pension not included; optional crisis windows) and a tornado that ranks which input moves your outcome most.",
+      "riskHtml_other": "<strong>Risk and inputs.</strong> A {{gl:monteCarlo|Monte Carlo}} fan of {{count}} simulated portfolio-balance paths (state pension not included; optional crisis windows) and a tornado that ranks which input moves your outcome most."
+    },
+    "variesTitle": "What varies in simulations",
+    "varies": {
+      "monteCarloHtml": "<strong>{{gl:monteCarlo|Monte Carlo}}</strong> draws correlated equity/bonds/cash shocks each working year and grows every product by its own factor mix, so diversification shows up in the spread; after retirement the whole pot grows at your single return-during-retirement assumption. Optional crisis years use fixed shocks instead.",
+      "tornadoHtml": "<strong>Tornado sensitivity</strong> moves one input per row with everything else at baseline, and can contrast your inflation-linked contribution vs salary assumptions where relevant.",
+      "otherHtml": "<strong>Other charts</strong> are deterministic: they use the assumptions you typed in unless you move a slider yourself."
+    },
+    "shownToday": "shown in today's {{symbol}} →",
+    "shownFuture": "shown in future {{symbol}} →",
+    "roadmap": {
+      "title": "Saving, then withdrawals",
+      "subtitle": "Saving until retirement, then withdrawals."
+    },
+    "contribPie": {
+      "title": "Where does your monthly investment go?",
+      "subtitle": "Per-product split of your monthly {{symbol}} contributions. State bonuses are added on top, not shown in the slices.",
+      "aria": "Contributions pie"
+    },
+    "fvPie": {
+      "subtitle": "Per-product split of your projected retirement balance ({{basis}})",
+      "aria": "Projected retirement balance by product"
+    },
+    "stacked": {
+      "title": "Portfolio over your lifetime",
+      "subtitle": "Stacked balances (left axis) and accumulation flows: avg. monthly invested + gross salary (right axis).",
+      "aria": "Stacked portfolio by age"
+    },
+    "wedge": {
+      "title": "How much of your retirement pot is just growth?",
+      "subtitle": "Contributions sit at the bottom; everything above is compound interest.",
+      "aria": "Compound wedge"
+    },
+    "mc": {
+      "title": "Simulated market paths",
+      "subtitle_one": "{{count}} simulated portfolio-balance path across your whole life: accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. The readout below shows how often the portfolio survives to life expectancy.",
+      "subtitle_other": "{{count}} simulated portfolio-balance paths across your whole life: accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. The readout below shows how often the portfolio survives to life expectancy.",
+      "subtitleInflVol_one": "{{count}} simulated portfolio-balance path across your whole life: accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. In today's-money mode each path is deflated by its own simulated inflation while the dashed line uses your average inflation, so with inflation volatility on it need not land on the median. The readout below shows how often the portfolio survives to life expectancy.",
+      "subtitleInflVol_other": "{{count}} simulated portfolio-balance paths across your whole life: accumulation, then drawdown. State pension is not in these bands. The dashed deterministic line draws monthly while the bands draw annually, so after retirement it can sit slightly above the median. In today's-money mode each path is deflated by its own simulated inflation while the dashed line uses your average inflation, so with inflation volatility on it need not land on the median. The readout below shows how often the portfolio survives to life expectancy.",
+      "aria": "Monte Carlo fan chart"
+    },
+    "retireWealth": {
+      "title": "How big might the pot be at age {{age}}?",
+      "subtitle_one": "Spread of the portfolio at the retirement date across the {{count}} simulated path. This shows how much uncertainty sits in the starting pot before any drawdown. Portfolio only; the state pension is not in these paths. Shown in {{basis}}.",
+      "subtitle_other": "Spread of the portfolio at the retirement date across the {{count}} simulated paths. This shows how much uncertainty sits in the starting pot before any drawdown. Portfolio only; the state pension is not in these paths. Shown in {{basis}}."
+    },
+    "mcIncome": {
+      "title": "What monthly income might that pot deliver?",
+      "subtitle_one": "The same {{count}} simulated retirement pot translated into monthly income through your draw rule, plus the fixed state-pension floor. That is the figure you plan around. Shown in {{basis}}.",
+      "subtitle_other": "The same {{count}} simulated retirement pots translated into monthly income through your draw rule, plus the fixed state-pension floor. That is the figure you plan around. Shown in {{basis}}."
+    },
+    "survival": {
+      "title": "Will the money still be there at each age?",
+      "subtitle": "Share of the simulated paths whose portfolio still has money left at each retirement age. It ends at the plan-success rate above. Portfolio only; the state pension is not in these paths.",
+      "aria": "Portfolio survival by age"
+    },
+    "ending": {
+      "title": "What might be left at age {{age}}?",
+      "subtitle": "Distribution of each simulated path's ending balance: the cushion or bequest left after a lifetime of drawdown. Paths that ran the pot dry sit in the red leftmost bar. Portfolio only; the state pension is not in these balances. Shown in {{basis}}.",
+      "aria": "Ending-balance distribution"
+    },
+    "enough": {
+      "title": "Will it actually be enough?",
+      "subtitleReal": "Two personal yardsticks (today's {{symbol}}): your projected income against your net salary, and against your own spending target. Net pay uses the simplified single-person {{country}} payroll model.",
+      "subtitleNominalScaled": "Two personal yardsticks (future {{symbol}}): your projected income against your net salary at retirement, and against your spending target escalated to that year. Net pay uses the simplified single-person {{country}} payroll model.",
+      "subtitleNominalFlat": "Two personal yardsticks (future {{symbol}}): your projected income against your flat nominal net salary, and against your spending target escalated to that year. Net pay uses the simplified single-person {{country}} payroll model."
+    },
+    "living": {
+      "title": "How does that compare to {{country}} living standards?",
+      "subtitleReal": "Rough net monthly bands for a single person (today's {{symbol}}): tight near a typical pension, green ≈ median-wage territory, blue ≈ comfortable.",
+      "subtitleNominal": "Same bands escalated to retirement year with your inflation assumption, comparable to the figures on the left.",
+      "tight": "≈ under {{amount}} tight"
+    },
+    "livingBands": {
+      "tight": "under {{amount}} tight",
+      "modest": "{{from}} – {{to}} modest",
+      "middle": "{{from}} – {{to}} middle",
+      "comfortable": "{{amount}}+ comfortable"
+    },
+    "waterfall": {
+      "title": "Where does monthly income come from?",
+      "subtitle": "Income waterfall: gross draw, then tax, then the state pension, then take-home."
+    },
+    "drawSource": {
+      "title": "Which pot funds each year?",
+      "subtitleProRata": "Monthly draw split by product across retirement ({{basis}}). Pro-rata: every product gives the same share each year. State pension is added on top and not shown here.",
+      "subtitleSequenced": "Monthly draw split by product across retirement ({{basis}}). Your tax-sequenced strategy drains one wrapper before moving to the next, so the source mix shifts (and a pot can run dry) over time. State pension is added on top and not shown here.",
+      "aria": "Draw source by year"
+    },
+    "sankey": {
+      "title": "From salary to retirement income",
+      "subtitle": "Salary, then products, then retirement income. Flow widths reflect monthly {{symbol}}; product labels show totals in and FV at retirement."
+    },
+    "tornado": {
+      "title": "Which input changes the result most?",
+      "subtitle": "Each row: what happens if one input shifts, holding everything else constant."
+    },
+    "tornadoNote": "The tornado chart is the most useful view when deciding which input to tweak first. It holds everything else steady."
+  },
+  "mobile": {
+    "depletionHtml": "<strong>The portfolio runs out at age {{age}}.</strong> From that age the current draw leaves you living on the state pension alone. Try a more conservative draw, a different sequencing strategy, or higher contributions in the plan inputs below.",
+    "replacement": {
+      "title": "Replacement rate & spending",
+      "subtitle": "Your projected income against your net pay today and your own spending target."
+    },
+    "living": {
+      "title": "Versus {{country}} living standards",
+      "subtitle": "Where your projected income lands among typical retirement bands."
+    },
+    "fi": {
+      "title": "How soon could you stop working?",
+      "subtitle": "When today's spending is covered by your pots, in today's money.",
+      "years": "{{count}} yrs",
+      "untilFi": "until financial independence",
+      "targetLean": "FI target · necessities only",
+      "targetLifestyle": "FI target · today's spending",
+      "coastReached": "reached. Savings coast to target by age {{age}}"
+    },
+    "cheque": {
+      "title": "Monthly income",
+      "subtitle": "Gross draw, then tax, then the state pension, then take-home."
+    },
+    "contrib": {
+      "title": "What you put in",
+      "subtitle": "Monthly contributions split by product."
+    },
+    "byProductSubtitle": "Where your wealth ends up.",
+    "compareSubtitle": "Edit monthly amounts. Best projected value per contribution is highlighted.",
+    "sankeySubtitle": "Salary, then products, then monthly income.",
+    "roadmapSubtitle": "Saving until retirement, then withdrawals.",
+    "stackedSubtitle": "Stacked balances by age, with accumulation flows.",
+    "wedge": {
+      "title": "Where it grows to",
+      "subtitle": "Your contributions vs. compound growth."
+    },
+    "mcSubtitle_one": "{{count}} simulated future around your mix. State pension not included.",
+    "mcSubtitle_other": "{{count}} simulated futures around your mix. State pension not included.",
+    "retireWealthSubtitle_one": "Spread of the portfolio at retirement across the {{count}} path.",
+    "retireWealthSubtitle_other": "Spread of the portfolio at retirement across the {{count}} paths.",
+    "mcIncomeSubtitle_one": "The {{count}} simulated pot turned into monthly income through your draw rule, plus the state-pension floor.",
+    "mcIncomeSubtitle_other": "The {{count}} simulated pots turned into monthly income through your draw rule, plus the state-pension floor.",
+    "survival": {
+      "title": "Will the money still be there?",
+      "subtitle": "Share of paths whose portfolio still has money at each retirement age."
+    },
+    "endingSubtitle": "Distribution of each path's ending balance. Paths that ran dry sit in the red bar.",
+    "drawSourceSubtitle": "Monthly draw split by product across retirement. State pension added on top.",
+    "tornadoSubtitle": "What shifts your outcome if one input changes.",
+    "benefitCapsSubtitle": "How full your {{country}} deduction and state-bonus caps are.",
+    "modeDeltaSubtitle": "The same plan in both bases, side by side.",
+    "lifetime": {
+      "title": "What it costs, and what you got free",
+      "subtitle": "Lifetime tax and fees paid, and the state + employer support added along the way."
+    },
+    "strategySubtitle": "Three ways to sequence which product you spend first. Switch the active one in inputs.",
+    "sizing": {
+      "title": "Spend the pot, or take a fixed %?",
+      "subtitle": "Two ways to size each year's draw. Switch the active one in inputs."
+    },
+    "yearsSubtitle": "Portfolio across the whole plan."
+  },
+  "roadmap": {
+    "today": "today",
+    "retirement": "retirement",
+    "lifeExp": "life expectancy",
+    "age": "age {{age}}",
+    "saved": "{{amount}} saved",
+    "investFlat": "~{{amount}}/yr",
+    "investPath": "{{first}}→{{last}}/yr (inflation path)",
+    "accumulating_one": "↗ Accumulating · {{count}} year",
+    "accumulating_other": "↗ Accumulating · {{count}} years",
+    "drawingDown_one": "↘ Drawing down · {{count}} year",
+    "drawingDown_other": "↘ Drawing down · {{count}} years",
+    "puttingIn": "putting in {{amount}}",
+    "takingOut": "taking out ~{{amount}}/yr",
+    "aria": "Life roadmap from age {{current}} to {{lifeExp}}: accumulating until retirement at {{retire}}, then drawdown. Portfolio at retirement: {{portfolio}}.",
+    "svgTitle": "Life roadmap: ages {{current}}–{{lifeExp}}, retire at {{retire}}",
+    "mobile": {
+      "today": "Today",
+      "retirement": "Retirement · age {{age}}",
+      "lifeExp": "Life expectancy",
+      "investPath": "{{first}} → {{last}}/yr",
+      "accumulating_one": "↗ Accumulating · {{count}} yr",
+      "accumulating_other": "↗ Accumulating · {{count}} yrs",
+      "drawingDown_one": "↘ Drawing down · {{count}} yr",
+      "drawingDown_other": "↘ Drawing down · {{count}} yrs",
+      "aria": "Life roadmap: age {{current}} today, accumulating for {{accumYears}} years to retirement at {{retire}} with {{portfolio}} saved, then {{drawYears}} years of drawdown to age {{lifeExp}}."
+    }
+  },
+  "waterfall": {
+    "gross": "Gross monthly draw",
+    "tax": "Income tax",
+    "net": "Net from portfolio",
+    "statePension": "State pension",
+    "total": "Total / month",
+    "feesReal": "Lifetime fees paid (accumulation, deflated to retirement-day money)",
+    "feesNominal": "Lifetime fees paid (accumulation)",
+    "basisReal": "in today's {{symbol}}",
+    "basisNominal": "in future {{symbol}} at retirement",
+    "fromState": "{{pct}}% of income from the state",
+    "caption": "Monthly retirement income waterfall",
+    "step": "Step",
+    "amount": "Amount"
+  },
+  "tornado": {
+    "compareAgainst": "Compare against:",
+    "metricLegend": "Tornado comparison metric",
+    "portfolio": "Portfolio",
+    "monthlyPension": "Monthly pension",
+    "baseline": "Baseline",
+    "baselineColon": "Baseline:",
+    "baselineReplacement": "Baseline replacement:",
+    "replacementTitle": "Replacement-rate sensitivity · nominal mode",
+    "pp": "{{value}} pp",
+    "rows": {
+      "retire": "Retire later / earlier",
+      "return": "Investment return ±1%/yr",
+      "contrib": "Monthly contributions ±25%",
+      "start": "Start saving 5 years earlier / later",
+      "inflation": "Inflation ±1%",
+      "holdFlat": "Hold contributions flat (vs inflation-linked)",
+      "growWithInflation": "Grow contributions with inflation (vs flat nominal)",
+      "inflationSigma": "Inflation σ (off / ×2), downside p5",
+      "salaryFlat": "Flat nominal salary path (vs inflation-tracked)",
+      "salaryTracks": "Salary tracks inflation (vs flat nominal net)"
+    },
+    "mobileRows": {
+      "start": "Start 5 yrs earlier / later",
+      "holdFlat": "Hold contributions flat",
+      "growWithInflation": "Grow contributions with inflation",
+      "salaryFlat": "Flat nominal salary (vs inflation-tracked)",
+      "salaryTracks": "Salary tracks inflation (vs flat nominal)"
+    },
+    "side": {
+      "plus2y": "+2 yrs",
+      "minus2y": "−2 yrs",
+      "plus5y": "+5 yrs",
+      "minus5y": "−5 yrs",
+      "lower": "lower",
+      "higher": "higher",
+      "opposite": "opposite",
+      "baseline": "baseline"
+    },
+    "worse": "← worse",
+    "better": "better →",
+    "footnote": "The inflation-linked contribution row compares your current setting to the opposite assumption (portfolio / monthly pension deltas). Salary path contrasts are in nominal mode below. Those change the replacement-rate benchmark, not the simulated pot.",
+    "footnoteInflationSigma": "The last row uses the Monte Carlo 5th-percentile real portfolio at retirement (everything above is deterministic): right = σ off, left = doubled σ, on the same simulated return paths.",
+    "captionPension": "Sensitivity tornado: impact of changing one input at a time on monthly pension",
+    "captionPortfolio": "Sensitivity tornado: impact of changing one input at a time on portfolio at retirement",
+    "input": "Input",
+    "lowSide": "Low-side change",
+    "highSide": "High-side change"
+  },
+  "sankeyChart": {
+    "aria": "Money flow from gross salary through investment products to retirement income in {{symbol}}.",
+    "svgTitle": "Salary to products to retirement income flow",
+    "sources": "SOURCES",
+    "sourcesSub": "where money comes from",
+    "products": "PRODUCTS",
+    "productsSub": "where it grows",
+    "income": "INCOME @ {{age}}",
+    "incomeSubReal": "monthly, today's {{symbol}}",
+    "incomeSubNominal": "monthly, future {{symbol}}",
+    "salary": "Your salary",
+    "invested": "{{amount}}/mo invested",
+    "ofGross": "of {{amount}} gross",
+    "stateBonus": "State bonus",
+    "bonus": "+{{amount}}/mo",
+    "inflow": "{{amount}}/mo in",
+    "automatic": "automatic →",
+    "contributing_one": "{{count}} year of contributing ↓",
+    "contributing_other": "{{count}} years of contributing ↓",
+    "growth": "+ compound growth, then a larger pot, then monthly draw"
+  },
+  "mobileSankey": {
+    "empty": "No contributions yet. Add a monthly amount to see the flow.",
+    "summaryHtml_one": "You invest <b class=\"num\">{{own}}</b>/mo, it compounds for <b>{{count}} yr</b>, then <b class=\"num\">{{income}}</b>/mo income.",
+    "summaryHtml_other": "You invest <b class=\"num\">{{own}}</b>/mo, it compounds for <b>{{count}} yrs</b>, then <b class=\"num\">{{income}}</b>/mo income.",
+    "summaryBonusHtml_one": "You invest <b class=\"num\">{{own}}</b>/mo <span class=\"m-sankey-bonus\">+{{bonus}} state bonus</span>, it compounds for <b>{{count}} yr</b>, then <b class=\"num\">{{income}}</b>/mo income.",
+    "summaryBonusHtml_other": "You invest <b class=\"num\">{{own}}</b>/mo <span class=\"m-sankey-bonus\">+{{bonus}} state bonus</span>, it compounds for <b>{{count}} yrs</b>, then <b class=\"num\">{{income}}</b>/mo income.",
+    "putIn": "YOU PUT IN",
+    "growsIn": "IT GROWS IN",
+    "income": "INCOME @ {{age}}",
+    "state": "state →",
+    "aria": "Money flow from sources to product pots to monthly retirement income in {{symbol}}."
+  },
+  "donut": {
+    "perMonth": "/ month",
+    "atRetirement": "at retirement",
+    "ariaContributions": "Monthly contributions split by product. Total {{total}} per month.",
+    "ariaRetirement": "Portfolio at retirement split by product. Total {{total}}."
+  },
+  "compoundGrowth": {
+    "pill": "Growth {{pct}}%",
+    "empty": "No projected pot to break down yet. Check your contributions and returns.",
+    "verdict": "Of your {{total}} pot at age {{age}} ({{money}}), {{growth}} is compound growth and {{contributions}} is money you put in."
+  },
+  "crisisCost": {
+    "pillNegligible": "Crisis cost ~0pp",
+    "pill": "Crisis cost −{{drop}}pp",
+    "negligible_one": "The {{preset}} barely moves this plan. Portfolio survival to age {{age}} stays near {{pct}}% of {{count}} simulated path.",
+    "negligible_other": "The {{preset}} barely moves this plan. Portfolio survival to age {{age}} stays near {{pct}}% of {{count}} simulated paths.",
+    "cuts_one": "The {{preset}} cuts portfolio survival to age {{age}} from {{basePct}}% to {{crisisPct}}% of {{count}} simulated path. That is a {{drop}}pp hit, all else equal.",
+    "cuts_other": "The {{preset}} cuts portfolio survival to age {{age}} from {{basePct}}% to {{crisisPct}}% of {{count}} simulated paths. That is a {{drop}}pp hit, all else equal.",
+    "newDepletion": "It also drops the median path into depletion before age {{lifeExp}}, at age {{age}}.",
+    "earlierDepletion": "Median depletion moves earlier, from age {{from}} to age {{to}}."
+  },
+  "crisisPanel": {
+    "title": "What if a crisis hits?",
+    "subtitle": "Force a specific market shock. Most damaging in the years just after retirement",
+    "on": "Crisis ON",
+    "off": "Crisis OFF",
+    "scenario": "Scenario",
+    "option": "{{label}}. {{summary}}",
+    "hitsAt": "Hits at age",
+    "ageValue": "age {{age}}",
+    "showingHtml": "Showing <strong>{{label}}</strong>: {{summary}}",
+    "windowNote": "Equity-factor return at ages {{from}}–{{to}} is forced to the preset shock; bonds and cash still draw normally.",
+    "variedTitle": "Varied across paths",
+    "factorsHtml": "Three correlated factors (equity / bonds / cash) drive returns. Your portfolio mix is <span class=\"num\">{{equity}}%</span> equity · <span class=\"num\">{{bonds}}%</span> bonds · <span class=\"num\">{{cash}}%</span> cash, giving an expected return of <span class=\"num\">{{ret}}%</span> with portfolio {{gl:sigma|σ}} <span class=\"num\">{{sd}}%</span> implied by the factor mix.",
+    "inflationOnHtml": "Inflation follows an {{gl:ar1|AR(1)}} process around your <span class=\"num\">{{mean}}%</span> mean ({{gl:sigma|σ}} = <span class=\"num\">{{sigma}}%</span>, persistence {{gl:rho|ρ}} = <span class=\"num\">{{rho}}</span>), so each path has its own price level. In \"Real\" mode bands are deflated by each path's own cumulative inflation, not a single deterministic deflator. Deterministic charts use a conservative rate (mean + 0.5σ) when volatility is enabled in Assumptions.",
+    "inflationOffHtml": "Inflation is fixed at your <span class=\"num\">{{mean}}%</span> assumption on every path (volatility off in Assumptions). In \"Real\" mode bands use that same cumulative deflator on all paths.",
+    "drawdownHtml": "In drawdown each path takes a <strong>real-constant</strong> monthly draw set at retirement from that path's own portfolio. Returns stay stochastic, so a bad year right after retirement is what drives plan failure.",
+    "fixedTitle": "Held fixed",
+    "contribScaledHtml": "Total yearly contribution: steps up each year with that path's inflation (deterministic projection uses the mean). Year 1 <span class=\"num\">{{first}}</span>/yr; mean-path final accumulation year <span class=\"num\">{{last}}</span>/yr.",
+    "contribFlatHtml": "Total yearly contribution held at <span class=\"num\">{{annual}}</span>/yr ({{monthly}}/mo equivalent).",
+    "horizonHtml_one": "Horizon: <span class=\"num\">{{years}}</span> years total (<span class=\"num\">{{toRetire}}</span> to retirement + <span class=\"num\">{{drawdown}}</span> drawdown); <span class=\"num\">{{count}}</span> path",
+    "horizonHtml_other": "Horizon: <span class=\"num\">{{years}}</span> years total (<span class=\"num\">{{toRetire}}</span> to retirement + <span class=\"num\">{{drawdown}}</span> drawdown); <span class=\"num\">{{count}}</span> paths",
+    "productsHtml": "While accumulating, each product evolves with its own factor-driven returns (so diversification shows in the spread). After retirement the whole pot grows at your <em>return during retirement</em> assumption and the draw is taken using your chosen withdrawal sequencing."
+  },
+  "endingWealth": {
+    "dry_one": "Over half of the {{count}} simulated path run the portfolio dry by age {{age}}. Little or nothing is left over.",
+    "dry_other": "Over half of the {{count}} simulated paths run the portfolio dry by age {{age}}. Little or nothing is left over.",
+    "median_one": "In the median path the portfolio still holds {{median}} ({{money}}) at age {{age}}; {{pct}}% of the {{count}} path end with nothing left.",
+    "median_other": "In the median path the portfolio still holds {{median}} ({{money}}) at age {{age}}; {{pct}}% of the {{count}} paths end with nothing left."
+  },
+  "mcIncomeReadout": {
+    "textHtml_one": "Across the {{count}} simulated path, total monthly income at retirement could range from {{p5}} to {{p95}} ({{money}}), with a median of {{median}}. The state pension adds a fixed {{state}}/mo regardless of markets; the rest is drawn from the portfolio. The dashboard's single figure of {{deterministic}} sits {{position}} of that spread. This reflects how your <em>starting</em> pot might vary; the survival and depletion cards cover the risk to income once drawdown is under way.",
+    "textHtml_other": "Across the {{count}} simulated paths, total monthly income at retirement could range from {{p5}} to {{p95}} ({{money}}), with a median of {{median}}. The state pension adds a fixed {{state}}/mo regardless of markets; the rest is drawn from the portfolio. The dashboard's single figure of {{deterministic}} sits {{position}} of that spread. This reflects how your <em>starting</em> pot might vary; the survival and depletion cards cover the risk to income once drawdown is under way."
+  },
+  "retireWealthReadout": {
+    "text_one": "Across the {{count}} simulated path the portfolio at age {{age}} spans {{p5}} to {{p95}} ({{money}}), with a median of {{median}}. The dashboard's single figure of {{deterministic}} sits {{position}} of that spread.",
+    "text_other": "Across the {{count}} simulated paths the portfolio at age {{age}} spans {{p5}} to {{p95}} ({{money}}), with a median of {{median}}. The dashboard's single figure of {{deterministic}} sits {{position}} of that spread."
+  },
+  "planSuccessReadout": {
+    "verdictGood_one": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated path.",
+    "verdictGood_other": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated paths.",
+    "verdictPoor_one": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated path.",
+    "verdictPoor_other": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated paths.",
+    "verdictPoorDepletion_one": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated path. Median depletion is at age {{depletion}}.",
+    "verdictPoorDepletion_other": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated paths. Median depletion is at age {{depletion}}.",
+    "swrNa": "SWR n/a",
+    "swrPill": "SWR {{rate}}%",
+    "swrNone": "No fixed withdrawal rate clears {{conf}}% confidence at these settings. The plan leans on a shrinking-but-not-zero draw.",
+    "swrFixed_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} path). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
+    "swrFixed_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} paths). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
+    "swrAmortized_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} path). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee.",
+    "swrAmortized_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} paths). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee."
+  }
+}

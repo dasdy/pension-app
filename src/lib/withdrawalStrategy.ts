@@ -1,12 +1,14 @@
 import type { WithdrawalMode, WithdrawalStrategy } from './types'
 
+/** Catalog keys of the radio labels for each withdrawal sequencing strategy. */
 export const WITHDRAWAL_STRATEGY_LABELS: Record<WithdrawalStrategy, string> = {
-  proRata: 'Pro-rata (every product gives the same share)',
-  taxableFirst: 'Taxable → tax-deferred → tax-free (standard advisor heuristic)',
-  taxEfficient: 'Lowest-tax bucket first (note: usually maximises lifetime tax)',
+  proRata: 'inputs:withdrawal.strategy.proRata',
+  taxableFirst: 'inputs:withdrawal.strategy.taxableFirst',
+  taxEfficient: 'inputs:withdrawal.strategy.taxEfficient',
 }
 
+/** Catalog keys of the radio labels for each withdrawal sizing mode. */
 export const WITHDRAWAL_MODE_LABELS: Record<WithdrawalMode, string> = {
-  amortized: 'Amortise to life expectancy (deplete the pot by then)',
-  fixedRate: 'Fixed rate — draw a % of the pot (the “4% rule”)',
+  amortized: 'inputs:withdrawal.mode.amortized',
+  fixedRate: 'inputs:withdrawal.mode.fixedRate',
 }

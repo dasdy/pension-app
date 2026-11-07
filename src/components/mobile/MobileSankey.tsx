@@ -2,6 +2,9 @@ import { getCountry } from '../../lib/countries'
 import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../../i18n/msg'
+import { GlossaryHtml } from '../GlossaryHtml'
 
 interface Props {
   appState: AppState
@@ -44,6 +47,7 @@ function ribbon(xa0: number, xa1: number, yTop: number, xb0: number, xb1: number
 }
 
 export function MobileSankey({ appState, summary }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const country = getCountry(appState.countryId)
   const currency = country.currency
 
@@ -96,7 +100,7 @@ export function MobileSankey({ appState, summary }: Props) {
           padding: '30px 0',
         }}
       >
-        No contributions yet — add a monthly amount to see the flow.
+        {t('charts:mobileSankey.empty')}
       </div>
     )
   }
@@ -190,7 +194,13 @@ export function MobileSankey({ appState, summary }: Props) {
 
   const totalIncome = incomes.reduce((a, n) => a + n.value, 0)
   const stateNode = incMap['state']
-  const ariaLabel = `Money flow from sources to product pots to monthly retirement income in ${currency.symbol}.`
+  const ariaLabel = t('charts:mobileSankey.aria', { symbol: currency.symbol })
+  const summaryParams = {
+    own: fmt.moneyShort(totalOwn, currency),
+    bonus: fmt.moneyShort(totalBonus, currency),
+    count: summary.yearsToRetire,
+    income: fmt.moneyShort(totalIncome, currency),
+  }
 
   return (
     <div>
@@ -202,18 +212,13 @@ export function MobileSankey({ appState, summary }: Props) {
           marginBottom: 12,
         }}
       >
-        You invest <b className="num">{fmt.moneyShort(totalOwn, currency)}</b>
-        /mo
-        {totalBonus > 0 ? (
-          <>
-            {' '}
-            <span style={{ color: 'var(--sage)' }}>
-              +{fmt.moneyShort(totalBonus, currency)} state bonus
-            </span>
-          </>
-        ) : null}{' '}
-        → compounds for <b>{summary.yearsToRetire} yrs</b> →{' '}
-        <b className="num">{fmt.moneyShort(totalIncome, currency)}</b>/mo income.
+        <GlossaryHtml
+          html={
+            totalBonus > 0
+              ? t('charts:mobileSankey.summaryBonusHtml', summaryParams)
+              : t('charts:mobileSankey.summaryHtml', summaryParams)
+          }
+        />
       </div>
       <figure aria-label={ariaLabel} style={{ margin: 0 }}>
         <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" style={{ display: 'block' }}>
@@ -225,7 +230,7 @@ export function MobileSankey({ appState, summary }: Props) {
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
-            YOU PUT IN
+            {t('charts:mobileSankey.putIn')}
           </text>
           <text
             x={L}
@@ -235,7 +240,7 @@ export function MobileSankey({ appState, summary }: Props) {
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
-            IT GROWS IN
+            {t('charts:mobileSankey.growsIn')}
           </text>
           <text
             x={L}
@@ -245,7 +250,7 @@ export function MobileSankey({ appState, summary }: Props) {
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
-            INCOME @ {appState.retireAge}
+            {t('charts:mobileSankey.income', { age: appState.retireAge })}
           </text>
           {sourceRibbons.map((r) => (
             <path key={r.key} d={r.d} fill={r.fill} fillOpacity={r.opacity} />
@@ -304,7 +309,7 @@ export function MobileSankey({ appState, summary }: Props) {
                 fontSize={12}
                 fill="var(--muted)"
               >
-                state →
+                {t('charts:mobileSankey.state')}
               </text>
             </>
           ) : null}
@@ -321,10 +326,13 @@ export function MobileSankey({ appState, summary }: Props) {
         }}
       >
         {incomes.map((n) => {
+          const productKey = country.products.find((p) => p.key === n.key)?.shortNameKey
           const label =
             n.key === 'state'
-              ? 'State pension'
-              : (country.products.find((p) => p.key === n.key)?.shortName ?? n.key)
+              ? t('charts:sankey.statePension')
+              : productKey
+                ? tMsg(t, productKey)
+                : n.key
           return (
             <div
               key={`leg-${n.key}`}

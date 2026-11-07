@@ -43,7 +43,7 @@ test('mobile shows the Monte-Carlo monthly-income readout', async ({ page }) => 
 test('mobile warns when the portfolio depletes before life expectancy', async ({ page }) => {
   await page.goto('/')
 
-  const alert = page.getByRole('alert').filter({ hasText: /portfolio depletes at age/i })
+  const alert = page.getByRole('alert').filter({ hasText: /portfolio runs out at age/i })
   // The default plan does not run dry, so the warning starts absent.
   await expect(alert).toHaveCount(0)
 

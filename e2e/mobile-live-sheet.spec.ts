@@ -19,7 +19,7 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
 
   // Some of the canvas cards are rendered.
   await expect(page.getByRole('heading', { name: 'Replacement rate & spending' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'The monthly cheque' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Monthly income' })).toBeVisible()
   await expect(
     page
       .getByRole('heading', { name: 'Year by year', level: 2 })
@@ -29,7 +29,7 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
   // Bottom sheet at peek detent.
   const shell = page.locator('.m-shell')
   await expect(shell).toHaveAttribute('data-detent', 'peek')
-  await expect(page.getByText('tap to adjust — results update live')).toBeVisible()
+  await expect(page.getByText('tap to adjust. Results update live')).toBeVisible()
 
   // Cycle the sheet to half via the Adjust button.
   await page.getByRole('button', { name: 'Adjust ↑' }).click()

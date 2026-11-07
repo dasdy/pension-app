@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { calc } from '../../lib/calc'
 import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
@@ -11,6 +12,7 @@ import { StatePensionSection } from './sections/StatePensionSection'
 const INVEST_SLIDER_STEP_PCT = 0.5
 
 export function InputsPanel({ layout = 'sidebar' }: { layout?: InputsLayout }) {
+  const { t } = useTranslation(['common', 'inputs'])
   const state = useAppStore(useShallow(selectCountrySlice))
   const net = calc.netSalary(state, state.salary)
   const total = calc.totalMonthlyContrib(state)
@@ -28,7 +30,11 @@ export function InputsPanel({ layout = 'sidebar' }: { layout?: InputsLayout }) {
   const formClass = layout === 'grid' ? 'inputs-grid' : 'inputs-panel'
 
   return (
-    <form className={formClass} aria-label="Your inputs" onSubmit={(e) => e.preventDefault()}>
+    <form
+      className={formClass}
+      aria-label={t('inputs:panel.title')}
+      onSubmit={(e) => e.preventDefault()}
+    >
       <AboutYouSection layout={layout} />
       <InvestmentRateSection
         layout={layout}

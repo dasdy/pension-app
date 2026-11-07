@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -11,6 +12,7 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
   appState: AppState
   summary: Summary
 }) {
+  const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
   const state = appState
   const real = state.realMode
@@ -23,11 +25,11 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
   const lifetimeFees = real ? summary.lifetimeFeesReal : summary.lifetimeFeesNom
 
   const rows = [
-    { label: 'Gross monthly draw', value: gross, color: 'var(--terracotta)' },
-    { label: 'Income tax', value: tax, color: 'var(--warn)', subtract: true },
-    { label: 'Net from portfolio', value: net, color: 'var(--terracotta)' },
-    { label: 'State pension', value: statep, color: 'var(--blue)', add: true },
-    { label: 'Total / month', value: total, color: 'var(--sage)', bold: true },
+    { label: t('charts:waterfall.gross'), value: gross, color: 'var(--terracotta)' },
+    { label: t('charts:waterfall.tax'), value: tax, color: 'var(--warn)', subtract: true },
+    { label: t('charts:waterfall.net'), value: net, color: 'var(--terracotta)' },
+    { label: t('charts:waterfall.statePension'), value: statep, color: 'var(--blue)', add: true },
+    { label: t('charts:waterfall.total'), value: total, color: 'var(--sage)', bold: true },
   ]
 
   return (
@@ -73,10 +75,7 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
               borderTop: '1px dashed var(--rule)',
             }}
           >
-            <span>
-              Lifetime fees paid (accumulation
-              {real ? ', deflated to retirement-day money' : ''})
-            </span>
+            <span>{real ? t('charts:waterfall.feesReal') : t('charts:waterfall.feesNominal')}</span>
             <span className="num" style={{ fontWeight: 500 }}>
               −{fmt.moneyShort(lifetimeFees, currency)}
             </span>
@@ -95,18 +94,24 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
           }}
         >
           <span>
-            {real ? `in today's ${currency.symbol}` : `in future ${currency.symbol} at retirement`}
+            {real
+              ? t('charts:waterfall.basisReal', { symbol: currency.symbol })
+              : t('charts:waterfall.basisNominal', { symbol: currency.symbol })}
           </span>
-          <span>{((statep / Math.max(total, 1)) * 100).toFixed(0)}% of income from the state</span>
+          <span>
+            {t('charts:waterfall.fromState', {
+              pct: ((statep / Math.max(total, 1)) * 100).toFixed(0),
+            })}
+          </span>
         </div>
       </div>
       <figcaption className="sr-only">
         <table>
-          <caption>Monthly retirement income waterfall</caption>
+          <caption>{t('charts:waterfall.caption')}</caption>
           <thead>
             <tr>
-              <th scope="col">Step</th>
-              <th scope="col">Amount</th>
+              <th scope="col">{t('charts:waterfall.step')}</th>
+              <th scope="col">{t('charts:waterfall.amount')}</th>
             </tr>
           </thead>
           <tbody>

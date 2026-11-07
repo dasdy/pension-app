@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { calc, cloneAppState } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { countryInflationVolatility } from '../../lib/inflation'
@@ -5,6 +6,7 @@ import { fmt } from '../../lib/format'
 import type { InflationVolTornado } from '../../lib/monteCarlo'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
 import { balanceTornadoSingleSidedDeltas } from '../charts/tornadoLayout'
+import { basisLabel } from '../charts/chartOptions/_shared'
 
 interface Props {
   appState: AppState
@@ -23,6 +25,7 @@ interface Row {
 }
 
 function ReplacementSalaryRow({ appState, baseSum }: { appState: AppState; baseSum: Summary }) {
+  const { t } = useTranslation(['common', 'charts'])
   if (appState.realMode) return null
   const baselineR = calc.replacementRatio(appState, baseSum)
   const altSt = cloneAppState(appState)
@@ -32,20 +35,21 @@ function ReplacementSalaryRow({ appState, baseSum }: { appState: AppState; baseS
   const { dHi, dLo } = balanceTornadoSingleSidedDeltas(altR - baselineR, 0)
   const maxAbs = Math.max(0.005, Math.abs(dHi), Math.abs(dLo))
 
-  const fmtPp = (v: number) => `${v >= 0 ? '+' : '−'}${(Math.abs(v) * 100).toFixed(1)} pp`
+  const fmtPp = (v: number) =>
+    t('charts:tornado.pp', { value: `${v >= 0 ? '+' : '−'}${(Math.abs(v) * 100).toFixed(1)}` })
   const label = appState.scaleSalaryWithInflation
-    ? 'Flat nominal salary (vs inflation-tracked)'
-    : 'Salary tracks inflation (vs flat nominal)'
+    ? t('charts:tornado.mobileRows.salaryFlat')
+    : t('charts:tornado.mobileRows.salaryTracks')
   const wHi = (Math.abs(dHi) / maxAbs) * 50
   const wLo = (Math.abs(dLo) / maxAbs) * 50
 
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
-        Replacement-rate sensitivity · nominal mode
+        {t('charts:tornado.replacementTitle')}
       </div>
       <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8 }}>
-        Baseline replacement:{' '}
+        {t('charts:tornado.baselineReplacement')}{' '}
         <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
           {(baselineR * 100).toFixed(0)}%
         </span>
@@ -85,6 +89,7 @@ export function MobileTornado({
   setTornadoMode,
   inflationVol,
 }: Props) {
+  const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
 
   const pickValue = (sm: Summary) => {
@@ -103,9 +108,9 @@ export function MobileTornado({
 
   const tests: Row[] = [
     {
-      label: 'Retire later / earlier',
-      hiLab: '+2 yrs',
-      loLab: '−2 yrs',
+      label: t('charts:tornado.rows.retire'),
+      hiLab: t('charts:tornado.side.plus2y'),
+      loLab: t('charts:tornado.side.minus2y'),
       hi: sim((s) => {
         s.retireAge = Math.min(s.lifeExp - 1, s.retireAge + 2)
       }),
@@ -114,7 +119,7 @@ export function MobileTornado({
       }),
     },
     {
-      label: 'Investment return ±1%/yr',
+      label: t('charts:tornado.rows.return'),
       hiLab: '+1%',
       loLab: '−1%',
       hi: sim((s) => {
@@ -141,7 +146,7 @@ export function MobileTornado({
       }),
     },
     {
-      label: 'Monthly contributions ±25%',
+      label: t('charts:tornado.rows.contrib'),
       hiLab: '+25%',
       loLab: '−25%',
       hi: sim((s) => {
@@ -156,9 +161,9 @@ export function MobileTornado({
       }),
     },
     {
-      label: 'Start 5 yrs earlier / later',
-      hiLab: '−5 yrs',
-      loLab: '+5 yrs',
+      label: t('charts:tornado.mobileRows.start'),
+      hiLab: t('charts:tornado.side.minus5y'),
+      loLab: t('charts:tornado.side.plus5y'),
       hi: sim((s) => {
         s.currentAge = Math.max(18, s.currentAge - 5)
       }),
@@ -167,9 +172,9 @@ export function MobileTornado({
       }),
     },
     {
-      label: 'Inflation ±1%',
-      hiLab: 'lower',
-      loLab: 'higher',
+      label: t('charts:tornado.rows.inflation'),
+      hiLab: t('charts:tornado.side.lower'),
+      loLab: t('charts:tornado.side.higher'),
       hi: sim((s) => {
         s.inflation = Math.max(0, s.inflation - 0.01)
       }),
@@ -179,10 +184,10 @@ export function MobileTornado({
     },
     {
       label: appState.scaleContributionsWithInflation
-        ? 'Hold contributions flat'
-        : 'Grow contributions with inflation',
-      hiLab: 'opposite',
-      loLab: 'baseline',
+        ? t('charts:tornado.mobileRows.holdFlat')
+        : t('charts:tornado.mobileRows.growWithInflation'),
+      hiLab: t('charts:tornado.side.opposite'),
+      loLab: t('charts:tornado.side.baseline'),
       hi: sim((s) => {
         s.scaleContributionsWithInflation = !appState.scaleContributionsWithInflation
       }),
@@ -209,7 +214,7 @@ export function MobileTornado({
     const lowP5 = toMetric(inflationVol.lowSigmaP05)
     const highP5 = toMetric(inflationVol.highSigmaP05)
     inflationVolRow = {
-      label: 'Inflation σ (off / ×2) — downside p5',
+      label: t('charts:tornado.rows.inflationSigma'),
       hiLab: 'σ = 0',
       loLab: `σ = ${(defaultInflSigma * 200).toFixed(1)}%`,
       dHi: lowP5 - highP5,
@@ -221,7 +226,7 @@ export function MobileTornado({
   // which makes the chart unreadable mid-interaction.
   const allRows: Row[] = inflationVolRow ? [...tests, inflationVolRow] : tests
 
-  const maxAbs = Math.max(1, ...allRows.flatMap((t) => [Math.abs(t.dHi), Math.abs(t.dLo)]))
+  const maxAbs = Math.max(1, ...allRows.flatMap((r) => [Math.abs(r.dHi), Math.abs(r.dLo)]))
 
   const fmtDelta = (v: number) => {
     const sign = v >= 0 ? '+' : '−'
@@ -235,20 +240,20 @@ export function MobileTornado({
 
   const baselineLabel =
     tornadoMode === 'pension'
-      ? fmt.money(baseValue, currency) + '/mo'
+      ? t('charts:shared.perMonth', { amount: fmt.money(baseValue, currency) })
       : fmt.moneyShort(baseValue, currency)
 
   return (
     <figure style={{ margin: 0 }}>
       <fieldset className="real-toggle" style={{ margin: '0 auto 12px', display: 'inline-flex' }}>
-        <legend className="sr-only">Tornado comparison metric</legend>
+        <legend className="sr-only">{t('charts:tornado.metricLegend')}</legend>
         <button
           type="button"
           className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
           aria-pressed={tornadoMode === 'portfolio'}
           onClick={() => setTornadoMode('portfolio')}
         >
-          Portfolio
+          {t('charts:tornado.portfolio')}
         </button>
         <button
           type="button"
@@ -256,7 +261,7 @@ export function MobileTornado({
           aria-pressed={tornadoMode === 'pension'}
           onClick={() => setTornadoMode('pension')}
         >
-          Monthly pension
+          {t('charts:tornado.monthlyPension')}
         </button>
       </fieldset>
       <div
@@ -270,61 +275,59 @@ export function MobileTornado({
         }}
       >
         <span style={{ whiteSpace: 'nowrap' }}>
-          Baseline{' '}
+          {t('charts:tornado.baseline')}{' '}
           <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
             {baselineLabel}
           </span>
         </span>
-        <span>
-          {appState.realMode ? `today's ${currency.symbol}` : `future ${currency.symbol}`}
-        </span>
+        <span>{basisLabel(t, appState.realMode, currency.symbol)}</span>
       </div>
-      {allRows.map((t) => {
-        const wHi = (Math.abs(t.dHi) / maxAbs) * 50
-        const wLo = (Math.abs(t.dLo) / maxAbs) * 50
+      {allRows.map((r) => {
+        const wHi = (Math.abs(r.dHi) / maxAbs) * 50
+        const wLo = (Math.abs(r.dLo) / maxAbs) * 50
         return (
-          <div key={t.label} className="m-tornado-row">
-            <div className="m-tornado-label">{t.label}</div>
+          <div key={r.label} className="m-tornado-row">
+            <div className="m-tornado-label">{r.label}</div>
             <div className="m-tornado-bar-track">
               <div className="m-tornado-axis" />
               <div
                 className="m-tornado-bar m-tornado-bar-lo"
                 style={{
                   width: `${wLo}%`,
-                  background: t.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                  background: r.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                 }}
               />
               <div
                 className="m-tornado-bar m-tornado-bar-hi"
                 style={{
                   width: `${wHi}%`,
-                  background: t.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                  background: r.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                 }}
               />
             </div>
             <div className="m-tornado-deltas">
               <span style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                {t.loLab}{' '}
+                {r.loLab}{' '}
                 <span
                   className="num"
                   style={{
-                    color: t.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                    color: r.dLo >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                     fontWeight: 600,
                   }}
                 >
-                  {fmtDelta(t.dLo)}
+                  {fmtDelta(r.dLo)}
                 </span>
               </span>
               <span style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                {t.hiLab}{' '}
+                {r.hiLab}{' '}
                 <span
                   className="num"
                   style={{
-                    color: t.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
+                    color: r.dHi >= 0 ? 'var(--sage)' : 'var(--terracotta)',
                     fontWeight: 600,
                   }}
                 >
-                  {fmtDelta(t.dHi)}
+                  {fmtDelta(r.dHi)}
                 </span>
               </span>
             </div>
@@ -343,30 +346,31 @@ export function MobileTornado({
           marginTop: 9,
         }}
       >
-        <span>← worse</span>
-        <span style={{ color: 'var(--ink-2)' }}>baseline</span>
-        <span>better →</span>
+        <span>{t('charts:tornado.worse')}</span>
+        <span style={{ color: 'var(--ink-2)' }}>{t('charts:tornado.side.baseline')}</span>
+        <span>{t('charts:tornado.better')}</span>
       </div>
       <ReplacementSalaryRow appState={appState} baseSum={baseSum} />
       <figcaption className="sr-only">
         <table>
           <caption>
-            Sensitivity tornado: impact of changing one input at a time on{' '}
-            {tornadoMode === 'pension' ? 'monthly pension' : 'portfolio at retirement'}
+            {tornadoMode === 'pension'
+              ? t('charts:tornado.captionPension')
+              : t('charts:tornado.captionPortfolio')}
           </caption>
           <thead>
             <tr>
-              <th scope="col">Input</th>
-              <th scope="col">Low-side change</th>
-              <th scope="col">High-side change</th>
+              <th scope="col">{t('charts:tornado.input')}</th>
+              <th scope="col">{t('charts:tornado.lowSide')}</th>
+              <th scope="col">{t('charts:tornado.highSide')}</th>
             </tr>
           </thead>
           <tbody>
-            {allRows.map((t) => (
-              <tr key={t.label}>
-                <th scope="row">{t.label}</th>
-                <td>{fmtDelta(t.dLo)}</td>
-                <td>{fmtDelta(t.dHi)}</td>
+            {allRows.map((r) => (
+              <tr key={r.label}>
+                <th scope="row">{r.label}</th>
+                <td>{fmtDelta(r.dLo)}</td>
+                <td>{fmtDelta(r.dHi)}</td>
               </tr>
             ))}
           </tbody>

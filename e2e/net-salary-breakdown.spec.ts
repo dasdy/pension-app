@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from './coverage-fixture'
 
 test('net salary breakdown bar renders with segments, legend, and total', async ({ page }) => {
@@ -80,4 +81,40 @@ test('dragging necessary expenses updates the necessary and discretionary segmen
   await expect
     .poll(async () => await discSeg.evaluate((el) => (el as HTMLElement).style.flexBasis))
     .not.toBe(discBefore)
+})
+
+async function expectBarInside(page: Page, ancestor: string) {
+  const box = await page.locator('.salary-breakdown-track').evaluate((el, selector) => {
+    const bar = el.getBoundingClientRect()
+    const card = el.closest(selector)!.getBoundingClientRect()
+    return {
+      barLeft: bar.left,
+      barRight: bar.right,
+      cardLeft: card.left,
+      cardRight: card.right,
+    }
+  }, ancestor)
+  expect(box.barLeft).toBeGreaterThanOrEqual(box.cardLeft - 1)
+  expect(box.barRight).toBeLessThanOrEqual(box.cardRight + 1)
+}
+
+test('salary breakdown bar stays inside its card and the hint uses the UI font', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('.salary-breakdown-track')).toBeVisible()
+  await expectBarInside(page, '.sec')
+
+  await page
+    .getByRole('navigation', { name: 'Main views' })
+    .getByRole('button', { name: 'Input' })
+    .click()
+  await expect(page.locator('.salary-breakdown-track')).toBeVisible()
+  await expectBarInside(page, '.input-card')
+
+  const hint = page.locator('.sec-note')
+  await expect(hint).toHaveText(/drag sliders/i)
+  const fontFamily = await hint.evaluate((el) => getComputedStyle(el).fontFamily)
+  expect(fontFamily).toContain('Inter')
+  expect(fontFamily).not.toMatch(/cursive|caveat|chancery|segoe print/i)
 })

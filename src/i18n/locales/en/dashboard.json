@@ -1,0 +1,110 @@
+{
+  "hero": {
+    "title": "Your projected retirement income",
+    "basisRealDepletes": "in today's {{symbol}}. Holds only until age {{age}}, then the state pension alone",
+    "basisNominalDepletes": "first retirement year, future {{symbol}}. Holds until age {{age}}, then the state pension alone",
+    "basisReal": "in today's {{symbol}}, real-constant across retirement",
+    "basisNominal": "first retirement year, future {{symbol}}. Nominal payments rise with inflation thereafter"
+  },
+  "kpi": {
+    "total": "Total / month",
+    "totalSubDepletes": "after tax + state pension · until age {{age}}",
+    "totalSubReal": "after tax + state pension",
+    "totalSubNominal": "after tax + state pension · year 1",
+    "fromInvestments": "From investments",
+    "fromState": "From state pension",
+    "pctOfTotal": "{{pct}}% of total",
+    "retirementYears_one": "over {{count}} retirement year",
+    "retirementYears_other": "over {{count}} retirement years",
+    "fiYears": "Years until FI",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years",
+    "fiSetNecessary": "set necessary expenses first",
+    "fiSetSpending": "set spending first",
+    "fiTargetUnreachable": "{{target}} target · not at this rate",
+    "fiTargetLean": "{{target}} target · necessities only",
+    "fiTargetLifestyle": "{{target}} target · today's spending",
+    "coastReached": "reached. Savings coast to target by {{age}}",
+    "coastNotYet": "not yet. Needs ongoing saving",
+    "coast": "Coast-FIRE:"
+  },
+  "goalSeek": {
+    "title": "Reach your target",
+    "subtitle": "the total monthly contribution it would take to fund this income in retirement",
+    "targetLabel": "Target monthly income",
+    "targetUnit": "today's {{symbol}}",
+    "resetTitle": "Reset to your current spending target",
+    "reset": "↺ reset",
+    "needInputs": "Set your salary and expenses first to get a target.",
+    "required": "Required contribution",
+    "reachable": "✓ reachable",
+    "gapHtml": "now {{current}}/mo · gap <strong>{{gap}}/mo</strong>",
+    "onTrack": "now {{current}}/mo · you're already on track",
+    "unreachableHtml": "Out of reach on contributions alone. Even <strong class=\"num\">{{amount}}/mo</strong> falls short. Try a later retirement age or higher returns."
+  },
+  "modeDelta": {
+    "title": "Today's money or future money?",
+    "subtitle": "What the {{symbol}} toggle above changes. The same plan in both bases, side by side."
+  },
+  "benefitCaps": {
+    "title": "Are you capturing your country benefits?",
+    "subtitle": "How full your {{country}} deduction and state-bonus caps are at this year's contributions."
+  },
+  "byProduct": {
+    "title": "By product at retirement",
+    "subtitle": "where your wealth comes from"
+  },
+  "compare": {
+    "title": "Compare products",
+    "subtitle": "edit monthly amounts. Highest projected value per contribution highlighted",
+    "bestTitle": "Highest projected value at retirement per unit you contribute out of pocket. A rough efficiency metric only. It ignores risk, liquidity, lock-ups, contribution caps, and any starting balance.",
+    "best": "best value per contribution",
+    "monthlyAria": "{{product}} monthly contribution",
+    "atRetirement": "At retirement",
+    "shareOfPortfolio": "{{pct}}% of portfolio"
+  },
+  "lifetime": {
+    "title": "What it costs, and what you got for free",
+    "subtitle": "Lifetime totals the engine already tracks: tax and fees paid, and the state + employer support added along the way."
+  },
+  "strategy": {
+    "title": "Does the draining order change your tax bill?",
+    "subtitle": "Same plan, three ways to sequence which product you spend first. Compare the after-tax income, lifetime tax, and when the pot runs out. Switch the active one in Inputs §5."
+  },
+  "sizing": {
+    "title": "Spend the pot by your last year, or take a fixed %?",
+    "subtitle": "Same plan, two ways to size each year's draw. Amortized lands the pot on zero at your planning age; a fixed rate either leaves a balance or runs dry early. Switch the active one in Inputs §5."
+  },
+  "snapshot": {
+    "title": "Year-by-year snapshot",
+    "subtitle": "every 5 years",
+    "caption": "Year-by-year snapshot every 5 years",
+    "age": "Age",
+    "phase": "Phase",
+    "annualInvest": "Annual invest.",
+    "avgMonthlyInvest": "Avg mo. invest",
+    "grossSalary": "Gross salary",
+    "portfolio": "Portfolio",
+    "annualDraw": "Annual draw"
+  },
+  "depletionHtml": "<strong>The portfolio runs out at age {{age}}.</strong> The current withdrawal sequencing leaves you living on the state pension alone from that age. Try a more conservative draw, a different sequencing strategy in Inputs §5, or higher contributions.",
+  "disclaimer": "These are projections. Markets vary year to year. Not financial advice.",
+  "mobile": {
+    "hero": {
+      "label": "Projected retirement income",
+      "subReal": "per month · in today's {{symbol}}",
+      "subNominal": "per month · future {{symbol}} at retirement",
+      "fromInvestments": "from investments",
+      "fromState": "from state pension",
+      "portfolio": "portfolio at retirement"
+    },
+    "years": {
+      "barNote": "Bar = portfolio vs. its peak",
+      "basisReal": "today's {{symbol}}",
+      "basisNominal": "future {{symbol}}",
+      "age": "age",
+      "draws": "draws ~{{amount}}/yr",
+      "invests": "invests ~{{amount}}/yr"
+    }
+  }
+}

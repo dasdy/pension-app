@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
+import { expandGlossary } from '../i18n/glossaryHtml'
 
 const POP_W = 280
 
@@ -28,6 +30,7 @@ export function Popover({
   bodyId,
   modal = false,
 }: PopoverProps) {
+  const { t } = useTranslation()
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = bodyId ? `${bodyId}-title` : undefined
   const [pos, setPos] = useState({ top: 0, left: 0 })
@@ -66,7 +69,11 @@ export function Popover({
         </div>
       )}
       {bodyHtml != null ? (
-        <div id={bodyId} className="info-pop-body" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
+        <div
+          id={bodyId}
+          className="info-pop-body"
+          dangerouslySetInnerHTML={{ __html: expandGlossary(bodyHtml) }}
+        />
       ) : (
         <div id={bodyId} className="info-pop-body">
           {children}
@@ -74,7 +81,7 @@ export function Popover({
       )}
       {link && (
         <a className="info-pop-link" href={link} target="_blank" rel="noopener noreferrer">
-          {linkText ?? 'Learn more'} ↗
+          {linkText ?? t('popover.learnMore')} ↗
         </a>
       )}
     </dialog>,

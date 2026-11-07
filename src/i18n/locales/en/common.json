@@ -1,0 +1,124 @@
+{
+  "app": {
+    "title": "Pension Calculator"
+  },
+  "skipLink": "Skip to main content",
+  "tabs": {
+    "dashboard": "Dashboard",
+    "inputs": "Input",
+    "visuals": "Visuals",
+    "assumptions": "Assumptions",
+    "faq": "FAQ"
+  },
+  "nav": {
+    "mainViews": "Main views"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "uk": "УКР"
+  },
+  "popover": {
+    "learnMore": "Learn more"
+  },
+  "info": {
+    "moreInfo": "More info: {{title}}"
+  },
+  "country": {
+    "label": "Country"
+  },
+  "reset": {
+    "button": "Reset",
+    "title": "Reset all inputs?",
+    "message": "This clears your saved values for this country and can't be undone."
+  },
+  "dialog": {
+    "confirm": "Confirm",
+    "cancel": "Cancel"
+  },
+  "money": {
+    "legend": "Money display mode",
+    "today": "Today's {{symbol}}",
+    "future": "Future {{symbol}}"
+  },
+  "units": {
+    "perMonth": "/mo",
+    "perYear": "/yr",
+    "years": "yrs"
+  },
+  "numInput": {
+    "valueIn": "Value in {{unit}}",
+    "numeric": "Numeric value"
+  },
+  "phase": {
+    "accumulating": "accumulating",
+    "drawdown": "drawdown"
+  },
+  "mobile": {
+    "brand": "Pension",
+    "openMenu": "Open menu",
+    "menu": {
+      "aria": "App menu",
+      "close": "Close menu",
+      "modelled": "What's modelled",
+      "openAssumptions": "Assumptions →",
+      "frequentlyAsked": "Frequently asked",
+      "openFaq": "FAQ →",
+      "startOver": "Start over"
+    },
+    "sheet": {
+      "aria": "Your plan inputs",
+      "cycle": "Cycle sheet position",
+      "collapseScrim": "Collapse details sheet",
+      "title": "Your plan",
+      "sub": "tap to adjust. Results update live",
+      "adjust": "Adjust ↑",
+      "expand": "Expand ↑",
+      "collapse": "Collapse ↓",
+      "invest": "invest",
+      "retire": "retire",
+      "salary": "salary",
+      "products_one": "product",
+      "products_other": "products"
+    },
+    "sections": {
+      "nav": "Sections",
+      "enough": {
+        "label": "Enough?",
+        "full": "Will it be enough?"
+      },
+      "where": {
+        "label": "Where it goes",
+        "full": "Where it goes"
+      },
+      "grows": {
+        "label": "How it grows",
+        "full": "How it grows"
+      },
+      "markets": {
+        "label": "Bad markets",
+        "full": "Market path simulations"
+      },
+      "income": {
+        "label": "Income and inputs",
+        "full": "Income and inputs"
+      },
+      "benefits": {
+        "label": "Benefits & costs",
+        "full": "Benefits & costs"
+      },
+      "years": {
+        "label": "Year by year",
+        "full": "Year by year"
+      }
+    },
+    "subView": {
+      "back": "← Back",
+      "backAria": "Back to dashboard"
+    }
+  },
+  "figures": {
+    "portfolioAtRetirement": "Portfolio at retirement",
+    "monthly": "Monthly"
+  }
+}

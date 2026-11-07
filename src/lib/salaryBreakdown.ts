@@ -1,12 +1,13 @@
 import { calc } from './calc'
 import type { CountryProfile } from './countries/types'
+import { msg, type MsgDescriptor } from './msg'
 import type { AppState } from './types'
 
 export type BreakdownSegmentKind = 'product' | 'necessary' | 'discretionary'
 
 export interface BreakdownSegment {
   id: string
-  label: string
+  label: MsgDescriptor
   amount: number
   color: string
   kind: BreakdownSegmentKind
@@ -38,7 +39,7 @@ export function buildSalaryBreakdown(state: AppState, country: CountryProfile): 
     if (monthly <= 0) continue
     segments.push({
       id: product.key,
-      label: product.shortName,
+      label: msg(product.shortNameKey),
       amount: monthly,
       color: product.accent,
       kind: 'product',
@@ -47,7 +48,7 @@ export function buildSalaryBreakdown(state: AppState, country: CountryProfile): 
   if (necessary > 0) {
     segments.push({
       id: 'necessary',
-      label: 'necessary expenses',
+      label: msg('inputs:salaryBreakdown.necessary'),
       amount: necessary,
       color: NECESSARY_COLOR,
       kind: 'necessary',
@@ -56,7 +57,7 @@ export function buildSalaryBreakdown(state: AppState, country: CountryProfile): 
   if (discretionary > 0) {
     segments.push({
       id: 'discretionary',
-      label: 'discretionary',
+      label: msg('inputs:salaryBreakdown.discretionary'),
       amount: discretionary,
       color: DISCRETIONARY_COLOR,
       kind: 'discretionary',

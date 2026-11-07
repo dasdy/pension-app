@@ -26,7 +26,6 @@ export interface ProductConfig {
    * FX-blended return) in `effectiveReturnRate`. Defaults to the product's `defaultFees`.
    */
   feesAnnual: number
-  note: string
 }
 
 export type CrisisType = 'mild' | 'severe' | 'dotcom' | 'stagflation' | 'covid'

@@ -20,7 +20,6 @@ export function productsFromCountry(country: CountryProfile): Record<ProductKey,
       fxDrift: country.inflationAnnual,
       taxRate: p.defaultTaxRate,
       feesAnnual: p.defaultFees ?? 0,
-      note: p.note,
     }
   }
   return out

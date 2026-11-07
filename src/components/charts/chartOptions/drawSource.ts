@@ -1,8 +1,9 @@
 import type { EChartsOption } from 'echarts'
+import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
 /**
  * Per-year draw-source chart: a stacked area over the retirement years showing which
@@ -13,14 +14,14 @@ import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
  * split (`retirementFvPie`). Values follow real/nominal from `picked` (its `series` is
  * already deflated in real mode).
  */
-export function drawSourceOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function drawSourceOption(state: AppState, picked: PickedSummary, t: ChartT): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const rows = picked.series.filter((pt) => pt.phase === 'drawdown')
   const agesAxis = rows.map((pt) => pt.age)
 
   const productSeries = country.products.map((p) => ({
-    name: p.shortName,
+    name: productShortName(t, p),
     type: 'line' as const,
     stack: 'draw',
     areaStyle: { opacity: 0.75 },
@@ -40,7 +41,7 @@ export function drawSourceOption(state: AppState, picked: PickedSummary): EChart
           .filter((p) => p.value != null && Number.isFinite(Number(p.value)) && Number(p.value) > 0)
           .map((p) => {
             const marker = typeof p.marker === 'string' ? p.marker : ''
-            return `${marker}${p.seriesName}: ${fmt.moneyShort(Number(p.value), currency)}/mo`
+            return `${marker}${p.seriesName}: ${t('charts:shared.perMonth', { amount: fmt.moneyShort(Number(p.value), currency) })}`
           })
           .join('<br/>')
       },
@@ -50,11 +51,11 @@ export function drawSourceOption(state: AppState, picked: PickedSummary): EChart
       type: 'category',
       data: agesAxis,
       boundaryGap: false,
-      ...xAxisAge,
+      ...xAxisAge(t),
     },
     yAxis: {
       type: 'value',
-      name: `${currency.symbol}/mo`,
+      name: t('charts:axis.perMonth', { symbol: currency.symbol }),
       nameTextStyle: { fontFamily: font, fontSize: 10 },
       axisLabel: {
         fontFamily: font,

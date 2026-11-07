@@ -1,0 +1,866 @@
+{
+  "pit": {
+    "label": "PIT",
+    "title": "Personal income tax is the tax on employment and investment income."
+  },
+  "fx": {
+    "label": "FX",
+    "title": "Foreign exchange is currency conversion and exchange-rate moves."
+  },
+  "ar1": {
+    "label": "AR(1)",
+    "title": "Autoregressive model of order 1. Each year's inflation shock partly carries into the next (ρ)."
+  },
+  "glidepath": {
+    "label": "glidepath",
+    "title": "Glide path is a gradually shifting portfolio mix (e.g. from equities toward bonds) as you age."
+  },
+  "cap": {
+    "label": "cap",
+    "title": "Cap is the legal maximum (contribution, bonus, or deduction) set by tax or product rules."
+  },
+  "monteCarlo": {
+    "label": "Monte Carlo",
+    "title": "Monte Carlo simulation uses many random scenarios to show a range of outcomes."
+  },
+  "sigma": {
+    "label": "σ",
+    "title": "Sigma (σ) is the standard deviation; how much yearly inflation typically swings around the mean."
+  },
+  "rho": {
+    "label": "ρ",
+    "title": "Rho (ρ) is the persistence; how strongly last year's inflation shock affects this year (AR(1))."
+  },
+  "ceterisParibus": {
+    "label": "ceteris paribus",
+    "title": "Latin: \"all else equal\". Change one input, hold the rest fixed."
+  },
+  "annuity": {
+    "label": "annuity-style",
+    "title": "Level payment amortisation is the fixed real monthly draw sized so the deterministic projection spends the pot down to zero exactly at life expectancy. Actual returns vary, so in practice (and in Monte Carlo) the pot can run out earlier or leave a balance."
+  },
+  "swr": {
+    "label": "safe withdrawal rate",
+    "title": "Safe withdrawal rate (the \"4% rule\") is the % of the starting pot you draw in year one, then hold constant in real terms; the \"safe\" rate is the highest that survives a long retirement with high confidence."
+  },
+  "nominal": {
+    "label": "nominal",
+    "title": "Nominal value is the money in then-current units, before adjusting for inflation. Real value strips inflation out. nominal ≈ (1 + real) × (1 + inflation) − 1."
+  },
+  "drawdown": {
+    "label": "drawdown",
+    "title": "Drawdown is the retirement phase where you withdraw from an invested portfolio rather than contribute to it; the pot stays invested between draws."
+  },
+  "sequenceOfReturns": {
+    "label": "sequence-of-returns",
+    "title": "Sequence-of-returns risk. Early-retirement losses hurt more than late ones because you are selling units to fund withdrawals while the portfolio is down, even if the long-run average return is unchanged."
+  },
+  "withholdingTax": {
+    "label": "withholding tax",
+    "title": "Withholding tax is the flat tax deducted at source on certain payments (deposit interest, dividends, pension draws) instead of running through the progressive income-tax schedule."
+  },
+  "amortisation": {
+    "label": "amortisation",
+    "title": "Amortisation. Schedule of equal periodic payments that pays a balance down to zero by a target date, with interest accruing on the remaining balance each period."
+  },
+  "pmt": {
+    "label": "PMT",
+    "title": "PMT is the spreadsheet/finance formula returning the level periodic payment needed to amortise a starting balance to zero given a rate and number of periods."
+  },
+  "replacementRate": {
+    "label": "replacement rate",
+    "title": "Replacement rate is the retirement income (state pension + drawdown) divided by pre-retirement net salary; 50–80% is a common target depending on living costs."
+  },
+  "meansTested": {
+    "label": "means-tested",
+    "title": "Means-tested is the benefit awarded only if your income or assets fall below a threshold; contrasts with universal benefits paid regardless of wealth."
+  },
+  "valorisation": {
+    "label": "valorisation",
+    "title": "Valorisation is periodic statutory uplift of pension benefits or accrued entitlements, typically indexed to inflation or wage growth."
+  },
+  "annuityPurchase": {
+    "label": "annuity purchase",
+    "title": "Annuity purchase is buying a guaranteed lifetime income from an insurer in exchange for a lump sum; distinct from the \"annuity-style\" drawdown this app simulates, which is a level draw from your own portfolio with no insurer guarantee."
+  },
+  "progressiveBrackets": {
+    "label": "progressive brackets",
+    "title": "Progressive income tax is successive slices of income are taxed at higher rates, rather than one flat rate; how most personal income-tax systems work."
+  },
+  "marginalRate": {
+    "label": "marginal rate",
+    "title": "Marginal tax rate is the rate on the next unit of income; used to value a deduction (a €100 deduction saves €100 × marginal rate in tax)."
+  },
+  "timeTest": {
+    "label": "time test",
+    "title": "Time test is holding-period rule that exempts long-held investments from capital gains tax (e.g. 2-year securities exemption in HR, 3-year in CZ)."
+  },
+  "volatilityDrag": {
+    "label": "volatility drag",
+    "title": "Volatility drag is bumpy returns compound to less than their simple average. A fund averaging μ with year-to-year swings of σ grows over the long run like roughly μ − σ²/2 (the geometric mean): +20% then −20% leaves you down 4%, not flat."
+  },
+  "ter": {
+    "label": "TER",
+    "title": "Total Expense Ratio is the annual fund and platform fees charged as a percentage of assets; subtracted from gross return in the projection."
+  },
+  "cpi": {
+    "label": "CPI",
+    "title": "Consumer Price Index is the measures inflation in a basket of goods and services; used to index pensions and deflate nominal figures into today's money."
+  },
+  "fi": {
+    "label": "FI",
+    "title": "Financial Independence is the portfolio large enough that withdrawals cover spending; often approximated as 25× annual expenses (the inverse of a 4% withdrawal rate)."
+  },
+  "coastFi": {
+    "label": "Coast-FIRE",
+    "title": "Coast-FIRE is the stopping new contributions today but letting existing savings compound until they reach a retirement target by a set age."
+  },
+  "cpp": {
+    "label": "CPP",
+    "title": "Canada Pension Plan is the mandatory federal pension contribution on pensionable earnings."
+  },
+  "ei": {
+    "label": "EI",
+    "title": "Employment Insurance is the federal contribution funding unemployment and parental benefits."
+  },
+  "fica": {
+    "label": "FICA",
+    "title": "Federal Insurance Contributions Act is the payroll tax funding Social Security and Medicare."
+  },
+  "caStateTax": {
+    "label": "CA state",
+    "title": "California state income tax is the progressive personal income tax levied by California."
+  },
+  "k401": {
+    "label": "401(k)",
+    "title": "US employer-sponsored retirement plan is the pre-tax employee contributions reduce current taxable income; growth tax-deferred until withdrawal."
+  },
+  "tradIra": {
+    "label": "Traditional IRA",
+    "title": "US Individual Retirement Account is the pre-tax contributions (deductible subject to income/coverage rules); withdrawals taxed as ordinary income."
+  },
+  "rothIra": {
+    "label": "Roth IRA",
+    "title": "US Individual Retirement Account. After-tax contributions; qualified withdrawals (incl. growth) are tax-free."
+  },
+  "scheduleC": {
+    "label": "Schedule C",
+    "title": "IRS Schedule C is the profit-or-loss form filed by US sole proprietors and single-member LLCs."
+  },
+  "seTax": {
+    "label": "SE tax",
+    "title": "Self-employment tax is the both halves of FICA (12.4% Social Security on 92.35% of net earnings up to the wage base + 2.9% Medicare uncapped) paid by US self-employed workers; half is deductible from federal taxable income."
+  },
+  "rmd": {
+    "label": "RMD",
+    "title": "Required Minimum Distribution is the mandatory annual withdrawal from traditional IRAs and 401(k)s starting at age 73."
+  },
+  "fdic": {
+    "label": "FDIC",
+    "title": "Federal Deposit Insurance Corporation is the insures US bank deposits up to $250 000 per depositor per institution."
+  },
+  "ltcg": {
+    "label": "LTCG",
+    "title": "Long-term capital gains is the tax on assets held more than one year; US federal rates are 0%, 15%, or 20% depending on income."
+  },
+  "socialSecurity": {
+    "label": "Social Security",
+    "title": "US federal old-age, survivors, and disability insurance is the funded via FICA payroll tax; benefits based on earnings history."
+  },
+  "standardDeduction": {
+    "label": "standard deduction",
+    "title": "US standard deduction is the flat amount that reduces taxable income before brackets apply (federal and state each have their own)."
+  },
+  "magi": {
+    "label": "MAGI",
+    "title": "Modified Adjusted Gross Income is the IRS income measure used for Roth IRA eligibility and other phase-outs."
+  },
+  "ordinaryIncome": {
+    "label": "ordinary income",
+    "title": "Ordinary income is the taxed at full marginal rates (like wages), unlike preferential long-term capital-gains rates."
+  },
+  "hysa": {
+    "label": "HYSA",
+    "title": "High-yield savings account is the US bank savings paying a variable rate, often tied to the federal funds rate; interest taxed as ordinary income."
+  },
+  "cd": {
+    "label": "CD",
+    "title": "Certificate of Deposit is the US fixed-term bank deposit locking a rate for a set period; FDIC-insured; interest taxed as ordinary income."
+  },
+  "treasurySecurities": {
+    "label": "Treasury securities",
+    "title": "US Treasury securities is the federal government debt (T-Bills, T-Notes, T-Bonds, TIPS); interest exempt from state income tax."
+  },
+  "rrsp": {
+    "label": "RRSP",
+    "title": "Registered Retirement Savings Plan is the Canadian tax-deferred retirement account; contributions deductible up to 18% of prior-year earned income (capped); withdrawals taxed as ordinary income."
+  },
+  "tfsa": {
+    "label": "TFSA",
+    "title": "Tax-Free Savings Account is the Canadian after-tax wrapper; contributions not deductible but growth and withdrawals are entirely tax-free."
+  },
+  "cppSelfEmployed": {
+    "label": "CPP (both halves)",
+    "title": "Self-employed CPP. Canadian sole proprietors pay both the employee and employer halves (5.95% × 2 = 11.9%) on pensionable earnings; half is deductible from federal taxable income."
+  },
+  "oas": {
+    "label": "OAS",
+    "title": "Old Age Security is the Canadian universal pension for residents 65+; not contribution-based (unlike CPP)."
+  },
+  "rrif": {
+    "label": "RRIF",
+    "title": "Registered Retirement Income Fund is the mandatory conversion vehicle for RRSPs by age 71; minimum withdrawals taxed as income."
+  },
+  "pensionAdjustment": {
+    "label": "pension adjustment",
+    "title": "Pension adjustment (PA) is the reduces your RRSP deduction room when you or your employer contribute to a registered pension plan."
+  },
+  "dcPlan": {
+    "label": "DC plan",
+    "title": "Defined-contribution pension plan is the employer and employee contributions go into individual accounts; payout depends on investment returns."
+  },
+  "groupRrsp": {
+    "label": "group RRSP",
+    "title": "Group RRSP is the employer-sponsored RRSP with payroll deductions; may include employer matching contributions."
+  },
+  "cdic": {
+    "label": "CDIC",
+    "title": "Canada Deposit Insurance Corporation is the protects eligible deposits up to $100 000 per member institution."
+  },
+  "gic": {
+    "label": "GIC",
+    "title": "Guaranteed Investment Certificate is the fixed-term deposit with a guaranteed rate; interest fully taxable as ordinary income."
+  },
+  "dividendTaxCredit": {
+    "label": "dividend tax credit",
+    "title": "Canadian dividend tax credit is the reduces tax on eligible Canadian dividends received in a non-registered account."
+  },
+  "capitalGainsInclusion": {
+    "label": "50% inclusion",
+    "title": "Capital gains inclusion rate is the only 50% of a realised capital gain is added to taxable income (proposed increase to 66.67% on gains above $250k)."
+  },
+  "hisa": {
+    "label": "HISA",
+    "title": "High-interest savings account is the bank savings paying a variable rate, often tied to central-bank policy; interest fully taxable."
+  },
+  "basicPersonalAmount": {
+    "label": "basic personal amount",
+    "title": "Basic personal amount (BPA) is the tax-free income threshold; modelled here as flat credits against federal and Ontario income tax."
+  },
+  "serviceCanada": {
+    "label": "Service Canada",
+    "title": "Service Canada is the federal agency delivering CPP, OAS, and EI benefits."
+  },
+  "niUk": {
+    "label": "NI",
+    "title": "National Insurance is the UK payroll contributions funding state pension and benefits."
+  },
+  "isa": {
+    "label": "ISA",
+    "title": "Individual Savings Account is the UK tax-free wrapper for investments; £20 000/yr contribution limit."
+  },
+  "sipp": {
+    "label": "SIPP",
+    "title": "Self-Invested Personal Pension is the UK personal pension you control; tax relief at marginal rate; 25% tax-free lump sum at retirement."
+  },
+  "lisa": {
+    "label": "LISA",
+    "title": "Lifetime ISA is the UK savings account for under-40s with 25% government bonus on up to £4 000/yr; penalty on non-qualifying withdrawals."
+  },
+  "cgt": {
+    "label": "CGT",
+    "title": "Capital Gains Tax is the UK tax on realised gains above the annual allowance (£3 000 in 2024/25)."
+  },
+  "personalAllowance": {
+    "label": "personal allowance",
+    "title": "UK personal allowance is the £12 570/yr of income exempt from income tax (tapered above £100k)."
+  },
+  "class4Ni": {
+    "label": "Class 4 NI",
+    "title": "Class 4 National Insurance. Paid by UK self-employed on profits; 6% up to upper limit, 2% above."
+  },
+  "reliefAtSource": {
+    "label": "relief at source",
+    "title": "Pension tax relief at source is the provider claims basic-rate relief (20%) and adds it to your pension pot; higher-rate relief claimed separately."
+  },
+  "annualAllowance": {
+    "label": "annual allowance",
+    "title": "UK pension annual allowance is the £60 000/yr cap on tax-relieved pension contributions (tapered for high earners)."
+  },
+  "personalSavingsAllowance": {
+    "label": "PSA",
+    "title": "Personal Savings Allowance is the UK tax-free interest band (£1 000 basic rate, £500 higher rate)."
+  },
+  "autoEnrolment": {
+    "label": "auto-enrolment",
+    "title": "UK workplace pension auto-enrolment is the employers must enrol eligible staff and contribute at least 3% of qualifying earnings."
+  },
+  "dwp": {
+    "label": "DWP",
+    "title": "Department for Work and Pensions is the administers the UK State Pension."
+  },
+  "selfAssessment": {
+    "label": "Self Assessment",
+    "title": "UK annual tax return for income not fully taxed at source is the used to claim higher-rate pension tax relief above the basic rate added automatically at source."
+  },
+  "statePensionUk": {
+    "label": "State Pension",
+    "title": "UK State Pension is the flat-rate contributory pension from the government, based on National Insurance record."
+  },
+  "gia": {
+    "label": "GIA",
+    "title": "General Investment Account is the UK taxable brokerage wrapper with no annual contribution cap or withdrawal age."
+  },
+  "dividendAllowance": {
+    "label": "dividend allowance",
+    "title": "UK dividend allowance is the annual amount of dividend income received tax-free (£500 for 2024/25)."
+  },
+  "pcls": {
+    "label": "PCLS",
+    "title": "Pension Commencement Lump Sum is the up to 25% of a UK pension pot that can be taken tax-free at retirement."
+  },
+  "netPayArrangement": {
+    "label": "net-pay arrangement",
+    "title": "UK net-pay pension relief. Employee contributions deducted from gross pay before income tax is calculated."
+  },
+  "nsi": {
+    "label": "NS&I",
+    "title": "National Savings and Investments is the UK government savings institution (Premium Bonds, savings accounts)."
+  },
+  "niNl": {
+    "label": "NI",
+    "title": "Volksverzekeringen is the Dutch national social insurance bundled into the first IB brackets."
+  },
+  "ib": {
+    "label": "IB",
+    "title": "Inkomstenbelasting is the Dutch personal income tax (bracketed)."
+  },
+  "heffingskorting": {
+    "label": "heffingskorting",
+    "title": "General Dutch tax credit (algemene heffingskorting) reducing tax owed for all earners"
+  },
+  "arbeidskorting": {
+    "label": "arbeidskorting",
+    "title": "Dutch labour tax credit is the additional tax credit on earned income."
+  },
+  "zzp": {
+    "label": "ZZP",
+    "title": "Zelfstandige zonder personeel is the Dutch self-employed without staff."
+  },
+  "zelfstandigenaftrek": {
+    "label": "zelfstandigenaftrek",
+    "title": "Self-employment income-tax deduction available to qualifying Dutch entrepreneurs"
+  },
+  "mkbWinstvrijstelling": {
+    "label": "MKB-winstvrijstelling",
+    "title": "Dutch SME profit exemption is the 12.7% of profit is exempt from income tax for entrepreneurs."
+  },
+  "zvw": {
+    "label": "Zvw",
+    "title": "Zorgverzekeringswet. Dutch health-insurance act contribution paid on income."
+  },
+  "aow": {
+    "label": "AOW",
+    "title": "Algemene Ouderdomswet is the Dutch state old-age pension; funded from general taxation, not individual accounts."
+  },
+  "box3": {
+    "label": "Box 3",
+    "title": "Box 3 is the Dutch wealth tax on savings and investments; flat rate applied to an assumed return above the tax-free threshold."
+  },
+  "jaarruimte": {
+    "label": "jaarruimte",
+    "title": "Jaarruimte is the annual premium deduction room for lijfrente contributions (~13.3% of income minus AOW franchise)."
+  },
+  "lijfrente": {
+    "label": "lijfrente",
+    "title": "Lijfrente is the Dutch private retirement annuity (3rd pillar); premiums deductible up to jaarruimte."
+  },
+  "heffingsvrijVermogen": {
+    "label": "heffingsvrij vermogen",
+    "title": "Heffingsvrij vermogen is the tax-free wealth threshold for Box 3 (~€57 000 single in 2025)."
+  },
+  "fictiefRendement": {
+    "label": "fictief rendement",
+    "title": "Fictief rendement. Assumed return rate applied to Box 3 assets for tax calculation."
+  },
+  "werkelijkRendement": {
+    "label": "werkelijk rendement",
+    "title": "Werkelijk rendement is the proposed Box 3 reform taxing savings and investments on realised gains instead of the current fictief rendement (assumed-return) model."
+  },
+  "kew": {
+    "label": "KEW",
+    "title": "Kapitaalverzekering Eigen Woning is the Dutch life-insurance savings product historically used for mortgage repayment."
+  },
+  "factorA": {
+    "label": "factor A",
+    "title": "Factor A is the pension buildup offset subtracted from real jaarruimte when you already accrue workplace pension."
+  },
+  "svb": {
+    "label": "SVB",
+    "title": "Sociale Verzekeringsbank. Dutch agency that pays AOW pensions."
+  },
+  "eenmanszaak": {
+    "label": "eenmanszaak",
+    "title": "Eenmanszaak is the Dutch sole proprietorship; common legal form for ZZP workers."
+  },
+  "belastingdienst": {
+    "label": "Belastingdienst",
+    "title": "Belastingdienst is the Dutch Tax and Customs Administration."
+  },
+  "box1": {
+    "label": "Box 1",
+    "title": "Box 1 is the Dutch income tax on employment, business profits, and pension income (progressive brackets)."
+  },
+  "aowPremie": {
+    "label": "AOW-premie",
+    "title": "AOW-premium is the national insurance slice in Dutch bracket 1; pension recipients generally skip this component."
+  },
+  "pensioenfonds": {
+    "label": "pensioenfonds",
+    "title": "Pensioenfonds is the Dutch collective workplace pension fund (2nd pillar), often sector-wide or employer-sponsored."
+  },
+  "depositogarantiestelsel": {
+    "label": "depositogarantiestelsel",
+    "title": "Dutch deposit guarantee scheme is the protects bank deposits up to €100 000 per depositor per institution."
+  },
+  "zus": {
+    "label": "ZUS",
+    "title": "Zakład Ubezpieczeń Społecznych is the Polish social-insurance institution (pension/disability/sickness)."
+  },
+  "nfz": {
+    "label": "NFZ",
+    "title": "Narodowy Fundusz Zdrowia is the Polish national health-insurance contribution."
+  },
+  "kwotaWolna": {
+    "label": "kwota wolna",
+    "title": "Polish tax-free allowance is the annual income exempt from PIT (currently 30 000 zł/yr)."
+  },
+  "jdg": {
+    "label": "JDG",
+    "title": "Jednoosobowa działalność gospodarcza is the Polish single-person business / sole proprietorship."
+  },
+  "ryczalt": {
+    "label": "ryczałt",
+    "title": "Polish flat-rate lump-sum tax on revenue (ryczałt ewidencjonowany) is the alternative to scale tax."
+  },
+  "liniowy": {
+    "label": "liniowy",
+    "title": "Polish flat 19% PIT on business profit (podatek liniowy) is the alternative to the scale."
+  },
+  "skalaPodatkowa": {
+    "label": "skala",
+    "title": "Polish progressive tax scale is the 12% up to 120 000 zł/yr, 32% above (zasady ogólne)."
+  },
+  "belka": {
+    "label": "Belka",
+    "title": "Podatek od zysków kapitałowych is the Polish 19% flat tax on capital gains, dividends, and interest."
+  },
+  "ppk": {
+    "label": "PPK",
+    "title": "Pracownicze Plany Kapitałowe is the Polish workplace capital plan with employer and state top-ups."
+  },
+  "ike": {
+    "label": "IKE",
+    "title": "Indywidualne Konto Emerytalne is the Polish individual retirement account; tax-free withdrawals after age 60 if held 5+ years."
+  },
+  "ikze": {
+    "label": "IKZE",
+    "title": "Indywidualne Konto Zabezpieczenia Emerytalnego is the Polish pension account with PIT-deductible contributions; 10% flat tax at withdrawal."
+  },
+  "pit38": {
+    "label": "PIT-38",
+    "title": "PIT-38 is the Polish annual tax return for capital gains and dividends from securities."
+  },
+  "bfg": {
+    "label": "BFG",
+    "title": "Bankowy Fundusz Gwarancyjny is the Polish deposit guarantee fund covering up to €100 000 per institution."
+  },
+  "emerytura": {
+    "label": "emerytura",
+    "title": "Emerytura. Polish statutory old-age pension paid by ZUS from the pay-as-you-go system."
+  },
+  "obligacjeSkarbowe": {
+    "label": "obligacje skarbowe",
+    "title": "Obligacje skarbowe is the Polish retail government bonds sold via designated banks (TOS, ROR, COI, EDO, ROS, ROD series)."
+  },
+  "nbp": {
+    "label": "NBP",
+    "title": "Narodowy Bank Polski is the Polish central bank; its reference rate anchors deposit and short-bond yields."
+  },
+  "irs": {
+    "label": "IRS",
+    "title": "Imposto sobre o Rendimento das Pessoas Singulares is the Portuguese personal income tax."
+  },
+  "recibosVerdes": {
+    "label": "recibos verdes",
+    "title": "Portuguese self-employed billing regime is the invoices issued by independent workers."
+  },
+  "irsJovem": {
+    "label": "IRS-Jovem",
+    "title": "Portuguese tax relief for workers under 35 in their first 10 years of work is the tiered IRS exemption on category A/B labour income, capped at 55× IAS/yr."
+  },
+  "ias": {
+    "label": "IAS",
+    "title": "Indexante dos Apoios Sociais is the Portuguese social-support reference value used as a cap unit (€522.50/mo in 2025; 55× IAS ≈ €28 738/yr)."
+  },
+  "segurancaSocial": {
+    "label": "Segurança Social",
+    "title": "Portuguese social-security system. Funds pensions, unemployment, and family benefits; employee pays 11% on labour income."
+  },
+  "ppr": {
+    "label": "PPR",
+    "title": "Plano Poupança Reforma is the Portuguese tax-advantaged retirement savings plan with IRS credit on contributions."
+  },
+  "englobamento": {
+    "label": "englobamento",
+    "title": "Englobamento is the Portuguese option to include investment income in the progressive IRS schedule instead of flat 28% rate."
+  },
+  "regimeSimplificado": {
+    "label": "regime simplificado",
+    "title": "Regime simplificado is the Portuguese simplified self-employment tax regime; 75% of revenue treated as taxable income."
+  },
+  "pprSeguros": {
+    "label": "PPR-Seguros",
+    "title": "PPR-Seguros is the insurance-wrapped Portuguese retirement plan; same IRS credit cap as fund-PPRs, often higher fees."
+  },
+  "certificadosAforro": {
+    "label": "Certificados de Aforro",
+    "title": "Certificados de Aforro is the Portuguese state retail savings certificates (série E), Euribor-linked."
+  },
+  "categoriaB": {
+    "label": "categoria B",
+    "title": "Categoria B is the Portuguese IRS income category for self-employed service income (recibos verdes)."
+  },
+  "irpf": {
+    "label": "IRPF",
+    "title": "Impuesto sobre la Renta de las Personas Físicas is the Spanish personal income tax."
+  },
+  "autonomo": {
+    "label": "autónomo",
+    "title": "Spanish self-employed worker is the registered under the RETA social-security regime."
+  },
+  "cuota": {
+    "label": "cuota",
+    "title": "Monthly RETA flat fee paid by Spanish autónomos is the banded by declared income."
+  },
+  "reta": {
+    "label": "RETA",
+    "title": "Régimen Especial de Trabajadores Autónomos is the Spanish social-security regime for self-employed workers."
+  },
+  "pias": {
+    "label": "PIAS",
+    "title": "Plan Individual de Ahorro Sistemático. Spanish long-term savings insurance; tax-free if held 5+ years and paid as life annuity."
+  },
+  "rendimientosCapitalMobiliario": {
+    "label": "savings income",
+    "title": "Rendimientos del capital mobiliario is the Spanish tax on interest, dividends, and capital gains from savings (progressive 19–30% schedule)."
+  },
+  "traspasos": {
+    "label": "traspasos",
+    "title": "Traspaso is the Spanish tax-free switch between investment funds within the same manager (no immediate capital-gains event)."
+  },
+  "gastosAutonomo": {
+    "label": "gastos de difícil justificación",
+    "title": "Gastos de difícil justificación is the 5% expense lump for Spanish autónomos when actual expenses are hard to document."
+  },
+  "comunidadAutonoma": {
+    "label": "comunidad autónoma",
+    "title": "Comunidad autónoma is the Spanish autonomous region; sets a regional IRPF surcharge on top of state rates."
+  },
+  "seguridadSocial": {
+    "label": "Seguridad Social",
+    "title": "Spanish social-security system. Funds pensions, unemployment, and healthcare; employee pays ~6.35% on labour income under the general regime."
+  },
+  "minimoPersonal": {
+    "label": "mínimo personal",
+    "title": "Mínimo personal / reducción por rendimientos del trabajo is the Spanish personal tax allowance (modelled here as €5 550/yr)."
+  },
+  "planDePensiones": {
+    "label": "plan de pensiones",
+    "title": "Plan de pensiones is the Spanish individual tax-deferred pension wrapper; employee contributions deductible up to €1 500/yr."
+  },
+  "planDeEmpleo": {
+    "label": "plan de empleo",
+    "title": "Plan de pensiones de empleo is the Spanish employer-sponsored pension plan; employee deductions up to €8 500/yr."
+  },
+  "agenciaTributaria": {
+    "label": "Agencia Tributaria",
+    "title": "Agencia Estatal de Administración Tributaria is the Spanish national tax authority (IRPF, pension deductions, withholding)."
+  },
+  "reduccion40": {
+    "label": "reducción del 40%",
+    "title": "Reducción del 40% is the Spanish lump-sum pension withdrawal relief: 40% of qualifying pre-2007 contributions is exempt when taken as a single payment."
+  },
+  "seguroVidaAhorro": {
+    "label": "seguro de vida ahorro",
+    "title": "Seguro de vida ahorro is the Spanish savings life-insurance product (unit-linked or guaranteed)."
+  },
+  "letrasDelTesoro": {
+    "label": "Letras del Tesoro",
+    "title": "Letras del Tesoro is the Spanish short-term government bills (≤ 12 months); Bonos and Obligaciones are longer-dated state debt."
+  },
+  "osvc": {
+    "label": "OSVČ",
+    "title": "Osoba samostatně výdělečně činná is the Czech individual contractor / sole trader."
+  },
+  "pausal": {
+    "label": "paušál",
+    "title": "Czech flat-rate tax regime for OSVČ is the single monthly payment bundling income tax, social and health."
+  },
+  "taxDeduction": {
+    "label": "tax deduction",
+    "title": "Amount subtracted from taxable income is the reduces personal income tax on qualifying pension premiums."
+  },
+  "employerMatch": {
+    "label": "employer match",
+    "title": "Extra money your employer pays into a pension product when you contribute is the often a % of gross salary."
+  },
+  "stateBonus": {
+    "label": "state bonus",
+    "title": "Government top-up on qualifying pension or building-savings contributions is the subject to legal caps and bands."
+  },
+  "eligibleDeposit": {
+    "label": "eligible deposit",
+    "title": "Deposits that count toward a state subsidy cap is the excess deposits above the annual limit do not earn extra subsidy."
+  },
+  "casovyTest": {
+    "label": "časový test",
+    "title": "Časový test is the Czech time test for capital gains; 0% tax if securities held 3+ years (or gains under 100 000 Kč/yr)."
+  },
+  "dip": {
+    "label": "DIP",
+    "title": "Dlouhodobý investiční produkt is the Czech long-term investment product (2024+); tax-deductible contributions up to shared 48 000 Kč/yr cap."
+  },
+  "dps": {
+    "label": "DPS",
+    "title": "Doplňkové penzijní spoření is the Czech supplementary pension savings with state bonus and optional employer match."
+  },
+  "zivotniPojisteni": {
+    "label": "životní pojištění",
+    "title": "Životní pojištění is the Czech investment life insurance; premiums tax-deductible within shared 48 000 Kč/yr cap."
+  },
+  "stavebniSporeni": {
+    "label": "Stavební spoření",
+    "title": "Stavební spoření is the Czech building-savings account with 5% state subsidy on eligible deposits."
+  },
+  "cssz": {
+    "label": "ČSSZ",
+    "title": "Česká správa sociálního zabezpečení is the Czech social-security administration."
+  },
+  "duchod": {
+    "label": "důchod",
+    "title": "Czech state old-age pension (důchod) is the funded via mandatory social contributions."
+  },
+  "socialniPojisteni": {
+    "label": "sociální pojištění",
+    "title": "Sociální pojištění. Czech social insurance (pension, sickness, unemployment); employee pays 7.1% on capped earnings."
+  },
+  "zdravotniPojisteni": {
+    "label": "zdravotní pojištění",
+    "title": "Zdravotní pojištění. Czech public health insurance; employee pays 4.5% on capped earnings."
+  },
+  "danovyKredit": {
+    "label": "daňový kredit",
+    "title": "Daňový kredit / sleva na poplatníka is the flat monthly tax credit (2 570 Kč/mo) reducing PIT for employees."
+  },
+  "fop": {
+    "label": "ФОП",
+    "title": "Фізична особа-підприємець is the Ukrainian individual entrepreneur (sole proprietor)."
+  },
+  "esv": {
+    "label": "ЄСВ",
+    "title": "Єдиний соціальний внесок. Ukrainian unified social contribution (paid by employer or ФОП)."
+  },
+  "yedynyiPodatok": {
+    "label": "єдиний податок",
+    "title": "Ukrainian unified (single) tax is the simplified regime for ФОП, fixed or 5% of revenue depending on group."
+  },
+  "militaryTax": {
+    "label": "військовий збір",
+    "title": "Військовий збір is the Ukrainian military tax; 5% on most personal income including wages, interest, and capital gains."
+  },
+  "npf": {
+    "label": "НПФ",
+    "title": "Недержавний пенсійний фонд is the Ukrainian voluntary private pension fund with tax social benefit on contributions."
+  },
+  "nsz": {
+    "label": "НСЖ",
+    "title": "Накопичувальне страхування життя is the Ukrainian endowment life insurance with tax social benefit on premiums."
+  },
+  "ovdp": {
+    "label": "ОВДП",
+    "title": "Облігації внутрішньої державної позики is the Ukrainian domestic government bonds; coupon exempt from PIT, only military tax applies."
+  },
+  "psp": {
+    "label": "ПСП",
+    "title": "Податкова соціальна пільга is the Ukrainian tax social benefit; refunds 18% PIT on qualifying NPF/НСЖ premiums up to annual cap."
+  },
+  "pfu": {
+    "label": "ПФУ",
+    "title": "Пенсійний фонд України is the Ukrainian state pension fund administrator."
+  },
+  "nkcpfr": {
+    "label": "НКЦПФР",
+    "title": "Національна комісія з цінних паперів та фондового ринку is the Ukrainian securities regulator supervising private pension funds (НПФ)."
+  },
+  "derzhavnaPensiya": {
+    "label": "державна пенсія",
+    "title": "Державна пенсія is the Ukrainian statutory old-age pension administered by the Pension Fund of Ukraine (ПФУ)."
+  },
+  "stylisedSs": {
+    "label": "stylised SS",
+    "title": "Project-specific simplification: a flat monthly social-security stand-in rather than the full statutory rules"
+  },
+  "pausalniPorez": {
+    "label": "paušalni porez",
+    "title": "Croatian flat-rate tax regime for small craftspeople (paušalni obrt), capped at €40 000/yr revenue"
+  },
+  "croatianPensionPillars": {
+    "label": "pillar I + II",
+    "title": "Croatian pension contributions is the pillar I (state, 15%) and mandatory funded pillar II (5%)."
+  },
+  "hrPrirez": {
+    "label": "prirez",
+    "title": "Prirez is the Croatian municipal income-tax surcharge on personal income; replaced by municipal rates in 2024 reform (model uses Zagreb schedule)."
+  },
+  "osobniOdbitak": {
+    "label": "osobni odbitak",
+    "title": "Osobni odbitak is the Croatian personal allowance; €600/mo subtracted from taxable income (2025)."
+  },
+  "pausalniObrt": {
+    "label": "paušalni obrt",
+    "title": "Paušalni obrt is the Croatian flat-rate craft business regime for self-employed up to €40 000/yr revenue."
+  },
+  "hrPillar3": {
+    "label": "3rd pillar",
+    "title": "Dobrovoljni mirovinski stup is the Croatian voluntary funded pension (3rd pillar) with 15% state bonus on contributions."
+  },
+  "hzmo": {
+    "label": "HZMO",
+    "title": "Hrvatski zavod za mirovinsko osiguranje is the Croatian pension insurance institute."
+  },
+  "hrCgTwoYear": {
+    "label": "2-year rule",
+    "title": "Croatian capital-gains holding rule is the 0% tax on gains from securities held 2+ years; 12% (+ municipal rate) if sold within 2 years."
+  },
+  "ucits": {
+    "label": "UCITS",
+    "title": "Undertakings for Collective Investment in Transferable Securities is the EU-regulated mutual funds passported across member states."
+  },
+  "hanfa": {
+    "label": "HANFA",
+    "title": "Hrvatska agencija za nadzor financijskih usluga is the Croatian financial-services regulator (pensions, securities)."
+  },
+  "hrOsiguranjeDepozita": {
+    "label": "osiguranje depozita",
+    "title": "Sustav osiguranja depozita is the Croatian EU-mandated deposit guarantee; protects bank deposits up to €100 000 per depositor per institution (supervised by HANFA, funded by DGF)."
+  },
+  "est": {
+    "label": "ESt",
+    "title": "Einkommensteuer is the German personal income tax (progressive formula, not flat brackets)."
+  },
+  "soli": {
+    "label": "Soli",
+    "title": "Solidaritätszuschlag is the 5.5% surcharge on the income tax of high earners (mostly abolished for low/middle incomes since 2021)."
+  },
+  "gkv": {
+    "label": "KV",
+    "title": "Gesetzliche Krankenversicherung. German statutory health insurance; employee pays ~8.5% of gross up to the contribution ceiling."
+  },
+  "pflegeversicherung": {
+    "label": "PV",
+    "title": "Pflegeversicherung is the German long-term-care insurance; ~1.8% employee (parents), ~2.4% (childless), capped at the KV ceiling."
+  },
+  "bav": {
+    "label": "bAV",
+    "title": "Betriebliche Altersvorsorge is the German occupational pension (Entgeltumwandlung, Direktversicherung, Pensionskasse) with mandatory employer top-up."
+  },
+  "riester": {
+    "label": "Riester",
+    "title": "Riester-Rente is the state-subsidised private pension: €175/yr Grundzulage + €300/yr per child, contributions deductible up to €2 100/yr."
+  },
+  "ruerup": {
+    "label": "Rürup",
+    "title": "Basisrente (Rürup) is the tax-deductible private annuity aimed at the self-employed; up to ~€29 344/yr deductible in 2025, payouts taxed."
+  },
+  "abgeltungsteuer": {
+    "label": "Abgeltungsteuer",
+    "title": "German flat 25% withholding tax on capital income (+ Soli ≈ 26.375% effective); equity ETFs get a 30% Teilfreistellung"
+  },
+  "freiberufler": {
+    "label": "Freiberufler",
+    "title": "German liberal-profession self-employed worker is the exempt from Gewerbesteuer, no mandatory public pension contribution."
+  },
+  "rv": {
+    "label": "RV",
+    "title": "Rentenversicherung. German statutory pension insurance; employee pays ~9.3% of gross up to contribution ceiling."
+  },
+  "av": {
+    "label": "AV",
+    "title": "Arbeitslosenversicherung. German unemployment insurance; employee pays ~1.3% of gross up to ceiling."
+  },
+  "grundfreibetrag": {
+    "label": "Grundfreibetrag",
+    "title": "Grundfreibetrag is the German basic tax-free allowance; first ~€12 096/yr of income exempt from ESt (2025)."
+  },
+  "bbg": {
+    "label": "BBG",
+    "title": "Beitragsbemessungsgrenze is the German social-insurance contribution ceiling; caps RV/AV/KV/PV contributions."
+  },
+  "entgeltumwandlung": {
+    "label": "Entgeltumwandlung",
+    "title": "Entgeltumwandlung is the salary conversion into occupational pension (bAV); triggers mandatory 15% employer top-up."
+  },
+  "sonderausgaben": {
+    "label": "Sonderausgaben",
+    "title": "Sonderausgaben is the German special-expenses deduction bucket for Riester, Rürup, and certain insurance premiums."
+  },
+  "grundzulage": {
+    "label": "Grundzulage",
+    "title": "Grundzulage is the base Riester subsidy of €175/yr for eligible savers."
+  },
+  "kinderzulage": {
+    "label": "Kinderzulage",
+    "title": "Kinderzulage is the Riester child subsidy of €300/yr per eligible child."
+  },
+  "teilfreistellung": {
+    "label": "Teilfreistellung",
+    "title": "Teilfreistellung is the partial exemption on equity ETF dividends under Abgeltungsteuer (30% exempt)."
+  },
+  "sparerpauschbetrag": {
+    "label": "Sparerpauschbetrag",
+    "title": "Sparerpauschbetrag is the German tax-free allowance on capital income (€1 000/yr single, €2 000 joint)."
+  },
+  "nachgelagerteBesteuerung": {
+    "label": "nachgelagerte Besteuerung",
+    "title": "Nachgelagerte Besteuerung is the deferred taxation; Riester payouts taxed as income in retirement rather than upfront."
+  },
+  "doppelteVerbeitragung": {
+    "label": "doppelte Verbeitragung",
+    "title": "German \"double contribution\" is the occupational pension (bAV) payouts are taxed as income and also subject to full statutory health (KV) and long-term-care (PV) contributions, unlike most private savings."
+  },
+  "gesetzlicheRente": {
+    "label": "Gesetzliche Rente",
+    "title": "Gesetzliche Rente. German statutory old-age pension benefit from the pay-as-you-go system (1st pillar)."
+  },
+  "deutscheRentenversicherung": {
+    "label": "Deutsche Rentenversicherung",
+    "title": "Deutsche Rentenversicherung is the German statutory pension insurer administering Gesetzliche Rente."
+  },
+  "einlagensicherung": {
+    "label": "Einlagensicherung",
+    "title": "German statutory deposit guarantee is the protects bank deposits up to €100 000 per customer per institution."
+  },
+  "tagesgeld": {
+    "label": "Tagesgeld",
+    "title": "Tagesgeld is the German instant-access savings account at a bank."
+  },
+  "festgeld": {
+    "label": "Festgeld",
+    "title": "Festgeld is the German fixed-term bank deposit locking a rate for a set period."
+  },
+  "zulagen": {
+    "label": "Zulagen",
+    "title": "Riester Zulagen. German state subsidies (Grundzulage + Kinderzulage) paid into Riester contracts."
+  }
+}

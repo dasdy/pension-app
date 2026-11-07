@@ -1,10 +1,15 @@
 import type { EChartsOption } from 'echarts'
+import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
 
-export function stackedPortfolioOption(state: AppState, picked: PickedSummary): EChartsOption {
+export function stackedPortfolioOption(
+  state: AppState,
+  picked: PickedSummary,
+  t: ChartT,
+): EChartsOption {
   const country = getCountry(state.countryId)
   const currency = country.currency
   const seriesPts = picked.series
@@ -14,7 +19,7 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
   const productSeries = country.products.map((p) => {
     const data = seriesPts.map((pt) => pt.balances[p.key] ?? 0)
     return {
-      name: p.shortName,
+      name: productShortName(t, p),
       type: 'line' as const,
       stack: 'total',
       areaStyle: { opacity: 0.75 },
@@ -65,10 +70,10 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
         return items
           .filter((p) => p.value != null && p.value !== '' && Number.isFinite(Number(p.value)))
           .map((p) => {
-            const isMo = p.seriesName === 'Invested (avg/mo)' || p.seriesName === 'Gross salary'
-            const suffix = isMo ? '/mo' : ''
+            const isMo = p.seriesId === 'invested' || p.seriesId === 'salary'
+            const money = fmt.moneyShort(Number(p.value), currency)
             const marker = typeof p.marker === 'string' ? p.marker : ''
-            return `${marker}${p.seriesName}: ${fmt.moneyShort(Number(p.value), currency)}${suffix}`
+            return `${marker}${p.seriesName}: ${isMo ? t('charts:shared.perMonth', { amount: money }) : money}`
           })
           .join('<br/>')
       },
@@ -78,7 +83,7 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
       type: 'category',
       data: agesAxis,
       boundaryGap: false,
-      ...xAxisAge,
+      ...xAxisAge(t),
     },
     yAxis: [
       {
@@ -99,7 +104,7 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
           formatter: (v: number) => fmt.numberShort(v),
         },
         splitLine: { show: false },
-        name: `${currency.symbol}/mo`,
+        name: t('charts:axis.perMonth', { symbol: currency.symbol }),
         nameTextStyle: { fontFamily: font, fontSize: 10 },
         nameGap: 40,
       },
@@ -107,7 +112,8 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
     series: [
       ...productSeries,
       {
-        name: 'Invested (avg/mo)',
+        id: 'invested',
+        name: t('charts:series.invested'),
         type: 'line',
         yAxisIndex: 1,
         showSymbol: false,
@@ -117,7 +123,8 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
         z: 10,
       },
       {
-        name: 'Gross salary',
+        id: 'salary',
+        name: t('charts:series.grossSalary'),
         type: 'line',
         yAxisIndex: 1,
         showSymbol: false,
@@ -139,7 +146,7 @@ export function stackedPortfolioOption(state: AppState, picked: PickedSummary): 
                 data: [
                   {
                     xAxis: retireIdx,
-                    label: { formatter: 'retirement', color: '#c8553d' },
+                    label: { formatter: t('charts:shared.retirement'), color: '#c8553d' },
                   },
                 ],
               },

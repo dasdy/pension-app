@@ -6,8 +6,18 @@ import {
   type DataSourceCategory,
 } from '../lib/countries/dataSources'
 import { useAppStore } from '../store/useAppStore'
+import { useTranslation } from 'react-i18next'
+import { tMsg } from '../i18n/msg'
+import { countryName } from '../i18n/countryText'
+
+const PRIVACY_ITEMS = [
+  'faq:privacy.localHtml',
+  'faq:privacy.noServerHtml',
+  'faq:privacy.cloudflareHtml',
+] as const
 
 export function FaqView({ embed = false }: { embed?: boolean }) {
+  const { t } = useTranslation(['common', 'faq'])
   const countryId = useAppStore((s) => s.countryId)
   const country = getCountry(countryId)
   const countrySources = getDataSourcesFor(countryId)
@@ -15,53 +25,42 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
   const inner = (
     <div className="assumptions-inner">
       <header className="assumptions-lead">
-        <h1 className="assumptions-title">FAQ</h1>
-        <p className="assumptions-intro">
-          Privacy, data handling, and where the bundled defaults come from.
-        </p>
+        <h1 className="assumptions-title">{t('faq:title')}</h1>
+        <p className="assumptions-intro">{t('faq:intro')}</p>
       </header>
 
       <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">Is my data sent anywhere?</h2>
+        <h2 className="chart-card-title assumptions-section-title">{t('faq:privacy.title')}</h2>
         <ul className="assumptions-list">
-          <li>
-            <strong>No.</strong> Everything you type — age, salary, contributions, product settings
-            — stays in your browser. The app runs entirely client-side and saves your inputs to your
-            browser&apos;s <code>localStorage</code> on your own device.
-          </li>
-          <li>
-            This site does <strong>not</strong> send your inputs, results, or any analytics to a
-            server. There is no account, no sign-in, and no tracking pixel. Clearing your browser
-            storage wipes your data permanently.
-          </li>
-          <li>
-            The site is served through <strong>Cloudflare</strong>, which may set a short-lived{' '}
-            <code>__cf_bm</code> cookie. It is a bot-management cookie used to distinguish automated
-            traffic from real visitors and protect the site from abuse; it expires after about 30
-            minutes of inactivity and does not identify you or track you across other websites.
-          </li>
+          {PRIVACY_ITEMS.map((key) => (
+            <li key={key}>
+              <GlossaryHtml html={t(key)} />
+            </li>
+          ))}
         </ul>
       </section>
 
       <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">Recommended data sources</h2>
+        <h2 className="chart-card-title assumptions-section-title">{t('faq:dataSources.title')}</h2>
         <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Where the bundled defaults for <strong>{country.name}</strong> come from, and where to
-          check for fresher figures. Sources may move or change their URLs over time.
+          <GlossaryHtml
+            html={t('faq:dataSources.introHtml', { country: countryName(t, country) })}
+          />
         </p>
 
         {countrySources.length > 0 ? (
           <DataSourceGroups categories={countrySources} />
         ) : (
           <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-            No curated country-specific sources yet — use the general references below.
+            {t('faq:dataSources.empty')}
           </p>
         )}
 
-        <h3 className="assumptions-sources-cross-title">Cross-country references</h3>
+        <h3 className="assumptions-sources-cross-title">
+          {t('faq:dataSources.crossCountryTitle')}
+        </h3>
         <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          Comparable datasets across countries — useful for sanity-checking inputs against
-          international benchmarks.
+          {t('faq:dataSources.crossCountryIntro')}
         </p>
         <DataSourceGroups categories={GENERAL_DATA_SOURCES} />
       </section>
@@ -80,11 +79,12 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
 }
 
 function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) {
+  const { t } = useTranslation(['common', 'faq'])
   return (
     <div className="assumptions-sources">
       {categories.map((cat) => (
-        <div key={cat.title} className="assumptions-sources-group">
-          <h4 className="assumptions-sources-group-title">{cat.title}</h4>
+        <div key={cat.titleKey} className="assumptions-sources-group">
+          <h4 className="assumptions-sources-group-title">{tMsg(t, cat.titleKey)}</h4>
           <ul className="assumptions-list">
             {cat.sources.map((src) => (
               <li key={src.url}>
@@ -96,8 +96,8 @@ function DataSourceGroups({ categories }: { categories: DataSourceCategory[] }) 
                 >
                   {src.label}
                 </a>
-                {src.note ? (
-                  <GlossaryHtml html={src.note} className="assumptions-source-note" />
+                {src.noteKey ? (
+                  <GlossaryHtml html={tMsg(t, src.noteKey)} className="assumptions-source-note" />
                 ) : null}
               </li>
             ))}

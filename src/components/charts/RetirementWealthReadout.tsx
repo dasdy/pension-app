@@ -1,6 +1,8 @@
+import { useTranslation } from 'react-i18next'
 import type { CurrencyDef } from '../../lib/countries/types'
 import type { McBand } from '../../lib/monteCarlo'
 import { fmt } from '../../lib/format'
+import { moneyLabel, quartilePosition } from './chartOptions/_shared'
 
 interface Props {
   /** Monte Carlo band at the retirement date (`bands[yearsToRetire]`). Already deflated when realMode. */
@@ -15,14 +17,13 @@ interface Props {
   currency: CurrencyDef
 }
 
-const COLUMNS: { label: string; key: keyof Pick<McBand, 'p05' | 'p25' | 'p50' | 'p75' | 'p95'> }[] =
-  [
-    { label: '5th', key: 'p05' },
-    { label: '25th', key: 'p25' },
-    { label: 'Median', key: 'p50' },
-    { label: '75th', key: 'p75' },
-    { label: '95th', key: 'p95' },
-  ]
+const COLUMNS = [
+  { label: 'p5', key: 'p05' },
+  { label: 'p25', key: 'p25' },
+  { label: 'median', key: 'p50' },
+  { label: 'p75', key: 'p75' },
+  { label: 'p95', key: 'p95' },
+] as const satisfies readonly { label: string; key: keyof McBand }[]
 
 /**
  * Retirement-date wealth distribution: the percentile spread of the portfolio
@@ -40,14 +41,8 @@ export function RetirementWealthReadout({
   realMode,
   currency,
 }: Props) {
-  const moneyLabel = realMode ? "today's money" : `future ${currency.symbol}`
-  // Where the single dashboard figure sits within the simulated spread.
-  const position =
-    deterministic < band.p25
-      ? 'below the lower quartile'
-      : deterministic > band.p75
-        ? 'above the upper quartile'
-        : 'inside the middle half'
+  const { t } = useTranslation(['common', 'charts'])
+  const m = (v: number) => fmt.moneyShort(v, currency)
 
   return (
     <div
@@ -72,7 +67,7 @@ export function RetirementWealthReadout({
         {COLUMNS.map(({ label, key }) => (
           <div key={label} style={{ textAlign: 'center' }}>
             <div style={{ color: 'var(--muted)', fontSize: 10, textTransform: 'uppercase' }}>
-              {label}
+              {t(`charts:shared.percentile.${label}`)}
             </div>
             <div className="num" style={{ fontWeight: 600, fontSize: 13 }}>
               {fmt.moneyShort(band[key], currency)}
@@ -90,10 +85,17 @@ export function RetirementWealthReadout({
           paddingTop: 8,
         }}
       >
-        Across the {paths} simulated paths the portfolio at age {retireAge} spans{' '}
-        {fmt.moneyShort(band.p05, currency)} to {fmt.moneyShort(band.p95, currency)} ({moneyLabel}),
-        with a median of {fmt.moneyShort(band.p50, currency)}. The dashboard&apos;s single figure of{' '}
-        {fmt.moneyShort(deterministic, currency)} sits {position} of that spread.
+        {t('charts:retireWealthReadout.text', {
+          count: paths,
+          age: retireAge,
+          p5: m(band.p05),
+          p95: m(band.p95),
+          money: moneyLabel(t, realMode, currency.symbol),
+          median: m(band.p50),
+          deterministic: m(deterministic),
+          // Where the single dashboard figure sits within the simulated spread.
+          position: quartilePosition(t, deterministic, band),
+        })}
       </p>
     </div>
   )
