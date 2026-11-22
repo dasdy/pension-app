@@ -1,0 +1,62 @@
+# 05: Missing UI primitives, inline styles and thin tokens (P2)
+
+Shared rules: [README.md](README.md). Rule-level breaches (`--warn-*`, chart hex colours, font literals) are in [06-convention-violations.md](06-convention-violations.md).
+
+## Problem
+
+The look is consistent, but nothing in the code enforces it. Each screen hand-builds the same pieces.
+
+### Inline styles
+
+- 211 `style={{…}}` sites in components and views, with 68 numeric `fontSize` values in 8 sizes (including 9.5, 11.5 and 12.5).
+- `src/views/DashboardView.tsx` alone has 32, for example `style={{ margin: 0 }}` on every `<dd>` (roughly lines 101-135).
+
+### Repeated UI with no shared component
+
+- **Segmented toggle, copied 6 times**, each reusing the `.real-toggle` class: `RealToggle.tsx`, `LanguageSwitch.tsx`, `SalaryRow.tsx`, `InvestmentRateSection.tsx:184-198`, `SensitivityTornado.tsx:250-264` and `MobileTornado.tsx`.
+- **Readout box:** the same inline box (`bg-2`, hairline border, radius 6, padding 10px 12px) appears in about 8 `*Readout.tsx` components.
+- **Percentile strip:** the 5-column strip is copied in `McIncomeReadout`, `RetirementWealthReadout` and `EndingWealthReadout`.
+- **Cards:** `MobileCard` (`MobileCanvas.tsx:66`) duplicates `layout/ChartCard.tsx`. Assumptions and FAQ hand-roll the `chart-card-title` markup 8 times.
+- **KPI tiles:** the dashboard KPI tiles are inline markup.
+- **Top-bar controls:** the country `<select>` and the Reset + `ConfirmDialog` flow are built separately in `layout/TopBar.tsx` and `mobile/MobileMenuSheet.tsx`.
+
+### Tokens and CSS (`src/styles/`)
+
+- **`tokens.css` is 20 lines:** 18 colour custom properties and 1 shadow. There are no type, spacing, radius, z-index or motion tokens.
+- **Counts:**
+
+  | File                      | font-size                    | radius                       | px literals | `!important` |
+  | ------------------------- | ---------------------------- | ---------------------------- | ----------- | ------------ |
+  | `global.css` (2032 lines) | 94 declarations, 16 distinct | 48 declarations, 10 distinct | 494         | 6            |
+  | `mobile.css` (1020 lines) | 41 declarations, 15 distinct | 22 declarations, 13 distinct | 243         |              |
+
+  Across both files there are 55 distinct padding values, 12 distinct gap values, and 13 raw `box-shadow`s that don't use `--shadow`.
+
+- **z-index has no scale:** `global.css` uses 50/300/1000, and `mobile.css` uses 1/28/30/35/40/60/61/70.
+- **Breakpoints disagree:** CSS uses 840px (`global.css:106`) and 900/901px (`:1948`, `:1968`), while the JS `useIsMobile` uses 900px. **Between 841 and 900px the CSS and JS choose different layouts.** Check this one first. It is a real bug, not just tidiness.
+- **No dark mode:** there is no `prefers-color-scheme` or `data-theme`. Out of scope unless the user asks, but tokenising the chart colours (package 06) is a prerequisite.
+
+## Already in place (from 03/06, 2026-11-23)
+
+- `tokens.css` now has `--fs-min: 12px`, the text-safe `--sage-ink`, `--terracotta-ink`, `--blue-ink`, `--amber-ink` and `--warn-ink`, and `--warn-1`/`--warn-2`. Build the type scale on `--fs-min`.
+- Charts: `chartColors`, `font`, `fontSans` and `FS_MIN` live in `chartOptions/_shared.ts` (a prerequisite for dark mode).
+- The latest `impeccable detect` still flags `flat-type-hierarchy` on desktop (body 13px, h1 and h2 14px) and a few one-word `straggler` lines. Both fit the type-scale work here.
+
+## Fix
+
+1. Primitives: `SegmentedToggle`, `ReadoutBox`, `PercentileStrip`, `KpiTile`, and a `variant` on `ChartCard` (replacing `MobileCard`). Also a shared `CountrySelect` and `ResetControl`.
+2. Tokens:
+   - Type scale with about 5-6 steps, with a 12px minimum (coordinate with [03](03-accessibility-text-contrast.md)).
+   - Spacing scale.
+   - Radius scale (about 3 values).
+   - z-index scale.
+   - Breakpoint as one constant shared by CSS and `useIsMobile`.
+3. Move inline layout styles into classes. Keep inline styles only for values that are genuinely dynamic, such as bar widths.
+4. Do it incrementally, one primitive per commit. Use the Playwright screenshots (`npm run screenshots:chrome`, the existing e2e specs) to catch visual regressions.
+
+## Suggested skills
+
+- `impeccable` with `extract`: pull tokens and components into a design system.
+- `impeccable` with `document`, optionally first: write DESIGN.md from the existing code so later passes have an authority.
+- `impeccable` with `layout`, then `polish`.
+- `codebase-design`: primitive APIs.
