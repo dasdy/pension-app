@@ -9,7 +9,8 @@ import { adequacyMeters } from '../../lib/adequacyMeters'
 import { benefitGauges } from '../../lib/benefitGauges'
 import { modeDelta } from '../../lib/modeDelta'
 import { fmt } from '../../lib/format'
-import { pickAppState, useAppStore } from '../../store/useAppStore'
+import { useShallow } from 'zustand/react/shallow'
+import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import { useMonteCarlo } from '../../hooks/useMonteCarlo'
 import { EChart } from '../charts/EChart'
 import {
@@ -108,10 +109,13 @@ function McLoading() {
 
 export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivElement | null> }) {
   const { t } = useTranslation(['common', 'charts', 'dashboard'])
-  const state = useAppStore()
+  // Shallow per-country slice (same pattern as DashboardView): re-render only when an input changes,
+  // not on every store write (activeTab, uiLanguage, …).
+  const slice = useAppStore(useShallow(selectCountrySlice))
+  const setProduct = useAppStore((s) => s.setProduct)
   const tornadoMode = useAppStore((s) => s.tornadoMode)
   const setTornadoMode = useAppStore((s) => s.setTornadoMode)
-  const appState = useMemo(() => pickAppState(state), [state])
+  const appState = useMemo(() => structuredClone(slice), [slice])
   const summary = useMemo(() => calc.summary(appState), [appState])
   const picked = useMemo(() => calc.pick(appState, summary), [appState, summary])
   const country = getCountry(appState.countryId)
@@ -132,23 +136,34 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
   )
   const bands = meters.livingBands
 
+  // Chart options are memoised so `memo(EChart)` can skip unchanged charts; `t` is in every dep
+  // list so a language switch rebuilds them.
+  const portfolioOpt = useMemo(
+    () => stackedPortfolioOption(appState, picked, t),
+    [appState, picked, t],
+  )
+  const wedgeOpt = useMemo(() => compoundWedgeOption(appState, picked, t), [appState, picked, t])
+  const drawSourceOpt = useMemo(() => drawSourceOption(appState, picked, t), [appState, picked, t])
+  const mcOpt = useMemo(
+    () => (mc ? monteCarloOption(appState, mc.run.bands, summary, t) : null),
+    [appState, mc, summary, t],
+  )
+  const survivalOpt = useMemo(
+    () => (mc ? survivalCurveOption(appState, mc.run.depletionAges, mc.run.N, t) : null),
+    [appState, mc, t],
+  )
+  const endingOpt = useMemo(
+    () => (mc ? endingBalanceHistogramOption(appState, mc.run.endingBalances, t) : null),
+    [appState, mc, t],
+  )
+
   return (
     <div className="m-canvas" ref={scrollRef}>
       <div className="m-canvas-inner">
         <MobileHero picked={picked} currency={currency} realMode={appState.realMode} />
 
         {picked.depletionAge !== null && (
-          <div
-            className="note-callout"
-            role="alert"
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              borderColor: 'var(--warn-2, #c08642)',
-              background: 'var(--warn-1, rgba(192, 134, 66, 0.08))',
-              lineHeight: 1.45,
-            }}
-          >
+          <div className="note-callout is-warn m-depletion-callout" role="alert">
             <GlossaryHtml html={t('charts:mobile.depletionHtml', { age: picked.depletionAge })} />
           </div>
         )}
@@ -269,7 +284,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             {country.products.map((p) => {
               const isBest = p.key === bestKey
               const fv = picked.fvByProduct[p.key] ?? 0
-              const m = state.products[p.key]?.monthly ?? 0
+              const m = appState.products[p.key]?.monthly ?? 0
               const share = picked.portfolio > 0 ? (fv / picked.portfolio) * 100 : 0
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
@@ -292,7 +307,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                       <NumInput
                         id={`compare-${p.key}-monthly`}
                         value={m}
-                        onChange={(v) => state.setProduct(p.key, 'monthly', v)}
+                        onChange={(v) => setProduct(p.key, 'monthly', v)}
                         step={100}
                         min={0}
                         inputMode="numeric"
@@ -308,7 +323,9 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                       {fmt.moneyShort(fv, currency)}
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                      {t('dashboard:compare.shareOfPortfolio', { pct: share.toFixed(0) })}
+                      {t('dashboard:compare.shareOfPortfolio', {
+                        pct: fmt.decimal(share, 0, currency.locale),
+                      })}
                     </div>
                   </div>
                 </div>
@@ -337,22 +354,14 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           title={t('charts:visuals.stacked.title')}
           subtitle={t('charts:mobile.stackedSubtitle')}
         >
-          <EChart
-            option={stackedPortfolioOption(appState, picked, t)}
-            height={260}
-            ariaLabel={t('charts:visuals.stacked.aria')}
-          />
+          <EChart option={portfolioOpt} height={260} ariaLabel={t('charts:visuals.stacked.aria')} />
         </MobileCard>
 
         <MobileCard
           title={t('charts:mobile.wedge.title')}
           subtitle={t('charts:mobile.wedge.subtitle')}
         >
-          <EChart
-            option={compoundWedgeOption(appState, picked, t)}
-            height={280}
-            ariaLabel={t('charts:visuals.wedge.aria')}
-          />
+          <EChart option={wedgeOpt} height={280} ariaLabel={t('charts:visuals.wedge.aria')} />
           <CompoundGrowthReadout
             {...compoundGrowthSplit(appState, picked)}
             realMode={appState.realMode}
@@ -367,7 +376,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           title={t('charts:visuals.mc.title')}
           subtitle={t('charts:mobile.mcSubtitle', { count: MC_PATH_COUNT })}
         >
-          {mc === null ? (
+          {mc === null || mcOpt === null ? (
             <McLoading />
           ) : (
             <div
@@ -377,11 +386,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                 transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
               }}
             >
-              <EChart
-                option={monteCarloOption(appState, mc.run.bands, summary, t)}
-                height={260}
-                ariaLabel={t('charts:visuals.mc.aria')}
-              />
+              <EChart option={mcOpt} height={260} ariaLabel={t('charts:visuals.mc.aria')} />
               {mc.swr && (
                 <PlanSuccessReadout
                   successRate={mc.run.successRate}
@@ -438,29 +443,25 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           </MobileCard>
         )}
 
-        {mc !== null && (
+        {mc !== null && survivalOpt && (
           <MobileCard
             title={t('charts:mobile.survival.title')}
             subtitle={t('charts:mobile.survival.subtitle')}
           >
             <EChart
-              option={survivalCurveOption(appState, mc.run.depletionAges, mc.run.N, t)}
+              option={survivalOpt}
               height={220}
               ariaLabel={t('charts:visuals.survival.aria')}
             />
           </MobileCard>
         )}
 
-        {mc !== null && (
+        {mc !== null && endingOpt && (
           <MobileCard
             title={t('charts:visuals.ending.title', { age: appState.lifeExp })}
             subtitle={t('charts:mobile.endingSubtitle')}
           >
-            <EChart
-              option={endingBalanceHistogramOption(appState, mc.run.endingBalances, t)}
-              height={240}
-              ariaLabel={t('charts:visuals.ending.aria')}
-            />
+            <EChart option={endingOpt} height={240} ariaLabel={t('charts:visuals.ending.aria')} />
             <EndingWealthReadout
               endingBalances={mc.run.endingBalances}
               realMode={appState.realMode}
@@ -477,7 +478,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           subtitle={t('charts:mobile.drawSourceSubtitle')}
         >
           <EChart
-            option={drawSourceOption(appState, picked, t)}
+            option={drawSourceOpt}
             height={240}
             ariaLabel={t('charts:visuals.drawSource.aria')}
           />

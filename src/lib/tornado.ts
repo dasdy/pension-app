@@ -248,6 +248,7 @@ function inflationSigmaRow(
   mode: TornadoMode,
   vol: InflationVolTornado,
   sigma: number,
+  locale: string,
 ): TornadoRow {
   const toMetric = (portfolioReal: number) => {
     if (mode === 'portfolio') return portfolioReal
@@ -262,7 +263,7 @@ function inflationSigmaRow(
     id: 'inflationSigma',
     label,
     shortLabel: label,
-    loSide: msg(k('side.sigmaTimes2'), { value: fmt.pct(sigma * 2, 1) }),
+    loSide: msg(k('side.sigmaTimes2'), { value: fmt.pct(sigma * 2, 1, locale) }),
     hiSide: msg(k('side.sigmaOff')),
     dHi: lowP5 - highP5,
     dLo: highP5 - lowP5,
@@ -297,7 +298,15 @@ export function tornadoModel(
   const sigma = countryInflationVolatility(getCountry(state.countryId)).sigma
   const inflationSigmaApplies = state.realMode && state.modelInflationVolatility && sigma > 0
   if (inflationSigmaApplies && inflationVol) {
-    rows.push(inflationSigmaRow(baseSum, mode, inflationVol, sigma))
+    rows.push(
+      inflationSigmaRow(
+        baseSum,
+        mode,
+        inflationVol,
+        sigma,
+        getCountry(state.countryId).currency.locale,
+      ),
+    )
   }
 
   const scale = Math.max(

@@ -1,6 +1,7 @@
 import { Children, cloneElement, isValidElement, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 import { useTransientNotice } from '../../hooks/useTransientNotice'
 
 interface NumInputProps {
@@ -58,6 +59,7 @@ export function NumInput({
   minReason,
 }: NumInputProps) {
   const { t } = useTranslation()
+  const locale = useCountryLocale()
   const msgId = useId()
   // null ⇒ not editing: show the committed value (so store-side changes always show through).
   const [draft, setDraft] = useState<string | null>(null)
@@ -70,11 +72,11 @@ export function NumInput({
 
   const rangeText =
     min !== undefined && max !== undefined
-      ? t('numInput.rangeBoth', { min: fmt.number(min), max: fmt.number(max) })
+      ? t('numInput.rangeBoth', { min: fmt.number(min, locale), max: fmt.number(max, locale) })
       : min !== undefined
-        ? t('numInput.rangeMin', { min: fmt.number(min) })
+        ? t('numInput.rangeMin', { min: fmt.number(min, locale) })
         : max !== undefined
-          ? t('numInput.rangeMax', { max: fmt.number(max) })
+          ? t('numInput.rangeMax', { max: fmt.number(max, locale) })
           : null
 
   const live = problem
@@ -95,13 +97,16 @@ export function NumInput({
     const p = problemOf(n, min, max)
     setDraft(null)
     if (p === 'nan') {
-      setNotice({ text: t('numInput.reverted', { value: fmt.number(value) }) })
+      setNotice({ text: t('numInput.reverted', { value: fmt.number(value, locale) }) })
     } else if (p === 'belowMin' && min !== undefined) {
       onChange(min)
-      setNotice({ text: t('numInput.clampedMin', { min: fmt.number(min) }), reason: minReason })
+      setNotice({
+        text: t('numInput.clampedMin', { min: fmt.number(min, locale) }),
+        reason: minReason,
+      })
     } else if (p === 'aboveMax' && max !== undefined) {
       onChange(max)
-      setNotice({ text: t('numInput.clampedMax', { max: fmt.number(max) }) })
+      setNotice({ text: t('numInput.clampedMax', { max: fmt.number(max, locale) }) })
     }
   }
 
@@ -166,7 +171,7 @@ export function PctInput({
   return (
     <NumInput
       id={id}
-      value={parseFloat((value01 * 100).toFixed(decimals))}
+      value={Math.round(value01 * 100 * 10 ** decimals) / 10 ** decimals}
       onChange={(v) => onChange(v / 100)}
       step={step}
       min={min}

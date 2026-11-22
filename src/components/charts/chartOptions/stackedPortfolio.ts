@@ -3,7 +3,7 @@ import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors } from './_shared'
 
 export function stackedPortfolioOption(
   state: AppState,
@@ -91,9 +91,9 @@ export function stackedPortfolioOption(
         axisLabel: {
           fontFamily: font,
           fontSize: 10,
-          formatter: (v: number) => fmt.numberShort(v),
+          formatter: (v: number) => fmt.numberShort(v, currency.locale),
         },
-        splitLine: { lineStyle: { type: 'dashed', color: '#e8e3da' } },
+        splitLine: { lineStyle: { type: 'dashed', color: chartColors.hair } },
       },
       {
         type: 'value',
@@ -101,7 +101,7 @@ export function stackedPortfolioOption(
         axisLabel: {
           fontFamily: font,
           fontSize: 10,
-          formatter: (v: number) => fmt.numberShort(v),
+          formatter: (v: number) => fmt.numberShort(v, currency.locale),
         },
         splitLine: { show: false },
         name: t('charts:axis.perMonth', { symbol: currency.symbol }),
@@ -118,7 +118,7 @@ export function stackedPortfolioOption(
         yAxisIndex: 1,
         showSymbol: false,
         lineStyle: { width: 2, type: 'dashed' as const },
-        color: '#8b6914',
+        color: chartColors.amberInk,
         data: investAvgMo,
         z: 10,
       },
@@ -129,7 +129,7 @@ export function stackedPortfolioOption(
         yAxisIndex: 1,
         showSymbol: false,
         lineStyle: { width: 1.8 },
-        color: '#4a6b8a',
+        color: chartColors.blue,
         data: salaryMo,
         z: 10,
       },
@@ -142,11 +142,14 @@ export function stackedPortfolioOption(
               markLine: {
                 silent: true,
                 symbol: 'none',
-                lineStyle: { color: '#c8553d', type: 'dashed' as const },
+                lineStyle: { color: chartColors.terracotta, type: 'dashed' as const },
                 data: [
                   {
                     xAxis: retireIdx,
-                    label: { formatter: t('charts:shared.retirement'), color: '#c8553d' },
+                    label: {
+                      formatter: t('charts:shared.retirement'),
+                      color: chartColors.terracottaInk,
+                    },
                   },
                 ],
               },

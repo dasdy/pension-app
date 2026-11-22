@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { WithdrawalMode } from '../../lib/types'
 import { binomialSePp } from '../../lib/stats'
 import { successPillClass } from '../../lib/chartVerdicts'
+import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 
 interface Props {
   successRate: number
@@ -44,6 +46,7 @@ export function PlanSuccessReadout({
   withdrawalMode,
 }: Props) {
   const { t } = useTranslation(['common', 'charts'])
+  const locale = useCountryLocale()
   const pct = Math.round(successRate * 100)
   // Binomial sampling error on the success share at this path count, rounded to whole
   // pp (the resolution the verdict already implies). Honest framing: the headline % is
@@ -65,7 +68,7 @@ export function PlanSuccessReadout({
           })
         : t('charts:planSuccessReadout.verdictPoor', verdictParams)
 
-  const swrRate = maxSafeRate === null ? null : roundSwrPct(maxSafeRate).toFixed(1)
+  const swrRate = maxSafeRate === null ? null : fmt.decimal(roundSwrPct(maxSafeRate), 1, locale)
   const swrParams = { conf: confPct, rate: swrRate, count: swrPaths }
   const swrText =
     swrRate === null

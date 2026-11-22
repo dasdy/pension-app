@@ -90,7 +90,7 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
           </span>
           <span>
             {t('charts:waterfall.fromState', {
-              pct: (stateShare * 100).toFixed(0),
+              pct: fmt.decimal(stateShare * 100, 0, currency.locale),
             })}
           </span>
         </div>

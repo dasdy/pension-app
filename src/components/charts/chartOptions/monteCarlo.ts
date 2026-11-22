@@ -4,7 +4,7 @@ import { cumulativeInflationFactor } from '../../../lib/inflation'
 import { fmt } from '../../../lib/format'
 import type { McBand } from '../../../lib/monteCarlo'
 import type { AppState, Summary } from '../../../lib/types'
-import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors } from './_shared'
 
 export function monteCarloOption(
   state: AppState,
@@ -52,15 +52,15 @@ export function monteCarloOption(
           `<div style="display:flex;align-items:center;justify-content:space-between;gap:24px;line-height:1.6"><span>${swatch(color)}${label}</span><b>${value}</b></div>`
         const lines: string[] = [`<div style="margin-bottom:4px">${b.age}</div>`]
         if (visible.has('outer'))
-          lines.push(row('rgba(74,107,138,0.55)', OUTER, `${m(b.p05)} – ${m(b.p95)}`))
+          lines.push(row(chartColors.bandOuterSwatch, OUTER, `${m(b.p05)} – ${m(b.p95)}`))
         if (visible.has('inner'))
-          lines.push(row('rgba(74,107,138,0.85)', INNER, `${m(b.p25)} – ${m(b.p75)}`))
+          lines.push(row(chartColors.bandInnerSwatch, INNER, `${m(b.p25)} – ${m(b.p75)}`))
         const median = params.find((p) => p.seriesId === 'median')
-        if (median) lines.push(row(median.color ?? '#4a6b8a', medianName, m(b.p50)))
+        if (median) lines.push(row(median.color ?? chartColors.blue, medianName, m(b.p50)))
         const determ = params.find((p) => p.seriesId === 'deterministic')
         if (determ) {
           const v = Number(determ.value)
-          if (Number.isFinite(v)) lines.push(row(determ.color ?? '#1f1d1a', determName, m(v)))
+          if (Number.isFinite(v)) lines.push(row(determ.color ?? chartColors.ink, determName, m(v)))
         }
         return lines.join('')
       },
@@ -76,11 +76,11 @@ export function monteCarloOption(
       name: t('charts:axis.portfolioBalance'),
       nameLocation: 'middle',
       nameGap: 48,
-      nameTextStyle: { fontFamily: font, fontSize: 11, color: '#8a7f6a' },
+      nameTextStyle: { fontFamily: font, fontSize: 11, color: chartColors.muted },
       axisLabel: {
         fontFamily: font,
         fontSize: 10,
-        formatter: (v: number) => fmt.numberShort(v),
+        formatter: (v: number) => fmt.numberShort(v, currency.locale),
       },
     },
     series: [
@@ -103,7 +103,7 @@ export function monteCarloOption(
         lineStyle: { opacity: 0 },
         stack: 'band-outer',
         symbol: 'none',
-        areaStyle: { color: 'rgba(74,107,138,0.13)' },
+        areaStyle: { color: chartColors.bandOuter },
         tooltip: { show: false },
       },
       {
@@ -124,7 +124,7 @@ export function monteCarloOption(
         lineStyle: { opacity: 0 },
         stack: 'band-inner',
         symbol: 'none',
-        areaStyle: { color: 'rgba(74,107,138,0.32)' },
+        areaStyle: { color: chartColors.bandInner },
         tooltip: { show: false },
       },
       {
@@ -132,20 +132,20 @@ export function monteCarloOption(
         name: medianName,
         type: 'line',
         data: bands.map((b) => b.p50),
-        lineStyle: { color: '#4a6b8a', width: 2 },
+        lineStyle: { color: chartColors.blue, width: 2 },
         showSymbol: false,
         ...(retireAgeIdx >= 0
           ? {
               markLine: {
                 symbol: ['none', 'none'],
                 silent: true,
-                lineStyle: { color: '#8a7f6a', type: 'dashed', width: 1 },
+                lineStyle: { color: chartColors.muted, type: 'dashed', width: 1 },
                 label: {
                   formatter: t('charts:shared.retirement'),
                   position: 'insideEndTop',
                   fontFamily: font,
                   fontSize: 10,
-                  color: '#8a7f6a',
+                  color: chartColors.muted,
                 },
                 data: [{ xAxis: retireAgeIdx }],
               },
@@ -157,7 +157,7 @@ export function monteCarloOption(
         name: determName,
         type: 'line',
         data: determ.map((d) => d[1]),
-        lineStyle: { color: '#1f1d1a', type: 'dashed', width: 1 },
+        lineStyle: { color: chartColors.ink, type: 'dashed', width: 1 },
         showSymbol: false,
       },
     ],

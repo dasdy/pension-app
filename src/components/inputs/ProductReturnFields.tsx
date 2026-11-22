@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import type { ProductDef } from '../../lib/countries/types'
 import { INFO } from '../../lib/info'
 import { effectiveReturnRate, grossReturnRate } from '../../lib/returns'
+import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 import type { ProductConfig } from '../../lib/types'
 import { GlossaryHtml } from '../GlossaryHtml'
 import { InfoBtn } from './InfoBtn'
@@ -41,6 +43,7 @@ function EffectiveReturnLine({
   kind: 'netOfFees' | 'effective'
 }) {
   const { t } = useTranslation(['common', 'inputs'])
+  const locale = useCountryLocale()
   const gross = grossReturnRate(prod, p, inflation)
   const net = effectiveReturnRate(prod, p, inflation)
   const fees = prod.feesAnnual ?? 0
@@ -49,9 +52,9 @@ function EffectiveReturnLine({
   if (fees <= 0 && kind === 'netOfFees') return null
   const params = {
     symbol: currencySymbol,
-    net: (net * 100).toFixed(2),
-    gross: (gross * 100).toFixed(2),
-    fees: (fees * 100).toFixed(2),
+    net: fmt.decimal(net * 100, 2, locale),
+    gross: fmt.decimal(gross * 100, 2, locale),
+    fees: fmt.decimal(fees * 100, 2, locale),
   }
   const html =
     kind === 'netOfFees'

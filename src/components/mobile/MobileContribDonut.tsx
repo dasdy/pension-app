@@ -3,6 +3,7 @@ import { fmt } from '../../lib/format'
 import type { AppState, PickedSummary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
 import { productShortName } from '../../i18n/countryText'
+import { font, fontSans } from '../charts/chartOptions/_shared'
 
 interface Props {
   appState: AppState
@@ -82,7 +83,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
           x={CX}
           y={CY - 4}
           textAnchor="middle"
-          fontFamily="JetBrains Mono, monospace"
+          fontFamily={font}
           fontSize={20}
           fontWeight={600}
           fill="var(--ink)"
@@ -93,7 +94,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
           x={CX}
           y={CY + 14}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontSize={11}
           fill="var(--muted)"
         >
@@ -126,7 +127,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
               {productShortName(t, s.p)}
             </span>
             <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
-              {((s.v / total) * 100).toFixed(0)}%
+              {fmt.pct(s.v / total, 0, currency.locale)}
             </span>
           </div>
         ))}

@@ -28,7 +28,7 @@ export function retirementFvPieOption(
         const name = p.name ?? ''
         const value = typeof p.value === 'number' ? p.value : 0
         const pct = typeof p.percent === 'number' ? p.percent : 0
-        return `${name}: ${fmt.moneyShort(value, currency)} (${pct.toFixed(0)}%)`
+        return `${name}: ${fmt.moneyShort(value, currency)} (${fmt.pct(pct / 100, 0, currency.locale)})`
       },
     },
     series: [

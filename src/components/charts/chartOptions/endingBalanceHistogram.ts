@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState } from '../../../lib/types'
-import { basisLabel, type ChartT, font } from './_shared'
+import { basisLabel, type ChartT, font, chartColors } from './_shared'
 
 const BINS = 12
 
@@ -42,7 +42,7 @@ export function endingBalanceHistogramOption(
   )
   const data = counts.map((c, i) => ({
     value: c,
-    itemStyle: { color: i === 0 ? '#d1495b' : '#2a9d8f' },
+    itemStyle: { color: i === 0 ? chartColors.terracotta : chartColors.sage },
   }))
 
   return {

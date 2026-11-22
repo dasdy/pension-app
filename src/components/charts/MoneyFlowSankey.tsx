@@ -5,6 +5,7 @@ import type { AppState, Summary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { productShortName } from '../../i18n/countryText'
+import { font, fontSans } from './chartOptions/_shared'
 
 export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   state,
@@ -50,7 +51,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colSalaryX + nodeWidth / 2}
           y={22}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={600}
           fontSize={13}
           fill="var(--ink)"
@@ -61,7 +62,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colSalaryX + nodeWidth / 2}
           y={38}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontSize={11}
           fill="var(--muted)"
         >
@@ -71,7 +72,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colProductsX + nodeWidth / 2}
           y={22}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={600}
           fontSize={13}
           fill="var(--ink)"
@@ -82,7 +83,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colProductsX + nodeWidth / 2}
           y={38}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontSize={11}
           fill="var(--muted)"
         >
@@ -92,7 +93,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colIncomeX + nodeWidth / 2}
           y={22}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={600}
           fontSize={13}
           fill="var(--ink)"
@@ -103,7 +104,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colIncomeX + nodeWidth / 2}
           y={38}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontSize={11}
           fill="var(--muted)"
         >
@@ -124,7 +125,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colSalaryX - 10}
           y={salaryNodeY + 16}
           textAnchor="end"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={600}
           fontSize={13}
           fill="var(--ink)"
@@ -135,7 +136,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colSalaryX - 10}
           y={salaryNodeY + 32}
           textAnchor="end"
-          fontFamily="JetBrains Mono, monospace"
+          fontFamily={font}
           fontSize={11}
           fill="var(--muted)"
         >
@@ -166,7 +167,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               x={colSalaryX - 10}
               y={stateBonusNodeY + 14}
               textAnchor="end"
-              fontFamily="Inter, system-ui, sans-serif"
+              fontFamily={fontSans}
               fontWeight={600}
               fontSize={13}
               fill="var(--sage)"
@@ -177,7 +178,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               x={colSalaryX - 10}
               y={stateBonusNodeY + 30}
               textAnchor="end"
-              fontFamily="JetBrains Mono, monospace"
+              fontFamily={font}
               fontSize={11}
               fill="var(--muted)"
             >
@@ -201,27 +202,21 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               <text
                 x={labelX}
                 y={p.y + 14}
-                fontFamily="Inter, system-ui, sans-serif"
+                fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
                 fill={p.accent}
               >
                 {productShortName(t, p)}
               </text>
-              <text
-                x={labelX}
-                y={p.y + 28}
-                fontFamily="JetBrains Mono, monospace"
-                fontSize={11}
-                fill="var(--muted)"
-              >
+              <text x={labelX} y={p.y + 28} fontFamily={font} fontSize={11} fill="var(--muted)">
                 {t('charts:sankeyChart.inflow', { amount: fmt.money(p.inflow, currency) })}
               </text>
               {p.h > 50 && (
                 <text
                   x={labelX}
                   y={p.y + p.h - 6}
-                  fontFamily="JetBrains Mono, monospace"
+                  fontFamily={font}
                   fontSize={10}
                   fill="var(--muted)"
                 >
@@ -240,20 +235,14 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               <text
                 x={labelX}
                 y={n.y + 14}
-                fontFamily="Inter, system-ui, sans-serif"
+                fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
                 fill={n.color}
               >
                 {tMsg(t, n.label)}
               </text>
-              <text
-                x={labelX}
-                y={n.y + 28}
-                fontFamily="JetBrains Mono, monospace"
-                fontSize={11}
-                fill="var(--muted)"
-              >
+              <text x={labelX} y={n.y + 28} fontFamily={font} fontSize={11} fill="var(--muted)">
                 {t('charts:shared.perMonth', { amount: fmt.money(n.value, currency) })}
               </text>
             </g>

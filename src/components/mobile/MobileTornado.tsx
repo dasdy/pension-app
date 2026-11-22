@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 import type { InflationVolTornado } from '../../lib/monteCarlo'
 import {
   barFraction,
@@ -12,7 +13,7 @@ import {
   type ReplacementSensitivity,
 } from '../../lib/tornado'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
-import { basisLabel } from '../charts/chartOptions/_shared'
+import { basisLabel, font } from '../charts/chartOptions/_shared'
 import { TornadoSrTable } from '../charts/TornadoSrTable'
 import { fmtTornadoDelta, fmtTornadoPp, tornadoBarColor } from '../charts/tornadoFormat'
 
@@ -48,6 +49,7 @@ function TrackBars({ dLo, dHi, scale }: { dLo: number; dHi: number; scale: numbe
 
 function ReplacementSalaryRow({ row }: { row: ReplacementSensitivity }) {
   const { t } = useTranslation(['common', 'charts'])
+  const locale = useCountryLocale()
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
@@ -56,15 +58,15 @@ function ReplacementSalaryRow({ row }: { row: ReplacementSensitivity }) {
       <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8 }}>
         {t('charts:tornado.baselineReplacement')}{' '}
         <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
-          {(row.baselineRatio * 100).toFixed(0)}%
+          {fmt.pct(row.baselineRatio, 0, locale)}
         </span>
       </div>
       <div className="m-tornado-row" data-tornado-row="salaryPath">
         <div className="m-tornado-label">{tMsg(t, row.shortLabel)}</div>
         <TrackBars dLo={row.dLo} dHi={row.dHi} scale={row.scale} />
         <div className="m-tornado-deltas">
-          <span className="num">{fmtTornadoPp(t, row.dLo)}</span>
-          <span className="num">{fmtTornadoPp(t, row.dHi)}</span>
+          <span className="num">{fmtTornadoPp(t, row.dLo, locale)}</span>
+          <span className="num">{fmtTornadoPp(t, row.dHi, locale)}</span>
         </div>
       </div>
     </div>
@@ -160,7 +162,7 @@ export function MobileTornado({
         style={{
           display: 'flex',
           justifyContent: 'space-between',
-          fontFamily: 'JetBrains Mono, monospace',
+          fontFamily: font,
           fontSize: 9.5,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',

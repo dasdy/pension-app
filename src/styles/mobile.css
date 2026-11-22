@@ -1018,3 +1018,9 @@
 .m-menu-row .language-switch .rt-btn.on {
   background: var(--paper);
 }
+
+.note-callout.m-depletion-callout {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.45;
+}

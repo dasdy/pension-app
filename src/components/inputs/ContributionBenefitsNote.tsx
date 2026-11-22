@@ -95,7 +95,7 @@ export function ContributionBenefitsNote({
                 used: fmt.money(productDeductible, currency),
                 cap: fmt.money(poolForProduct.annualCap, currency),
                 refund: fmt.money(productRefundShare, currency),
-                rate: (poolForProduct.marginalRate * 100).toFixed(0),
+                rate: fmt.decimal(poolForProduct.marginalRate * 100, 0, currency.locale),
               },
             )}
           />

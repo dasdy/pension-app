@@ -33,8 +33,8 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
       to: state.currentAge + y0 + preset.shocks.length - 1,
     })
   }
-  const pct1 = (v: number) => (v * 100).toFixed(1)
-  const inflationPct = (state.inflation * 100).toFixed(2)
+  const pct1 = (v: number) => fmt.decimal(v * 100, 1, currency.locale)
+  const inflationPct = fmt.decimal(state.inflation * 100, 2, currency.locale)
 
   return (
     <div className="crisis-panel">
@@ -122,7 +122,7 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
                     html={t('charts:crisisPanel.inflationOnHtml', {
                       mean: inflationPct,
                       sigma: pct1(mc.inflationSigma),
-                      rho: mc.inflationPersistence.toFixed(2),
+                      rho: fmt.decimal(mc.inflationPersistence, 2, currency.locale),
                     })}
                   />{' '}
                   <InfoBtn info={INFO.eli5InflationOn} />

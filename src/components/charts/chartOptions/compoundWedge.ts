@@ -4,7 +4,7 @@ import { getCountry } from '../../../lib/countries'
 import { cumulativeInflationFactor } from '../../../lib/inflation'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors } from './_shared'
 
 function getContribTrack(state: AppState) {
   const country = getCountry(state.countryId)
@@ -95,7 +95,7 @@ export function compoundWedgeOption(
       axisLabel: {
         fontFamily: font,
         fontSize: 10,
-        formatter: (v: number) => fmt.numberShort(v),
+        formatter: (v: number) => fmt.numberShort(v, currency.locale),
       },
     },
     series: [
@@ -103,7 +103,7 @@ export function compoundWedgeOption(
         name: names.contributions,
         type: 'line',
         stack: 'wedge',
-        areaStyle: { color: '#c8553d', opacity: 0.7 },
+        areaStyle: { color: chartColors.terracotta, opacity: 0.7 },
         showSymbol: false,
         data: contribY,
       },
@@ -111,7 +111,7 @@ export function compoundWedgeOption(
         name: names.growth,
         type: 'line',
         stack: 'wedge',
-        areaStyle: { color: '#6b8e4e', opacity: 0.6 },
+        areaStyle: { color: chartColors.sage, opacity: 0.6 },
         showSymbol: false,
         data: growthY,
       },
@@ -119,7 +119,7 @@ export function compoundWedgeOption(
         name: names.total,
         type: 'line',
         showSymbol: false,
-        lineStyle: { color: '#1f1d1a', width: 1.2 },
+        lineStyle: { color: chartColors.ink, width: 1.2 },
         data: totalY,
       },
       ...(retireIdx >= 0
@@ -130,13 +130,13 @@ export function compoundWedgeOption(
               markLine: {
                 silent: true,
                 symbol: 'none',
-                lineStyle: { color: '#c8553d', type: 'dashed' as const },
+                lineStyle: { color: chartColors.terracotta, type: 'dashed' as const },
                 data: [
                   {
                     xAxis: retireIdx,
                     label: {
                       formatter: t('charts:shared.retirement'),
-                      color: '#c8553d',
+                      color: chartColors.terracottaInk,
                       fontFamily: font,
                       fontSize: 11,
                     },

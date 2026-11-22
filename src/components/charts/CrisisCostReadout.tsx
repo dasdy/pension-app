@@ -2,6 +2,8 @@ import type { MonteCarloResult } from '../../lib/monteCarlo'
 import { crisisNegligible, crisisPillClass } from '../../lib/chartVerdicts'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
+import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 
 interface Props {
   /** Crisis-on Monte Carlo run (`mc.run`). */
@@ -19,13 +21,14 @@ interface Props {
  */
 export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
   const { t } = useTranslation(['common', 'charts'])
+  const locale = useCountryLocale()
   const n = crisis.N
   const basePct = Math.round(baseline.successRate * 100)
   const crisisPct = Math.round(crisis.successRate * 100)
   // Each path is 1/N of the rate (0.5pp at N=200); round the gap to that native resolution.
   const dropPp = Math.round((baseline.successRate - crisis.successRate) * n) / (n / 100)
   const negligible = crisisNegligible(dropPp)
-  const dropLabel = dropPp.toFixed(dropPp % 1 === 0 ? 0 : 1)
+  const dropLabel = fmt.decimal(dropPp, dropPp % 1 === 0 ? 0 : 1, locale)
 
   const pillClass = crisisPillClass(dropPp)
   const presetLabel = tMsg(t, crisis.preset.labelKey)

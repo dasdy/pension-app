@@ -33,7 +33,7 @@ export function ThermometerMeter({ label, marker, segments, pill, note, ariaLabe
   const stops = segments
     .map((s, i) => {
       const start = i === 0 ? 0 : segments[i - 1].end
-      return `${s.color} ${(start * 100).toFixed(2)}% ${(s.end * 100).toFixed(2)}%`
+      return `${s.color} ${start * 100}% ${s.end * 100}%`
     })
     .join(', ')
   const markerPct = Math.max(0, Math.min(1, marker)) * 100

@@ -37,7 +37,7 @@ export function NetSalaryBreakdown({
               title={t('inputs:salaryBreakdown.segment', {
                 label: labelOf(seg),
                 amount: fmt.money(seg.amount, currency),
-                pct: pct.toFixed(1),
+                pct: fmt.decimal(pct, 1, currency.locale),
               })}
               data-segment-id={seg.id}
             />

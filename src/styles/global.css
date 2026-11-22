@@ -1419,6 +1419,11 @@ body {
   color: var(--ink-2);
 }
 
+.note-callout.is-warn {
+  border-color: var(--warn-2);
+  background: var(--warn-1);
+}
+
 /* Assumptions page */
 .view-assumptions .assumptions-inner {
   max-width: 720px;

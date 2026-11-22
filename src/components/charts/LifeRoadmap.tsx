@@ -4,6 +4,7 @@ import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import { roadmapModel } from '../../lib/lifeRoadmap'
 import type { AppState, PickedSummary, Summary } from '../../lib/types'
+import { font, fontSans } from './chartOptions/_shared'
 
 const W = 1080
 const H = 200
@@ -116,7 +117,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           x={xScale(xMin) + accumW / 2}
           y={trackY + 27}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={500}
           fontSize={13}
           fill="var(--sage)"
@@ -127,7 +128,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           x={xScale(state.retireAge) + drawW / 2}
           y={trackY + 27}
           textAnchor="middle"
-          fontFamily="Inter, system-ui, sans-serif"
+          fontFamily={fontSans}
           fontWeight={500}
           fontSize={13}
           fill="var(--terracotta)"
@@ -165,7 +166,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 x={xx}
                 y={trackY + 62}
                 textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily={font}
                 fontSize={10}
                 fill="var(--muted)"
               >
@@ -205,7 +206,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 x={xx + dx}
                 y={labelY}
                 textAnchor={labelAnchor}
-                fontFamily="Inter, system-ui, sans-serif"
+                fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={13}
                 fill={color}
@@ -216,7 +217,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 x={xx + dx}
                 y={labelY + 15}
                 textAnchor={labelAnchor}
-                fontFamily="JetBrains Mono, monospace"
+                fontFamily={font}
                 fontSize={11}
                 fill="var(--muted)"
               >

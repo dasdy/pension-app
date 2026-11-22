@@ -127,7 +127,9 @@ export function DashboardView() {
               {fmt.money(fromInv, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
-              {t('dashboard:kpi.pctOfTotal', { pct: ((fromInv / ttl) * 100 || 0).toFixed(0) })}
+              {t('dashboard:kpi.pctOfTotal', {
+                pct: fmt.decimal((fromInv / ttl) * 100 || 0, 0, currency.locale),
+              })}
             </dd>
           </div>
           <div>
@@ -136,7 +138,9 @@ export function DashboardView() {
               {fmt.money(fromState, currency)}
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
-              {t('dashboard:kpi.pctOfTotal', { pct: ((fromState / ttl) * 100 || 0).toFixed(0) })}
+              {t('dashboard:kpi.pctOfTotal', {
+                pct: fmt.decimal((fromState / ttl) * 100 || 0, 0, currency.locale),
+              })}
             </dd>
           </div>
           <div>
@@ -236,7 +240,7 @@ export function DashboardView() {
                   {productShortName(t, p)}
                 </span>
                 <span className="num">
-                  {fmt.moneyShort(v, currency)} · {(pct * 100).toFixed(0)}%
+                  {fmt.moneyShort(v, currency)} · {fmt.pct(pct, 0, currency.locale)}
                 </span>
               </div>
               <div className="breakdown-bar">
@@ -294,7 +298,9 @@ export function DashboardView() {
                     {fmt.moneyShort(fv, currency)}
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--muted)' }}>
-                    {t('dashboard:compare.shareOfPortfolio', { pct: share.toFixed(0) })}
+                    {t('dashboard:compare.shareOfPortfolio', {
+                      pct: fmt.decimal(share, 0, currency.locale),
+                    })}
                   </div>
                 </div>
               </div>
@@ -378,14 +384,7 @@ export function DashboardView() {
       </ChartCard>
 
       {picked.depletionAge !== null && (
-        <div
-          className="note-callout"
-          role="alert"
-          style={{
-            borderColor: 'var(--warn-2, #c08642)',
-            background: 'var(--warn-1, rgba(192, 134, 66, 0.08))',
-          }}
-        >
+        <div className="note-callout is-warn" role="alert">
           <GlossaryHtml html={t('dashboard:depletionHtml', { age: picked.depletionAge })} />
         </div>
       )}

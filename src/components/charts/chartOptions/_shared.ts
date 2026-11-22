@@ -3,7 +3,32 @@ import type { TFunction } from 'i18next'
 /** `t` for chart builders: typed against the `common` + `charts` catalogs. */
 export type ChartT = TFunction<['common', 'charts']>
 
+/** Monospace face for figures and axis ticks (matches the `.num` class). */
 export const font = 'JetBrains Mono, monospace'
+/** UI face for SVG chart labels (matches `body` in global.css). */
+export const fontSans = 'Inter, system-ui, sans-serif'
+
+/**
+ * Chart palette. ECharts paints to canvas/SVG attributes and can't resolve `var(--…)`, so the
+ * values mirror `src/styles/tokens.css` here, in one place. Keep the two in sync. `*Ink` entries
+ * are the text-safe (≥ 4.5:1 on paper) variants for labels; the plain hues are for fills/lines.
+ */
+export const chartColors = {
+  ink: '#1f1d1a',
+  muted: '#6b6762',
+  hair: '#e8e3da',
+  blue: '#4a6b8a',
+  terracotta: '#c8553d',
+  terracottaInk: '#9e3a26',
+  sage: '#6b8e4e',
+  amberInk: '#7a5a12',
+  /** Monte Carlo p5–p95 / p25–p75 band fills and their tooltip swatches (blue at alpha). */
+  bandOuter: 'rgba(74,107,138,0.13)',
+  bandInner: 'rgba(74,107,138,0.32)',
+  bandOuterSwatch: 'rgba(74,107,138,0.55)',
+  bandInnerSwatch: 'rgba(74,107,138,0.85)',
+  survivalArea: 'rgba(74,107,138,0.14)',
+} as const
 
 /** X ticks + centered axis name + bottom legend need more than default grid padding */
 export const GRID_BOTTOM_LEGEND = 92

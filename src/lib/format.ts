@@ -1,7 +1,41 @@
 import type { CurrencyDef } from './countries/types'
 
+/**
+ * Number formatting. Digits follow the **country** locale (`country.currency.locale`), never the UI
+ * language — callers pass the locale (or the `CurrencyDef`) in; this module never looks up the active
+ * country itself. Components must not call `.toFixed()` on visible numbers (ESLint-enforced): use
+ * `decimal` for a `{{value}}` param whose catalog string carries its own unit, `pct` for a
+ * self-contained percentage.
+ */
+
+const nfCache = new Map<string, Intl.NumberFormat>()
+
+function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `${locale}|${JSON.stringify(opts)}`
+  let f = nfCache.get(key)
+  if (!f) {
+    f = new Intl.NumberFormat(locale, opts)
+    nfCache.set(key, f)
+  }
+  return f
+}
+
 function formatGrouped(n: number, locale: string): string {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(n))
+  return nf(locale, { maximumFractionDigits: 0 }).format(Math.round(n))
+}
+
+/**
+ * Compact mantissa + `k` / `M`. The mantissa uses the locale's decimal separator, but the suffix
+ * stays `k`/`M` on purpose: Intl's `notation: 'compact'` would print words in the *country*
+ * language (`tis.`, `mil.`) inside whatever UI language is active.
+ */
+function compact(n: number, locale: string): string {
+  const abs = Math.abs(n)
+  if (abs >= 1e6) {
+    return nf(locale, { maximumFractionDigits: abs >= 1e7 ? 1 : 2 }).format(n / 1e6) + 'M'
+  }
+  if (abs >= 1e3) return nf(locale, { maximumFractionDigits: 0 }).format(n / 1000) + ' k'
+  return formatGrouped(n, locale)
 }
 
 function withCurrency(amount: string, currency: CurrencyDef): string {
@@ -18,24 +52,14 @@ export const fmt = {
   },
 
   /** Compact number (k / M), no currency symbol — useful for chart axis ticks. */
-  numberShort(n: number): string {
+  numberShort(n: number, locale = 'en-US'): string {
     if (!Number.isFinite(n)) return '—'
-    const abs = Math.abs(n)
-    if (abs >= 1e6) return (n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M'
-    if (abs >= 1e3) return Math.round(n / 1000) + ' k'
-    return Math.round(n).toString()
+    return compact(n, locale)
   },
 
   money(n: number, currency: CurrencyDef, opts: { compact?: boolean } = {}): string {
     if (!Number.isFinite(n)) return '—'
-    const abs = Math.abs(n)
-    if (opts.compact && abs >= 1e6) {
-      const v = (n / 1e6).toFixed(abs >= 1e7 ? 1 : 2).replace(/\.?0+$/, '')
-      return withCurrency(`${v}M`, currency)
-    }
-    if (opts.compact && abs >= 1e3) {
-      return withCurrency(`${Math.round(n / 1000)} k`, currency)
-    }
+    if (opts.compact) return withCurrency(compact(n, currency.locale), currency)
     return withCurrency(formatGrouped(n, currency.locale), currency)
   },
 
@@ -43,8 +67,20 @@ export const fmt = {
     return this.money(n, currency, { compact: true })
   },
 
-  pct(n: number, dp = 1): string {
-    return (n * 100).toFixed(dp) + '%'
+  /** Fixed-digit decimal in the locale (`6.8, 2, 'cs-CZ'` → `"6,80"`). No unit. */
+  decimal(n: number, dp: number, locale = 'en-US'): string {
+    if (!Number.isFinite(n)) return '—'
+    return nf(locale, { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(n)
+  },
+
+  /** A 0–1 fraction as a locale percentage (`0.068, 1, 'cs-CZ'` → `"6,8 %"`). */
+  pct(n: number, dp = 1, locale = 'en-US'): string {
+    if (!Number.isFinite(n)) return '—'
+    return nf(locale, {
+      style: 'percent',
+      minimumFractionDigits: dp,
+      maximumFractionDigits: dp,
+    }).format(n)
   },
 
   age(n: number): string {

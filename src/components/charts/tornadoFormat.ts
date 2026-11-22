@@ -11,9 +11,9 @@ export function fmtTornadoDelta(v: number, mode: TornadoMode, currency: Currency
 }
 
 /** Signed replacement-ratio delta in percentage points (0.05 → "+5.0 pp"). */
-export function fmtTornadoPp(t: ChartT, v: number): string {
+export function fmtTornadoPp(t: ChartT, v: number, locale: string): string {
   const sign = v >= 0 ? '+' : '−'
-  return t('charts:tornado.pp', { value: `${sign}${(Math.abs(v) * 100).toFixed(1)}` })
+  return t('charts:tornado.pp', { value: `${sign}${fmt.decimal(Math.abs(v) * 100, 1, locale)}` })
 }
 
 /** Bar fill for a delta: good news sage, bad news terracotta. */

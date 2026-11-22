@@ -124,15 +124,18 @@ test('Visuals SWR readout: percentage is plausible and matches the SWR pill', as
   const sentence = page.getByText(/Highest fixed rate that survived 90% of simulated paths/i)
   await expect(sentence).toBeVisible()
   const text = (await sentence.textContent()) ?? ''
-  const m = /survived 90% of simulated paths:\s*([\d.]+)%/i.exec(text)
+  // Digits follow the country locale (CZ → decimal comma), not the UI language.
+  const m = /survived 90% of simulated paths:\s*(\d+,\d)\s?%/i.exec(text)
   expect(m).not.toBeNull()
-  const swr = Number(m![1])
+  const swr = Number(m![1].replace(',', '.'))
   // The binary search is bounded to [0.5%, 15%]; CZ defaults land inside that range.
   expect(swr).toBeGreaterThanOrEqual(0.5)
   expect(swr).toBeLessThanOrEqual(15)
 
   // The compact "SWR x.x%" pill must report the same rate as the sentence.
   const pill = page.locator('.pill', { hasText: /^SWR \d/ })
-  const pillPct = parseFloat(((await pill.textContent()) ?? '').replace(/[^\d.]/g, ''))
+  const pillPct = parseFloat(
+    ((await pill.textContent()) ?? '').replace(/[^\d,]/g, '').replace(',', '.'),
+  )
   expect(pillPct).toBeCloseTo(swr, 1)
 })

@@ -77,7 +77,7 @@ export function MobileYearList({ appState, summary, picked }: Props) {
                 <div
                   className="m-year-bar-fill"
                   style={{
-                    width: `${pct.toFixed(1)}%`,
+                    width: `${pct}%`,
                     background: isRet ? 'var(--terracotta)' : 'var(--sage)',
                   }}
                 />

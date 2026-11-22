@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
+import { useCountryLocale } from '../../hooks/useCountryLocale'
 import type { InflationVolTornado } from '../../lib/monteCarlo'
 import {
   barFraction,
@@ -68,6 +69,7 @@ function TornadoBarRow({
 
 function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) {
   const { t } = useTranslation(['common', 'charts'])
+  const locale = useCountryLocale()
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 10 }}>
@@ -76,7 +78,7 @@ function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) 
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>
         {t('charts:tornado.baselineReplacement')}{' '}
         <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
-          {(row.baselineRatio * 100).toFixed(0)}%
+          {fmt.pct(row.baselineRatio, 0, locale)}
         </span>
       </div>
       <TornadoBarRow
@@ -85,7 +87,7 @@ function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) 
         dLo={row.dLo}
         dHi={row.dHi}
         scale={row.scale}
-        format={(v) => fmtTornadoPp(t, v)}
+        format={(v) => fmtTornadoPp(t, v, locale)}
       />
     </div>
   )

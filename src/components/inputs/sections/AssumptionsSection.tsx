@@ -1,4 +1,5 @@
 import { getCountry } from '../../../lib/countries'
+import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
 import type { WithdrawalMode, WithdrawalStrategy } from '../../../lib/types'
 import { WITHDRAWAL_MODE_LABELS, WITHDRAWAL_STRATEGY_LABELS } from '../../../lib/withdrawalStrategy'
@@ -48,8 +49,16 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
           label={
             country.inflationVolatility
               ? t('inputs:assumptions.inflationVolatilityParams', {
-                  sigma: (country.inflationVolatility.sigma * 100).toFixed(1),
-                  rho: country.inflationVolatility.persistence.toFixed(2),
+                  sigma: fmt.decimal(
+                    country.inflationVolatility.sigma * 100,
+                    1,
+                    country.currency.locale,
+                  ),
+                  rho: fmt.decimal(
+                    country.inflationVolatility.persistence,
+                    2,
+                    country.currency.locale,
+                  ),
                 })
               : t('inputs:assumptions.inflationVolatility')
           }

@@ -63,6 +63,22 @@ export default defineConfig([
     },
   },
   {
+    // Digits follow the country locale (pension-app/CLAUDE.md, Localization → Numbers).
+    // `.toFixed()` always prints a "." decimal, so visible numbers must go through
+    // src/lib/format.ts (`fmt.decimal` / `fmt.pct` / `fmt.money`).
+    files: ['src/components/**/*.{ts,tsx}', 'src/views/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "CallExpression[callee.property.name='toFixed']",
+          message:
+            'Use fmt.decimal / fmt.pct (src/lib/format.ts) so digits follow the country locale.',
+        },
+      ],
+    },
+  },
+  {
     // src/lib is the pure calculation/data layer and feeds the Monte Carlo Web
     // Worker (src/lib/mcWorker.ts). It must stay React-free: any React import
     // there drags the framework + Fast-Refresh runtime into the worker bundle

@@ -76,7 +76,9 @@ export function InvestmentRateSection({
               <span className="rate-kpi-sub">{t('units.perMonth')}</span>
             </div>
             <div className="rate-kpi-pct num">
-              {t('inputs:investRate.pctOfNet', { pct: (rate * 100).toFixed(1) })}
+              {t('inputs:investRate.pctOfNet', {
+                pct: fmt.decimal(rate * 100, 1, currency.locale),
+              })}
             </div>
           </div>
           <div className="rate-kpi rate-kpi-needs">
@@ -84,7 +86,7 @@ export function InvestmentRateSection({
             <div className="rate-kpi-value num">{fmt.money(necessary, currency)}</div>
             <div className="rate-kpi-pct num">
               {t('inputs:investRate.pctOfNet', {
-                pct: ((necessary / net) * 100 || 0).toFixed(1),
+                pct: fmt.decimal((necessary / net) * 100 || 0, 1, currency.locale),
               })}
             </div>
           </div>
@@ -103,7 +105,7 @@ export function InvestmentRateSection({
               <div className="rate-kpi-value num">{fmt.money(discretionary, currency)}</div>
               <div className="rate-kpi-pct num">
                 {t('inputs:investRate.pctOfNet', {
-                  pct: ((discretionary / net) * 100 || 0).toFixed(1),
+                  pct: fmt.decimal((discretionary / net) * 100 || 0, 1, currency.locale),
                 })}
               </div>
             </div>

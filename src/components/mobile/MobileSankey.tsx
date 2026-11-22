@@ -4,6 +4,7 @@ import type { AppState, Summary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { GlossaryHtml } from '../GlossaryHtml'
+import { font } from '../charts/chartOptions/_shared'
 
 interface Props {
   appState: AppState
@@ -183,7 +184,7 @@ export function MobileSankey({ appState, summary }: Props) {
           <text
             x={L}
             y={T1 - 10}
-            fontFamily="JetBrains Mono, monospace"
+            fontFamily={font}
             fontSize={9.5}
             letterSpacing="0.06em"
             fill="var(--muted)"
@@ -193,7 +194,7 @@ export function MobileSankey({ appState, summary }: Props) {
           <text
             x={L}
             y={T2 - 10}
-            fontFamily="JetBrains Mono, monospace"
+            fontFamily={font}
             fontSize={9.5}
             letterSpacing="0.06em"
             fill="var(--muted)"
@@ -203,7 +204,7 @@ export function MobileSankey({ appState, summary }: Props) {
           <text
             x={L}
             y={T3 - 10}
-            fontFamily="JetBrains Mono, monospace"
+            fontFamily={font}
             fontSize={9.5}
             letterSpacing="0.06em"
             fill="var(--muted)"
