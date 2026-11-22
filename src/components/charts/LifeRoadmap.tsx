@@ -1,9 +1,9 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
-import type { AppState, Summary } from '../../lib/types'
+import { roadmapModel } from '../../lib/lifeRoadmap'
+import type { AppState, PickedSummary, Summary } from '../../lib/types'
 
 const W = 1080
 const H = 200
@@ -12,9 +12,11 @@ const PAD = { left: 60, right: 60, top: 50 }
 export const LifeRoadmap = memo(function LifeRoadmap({
   state,
   summary,
+  picked,
 }: {
   state: AppState
   summary: Summary
+  picked: PickedSummary
 }) {
   const { t } = useTranslation(['common', 'charts'])
   const country = getCountry(state.countryId)
@@ -27,10 +29,8 @@ export const LifeRoadmap = memo(function LifeRoadmap({
   const accumW = xScale(state.retireAge) - xScale(xMin)
   const drawW = xScale(xMax) - xScale(state.retireAge)
 
-  const portfolioStr = fmt.moneyShort(
-    state.realMode ? summary.portfolioReal : summary.portfolioNom,
-    currency,
-  )
+  const { portfolio, invest, annualDraw } = roadmapModel(state, summary, picked)
+  const portfolioStr = fmt.moneyShort(portfolio, currency)
   const milestones: { age: number; label: string; sub: string; colorIx: number }[] = [
     {
       age: state.currentAge,
@@ -52,27 +52,15 @@ export const LifeRoadmap = memo(function LifeRoadmap({
     },
   ]
 
-  const pickedSeries = calc.pick(state, summary).series
-  const accumPts = pickedSeries.filter(
-    (pt) => pt.phase === 'accumulation' && pt.annualInvested != null,
-  )
-  const firstInvest = accumPts[0]?.annualInvested ?? 0
-  const lastInvest = accumPts.length ? accumPts[accumPts.length - 1].annualInvested! : 0
-  let investCaption =
-    accumPts.length === 0
+  const investCaption =
+    invest.kind === 'none'
       ? '—'
-      : t('charts:roadmap.investFlat', { amount: fmt.moneyShort(firstInvest, currency) })
-  if (
-    accumPts.length > 0 &&
-    state.scaleContributionsWithInflation &&
-    Math.abs(lastInvest - firstInvest) > 100
-  ) {
-    investCaption = t('charts:roadmap.investPath', {
-      first: fmt.moneyShort(firstInvest, currency),
-      last: fmt.moneyShort(lastInvest, currency),
-    })
-  }
-  const annualDraw = calc.plannedGrossDrawMonthly(state, summary) * 12
+      : invest.kind === 'flat'
+        ? t('charts:roadmap.investFlat', { amount: fmt.moneyShort(invest.perYear, currency) })
+        : t('charts:roadmap.investPath', {
+            first: fmt.moneyShort(invest.first, currency),
+            last: fmt.moneyShort(invest.last, currency),
+          })
 
   const decadeTicks: number[] = []
   for (let a = Math.ceil(xMin / 10) * 10; a <= xMax; a += 10) {

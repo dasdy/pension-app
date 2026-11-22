@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
+import { roadmapModel } from '../../lib/lifeRoadmap'
 import type { AppState, PickedSummary, Summary } from '../../lib/types'
 
 /**
@@ -32,28 +32,17 @@ export function MobileRoadmap({
 
   const accumYears = summary.yearsToRetire
   const drawYears = summary.yearsInRetirement
-  const portfolioStr = fmt.moneyShort(picked.portfolio, currency)
-
-  const accumPts = picked.series.filter(
-    (pt) => pt.phase === 'accumulation' && pt.annualInvested != null,
-  )
-  const firstInvest = accumPts[0]?.annualInvested ?? 0
-  const lastInvest = accumPts.length ? accumPts[accumPts.length - 1].annualInvested! : 0
-  let investCaption =
-    accumPts.length === 0
+  const { portfolio, invest, annualDraw } = roadmapModel(appState, summary, picked)
+  const portfolioStr = fmt.moneyShort(portfolio, currency)
+  const investCaption =
+    invest.kind === 'none'
       ? '—'
-      : t('charts:roadmap.investFlat', { amount: fmt.moneyShort(firstInvest, currency) })
-  if (
-    accumPts.length > 0 &&
-    appState.scaleContributionsWithInflation &&
-    Math.abs(lastInvest - firstInvest) > 100
-  ) {
-    investCaption = t('charts:roadmap.mobile.investPath', {
-      first: fmt.moneyShort(firstInvest, currency),
-      last: fmt.moneyShort(lastInvest, currency),
-    })
-  }
-  const annualDraw = calc.plannedGrossDrawMonthly(appState, summary) * 12
+      : invest.kind === 'flat'
+        ? t('charts:roadmap.investFlat', { amount: fmt.moneyShort(invest.perYear, currency) })
+        : t('charts:roadmap.mobile.investPath', {
+            first: fmt.moneyShort(invest.first, currency),
+            last: fmt.moneyShort(invest.last, currency),
+          })
 
   return (
     <figure

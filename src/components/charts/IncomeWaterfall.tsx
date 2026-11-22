@@ -1,8 +1,9 @@
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { calc } from '../../lib/calc'
+import { tMsg } from '../../i18n/msg'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
+import { waterfallModel, waterfallSign } from '../../lib/incomeWaterfall'
 import type { AppState, Summary } from '../../lib/types'
 
 export const IncomeWaterfall = memo(function IncomeWaterfall({
@@ -14,49 +15,39 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
 }) {
   const { t } = useTranslation(['common', 'charts'])
   const currency = getCountry(appState.countryId).currency
-  const state = appState
-  const real = state.realMode
-  const gross = calc.plannedGrossDrawMonthly(state, summary)
-  const net = real ? summary.afterTaxReal : summary.afterTaxNom
-  const tax = Math.max(0, gross - net)
-  const statep = real ? summary.stateReal : summary.stateNom
-  const total = net + statep
-  const max = Math.max(gross, total, 1)
-  const lifetimeFees = real ? summary.lifetimeFeesReal : summary.lifetimeFeesNom
-
-  const rows = [
-    { label: t('charts:waterfall.gross'), value: gross, color: 'var(--terracotta)' },
-    { label: t('charts:waterfall.tax'), value: tax, color: 'var(--warn)', subtract: true },
-    { label: t('charts:waterfall.net'), value: net, color: 'var(--terracotta)' },
-    { label: t('charts:waterfall.statePension'), value: statep, color: 'var(--blue)', add: true },
-    { label: t('charts:waterfall.total'), value: total, color: 'var(--sage)', bold: true },
-  ]
+  const real = appState.realMode
+  const { rows, lifetimeFees, stateShare } = waterfallModel(appState, summary)
 
   return (
     <figure>
       <div className="waterfall-rows" aria-hidden>
         {rows.map((r) => {
-          const w = (Math.abs(r.value) / max) * 100
-          const sign = r.subtract ? '−' : r.add ? '+' : ''
           return (
-            <div key={r.label} className="waterfall-row">
+            <div key={r.id} className="waterfall-row">
               <div
                 style={{
-                  color: r.bold ? 'var(--ink)' : 'var(--ink-2)',
-                  fontWeight: r.bold ? 600 : 400,
+                  color: r.emphasis ? 'var(--ink)' : 'var(--ink-2)',
+                  fontWeight: r.emphasis ? 600 : 400,
                 }}
               >
-                {r.label}
+                {tMsg(t, r.label)}
               </div>
               <div className="waterfall-bar-track">
                 <div
                   className="waterfall-bar-fill"
-                  style={{ width: `${w}%`, background: r.color, opacity: r.subtract ? 0.4 : 0.85 }}
+                  style={{
+                    width: `${r.barFraction * 100}%`,
+                    background: r.color,
+                    opacity: r.op === 'subtract' ? 0.4 : 0.85,
+                  }}
                 />
               </div>
-              <div className="num" style={{ textAlign: 'right', fontWeight: r.bold ? 600 : 500 }}>
-                {sign}
-                {fmt.moneyShort(Math.abs(r.value), currency)}
+              <div
+                className="num"
+                style={{ textAlign: 'right', fontWeight: r.emphasis ? 600 : 500 }}
+              >
+                {waterfallSign(r.op)}
+                {fmt.moneyShort(r.value, currency)}
               </div>
             </div>
           )
@@ -99,7 +90,7 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
           </span>
           <span>
             {t('charts:waterfall.fromState', {
-              pct: ((statep / Math.max(total, 1)) * 100).toFixed(0),
+              pct: (stateShare * 100).toFixed(0),
             })}
           </span>
         </div>
@@ -115,9 +106,9 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.label}>
-                <th scope="row">{r.label}</th>
-                <td>{fmt.money(Math.abs(r.value), currency)}</td>
+              <tr key={r.id}>
+                <th scope="row">{tMsg(t, r.label)}</th>
+                <td>{fmt.money(r.value, currency)}</td>
               </tr>
             ))}
           </tbody>

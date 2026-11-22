@@ -1,6 +1,5 @@
-import { getCountry } from '../../lib/countries'
-import { resolveYearBenefits } from '../../lib/contributionBenefits'
 import { fmt } from '../../lib/format'
+import { sankeyFlows } from '../../lib/sankeyLayout'
 import type { AppState, Summary } from '../../lib/types'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
@@ -48,47 +47,13 @@ function ribbon(xa0: number, xa1: number, yTop: number, xb0: number, xb1: number
 
 export function MobileSankey({ appState, summary }: Props) {
   const { t } = useTranslation(['common', 'charts'])
-  const country = getCountry(appState.countryId)
-  const currency = country.currency
-
-  // Same per-product source/inflow math as MoneyFlowSankey.tsx (kept inline for clarity).
-  const yearBenefits = resolveYearBenefits(appState, 0)
-  const ownByProduct: Record<string, number> = {}
-  const bonusByProduct: Record<string, number> = {}
-  const taxRefundByProduct: Record<string, number> = {}
-  for (const p of country.products) {
-    const monthly = appState.products[p.key]?.monthly ?? 0
-    ownByProduct[p.key] = monthly
-    if (yearBenefits?.byProduct[p.key]) {
-      const b = yearBenefits.byProduct[p.key]
-      bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
-      taxRefundByProduct[p.key] = b.taxRefundMonthly
-    } else {
-      bonusByProduct[p.key] = 0
-      taxRefundByProduct[p.key] = 0
-    }
-  }
-  const totalOwn = country.products.reduce((a, p) => a + ownByProduct[p.key], 0)
-  const totalBonus = country.products.reduce((a, p) => a + bonusByProduct[p.key], 0)
-
-  const afterTax = appState.realMode ? summary.afterTaxReal : summary.afterTaxNom
-  const stateIncome = appState.realMode ? summary.stateReal : summary.stateNom
-  const drawByProduct = appState.realMode
-    ? summary.grossDrawsByProductReal
-    : summary.grossDrawsByProductNom
-  const totalDraw = Object.values(drawByProduct).reduce((a, b) => a + b, 0)
-
-  const productInflow: Record<string, number> = {}
-  for (const p of country.products) {
-    productInflow[p.key] = ownByProduct[p.key] + bonusByProduct[p.key] + taxRefundByProduct[p.key]
-  }
-  const visible = country.products.filter((p) => productInflow[p.key] > 0)
-
-  const income: Record<string, number> = {}
-  for (const p of visible) {
-    const share = totalDraw > 0 ? (drawByProduct[p.key] ?? 0) / totalDraw : 0
-    income[p.key] = share * afterTax
-  }
+  const {
+    currency,
+    products: visible,
+    totalOwnContrib: totalOwn,
+    totalBonus,
+    incomes: flowIncomes,
+  } = sankeyFlows(appState, summary)
 
   if (visible.length === 0) {
     return (
@@ -113,16 +78,11 @@ export function MobileSankey({ appState, summary }: Props) {
         ]
       : [{ key: 'salary', value: totalOwn, color: 'var(--ink)' }],
   )
-  const mids = layout(
-    visible.map((p) => ({ key: p.key, value: productInflow[p.key], color: p.accent })),
+  const mids = layout(visible.map((p) => ({ key: p.key, value: p.inflow, color: p.accent })))
+  const incomes = layout(
+    flowIncomes.map((n) => ({ key: n.key, value: n.value, color: n.accent ?? 'var(--ink)' })),
   )
-  const incomeNodes = visible
-    .filter((p) => income[p.key] > 0)
-    .map((p) => ({ key: p.key, value: income[p.key], color: p.accent }))
-  if (stateIncome > 0) {
-    incomeNodes.push({ key: 'state', value: stateIncome, color: 'var(--ink)' })
-  }
-  const incomes = layout(incomeNodes)
+  const incomeLabel = Object.fromEntries(flowIncomes.map((n) => [n.key, n.label]))
 
   const srcMap = Object.fromEntries(sources.map((n) => [n.key, n]))
   const midMap = Object.fromEntries(mids.map((n) => [n.key, n]))
@@ -136,9 +96,7 @@ export function MobileSankey({ appState, summary }: Props) {
 
   for (const p of visible) {
     const mid = midMap[p.key]
-    const o = ownByProduct[p.key]
-    const b = bonusByProduct[p.key]
-    const inf = productInflow[p.key]
+    const { own: o, bonus: b, inflow: inf } = p
     if (o > 0 && srcMap['salary']) {
       const srcW = totalOwn > 0 ? (o / totalOwn) * srcMap['salary'].w : 0
       const dstW = inf > 0 ? (o / inf) * mid.w : 0
@@ -326,13 +284,7 @@ export function MobileSankey({ appState, summary }: Props) {
         }}
       >
         {incomes.map((n) => {
-          const productKey = country.products.find((p) => p.key === n.key)?.shortNameKey
-          const label =
-            n.key === 'state'
-              ? t('charts:sankey.statePension')
-              : productKey
-                ? tMsg(t, productKey)
-                : n.key
+          const label = tMsg(t, incomeLabel[n.key])
           return (
             <div
               key={`leg-${n.key}`}

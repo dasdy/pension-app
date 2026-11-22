@@ -91,49 +91,120 @@ export interface SankeyLayout {
   midRightFlows: MidRightFlow[]
 }
 
-/**
- * Pure data-building for the money-flow Sankey: turns `state`/`summary` into the
- * positioned nodes and ribbon geometry the SVG renders. Kept React-free (and out of
- * the component) so the flow maths — draw-share splitting, node-height scaling, the
- * salary-vs-bonus portion split — is unit-testable. Income ribbons are split by actual
- * lifetime draws (`grossDrawsByProduct*`), not retirement-day balance share, since under
- * taxableFirst / taxEfficient sequencing the two diverge.
- */
-export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLayout {
-  const country = getCountry(state.countryId)
-  const currency = country.currency
+/** One product's monthly inflow split and its projected value at retirement. */
+export interface SankeyProductFlow {
+  key: string
+  accent: string
+  /** Catalog key of the product's short name. */
+  shortNameKey: string
+  /** Own monthly contribution from salary. */
+  own: number
+  /** State bonus + employer match per month. */
+  bonus: number
+  /** Tax refund per month (feeds the product, but comes from neither source node). */
+  taxRefund: number
+  /** `own + bonus + taxRefund`. */
+  inflow: number
+  /** Projected future value at retirement (real or nominal per `realMode`). */
+  fv: number
+}
 
+/** One retirement-income source: a product's share of the net draw, or the state pension. */
+export interface SankeyIncome {
+  key: string
+  kind: 'product' | 'state'
+  value: number
+  /** Product accent; undefined for the state pension (each renderer picks its own ink). */
+  accent?: string
+  label: MsgDescriptor
+}
+
+/** The Sankey's money model, independent of geometry. */
+export interface SankeyFlows {
+  currency: CurrencyDef
+  /** Products with a positive inflow, in country order. */
+  products: SankeyProductFlow[]
+  totalOwnContrib: number
+  totalBonus: number
+  /**
+   * Income sources with a positive value: products first (country order), then the state
+   * pension. A product can draw income without a current inflow (an existing balance and no
+   * contribution), so this list is not limited to `products`.
+   */
+  incomes: SankeyIncome[]
+}
+
+/**
+ * The money flowing through the Sankey, shared by the desktop `MoneyFlowSankey` (via
+ * `computeSankeyLayout`) and the `MobileSankey`. Income is split by actual lifetime draws
+ * (`grossDrawsByProduct*`), not retirement-day balance share, since under taxableFirst /
+ * taxEfficient sequencing the two diverge.
+ */
+export function sankeyFlows(state: AppState, summary: Summary): SankeyFlows {
+  const country = getCountry(state.countryId)
   const yearBenefits = resolveYearBenefits(state, 0)
-  const bonusByProduct: Record<string, number> = {}
-  const taxRefundByProduct: Record<string, number> = {}
-  for (const p of country.products) {
-    if (yearBenefits?.byProduct[p.key]) {
-      const b = yearBenefits.byProduct[p.key]
-      bonusByProduct[p.key] = b.stateBonusMonthly + b.employerMatchMonthly
-      taxRefundByProduct[p.key] = b.taxRefundMonthly
-    } else {
-      bonusByProduct[p.key] = 0
-      taxRefundByProduct[p.key] = 0
+  const fvMap = state.realMode ? summary.fvByProductReal : summary.fvByProduct
+
+  const all: SankeyProductFlow[] = country.products.map((p) => {
+    const b = yearBenefits?.byProduct[p.key]
+    const own = state.products[p.key]?.monthly ?? 0
+    const bonus = b ? b.stateBonusMonthly + b.employerMatchMonthly : 0
+    const taxRefund = b ? b.taxRefundMonthly : 0
+    return {
+      key: p.key,
+      accent: p.accent,
+      shortNameKey: p.shortNameKey,
+      own,
+      bonus,
+      taxRefund,
+      inflow: own + bonus + taxRefund,
+      fv: fvMap[p.key] ?? 0,
     }
-  }
-  const totalOwnContrib = country.products.reduce(
-    (a, p) => a + (state.products[p.key]?.monthly ?? 0),
-    0,
-  )
-  const totalBonus = Object.values(bonusByProduct).reduce((a, b) => a + b, 0)
+  })
 
   const afterTax = state.realMode ? summary.afterTaxReal : summary.afterTaxNom
-  const fvMap = state.realMode ? summary.fvByProductReal : summary.fvByProduct
   const drawByProduct = state.realMode
     ? summary.grossDrawsByProductReal
     : summary.grossDrawsByProductNom
   const totalDraw = Object.values(drawByProduct).reduce((a, b) => a + b, 0)
-
-  const incomeByProd = country.products.map((p) => {
-    const share = totalDraw > 0 ? (drawByProduct[p.key] ?? 0) / totalDraw : 0
-    return { key: p.key, p, value: share * afterTax }
-  })
   const stateIncome = state.realMode ? summary.stateReal : summary.stateNom
+
+  const incomes: SankeyIncome[] = all
+    .map((p): SankeyIncome => ({
+      key: p.key,
+      kind: 'product',
+      value: totalDraw > 0 ? ((drawByProduct[p.key] ?? 0) / totalDraw) * afterTax : 0,
+      accent: p.accent,
+      label: msg(p.shortNameKey),
+    }))
+    .filter((n) => n.value > 0)
+  if (stateIncome > 0) {
+    incomes.push({
+      key: 'state',
+      kind: 'state',
+      value: stateIncome,
+      label: msg('charts:sankey.statePension'),
+    })
+  }
+
+  return {
+    currency: country.currency,
+    products: all.filter((p) => p.inflow > 0),
+    totalOwnContrib: all.reduce((a, p) => a + p.own, 0),
+    totalBonus: all.reduce((a, p) => a + p.bonus, 0),
+    incomes,
+  }
+}
+
+/**
+ * Desktop geometry for the money-flow Sankey: positions the `sankeyFlows` nodes in three
+ * columns and builds the ribbons. React-free so the node-height scaling and the
+ * salary-vs-bonus portion split are unit-testable.
+ */
+export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLayout {
+  const flows = sankeyFlows(state, summary)
+  const { currency, totalOwnContrib, totalBonus } = flows
+  const visibleProducts = flows.products
 
   const usableH = H - PAD.top - PAD.bottom
 
@@ -144,44 +215,24 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
   const salaryNodeY = PAD.top
   const stateBonusNodeY = salaryNodeY + salaryNodeH + 24
 
-  const productInflow: Record<string, number> = {}
-  country.products.forEach((p) => {
-    productInflow[p.key] =
-      (state.products[p.key]?.monthly ?? 0) + bonusByProduct[p.key] + taxRefundByProduct[p.key]
-  })
-  const visibleProducts = country.products.filter((p) => productInflow[p.key] > 0)
-  const totalMid = Object.values(productInflow).reduce((a, b) => a + b, 0)
+  const totalMid = visibleProducts.reduce((a, p) => a + p.inflow, 0)
   const midGap = 10
   const midScale =
     (usableH - Math.max(0, visibleProducts.length - 1) * midGap) / Math.max(1, totalMid)
   let midY = PAD.top
   const productLayout: Record<string, { y: number; h: number }> = {}
   visibleProducts.forEach((p) => {
-    const h = Math.max(MIN_NODE_H, productInflow[p.key] * midScale)
+    const h = Math.max(MIN_NODE_H, p.inflow * midScale)
     productLayout[p.key] = { y: midY, h }
     midY += h + midGap
   })
 
-  const rightNodeDefs = [
-    ...incomeByProd
-      .filter((n) => n.value > 0)
-      .map((n) => ({
-        key: n.key,
-        value: n.value,
-        color: n.p.accent,
-        label: msg(n.p.shortNameKey),
-      })),
-    ...(stateIncome > 0
-      ? [
-          {
-            key: 'state' as const,
-            value: stateIncome,
-            color: '#1f1d1a',
-            label: msg('charts:sankey.statePension'),
-          },
-        ]
-      : []),
-  ]
+  const rightNodeDefs = flows.incomes.map((n) => ({
+    key: n.key,
+    value: n.value,
+    color: n.accent ?? '#1f1d1a',
+    label: n.label,
+  }))
   const totalRight = rightNodeDefs.reduce((a, b) => a + b.value, 0)
   const rightGap = 10
   const rightScale =
@@ -202,8 +253,8 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
   let salaryCursor = salaryNodeY
   let bonusCursor = stateBonusNodeY
   visibleProducts.forEach((p) => {
-    const ownVal = state.products[p.key]?.monthly ?? 0
-    const bonusVal = bonusByProduct[p.key]
+    const ownVal = p.own
+    const bonusVal = p.bonus
     const mid = productLayout[p.key]
     const totalInflow = ownVal + bonusVal
     const salPortion = totalInflow > 0 ? (ownVal / totalInflow) * mid.h : 0
@@ -244,8 +295,8 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
     key: p.key,
     accent: p.accent,
     shortNameKey: p.shortNameKey,
-    inflow: productInflow[p.key],
-    fv: fvMap[p.key] ?? 0,
+    inflow: p.inflow,
+    fv: p.fv,
     y: productLayout[p.key].y,
     h: productLayout[p.key].h,
   }))

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from './calc'
 import { getCountry } from './countries'
-import { computeSankeyLayout, flowPath, H, PAD, W } from './sankeyLayout'
+import { computeSankeyLayout, flowPath, H, PAD, sankeyFlows, W } from './sankeyLayout'
 
 const layoutFor = (countryId: string, mutate?: (s: ReturnType<typeof defaultState>) => void) => {
   const state = defaultState(countryId)
@@ -127,5 +127,63 @@ describe('canvas constants', () => {
   it('exposes a usable vertical band', () => {
     expect(W).toBeGreaterThan(0)
     expect(H - PAD.top - PAD.bottom).toBeGreaterThan(0)
+  })
+})
+
+describe('sankeyFlows', () => {
+  const flowsFor = (countryId: string, mutate?: (s: ReturnType<typeof defaultState>) => void) => {
+    const state = defaultState(countryId)
+    mutate?.(state)
+    const summary = calc.summary(state)
+    return { state, summary, flows: sankeyFlows(state, summary) }
+  }
+
+  it('splits each product inflow into own + bonus + refund', () => {
+    const { flows } = flowsFor('cz')
+    expect(flows.products.length).toBeGreaterThan(0)
+    for (const p of flows.products) {
+      expect(p.inflow).toBeCloseTo(p.own + p.bonus + p.taxRefund, 9)
+      expect(p.inflow).toBeGreaterThan(0)
+    }
+    expect(flows.totalOwnContrib).toBeCloseTo(
+      flows.products.reduce((a, p) => a + p.own, 0),
+      9,
+    )
+  })
+
+  it('income sources add up to net draw + state pension', () => {
+    const { state, summary, flows } = flowsFor('cz')
+    const total = flows.incomes.reduce((a, n) => a + n.value, 0)
+    const expected = state.realMode
+      ? summary.afterTaxReal + summary.stateReal
+      : summary.afterTaxNom + summary.stateNom
+    expect(total).toBeCloseTo(expected, 6)
+    expect(flows.incomes.at(-1)!.kind).toBe('state')
+  })
+
+  it('keeps income from a funded-but-unfed product (mobile used to drop it)', () => {
+    const country = getCountry('cz')
+    const idle = country.products[0].key
+    const { flows } = flowsFor('cz', (s) => {
+      s.products[idle].monthly = 0
+      s.products[idle].initialBalance = 2_000_000
+    })
+    // No inflow and no bonus without a contribution → not in the middle column…
+    expect(flows.products.some((p) => p.key === idle)).toBe(false)
+    // …but its existing balance is still drawn in retirement.
+    expect(flows.incomes.some((n) => n.key === idle && n.value > 0)).toBe(true)
+  })
+
+  it('is the source for computeSankeyLayout nodes', () => {
+    const state = defaultState('cz')
+    const summary = calc.summary(state)
+    const flows = sankeyFlows(state, summary)
+    const layout = computeSankeyLayout(state, summary)
+    expect(layout.products.map((p) => [p.key, p.inflow])).toEqual(
+      flows.products.map((p) => [p.key, p.inflow]),
+    )
+    expect(layout.incomeNodes.map((n) => [n.key, n.value])).toEqual(
+      flows.incomes.map((n) => [n.key, n.value]),
+    )
   })
 })

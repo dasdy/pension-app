@@ -486,7 +486,13 @@
       "lower": "нижча",
       "higher": "вища",
       "opposite": "навпаки",
-      "baseline": "база"
+      "baseline": "база",
+      "plus1pct": "+1%",
+      "minus1pct": "−1%",
+      "plus25pct": "+25%",
+      "minus25pct": "−25%",
+      "sigmaOff": "σ = 0",
+      "sigmaTimes2": "σ = {{value}}"
     },
     "worse": "← гірше",
     "better": "краще →",

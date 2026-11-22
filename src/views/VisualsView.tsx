@@ -176,7 +176,7 @@ export function VisualsView() {
         title={t('charts:visuals.roadmap.title')}
         subtitle={t('charts:visuals.roadmap.subtitle')}
       >
-        <LifeRoadmap state={appState} summary={summary} />
+        <LifeRoadmap state={appState} summary={summary} picked={picked} />
       </ChartCard>
 
       <div className="chart-split-two">
