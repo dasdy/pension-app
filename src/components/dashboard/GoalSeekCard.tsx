@@ -3,6 +3,8 @@ import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import { requiredMonthlyContribution } from '../../lib/goalSeek'
+import { ageConflict } from '../../lib/ageBounds'
+import { tMsg } from '../../i18n/msg'
 import { INFO } from '../../lib/info'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
@@ -28,8 +30,12 @@ export function GoalSeekCard() {
   const defaultTarget = Math.round(calc.spendTargetMonthly(state))
   const target = override ?? defaultTarget
 
+  // Contradictory ages have no meaningful answer; never show "reachable" for them.
+  const conflict = ageConflict(state)
   const result =
-    target > 0 ? requiredMonthlyContribution({ ...state, realMode: true }, target) : null
+    !conflict && target > 0
+      ? requiredMonthlyContribution({ ...state, realMode: true }, target)
+      : null
   const currentContrib = calc.totalMonthlyContrib(state)
   const gap = result ? Math.max(0, result.totalMonthly - currentContrib) : 0
 
@@ -72,7 +78,11 @@ export function GoalSeekCard() {
         )}
       </div>
 
-      {!result ? (
+      {conflict ? (
+        <p className="plan-conflict" role="alert">
+          {tMsg(t, conflict)}
+        </p>
+      ) : !result ? (
         <p className="goalseek-hint">{t('dashboard:goalSeek.needInputs')}</p>
       ) : result.reachable ? (
         <div className="goalseek-result">

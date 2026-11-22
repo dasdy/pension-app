@@ -106,5 +106,10 @@
       "draws": "draws ~{{amount}}/yr",
       "invests": "invests ~{{amount}}/yr"
     }
+  },
+  "ageConflict": {
+    "missing": "Some ages are missing, so there is no projection. Check the ages in About you.",
+    "retireBeforeNow": "Retirement age ({{retire}}) is before your current age ({{current}}), so there is no projection. Fix the ages in About you.",
+    "horizonBeforeRetire": "Life expectancy ({{life}}) is not after retirement age ({{retire}}), so there is no projection. Fix the ages in About you."
   }
 }

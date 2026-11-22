@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { findBestProductKey } from '../lib/findBestProduct'
 import { InfoBtn } from '../components/inputs/InfoBtn'
+import { NumInput } from '../components/inputs/NumInput'
 import { ChartCard } from '../components/layout/ChartCard'
 import { LifetimeTotals } from '../components/charts/LifetimeTotals'
 import { StrategyComparison } from '../components/charts/StrategyComparison'
@@ -12,6 +13,8 @@ import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
 import { GlossaryHtml } from '../components/GlossaryHtml'
 import { calc } from '../lib/calc'
+import { ageConflict } from '../lib/ageBounds'
+import { tMsg } from '../i18n/msg'
 import { benefitGauges } from '../lib/benefitGauges'
 import { modeDelta } from '../lib/modeDelta'
 import { getCountry } from '../lib/countries'
@@ -54,6 +57,9 @@ export function DashboardView() {
   const capGauges = useMemo(() => benefitGauges(appState), [appState])
 
   const tot = Object.values(picked.fvByProduct).reduce((a, b) => a + b, 0)
+  // The store keeps ages ordered, so this is a last line of defence: a contradictory plan must
+  // say so rather than show a success rate.
+  const conflict = ageConflict(appState)
 
   return (
     <CalculatorLayout inputsSubtitle={t('inputs:panel.subtitle')}>
@@ -64,13 +70,19 @@ export function DashboardView() {
           borderColor: 'var(--hair-2)',
         }}
       >
-        <PlanSuccessHeadline
-          successRate={mc?.run.successRate ?? null}
-          medianDepletionAge={mc?.run.medianDepletionAge ?? null}
-          lifeExp={appState.lifeExp}
-          paths={mc?.run.N ?? 0}
-          stale={mcStale}
-        />
+        {conflict ? (
+          <p className="plan-conflict" role="alert">
+            {tMsg(t, conflict)}
+          </p>
+        ) : (
+          <PlanSuccessHeadline
+            successRate={mc?.run.successRate ?? null}
+            medianDepletionAge={mc?.run.medianDepletionAge ?? null}
+            lifeExp={appState.lifeExp}
+            paths={mc?.run.N ?? 0}
+            stale={mcStale}
+          />
+        )}
         <header style={{ marginBottom: 16 }}>
           <h1
             className="kpi-label"
@@ -262,20 +274,15 @@ export function DashboardView() {
                   >
                     {t('figures.monthly')}
                   </label>
-                  <div
-                    className="num-wrap"
-                    style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
-                  >
-                    <input
+                  <div className="compare-num">
+                    <NumInput
                       id={`dash-compare-${p.key}-monthly`}
-                      type="number"
                       value={m}
+                      onChange={(v) => setProduct(p.key, 'monthly', v)}
                       step={100}
                       min={0}
-                      onChange={(e) =>
-                        setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
-                      }
-                      aria-label={t('dashboard:compare.monthlyAria', {
+
+                      ariaLabel={t('dashboard:compare.monthlyAria', {
                         product: productShortName(t, p),
                       })}
                     />

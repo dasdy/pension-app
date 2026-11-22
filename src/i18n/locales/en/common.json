@@ -48,7 +48,13 @@
   },
   "numInput": {
     "valueIn": "Value in {{unit}}",
-    "numeric": "Numeric value"
+    "numeric": "Numeric value",
+    "rangeBoth": "Enter a number from {{min}} to {{max}}.",
+    "rangeMin": "Enter {{min}} or more.",
+    "rangeMax": "Enter {{max}} or less.",
+    "clampedMin": "Changed to {{min}}, the lowest allowed value.",
+    "clampedMax": "Changed to {{max}}, the highest allowed value.",
+    "reverted": "That wasn't a number, so {{value}} was kept."
   },
   "phase": {
     "accumulating": "accumulating",

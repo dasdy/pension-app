@@ -76,6 +76,7 @@ Product iteration goes through `getCountry(state.countryId).products` — there 
 - Currency is per-country (`country.currency`: code/symbol/position/locale); `src/lib/format.ts` reads symbol and position from the active profile. Real vs nominal is a runtime toggle (`state.realMode`), not separate code paths.
 - Adding a new country means a new file under `src/lib/countries/` + an entry in `COUNTRIES` (+ its strings in the i18n catalogs, see Localization); no other code should need to change.
 - For locale-specific concepts (taxes, regimes, agencies), use the **original-script abbreviation** (e.g. `ЄСВ`, `ФОП`, `НПФ`, `OSVČ`, `DPS`) or, if that's impractical, a real English translation (e.g. `PIT`). **Never use a Latin transliteration** of the native abbreviation — `ESV` for `ЄСВ` is wrong; `ЄСВ` (or, distantly, "unified social contribution") is right. Terms are registered in `src/lib/glossary.ts`; labels live in `src/i18n/locales/<lang>/glossary.json`, and the `title` tooltip can carry the long form in either language.
+- Numeric fields use `components/inputs/NumInput` (or `PctInput`), never a raw `<input type="number">`. It commits only finite values inside `[min, max]` and clamps or reverts on blur. Age bounds and the `currentAge ≤ retireAge < lifeExp` rule live in `src/lib/ageBounds.ts`. The store setters and `merge` enforce them, so don't re-implement them in components.
 - Educational-only disclaimer in README — keep tax/return numbers as user-editable assumptions, not hard-coded "advice".
 
 ### Localization (EN + UK)

@@ -11,6 +11,7 @@ import {
   type UiLanguage,
 } from '../i18n'
 import { lifeExpForMode } from '../lib/longevity'
+import { constrainAges, isAgeKey, type Ages } from '../lib/ageBounds'
 import type {
   AppState,
   LongevityMode,
@@ -103,26 +104,74 @@ interface AppStore extends AppState {
   reset: () => void
 }
 
-/** Merge persisted product rows over the country's current defaults so new products show up after upgrades. */
+function agesOf(s: Ages): Ages {
+  return { currentAge: s.currentAge, retireAge: s.retireAge, lifeExp: s.lifeExp }
+}
+
+/**
+ * Apply the age rules (`constrainAges`) to `state` with `patch` overlaid, and return the
+ * patch to commit: the constrained ages, plus `longevityMode: 'custom'` when the rules had to
+ * move a percentile-derived `lifeExp` (it no longer matches the percentile).
+ * Invalid ages fall back to `fallback`.
+ */
+function guardAges(state: AppState, patch: Partial<AppState>, fallback: Ages): Partial<AppState> {
+  const next = agesOf({ ...state, ...patch })
+  const fixed = constrainAges(next, fallback)
+  const mode = patch.longevityMode ?? state.longevityMode
+  return mode !== 'custom' && fixed.lifeExp !== next.lifeExp
+    ? { ...patch, ...fixed, longevityMode: 'custom' }
+    : { ...patch, ...fixed }
+}
+
+function isFiniteNumber(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v)
+}
+
+/**
+ * Replace every field that is numeric in `base` but not a finite number in `value` with the
+ * default. Persisted JSON turns NaN/Infinity into null, and older or hand-edited storage can
+ * hold strings, so a loaded slice can't be trusted to match the types.
+ */
+function withFiniteNumbers<T extends object>(base: T, value: T): T {
+  const out = { ...value } as Record<string, unknown>
+  for (const [k, b] of Object.entries(base)) {
+    if (typeof b === 'number' && !isFiniteNumber(out[k])) out[k] = b
+  }
+  return out as T
+}
+
+/**
+ * Merge persisted product rows over the country's current defaults so new products show up after
+ * upgrades, and sanitise the result: numbers must be finite, and ages must satisfy the same rules
+ * the `setField` guard enforces.
+ */
 function mergeCountrySlice(persisted: Partial<AppState> | undefined, countryId: string): AppState {
   const base = defaultState(countryId)
   if (!persisted) return base
+  const persistedMatches = persisted.employerMatches ?? {}
+  const scalars = withFiniteNumbers(base, { ...base, ...persisted })
   const merged: AppState = {
-    ...base,
-    ...persisted,
+    ...scalars,
     countryId, // never trust persisted value here — we know which slot we loaded it from
-    mcCrisis: { ...base.mcCrisis, ...(persisted.mcCrisis ?? {}) },
+    goalSeekTargetOverride:
+      isFiniteNumber(scalars.goalSeekTargetOverride) && scalars.goalSeekTargetOverride >= 0
+        ? scalars.goalSeekTargetOverride
+        : null,
+    mcCrisis: withFiniteNumbers(base.mcCrisis, { ...base.mcCrisis, ...(persisted.mcCrisis ?? {}) }),
     products: Object.fromEntries(
       Object.entries(base.products).map(([key, baseRow]) => [
         key,
-        { ...baseRow, ...(persisted.products?.[key] ?? {}) },
+        withFiniteNumbers(baseRow, { ...baseRow, ...(persisted.products?.[key] ?? {}) }),
       ]),
     ),
-    employerMatches: {
-      ...base.employerMatches,
-      ...(persisted.employerMatches ?? {}),
-    },
+    employerMatches: Object.fromEntries(
+      Object.entries({ ...base.employerMatches, ...persistedMatches }).map(([key, row]) => {
+        const baseRow = base.employerMatches[key]
+        return [key, baseRow ? withFiniteNumbers(baseRow, { ...baseRow, ...row }) : row]
+      }),
+    ),
   }
+  Object.assign(merged, guardAges(merged, {}, agesOf(base)))
   // Reset unknown contractorMode keys (e.g. legacy 'pausal-1' / 'pausal-2' /
   // 'pausal-3' from an earlier app version) so the UI never references a
   // non-existent contractor sub-mode.
@@ -179,17 +228,22 @@ export const useAppStore = create<AppStore>()(
 
       setField: (key, value) =>
         set((s) => {
-          const patch = { [key]: value } as Partial<AppStore>
+          // Reject NaN/Infinity outright: a non-number must never reach the projection.
+          if (typeof value === 'number' && !Number.isFinite(value)) return {}
+          const patch = { [key]: value } as Partial<AppState>
           if (key === 'lifeExp') {
             // A manual horizon edit unlocks any active percentile mode.
             patch.longevityMode = 'custom'
           } else if (key === 'currentAge' && s.longevityMode !== 'custom') {
             // The percentile age is conditioned on current age — keep lifeExp in sync.
+            const age = constrainAges({ ...agesOf(s), currentAge: value as number }, s).currentAge
             const median = getCountry(s.countryId).demographics.lifeExpectancy
-            const derived = lifeExpForMode(s.longevityMode, value as number, median)
+            const derived = lifeExpForMode(s.longevityMode, age, median)
             if (derived !== null) patch.lifeExp = derived
           }
-          return patch
+          // Keep currentAge ≤ retireAge < lifeExp: an edit moves later ages up, or is held at
+          // the earliest allowed value (see `constrainAges`).
+          return isAgeKey(key) ? guardAges(s, patch, s) : patch
         }),
 
       setLongevityMode: (mode) =>
@@ -198,16 +252,20 @@ export const useAppStore = create<AppStore>()(
           const derived = lifeExpForMode(mode, s.currentAge, median)
           return derived === null
             ? { longevityMode: mode }
-            : { longevityMode: mode, lifeExp: derived }
+            : guardAges(s, { longevityMode: mode, lifeExp: derived }, s)
         }),
 
       setProduct: (key, field, value) =>
-        set((s) => ({
-          products: {
-            ...s.products,
-            [key]: { ...s.products[key], [field]: value },
-          },
-        })),
+        set((s) =>
+          typeof value === 'number' && !Number.isFinite(value)
+            ? {}
+            : {
+                products: {
+                  ...s.products,
+                  [key]: { ...s.products[key], [field]: value },
+                },
+              },
+        ),
 
       setInvestmentRate: (fractionOfNet) => {
         // Clone only AppState — get() includes action fns; structuredClone cannot clone those.

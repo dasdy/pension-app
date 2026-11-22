@@ -4,6 +4,8 @@ import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import { INFO } from '../../../lib/info'
 import { LONGEVITY_MODE_LABELS, survivalFractionAtAge } from '../../../lib/longevity'
+import { AGE_BOUNDS, ageRange, type AgeKey } from '../../../lib/ageBounds'
+import { useTransientNotice } from '../../../hooks/useTransientNotice'
 import type { LongevityMode } from '../../../lib/types'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
@@ -45,6 +47,31 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
   )
   const longevityModes: LongevityMode[] = ['custom', 'median', 'p75', 'p90', 'p95']
 
+  // Cross-field age bounds: retirement can't precede the current age, and the plan must run
+  // a year past retirement. The store enforces the same rules (`constrainAges`).
+  const ages = { currentAge: state.currentAge, retireAge: state.retireAge, lifeExp: state.lifeExp }
+  const currentRange = ageRange('currentAge', ages)
+  const retireRange = ageRange('retireAge', ages)
+  const lifeRange = ageRange('lifeExp', ages)
+
+  // An edit can move a later age to keep the order. Say so, since it changes another field.
+  const [moved, setMoved] = useTransientNotice<string[]>()
+  const setAge = (key: AgeKey, v: number) => {
+    const before = useAppStore.getState()
+    state.setField(key, v)
+    const after = useAppStore.getState()
+    const notes: string[] = []
+    if (key === 'currentAge' && after.retireAge !== before.retireAge) {
+      notes.push(t('inputs:aboutYou.adjustedRetire', { age: fmt.age(after.retireAge) }))
+    }
+    // In custom mode only the age rules move lifeExp; a percentile mode that had to move
+    // flips to custom too. A percentile re-derivation (mode unchanged) is not a correction.
+    if (key !== 'lifeExp' && after.lifeExp !== before.lifeExp && after.longevityMode === 'custom') {
+      notes.push(t('inputs:aboutYou.adjustedLife', { age: fmt.age(after.lifeExp) }))
+    }
+    setMoved(notes.length > 0 ? notes : null)
+  }
+
   return (
     <InputSection
       layout={layout}
@@ -57,33 +84,48 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
         <InputRow label={t('inputs:aboutYou.currentAge')} info={<InfoBtn info={INFO.currentAge} />}>
           <NumInput
             value={state.currentAge}
-            onChange={(v) => state.setField('currentAge', v)}
+            onChange={(v) => setAge('currentAge', v)}
             step={1}
-            min={18}
-            max={80}
+            min={currentRange.min}
+            max={currentRange.max}
             suffix={t('units.years')}
           />
         </InputRow>
         <InputRow label={t('inputs:aboutYou.retireAge')}>
           <NumInput
             value={state.retireAge}
-            onChange={(v) => state.setField('retireAge', v)}
+            onChange={(v) => setAge('retireAge', v)}
             step={1}
-            min={50}
-            max={75}
+            min={retireRange.min}
+            max={retireRange.max}
             suffix={t('units.years')}
+            {...(retireRange.min > AGE_BOUNDS.retireAge.min
+              ? { minReason: t('inputs:aboutYou.retireMinReason') }
+              : {})}
           />
         </InputRow>
         <InputRow label={t('inputs:aboutYou.lifeExp')} info={<InfoBtn info={INFO.lifeExp} />}>
           <NumInput
             value={state.lifeExp}
-            onChange={(v) => state.setField('lifeExp', v)}
+            onChange={(v) => setAge('lifeExp', v)}
             step={1}
-            min={60}
-            max={110}
+            min={lifeRange.min}
+            max={lifeRange.max}
             suffix={t('units.years')}
+            {...(lifeRange.min > AGE_BOUNDS.lifeExp.min
+              ? { minReason: t('inputs:aboutYou.lifeMinReason') }
+              : {})}
           />
         </InputRow>
+        {moved && (
+          <output className="num-msg">
+            {moved.map((note) => (
+              <span key={note} style={{ display: 'block' }}>
+                {note}
+              </span>
+            ))}
+          </output>
+        )}
         <div className="longevity-plan">
           <div
             className="longevity-modes"

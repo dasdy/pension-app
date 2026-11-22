@@ -551,6 +551,26 @@ body {
   font-family: 'JetBrains Mono', monospace;
 }
 
+.num-wrap.is-invalid {
+  border-color: var(--warn);
+}
+
+/* Range / correction message under a NumInput. It spans the whole row in an .in-row grid and
+   wraps onto its own line in a flex row. */
+.num-msg {
+  display: block;
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.num-msg.is-invalid {
+  color: var(--warn);
+}
+
 .product-row {
   background: var(--bg);
   border: 1px solid var(--hair);
@@ -2029,4 +2049,25 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Monthly-contribution field inside a product compare card. */
+.compare-num {
+  margin: 4px 0 8px;
+}
+
+.compare-num .num-wrap {
+  width: 100%;
+}
+
+/* Shown instead of results when the inputs contradict each other (see `ageConflict`). */
+.plan-conflict {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--warn);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--warn);
+  font-size: 13px;
+  line-height: 1.5;
 }

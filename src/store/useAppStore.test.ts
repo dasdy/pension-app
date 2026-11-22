@@ -177,6 +177,101 @@ describe('useAppStore — merge on load (legacy / upgraded slices)', () => {
   })
 })
 
+describe('useAppStore — input guards', () => {
+  it('holds retirement at the current age instead of accepting an earlier one', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    get().setField('currentAge', 60)
+    get().setField('retireAge', 55)
+    expect(get().retireAge).toBe(60)
+    expect(get().lifeExp).toBeGreaterThan(60)
+  })
+
+  it('moves retirement and horizon up when the current age passes them', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    get().setField('lifeExp', 75) // custom horizon
+    get().setField('currentAge', 78)
+    expect(get().retireAge).toBe(78)
+    expect(get().lifeExp).toBe(79)
+  })
+
+  it('keeps the horizon past retirement and clamps out-of-range ages', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    get().setField('retireAge', 70)
+    get().setField('lifeExp', 65)
+    expect(get().lifeExp).toBe(71)
+    get().setField('lifeExp', 500)
+    expect(get().lifeExp).toBe(110)
+    get().setField('currentAge', 3)
+    expect(get().currentAge).toBe(18)
+  })
+
+  it('ignores non-finite numbers in setField and setProduct', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    const salary = get().salary
+    get().setField('salary', NaN)
+    expect(get().salary).toBe(salary)
+    const monthly = get().products['stocks'].monthly
+    get().setProduct('stocks', 'monthly', Infinity)
+    expect(get().products['stocks'].monthly).toBe(monthly)
+  })
+
+  it('flips a percentile horizon to custom when the age rules have to move it', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    get().setLongevityMode('median')
+    // CZ's median is 80; at current age 80 the Gompertz fit degenerates to the median itself,
+    // which no longer clears retirement (80), so the rules move it and unlock the percentile.
+    get().setField('currentAge', 80)
+    expect(get().retireAge).toBe(80)
+    expect(get().lifeExp).toBe(81)
+    expect(get().longevityMode).toBe('custom')
+  })
+})
+
+describe('useAppStore — merge sanitises corrupt slices', () => {
+  it('replaces non-numeric values with defaults and repairs contradictory ages', async () => {
+    const seeded = {
+      state: {
+        activeCountry: 'cz',
+        statesByCountry: {
+          cz: {
+            countryId: 'cz',
+            currentAge: 40,
+            retireAge: 15, // before current age
+            lifeExp: 12, // before retirement
+            salary: null, // NaN serialised by JSON
+            inflation: 'abc',
+            goalSeekTargetOverride: 'x',
+            mcCrisis: { age: null },
+            products: { stocks: { monthly: null, initialBalance: 500 } },
+          },
+        },
+      },
+      version: 0,
+    }
+    const ls = new MemStorage()
+    ls.setItem(KEY, JSON.stringify(seeded))
+    const { useAppStore } = await loadStore(ls)
+    const { defaultState } = await import('../lib/calc')
+    const st = useAppStore.getState()
+    const d = defaultState('cz')
+
+    expect(st.currentAge).toBe(40)
+    expect(st.retireAge).toBe(50) // clamped up to the retirement-age minimum (≥ current age)
+    expect(st.lifeExp).toBe(60) // clamped up to the horizon minimum (> retirement)
+    expect(st.salary).toBe(d.salary)
+    expect(st.inflation).toBe(d.inflation)
+    expect(st.goalSeekTargetOverride).toBeNull()
+    expect(st.mcCrisis.age).toBe(d.mcCrisis.age)
+    expect(st.products['stocks'].monthly).toBe(d.products['stocks'].monthly)
+    expect(st.products['stocks'].initialBalance).toBe(500)
+  })
+})
+
 describe('useAppStore — longevity percentile', () => {
   it('deriving lifeExp from a percentile mode, re-deriving on age, and unlocking on manual edit', async () => {
     const { useAppStore } = await loadStore(new MemStorage())

@@ -150,7 +150,8 @@ export function ProductReturnFields({
           </InputRow>
           {!prod.fxDriftLinked && (
             <InputRow label={t('inputs:returns.fxDrift')}>
-              <PctInput value01={prod.fxDrift} onChange={(v) => onSet('fxDrift', v)} />
+              {/* Negative drift = the hryvnia strengthens. */}
+              <PctInput value01={prod.fxDrift} onChange={(v) => onSet('fxDrift', v)} min={-30} />
             </InputRow>
           )}
           <FeesRow prod={prod} onSet={onSet} />

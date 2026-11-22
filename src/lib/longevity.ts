@@ -1,3 +1,4 @@
+import { AGE_BOUNDS } from './ageBounds'
 import type { LongevityMode } from './types'
 
 /**
@@ -43,9 +44,10 @@ export const LONGEVITY_MODE_LABELS: Record<LongevityMode, string> = {
   p95: 'inputs:longevity.mode.p95',
 }
 
-/** Match the `lifeExp` input bounds in `AboutYouSection`, and round to a whole year. */
+/** Clamp to the `lifeExp` bounds (`AGE_BOUNDS`), and round to a whole year. */
 function clampAge(age: number): number {
-  return Math.round(Math.min(110, Math.max(60, age)))
+  const { min, max } = AGE_BOUNDS.lifeExp
+  return Math.round(Math.min(max, Math.max(min, age)))
 }
 
 /** The Gompertz `A` constant pinned by `S(medianAge) = 0.5`, or null if inputs are degenerate. */

@@ -24,6 +24,7 @@ import {
 import { ThermometerMeter } from '../charts/ThermometerMeter'
 import { CompoundGrowthReadout } from '../charts/CompoundGrowthReadout'
 import { PlanSuccessReadout } from '../charts/PlanSuccessReadout'
+import { NumInput } from '../inputs/NumInput'
 import { CrisisPanel } from '../charts/CrisisPanel'
 import { CrisisCostReadout } from '../charts/CrisisCostReadout'
 import { RetirementWealthReadout } from '../charts/RetirementWealthReadout'
@@ -287,21 +288,15 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                     >
                       {t('figures.monthly')}
                     </label>
-                    <div
-                      className="num-wrap"
-                      style={{ width: '100%', marginTop: 4, marginBottom: 8 }}
-                    >
-                      <input
+                    <div className="compare-num">
+                      <NumInput
                         id={`compare-${p.key}-monthly`}
-                        type="number"
                         value={m}
+                        onChange={(v) => state.setProduct(p.key, 'monthly', v)}
                         step={100}
                         min={0}
                         inputMode="numeric"
-                        onChange={(e) =>
-                          state.setProduct(p.key, 'monthly', parseFloat(e.target.value) || 0)
-                        }
-                        aria-label={t('dashboard:compare.monthlyAria', {
+                        ariaLabel={t('dashboard:compare.monthlyAria', {
                           product: productShortName(t, p),
                         })}
                       />

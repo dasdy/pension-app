@@ -19,7 +19,11 @@
     "takeHome": "your take-home",
     "contractorRegime": "Individual contractor tax regime",
     "growContributions": "Grow contributions with inflation",
-    "scaleSalary": "Show salary rising with inflation (nominal benchmarks)"
+    "scaleSalary": "Show salary rising with inflation (nominal benchmarks)",
+    "retireMinReason": "Retirement can't come before your current age.",
+    "lifeMinReason": "The plan must run at least one year past retirement.",
+    "adjustedRetire": "Retirement age moved to {{age}} to match your current age.",
+    "adjustedLife": "Life expectancy moved to {{age}} so the plan runs past retirement."
   },
   "salary": {
     "label": "Gross salary",
