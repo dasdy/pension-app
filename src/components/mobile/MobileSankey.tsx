@@ -302,9 +302,9 @@ export function MobileSankey({ appState, summary }: Props) {
                 fill="none"
               />
               <text
-                x={stateNode.x + stateNode.w / 2}
+                x={stateNode.x + stateNode.w / 2 - 6}
                 y={T2 + BH + 22}
-                textAnchor="middle"
+                textAnchor="end"
                 className="font-hand"
                 fontSize={10.5}
                 fill="var(--muted)"
