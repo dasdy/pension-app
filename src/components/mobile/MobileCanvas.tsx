@@ -14,6 +14,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
 import { useMonteCarlo } from '../../hooks/useMonteCarlo'
 import { EChart } from '../charts/EChart'
+import { ResultsAnnouncer } from '../ResultsAnnouncer'
 import {
   compoundWedgeOption,
   compoundGrowthSplit,
@@ -162,9 +163,16 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
     <div className="m-canvas" ref={scrollRef}>
       <div className="m-canvas-inner">
         <MobileHero picked={picked} currency={currency} realMode={appState.realMode} />
+        <ResultsAnnouncer
+          successRate={mc?.run.successRate ?? null}
+          monthlyTotal={picked.total}
+          depletionAge={picked.depletionAge}
+          stale={mcStale}
+          currency={currency}
+        />
 
         {picked.depletionAge !== null && (
-          <div className="note-callout is-warn m-depletion-callout" role="alert">
+          <div className="note-callout is-warn m-depletion-callout">
             <GlossaryHtml html={t('charts:mobile.depletionHtml', { age: picked.depletionAge })} />
           </div>
         )}

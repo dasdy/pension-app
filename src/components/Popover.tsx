@@ -1,42 +1,45 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { expandGlossary } from '../i18n/glossaryHtml'
+import { Overlay } from './overlay/Overlay'
 
 const POP_W = 280
 
 interface PopoverProps {
   anchor: HTMLElement | null
+  onClose: () => void
   title?: string | undefined
   bodyHtml?: string | undefined
   children?: ReactNode
   link?: string | undefined
   linkText?: string | undefined
   className?: string | undefined
-  ariaLabel?: string | undefined
   bodyId?: string | undefined
-  modal?: boolean | undefined
 }
 
+/**
+ * Non-modal info popover anchored under (or above) `anchor`. Behaviour (Esc, outside click,
+ * Tab-out, focus return, stacking) comes from `Overlay`; this component positions it and
+ * lays out the title, body and "Learn more" link.
+ */
 export function Popover({
   anchor,
+  onClose,
   title,
   bodyHtml,
   children,
   link,
   linkText,
   className,
-  ariaLabel,
   bodyId,
-  modal = false,
 }: PopoverProps) {
   const { t } = useTranslation()
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const panelRef = useRef<HTMLElement | null>(null)
   const titleId = bodyId ? `${bodyId}-title` : undefined
   const [pos, setPos] = useState({ top: 0, left: 0 })
 
   useLayoutEffect(() => {
-    const pop = dialogRef.current
+    const pop = panelRef.current
     if (!anchor || !pop) return
     const rects = anchor.getClientRects()
     const r = rects.length > 0 ? rects[0] : anchor.getBoundingClientRect()
@@ -52,16 +55,16 @@ export function Popover({
     setPos({ top, left })
   }, [anchor])
 
-  return createPortal(
-    <dialog
-      ref={dialogRef}
-      open
+  return (
+    <Overlay
+      modal={false}
+      onClose={onClose}
+      panelRef={panelRef}
       className={`info-pop${className ? ` ${className}` : ''}`}
       style={{ top: pos.top, left: pos.left }}
-      aria-modal={modal ? true : undefined}
-      aria-label={ariaLabel ?? title}
-      aria-labelledby={title && titleId ? titleId : undefined}
-      aria-describedby={bodyId}
+      ariaLabel={title}
+      ariaLabelledBy={title && titleId ? titleId : undefined}
+      ariaDescribedBy={bodyId}
     >
       {title && (
         <div id={titleId} className="info-pop-title">
@@ -84,7 +87,6 @@ export function Popover({
           {linkText ?? t('popover.learnMore')} ↗
         </a>
       )}
-    </dialog>,
-    document.body,
+    </Overlay>
   )
 }

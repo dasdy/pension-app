@@ -65,7 +65,6 @@
     "openMenu": "Open menu",
     "menu": {
       "aria": "App menu",
-      "close": "Close menu",
       "modelled": "What's modelled",
       "openAssumptions": "Assumptions →",
       "frequentlyAsked": "Frequently asked",
@@ -126,5 +125,9 @@
   "figures": {
     "portfolioAtRetirement": "Portfolio at retirement",
     "monthly": "Monthly"
+  },
+  "announce": {
+    "results": "Results updated: plan success {{pct}}%, projected income {{income}} per month.",
+    "resultsDepletes": "Results updated: plan success {{pct}}%, projected income {{income}} per month. The portfolio runs out at age {{age}}."
   }
 }

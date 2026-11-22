@@ -71,6 +71,14 @@ test.describe('accessibility', () => {
     await expectNoA11yViolations(page, 'Mobile live sheet')
   })
 
+  test('mobile menu (modal) has no serious WCAG violations', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.getByRole('dialog', { name: 'App menu' })).toBeVisible()
+    await expectNoA11yViolations(page, 'Mobile menu')
+  })
+
   test('skip link targets main content', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')

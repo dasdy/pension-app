@@ -47,7 +47,8 @@ test('an aggressive fixed withdrawal rate drives the Dashboard depletion warning
   // 25% of the pot per year, held real, empties an ordinary plan well before life expectancy —
   // the engine-mode draw feeds the Dashboard depletion alert.
   await expect(
-    page.getByRole('alert').filter({ hasText: /portfolio runs out at age/i }),
+    // A plain note, not role=alert: depletion is announced via the polite results live region.
+    page.locator('.note-callout.is-warn').filter({ hasText: /portfolio runs out at age/i }),
   ).toBeVisible()
 
   // Headline honesty: once the pot depletes, the income KPI must not read as a

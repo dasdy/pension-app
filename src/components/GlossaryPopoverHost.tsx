@@ -42,25 +42,12 @@ export function GlossaryPopoverHost() {
         return
       }
 
-      if (target.closest('.glossary-pop')) return
-      close()
-    }
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close()
+      // Everything else (Esc, outside click, scroll, Tab-out) is handled by the popover's Overlay.
     }
 
     document.addEventListener('click', onClickCapture, true)
-    document.addEventListener('keydown', onKey)
-    window.addEventListener('scroll', close, true)
-    window.addEventListener('resize', close)
-    return () => {
-      document.removeEventListener('click', onClickCapture, true)
-      document.removeEventListener('keydown', onKey)
-      window.removeEventListener('scroll', close, true)
-      window.removeEventListener('resize', close)
-    }
-  }, [toggle, close])
+    return () => document.removeEventListener('click', onClickCapture, true)
+  }, [toggle])
 
   if (!active) return null
   const { term } = active
@@ -71,12 +58,13 @@ export function GlossaryPopoverHost() {
   return (
     <Popover
       className="glossary-pop"
+      // Remount per term so the opener (focus return) follows the clicked term.
+      key={term}
       anchor={active.anchor}
+      onClose={close}
       title={label}
       link={link}
-      ariaLabel={label}
       bodyId={bodyId}
-      modal
     >
       {tMsg(t, `glossary:${term}.title`)}
     </Popover>

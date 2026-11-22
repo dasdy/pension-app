@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useRef, type ReactNode } from 'react'
+import { lazy, Suspense, useId, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Overlay } from '../overlay/Overlay'
 
 const AssumptionsView = lazy(() =>
   import('../../views/AssumptionsView').then((m) => ({ default: m.AssumptionsView })),
@@ -16,17 +17,18 @@ export function MobileSubView({ kind, onClose }: { kind: MobileSubViewKind; onCl
   if (kind === 'assumptions') body = <AssumptionsView embed />
   else if (kind === 'faq') body = <FaqView embed />
 
-  useEffect(() => {
-    backRef.current?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   return (
-    <dialog open className="m-subview" aria-modal="true" aria-labelledby={titleId}>
+    // Full-screen modal. The menu item that opened it unmounted with the menu, so focus returns
+    // to the app-bar menu button.
+    <Overlay
+      modal
+      onClose={onClose}
+      className="m-subview"
+      ariaLabelledBy={titleId}
+      initialFocusRef={backRef}
+      closeOnBackdrop={false}
+      fallbackFocus={() => document.querySelector<HTMLElement>('.m-menu-btn')}
+    >
       <div className="m-subview-bar">
         <button
           ref={backRef}
@@ -43,6 +45,6 @@ export function MobileSubView({ kind, onClose }: { kind: MobileSubViewKind; onCl
       <div className="m-subview-body">
         <Suspense fallback={<div aria-busy="true" style={{ padding: 24 }} />}>{body}</Suspense>
       </div>
-    </dialog>
+    </Overlay>
   )
 }

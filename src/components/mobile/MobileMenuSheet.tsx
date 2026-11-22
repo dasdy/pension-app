@@ -1,6 +1,7 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../ConfirmDialog'
+import { Overlay } from '../overlay/Overlay'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
@@ -22,26 +23,11 @@ export function MobileMenuSheet({
   const countrySelectId = useId()
   const { t } = useTranslation()
 
-  useEffect(() => {
-    const first = document.querySelector<HTMLElement>('.m-menu-sheet select, .m-menu-sheet button')
-    first?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
   return (
     <>
-      <button
-        type="button"
-        className="m-menu-backdrop"
-        onClick={onClose}
-        aria-label={t('mobile.menu.close')}
-        tabIndex={-1}
-      />
-      <dialog open className="m-menu-sheet" aria-modal="true" aria-label={t('mobile.menu.aria')}>
+      {/* Modal: the page behind is inert, Esc or a tap on the backdrop closes, focus returns to the
+          menu button. */}
+      <Overlay modal onClose={onClose} className="m-menu-sheet" ariaLabel={t('mobile.menu.aria')}>
         <div className="m-menu-grip" />
 
         <div className="m-menu-row">
@@ -103,7 +89,7 @@ export function MobileMenuSheet({
             {t('reset.button')}
           </button>
         </div>
-      </dialog>
+      </Overlay>
       <ConfirmDialog
         open={confirmReset}
         destructive

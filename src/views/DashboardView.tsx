@@ -8,6 +8,7 @@ import { StrategyComparison } from '../components/charts/StrategyComparison'
 import { WithdrawalModeComparison } from '../components/charts/WithdrawalModeComparison'
 import { ModeDeltaReadout } from '../components/charts/ModeDeltaReadout'
 import { PlanSuccessHeadline } from '../components/charts/PlanSuccessHeadline'
+import { ResultsAnnouncer } from '../components/ResultsAnnouncer'
 import { BenefitCapGauges } from '../components/charts/BenefitCapGauges'
 import { GoalSeekCard } from '../components/dashboard/GoalSeekCard'
 import { CalculatorLayout } from '../components/layout/CalculatorLayout'
@@ -71,6 +72,13 @@ export function DashboardView() {
           borderColor: 'var(--hair-2)',
         }}
       >
+        <ResultsAnnouncer
+          successRate={conflict ? null : (mc?.run.successRate ?? null)}
+          monthlyTotal={picked.total}
+          depletionAge={picked.depletionAge}
+          stale={mcStale}
+          currency={currency}
+        />
         {conflict ? (
           <p className="plan-conflict" role="alert">
             {tMsg(t, conflict)}
@@ -385,7 +393,7 @@ export function DashboardView() {
       </ChartCard>
 
       {picked.depletionAge !== null && (
-        <div className="note-callout is-warn" role="alert">
+        <div className="note-callout is-warn">
           <GlossaryHtml html={t('dashboard:depletionHtml', { age: picked.depletionAge })} />
         </div>
       )}

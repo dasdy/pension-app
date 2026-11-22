@@ -1,7 +1,7 @@
-import { useEffect, useRef, useId } from 'react'
+import { useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { useModalDialog } from '../hooks/useModalDialog'
+import { Overlay } from './overlay/Overlay'
 
 interface ConfirmDialogProps {
   /** When false, nothing is rendered. */
@@ -21,8 +21,8 @@ interface ConfirmDialogProps {
 }
 
 /**
- * Portaled confirmation modal backed by a native `<dialog>`. Esc and backdrop
- * click cancel; the Cancel button is focused on open.
+ * Portaled confirmation modal (`Overlay modal`). Esc and backdrop click cancel; Cancel is focused
+ * on open; focus returns to the opener on close.
  */
 export function ConfirmDialog({
   open,
@@ -35,27 +35,20 @@ export function ConfirmDialog({
   onCancel,
 }: ConfirmDialogProps) {
   const { t } = useTranslation()
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const cancelRef = useRef<HTMLButtonElement>(null)
-  const skipDismissRef = useRef(false)
   const titleId = useId()
   const messageId = useId()
-
-  useModalDialog(dialogRef, open, onCancel, skipDismissRef)
-
-  useEffect(() => {
-    if (!open) return
-    cancelRef.current?.focus()
-  }, [open])
 
   if (!open) return null
 
   return createPortal(
-    <dialog
-      ref={dialogRef}
+    <Overlay
+      modal
+      onClose={onCancel}
       className="confirm-dialog"
-      aria-labelledby={titleId}
-      aria-describedby={messageId}
+      ariaLabelledBy={titleId}
+      ariaDescribedBy={messageId}
+      initialFocusRef={cancelRef}
     >
       <div className="confirm-card">
         <div id={titleId} className="confirm-title">
@@ -65,28 +58,19 @@ export function ConfirmDialog({
           {message}
         </div>
         <div className="confirm-actions">
-          <button
-            ref={cancelRef}
-            type="button"
-            className="btn ghost"
-            onClick={() => dialogRef.current?.close()}
-          >
+          <button ref={cancelRef} type="button" className="btn ghost" onClick={onCancel}>
             {cancelLabel ?? t('dialog.cancel')}
           </button>
           <button
             type="button"
             className={`btn${destructive ? ' danger' : ''}`}
-            onClick={() => {
-              skipDismissRef.current = true
-              onConfirm()
-              dialogRef.current?.close()
-            }}
+            onClick={onConfirm}
           >
             {confirmLabel ?? t('dialog.confirm')}
           </button>
         </div>
       </div>
-    </dialog>,
+    </Overlay>,
     document.body,
   )
 }
