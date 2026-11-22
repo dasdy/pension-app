@@ -38,6 +38,32 @@ test.describe('accessibility', () => {
     await expectNoA11yViolations(page, 'Desktop inputs')
   })
 
+  test('desktop visuals tab has no serious WCAG violations', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await page
+      .getByRole('navigation', { name: 'Main views' })
+      .getByRole('button', { name: 'Visuals' })
+      .click()
+    // Wait for the Monte Carlo run so its readouts (percentile strips, pills) are scanned too.
+    await expect(
+      page.getByText(/Highest fixed rate that survived 90% of simulated paths/i),
+    ).toBeVisible()
+    await expectNoA11yViolations(page, 'Desktop visuals')
+  })
+
+  for (const tab of ['Assumptions', 'FAQ'] as const) {
+    test(`desktop ${tab} tab has no serious WCAG violations`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 })
+      await page.goto('/')
+      const nav = page.getByRole('navigation', { name: 'Main views' })
+      await nav.getByRole('button', { name: tab }).click()
+      await expect(nav.getByRole('button', { name: tab })).toHaveClass(/active/)
+      await expect(page.locator('#main-content h2, #main-content h3').first()).toBeVisible()
+      await expectNoA11yViolations(page, `Desktop ${tab}`)
+    })
+  }
+
   test('mobile live sheet has no serious WCAG violations', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')

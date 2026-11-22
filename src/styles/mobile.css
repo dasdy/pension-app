@@ -71,7 +71,7 @@
   white-space: nowrap;
 }
 .m-brand-sub {
-  font-size: 11px;
+  font-size: var(--fs-min);
   color: var(--muted);
   margin-top: 1px;
   overflow: hidden;
@@ -224,7 +224,7 @@
   padding: 4px 2px 2px;
 }
 .m-hero-label {
-  font-size: 11.5px;
+  font-size: var(--fs-min);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -267,7 +267,7 @@
   white-space: nowrap;
 }
 .m-hero-chip .l {
-  font-size: 10.5px;
+  font-size: var(--fs-min);
   color: var(--muted);
   margin-top: 2px;
 }
@@ -306,7 +306,7 @@
   scroll-margin-top: calc(var(--m-appbar-h) + var(--m-nav-h) + 10px);
 }
 .m-section-label {
-  font-size: 11.5px;
+  font-size: var(--fs-min);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -342,7 +342,7 @@
   letter-spacing: -0.01em;
 }
 .m-fi-label {
-  font-size: 11.5px;
+  font-size: var(--fs-min);
   color: var(--muted);
   line-height: 1.35;
   margin-top: 2px;
@@ -358,7 +358,7 @@
 
 /* State-bonus clause inside the mobile Sankey summary (catalog HTML) */
 .m-sankey-bonus {
-  color: var(--sage);
+  color: var(--sage-ink);
 }
 
 /* ---- mobile life roadmap: a vertical transit-route timeline ---- */
@@ -468,13 +468,13 @@
   color: var(--ink);
 }
 .m-roadmap-stop-label[data-kind='retire'] {
-  color: var(--terracotta);
+  color: var(--terracotta-ink);
   font-size: 15.5px;
 }
 .m-roadmap-stop-sub {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
+  font-size: var(--fs-min);
   color: var(--muted);
 }
 .m-roadmap-stop-saved {
@@ -512,10 +512,10 @@
   letter-spacing: -0.01em;
 }
 .m-roadmap-row[data-phase='accum'] .m-roadmap-leg-phase {
-  color: var(--sage);
+  color: var(--sage-ink);
 }
 .m-roadmap-row[data-phase='draw'] .m-roadmap-leg-phase {
-  color: var(--terracotta);
+  color: var(--terracotta-ink);
 }
 .m-roadmap-leg-note {
   font-size: 12.5px;
@@ -569,7 +569,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: 10.5px;
+  font-size: var(--fs-min);
   gap: 8px;
 }
 
@@ -624,7 +624,7 @@
   border-top: 1px dashed var(--rule);
 }
 .m-waterfall-foot-italic {
-  font-size: 11px;
+  font-size: var(--fs-min);
   color: var(--muted);
   margin-top: 12px;
   display: flex;
@@ -655,7 +655,7 @@
   color: var(--ink);
 }
 .m-year-age-label {
-  font-size: 9px;
+  font-size: var(--fs-min);
   color: var(--muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -688,7 +688,7 @@
   opacity: 0.72;
 }
 .m-year-sub {
-  font-size: 11px;
+  font-size: var(--fs-min);
   color: var(--muted);
   margin-top: 4px;
 }
@@ -759,7 +759,7 @@
 }
 .m-sheet-peek-title .sub {
   display: block;
-  font-size: 11.5px;
+  font-size: var(--fs-min);
   color: var(--muted);
   font-weight: 400;
   margin-top: 1px;

@@ -2,7 +2,7 @@ import type { EChartsOption } from 'echarts'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState } from '../../../lib/types'
-import { basisLabel, type ChartT, font, chartColors } from './_shared'
+import { basisLabel, type ChartT, font, chartColors, FS_MIN } from './_shared'
 
 const BINS = 12
 
@@ -76,14 +76,14 @@ export function endingBalanceHistogramOption(
       }),
       nameLocation: 'middle',
       nameGap: 46,
-      nameTextStyle: { fontFamily: font, fontSize: 11 },
-      axisLabel: { fontFamily: font, fontSize: 9, rotate: 40, interval: 0 },
+      nameTextStyle: { fontFamily: font, fontSize: FS_MIN },
+      axisLabel: { fontFamily: font, fontSize: FS_MIN, rotate: 40, interval: 0 },
     },
     yAxis: {
       type: 'value',
       name: t('charts:axis.paths'),
-      nameTextStyle: { fontFamily: font, fontSize: 10 },
-      axisLabel: { fontFamily: font, fontSize: 10 },
+      nameTextStyle: { fontFamily: font, fontSize: FS_MIN },
+      axisLabel: { fontFamily: font, fontSize: FS_MIN },
     },
     series: [{ type: 'bar', data, barWidth: '92%' }],
   }

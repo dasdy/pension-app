@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { accentInk } from '../../lib/contrast'
 import { fmt } from '../../lib/format'
 import { computeSankeyLayout, flowPath, H, W } from '../../lib/sankeyLayout'
 import type { AppState, Summary } from '../../lib/types'
@@ -63,7 +64,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={38}
           textAnchor="middle"
           fontFamily={fontSans}
-          fontSize={11}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.sourcesSub')}
@@ -84,7 +85,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={38}
           textAnchor="middle"
           fontFamily={fontSans}
-          fontSize={11}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.productsSub')}
@@ -105,7 +106,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={38}
           textAnchor="middle"
           fontFamily={fontSans}
-          fontSize={11}
+          fontSize={12}
           fill="var(--muted)"
         >
           {state.realMode
@@ -137,7 +138,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={salaryNodeY + 32}
           textAnchor="end"
           fontFamily={font}
-          fontSize={11}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.invested', { amount: fmt.money(totalOwnContrib, currency) })}
@@ -147,7 +148,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={salaryNodeY + 48}
           textAnchor="end"
           className="font-hand"
-          fontSize={11.5}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.ofGross', { amount: fmt.moneyShort(state.salary, currency) })}
@@ -170,7 +171,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               fontFamily={fontSans}
               fontWeight={600}
               fontSize={13}
-              fill="var(--sage)"
+              fill="var(--sage-ink)"
             >
               {t('charts:sankeyChart.stateBonus')}
             </text>
@@ -179,7 +180,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               y={stateBonusNodeY + 30}
               textAnchor="end"
               fontFamily={font}
-              fontSize={11}
+              fontSize={12}
               fill="var(--muted)"
             >
               {t('charts:sankeyChart.bonus', { amount: fmt.money(totalBonus, currency) })}
@@ -205,11 +206,11 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
-                fill={p.accent}
+                fill={accentInk(p.accent)}
               >
                 {productShortName(t, p)}
               </text>
-              <text x={labelX} y={p.y + 28} fontFamily={font} fontSize={11} fill="var(--muted)">
+              <text x={labelX} y={p.y + 28} fontFamily={font} fontSize={12} fill="var(--muted)">
                 {t('charts:sankeyChart.inflow', { amount: fmt.money(p.inflow, currency) })}
               </text>
               {p.h > 50 && (
@@ -217,7 +218,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                   x={labelX}
                   y={p.y + p.h - 6}
                   fontFamily={font}
-                  fontSize={10}
+                  fontSize={12}
                   fill="var(--muted)"
                 >
                   → {fmt.moneyShort(p.fv, currency)}
@@ -238,11 +239,11 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
-                fill={n.color}
+                fill={accentInk(n.color)}
               >
                 {tMsg(t, n.label)}
               </text>
-              <text x={labelX} y={n.y + 28} fontFamily={font} fontSize={11} fill="var(--muted)">
+              <text x={labelX} y={n.y + 28} fontFamily={font} fontSize={12} fill="var(--muted)">
                 {t('charts:shared.perMonth', { amount: fmt.money(n.value, currency) })}
               </text>
             </g>
@@ -292,7 +293,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               y={stateNode.y + stateNode.h / 2 + 4}
               textAnchor="end"
               className="font-hand"
-              fontSize={11.5}
+              fontSize={12}
               fill="var(--muted)"
             >
               {t('charts:sankeyChart.automatic')}

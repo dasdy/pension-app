@@ -67,7 +67,7 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
           style={{ width: `${Math.max(0, Math.min(100, row.fillPct))}%`, background: fillColor }}
         />
       </figure>
-      <span className="num" style={{ fontSize: 11, color: 'var(--muted)' }}>
+      <span className="num" style={{ fontSize: 12, color: 'var(--muted)' }}>
         {caption}
       </span>
     </div>

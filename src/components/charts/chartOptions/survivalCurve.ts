@@ -1,7 +1,7 @@
 import type { EChartsOption } from 'echarts'
 import { survivalByAge } from '../../../lib/survival'
 import type { AppState } from '../../../lib/types'
-import { type ChartT, font, xAxisAge, chartColors } from './_shared'
+import { type ChartT, font, xAxisAge, chartColors, FS_MIN } from './_shared'
 
 /**
  * Survival curve: % of Monte Carlo paths whose portfolio still has money at each
@@ -38,8 +38,8 @@ export function survivalCurveOption(
       name: t('charts:axis.withMoneyLeft'),
       nameLocation: 'middle',
       nameGap: 38,
-      nameTextStyle: { fontFamily: font, fontSize: 11, color: chartColors.muted },
-      axisLabel: { fontFamily: font, fontSize: 10, formatter: (v: number) => `${v}%` },
+      nameTextStyle: { fontFamily: font, fontSize: FS_MIN, color: chartColors.muted },
+      axisLabel: { fontFamily: font, fontSize: FS_MIN, formatter: (v: number) => `${v}%` },
     },
     series: [
       {

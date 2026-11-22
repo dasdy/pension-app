@@ -27,7 +27,7 @@ export function MobileYearList({ appState, summary, picked }: Props) {
     <div>
       <div
         style={{
-          fontSize: 11.5,
+          fontSize: 12,
           color: 'var(--muted)',
           marginBottom: 8,
           display: 'flex',

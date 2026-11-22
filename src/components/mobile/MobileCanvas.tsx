@@ -8,6 +8,7 @@ import { findBestProductKey } from '../../lib/findBestProduct'
 import { adequacyMeters } from '../../lib/adequacyMeters'
 import { benefitGauges } from '../../lib/benefitGauges'
 import { modeDelta } from '../../lib/modeDelta'
+import { accentHeader } from '../../lib/contrast'
 import { fmt } from '../../lib/format'
 import { useShallow } from 'zustand/react/shallow'
 import { selectCountrySlice, useAppStore } from '../../store/useAppStore'
@@ -187,7 +188,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             className="gauge-footer"
             style={{
               marginTop: 14,
-              fontSize: 11,
+              fontSize: 12,
               color: 'var(--muted)',
               display: 'flex',
               justifyContent: 'space-between',
@@ -288,7 +289,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               const share = picked.portfolio > 0 ? (fv / picked.portfolio) * 100 : 0
               return (
                 <div key={p.key} className={`compare-card ${isBest ? 'best' : ''}`}>
-                  <div className="compare-card-header" style={{ background: p.accent }}>
+                  <div className="compare-card-header" style={accentHeader(p.accent)}>
                     {productShortName(t, p)}
                   </div>
                   <div className="compare-card-body">
@@ -299,7 +300,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                     )}
                     <label
                       htmlFor={`compare-${p.key}-monthly`}
-                      style={{ fontSize: 11, color: 'var(--muted)' }}
+                      style={{ fontSize: 12, color: 'var(--muted)' }}
                     >
                       {t('figures.monthly')}
                     </label>
@@ -316,13 +317,13 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         })}
                       />
                     </div>
-                    <div style={{ color: 'var(--muted)', fontSize: 11 }}>
+                    <div style={{ color: 'var(--muted)', fontSize: 12 }}>
                       {t('dashboard:compare.atRetirement')}
                     </div>
                     <div className="num" style={{ fontWeight: 600 }}>
                       {fmt.moneyShort(fv, currency)}
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--muted)' }}>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
                       {t('dashboard:compare.shareOfPortfolio', {
                         pct: fmt.decimal(share, 0, currency.locale),
                       })}

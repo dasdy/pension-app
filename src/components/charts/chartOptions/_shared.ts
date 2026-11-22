@@ -30,6 +30,9 @@ export const chartColors = {
   survivalArea: 'rgba(74,107,138,0.14)',
 } as const
 
+/** Minimum chart text size (px). The 12px floor applies to chart annotations too (typeFloor.test.ts). */
+export const FS_MIN = 12
+
 /** X ticks + centered axis name + bottom legend need more than default grid padding */
 export const GRID_BOTTOM_LEGEND = 92
 
@@ -38,8 +41,8 @@ export function xAxisAge(t: ChartT) {
     name: t('charts:shared.age'),
     nameLocation: 'middle' as const,
     nameGap: 32,
-    nameTextStyle: { fontFamily: font, fontSize: 11 },
-    axisLabel: { fontFamily: font, fontSize: 10 },
+    nameTextStyle: { fontFamily: font, fontSize: FS_MIN },
+    axisLabel: { fontFamily: font, fontSize: FS_MIN },
   }
 }
 

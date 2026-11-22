@@ -185,7 +185,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
             </div>
             <div className="num derived-value">
               {fmt.money(net, currency)}
-              <span style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 400 }}>
+              <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>
                 {t('units.perMonth')}
               </span>
             </div>

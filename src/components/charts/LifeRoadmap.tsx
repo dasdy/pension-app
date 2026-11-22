@@ -120,7 +120,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontFamily={fontSans}
           fontWeight={500}
           fontSize={13}
-          fill="var(--sage)"
+          fill="var(--sage-ink)"
         >
           {t('charts:roadmap.accumulating', { count: summary.yearsToRetire })}
         </text>
@@ -131,7 +131,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontFamily={fontSans}
           fontWeight={500}
           fontSize={13}
-          fill="var(--terracotta)"
+          fill="var(--terracotta-ink)"
         >
           {t('charts:roadmap.drawingDown', { count: summary.yearsInRetirement })}
         </text>
@@ -167,7 +167,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 y={trackY + 62}
                 textAnchor="middle"
                 fontFamily={font}
-                fontSize={10}
+                fontSize={12}
                 fill="var(--muted)"
               >
                 {a}
@@ -209,7 +209,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={13}
-                fill={color}
+                fill={m.colorIx === 1 ? 'var(--terracotta-ink)' : color}
               >
                 {m.label}
               </text>
@@ -218,7 +218,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
                 y={labelY + 15}
                 textAnchor={labelAnchor}
                 fontFamily={font}
-                fontSize={11}
+                fontSize={12}
                 fill="var(--muted)"
               >
                 {m.sub}

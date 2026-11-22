@@ -49,11 +49,11 @@ export function ModeDeltaReadout({
       }}
     >
       <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: '4px 12px' }}>
-        <div style={{ color: 'var(--muted)', fontSize: 10, textTransform: 'uppercase' }} />
+        <div style={{ color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase' }} />
         <div
           style={{
             color: realMode ? 'var(--ink)' : 'var(--muted)',
-            fontSize: 10,
+            fontSize: 12,
             textTransform: 'uppercase',
             textAlign: 'right',
             fontWeight: realMode ? 700 : 400,
@@ -64,7 +64,7 @@ export function ModeDeltaReadout({
         <div
           style={{
             color: realMode ? 'var(--muted)' : 'var(--ink)',
-            fontSize: 10,
+            fontSize: 12,
             textTransform: 'uppercase',
             textAlign: 'right',
             fontWeight: realMode ? 400 : 700,

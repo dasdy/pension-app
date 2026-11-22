@@ -4,7 +4,7 @@ import { getCountry } from '../../../lib/countries'
 import { cumulativeInflationFactor } from '../../../lib/inflation'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors, FS_MIN } from './_shared'
 
 function getContribTrack(state: AppState) {
   const country = getCountry(state.countryId)
@@ -94,7 +94,7 @@ export function compoundWedgeOption(
       type: 'value',
       axisLabel: {
         fontFamily: font,
-        fontSize: 10,
+        fontSize: FS_MIN,
         formatter: (v: number) => fmt.numberShort(v, currency.locale),
       },
     },
@@ -138,7 +138,7 @@ export function compoundWedgeOption(
                       formatter: t('charts:shared.retirement'),
                       color: chartColors.terracottaInk,
                       fontFamily: font,
-                      fontSize: 11,
+                      fontSize: FS_MIN,
                     },
                   },
                 ],

@@ -66,7 +66,7 @@ export function RetirementWealthReadout({
       >
         {COLUMNS.map(({ label, key }) => (
           <div key={label} style={{ textAlign: 'center' }}>
-            <div style={{ color: 'var(--muted)', fontSize: 10, textTransform: 'uppercase' }}>
+            <div style={{ color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase' }}>
               {t(`charts:shared.percentile.${label}`)}
             </div>
             <div className="num" style={{ fontWeight: 600, fontSize: 13 }}>

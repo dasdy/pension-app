@@ -45,7 +45,7 @@ function TornadoBarRow({
             background: tornadoBarColor(dLo),
           }}
         />
-        <span className="num" style={{ position: 'absolute', right: 6, fontSize: 10 }}>
+        <span className="num" style={{ position: 'absolute', right: 6, fontSize: 12 }}>
           {format(dLo)}
         </span>
       </div>
@@ -59,7 +59,7 @@ function TornadoBarRow({
             background: tornadoBarColor(dHi),
           }}
         />
-        <span className="num" style={{ position: 'absolute', left: 6, fontSize: 10 }}>
+        <span className="num" style={{ position: 'absolute', left: 6, fontSize: 12 }}>
           {format(dHi)}
         </span>
       </div>
@@ -165,7 +165,7 @@ export function SensitivityTornado({
           format={fmtDelta}
         />
       ))}
-      <p style={{ fontSize: 11, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
         {t('charts:tornado.footnote')}
         {model.inflationSigmaApplies && <> {t('charts:tornado.footnoteInflationSigma')}</>}
       </p>

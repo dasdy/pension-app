@@ -73,14 +73,14 @@ export const fmt = {
     return nf(locale, { minimumFractionDigits: dp, maximumFractionDigits: dp }).format(n)
   },
 
-  /** A 0–1 fraction as a locale percentage (`0.068, 1, 'cs-CZ'` → `"6,8 %"`). */
+  /**
+   * A 0–1 fraction as a percentage with locale digits (`0.068, 1, 'cs-CZ'` → `"6,8%"`). The `%`
+   * is appended without a space on purpose, to match the `{{value}}%` catalog strings, so one panel
+   * never mixes `6,8 %` and `6,8%`.
+   */
   pct(n: number, dp = 1, locale = 'en-US'): string {
     if (!Number.isFinite(n)) return '—'
-    return nf(locale, {
-      style: 'percent',
-      minimumFractionDigits: dp,
-      maximumFractionDigits: dp,
-    }).format(n)
+    return `${this.decimal(n * 100, dp, locale)}%`
   },
 
   age(n: number): string {

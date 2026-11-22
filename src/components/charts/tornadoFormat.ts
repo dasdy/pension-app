@@ -18,3 +18,7 @@ export function fmtTornadoPp(t: ChartT, v: number, locale: string): string {
 
 /** Bar fill for a delta: good news sage, bad news terracotta. */
 export const tornadoBarColor = (v: number) => (v >= 0 ? 'var(--sage)' : 'var(--terracotta)')
+
+/** Text colour for a signed delta: the AA-safe ink variants of the bar hues. */
+export const tornadoTextColor = (v: number) =>
+  v >= 0 ? 'var(--sage-ink)' : 'var(--terracotta-ink)'

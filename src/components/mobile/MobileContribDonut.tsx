@@ -95,7 +95,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
           y={CY + 14}
           textAnchor="middle"
           fontFamily={fontSans}
-          fontSize={11}
+          fontSize={12}
           fill="var(--muted)"
         >
           {centerSub}
@@ -126,7 +126,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
             <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
               {productShortName(t, s.p)}
             </span>
-            <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
+            <span className="num" style={{ color: 'var(--muted)', fontSize: 12 }}>
               {fmt.pct(s.v / total, 0, currency.locale)}
             </span>
           </div>

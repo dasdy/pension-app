@@ -185,7 +185,7 @@ export function MobileSankey({ appState, summary }: Props) {
             x={L}
             y={T1 - 10}
             fontFamily={font}
-            fontSize={9.5}
+            fontSize={12}
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
@@ -195,7 +195,7 @@ export function MobileSankey({ appState, summary }: Props) {
             x={L}
             y={T2 - 10}
             fontFamily={font}
-            fontSize={9.5}
+            fontSize={12}
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
@@ -205,7 +205,7 @@ export function MobileSankey({ appState, summary }: Props) {
             x={L}
             y={T3 - 10}
             fontFamily={font}
-            fontSize={9.5}
+            fontSize={12}
             letterSpacing="0.06em"
             fill="var(--muted)"
           >
@@ -265,7 +265,7 @@ export function MobileSankey({ appState, summary }: Props) {
                 y={T2 + BH + 22}
                 textAnchor="end"
                 className="font-hand"
-                fontSize={10.5}
+                fontSize={12}
                 fill="var(--muted)"
               >
                 {t('charts:mobileSankey.state')}
@@ -302,7 +302,7 @@ export function MobileSankey({ appState, summary }: Props) {
                 }}
               />
               <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>{label}</span>
-              <span className="num" style={{ color: 'var(--muted)', fontSize: 11 }}>
+              <span className="num" style={{ color: 'var(--muted)', fontSize: 12 }}>
                 {fmt.moneyShort(n.value, currency)}
               </span>
             </div>

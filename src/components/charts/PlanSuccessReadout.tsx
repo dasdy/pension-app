@@ -95,7 +95,7 @@ export function PlanSuccessReadout({
         {sePp > 0 && (
           <span
             className="num"
-            style={{ fontSize: 11, color: 'var(--muted)' }}
+            style={{ fontSize: 12, color: 'var(--muted)' }}
             title={t('charts:planSuccess.sampling', { count: paths })}
           >
             {t('charts:planSuccess.samplingValue', { se: sePp })}

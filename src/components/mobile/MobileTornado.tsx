@@ -15,7 +15,12 @@ import {
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
 import { basisLabel, font } from '../charts/chartOptions/_shared'
 import { TornadoSrTable } from '../charts/TornadoSrTable'
-import { fmtTornadoDelta, fmtTornadoPp, tornadoBarColor } from '../charts/tornadoFormat'
+import {
+  fmtTornadoDelta,
+  fmtTornadoPp,
+  tornadoBarColor,
+  tornadoTextColor,
+} from '../charts/tornadoFormat'
 
 interface Props {
   appState: AppState
@@ -55,7 +60,7 @@ function ReplacementSalaryRow({ row }: { row: ReplacementSensitivity }) {
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
         {t('charts:tornado.replacementTitle')}
       </div>
-      <div style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 8 }}>
+      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>
         {t('charts:tornado.baselineReplacement')}{' '}
         <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
           {fmt.pct(row.baselineRatio, 0, locale)}
@@ -121,7 +126,7 @@ export function MobileTornado({
       </fieldset>
       <div
         style={{
-          fontSize: 11.5,
+          fontSize: 12,
           color: 'var(--muted)',
           marginBottom: 10,
           display: 'flex',
@@ -150,7 +155,7 @@ export function MobileTornado({
             ).map(([side, d], i) => (
               <span key={i} style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>
                 {tMsg(t, side)}{' '}
-                <span className="num" style={{ color: tornadoBarColor(d), fontWeight: 600 }}>
+                <span className="num" style={{ color: tornadoTextColor(d), fontWeight: 600 }}>
                   {fmtDelta(d)}
                 </span>
               </span>
@@ -163,7 +168,7 @@ export function MobileTornado({
           display: 'flex',
           justifyContent: 'space-between',
           fontFamily: font,
-          fontSize: 9.5,
+          fontSize: 12,
           letterSpacing: '0.06em',
           textTransform: 'uppercase',
           color: 'var(--muted)',

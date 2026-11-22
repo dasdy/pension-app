@@ -261,7 +261,7 @@ export function VisualsView() {
                   top: 4,
                   right: 4,
                   zIndex: 1,
-                  fontSize: 10,
+                  fontSize: 12,
                   color: 'var(--muted)',
                   background: 'var(--paper)',
                   border: '1px solid var(--hair)',
@@ -405,7 +405,7 @@ export function VisualsView() {
             className="gauge-footer"
             style={{
               marginTop: 14,
-              fontSize: 11,
+              fontSize: 12,
               color: 'var(--muted)',
               justifyContent: 'space-between',
               flexWrap: 'wrap',

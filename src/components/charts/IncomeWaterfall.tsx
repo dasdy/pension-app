@@ -74,7 +74,7 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
         )}
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: 'var(--muted)',
             marginTop: 12,
             display: 'flex',

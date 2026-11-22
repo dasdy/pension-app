@@ -3,7 +3,7 @@ import { productShortName } from '../../../i18n/countryText'
 import { getCountry } from '../../../lib/countries'
 import { fmt } from '../../../lib/format'
 import type { AppState, PickedSummary } from '../../../lib/types'
-import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors } from './_shared'
+import { type ChartT, font, GRID_BOTTOM_LEGEND, xAxisAge, chartColors, FS_MIN } from './_shared'
 
 export function stackedPortfolioOption(
   state: AppState,
@@ -90,7 +90,7 @@ export function stackedPortfolioOption(
         type: 'value',
         axisLabel: {
           fontFamily: font,
-          fontSize: 10,
+          fontSize: FS_MIN,
           formatter: (v: number) => fmt.numberShort(v, currency.locale),
         },
         splitLine: { lineStyle: { type: 'dashed', color: chartColors.hair } },
@@ -100,12 +100,12 @@ export function stackedPortfolioOption(
         position: 'right',
         axisLabel: {
           fontFamily: font,
-          fontSize: 10,
+          fontSize: FS_MIN,
           formatter: (v: number) => fmt.numberShort(v, currency.locale),
         },
         splitLine: { show: false },
         name: t('charts:axis.perMonth', { symbol: currency.symbol }),
-        nameTextStyle: { fontFamily: font, fontSize: 10 },
+        nameTextStyle: { fontFamily: font, fontSize: FS_MIN },
         nameGap: 40,
       },
     ],

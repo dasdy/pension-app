@@ -24,9 +24,9 @@ describe('fmt.decimal', () => {
 })
 
 describe('fmt.pct', () => {
-  it('formats a 0–1 fraction as a locale percentage', () => {
-    expect(plain(fmt.pct(0.068, 1, 'cs-CZ'))).toBe('6,8 %')
-    expect(plain(fmt.pct(0.068, 1, 'uk-UA'))).toBe('6,8%')
+  it('formats a 0–1 fraction with locale digits and an unspaced % (matches catalog strings)', () => {
+    expect(fmt.pct(0.068, 1, 'cs-CZ')).toBe('6,8%')
+    expect(fmt.pct(0.068, 1, 'uk-UA')).toBe('6,8%')
     expect(fmt.pct(0.068, 1, 'en-US')).toBe('6.8%')
     expect(fmt.pct(0.5, 0, 'en-US')).toBe('50%')
   })
