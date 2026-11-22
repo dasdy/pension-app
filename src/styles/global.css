@@ -83,8 +83,23 @@ body {
 }
 
 .font-hand {
-  font-family: 'Caveat', 'Segoe Print', cursive;
-  font-weight: 400;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+
+.basis-chip {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--hair-2);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .chart-split-two {
@@ -388,7 +403,6 @@ body {
   margin: 0;
   color: var(--muted);
   font-size: 14px;
-  font-style: italic;
 }
 
 .inputs-grid {
@@ -422,7 +436,6 @@ body {
 .inputs-grid .input-card-subtitle {
   margin: 0;
   font-size: 13px;
-  font-style: italic;
   color: var(--muted);
 }
 
@@ -480,7 +493,6 @@ body {
   grid-column: 1 / -1;
   font-size: 12px;
   color: var(--muted);
-  font-style: italic;
 }
 
 .salary-row-left {
@@ -550,7 +562,6 @@ body {
   border-radius: 8px;
   padding: 10px 12px;
   margin-bottom: 8px;
-  border-left: 3px solid var(--accent, var(--hair-2));
 }
 
 .product-head {
@@ -580,7 +591,6 @@ body {
   font-size: 11px;
   color: var(--muted);
   margin-top: 6px;
-  font-style: italic;
 }
 
 .product-return-mode {
@@ -686,7 +696,8 @@ body {
   background: var(--bg);
   border: 1px solid var(--hair);
   border-radius: 8px;
-  border-left: 3px solid var(--sage);
+  border-color: color-mix(in srgb, var(--sage) 28%, var(--hair));
+  background: color-mix(in srgb, var(--sage) 5%, var(--bg));
 }
 
 .derived-arrow-row {
@@ -718,7 +729,6 @@ body {
 .derived-sub {
   font-size: 11px;
   color: var(--muted);
-  font-style: italic;
 }
 
 .derived-value {
@@ -782,19 +792,20 @@ body {
 }
 
 .rate-kpi-invest {
-  border-left: 3px solid var(--terracotta);
+  --kpi: var(--terracotta);
 }
 
 .rate-kpi-needs {
-  border-left: 3px solid var(--gray);
+  --kpi: var(--gray);
 }
 
 .rate-kpi-spend {
-  border-left: 3px solid var(--blue);
+  --kpi: var(--blue);
 }
 
 .rate-kpi-deficit {
-  border-left: 3px solid #c0392b;
+  --kpi: #c0392b;
+  border-color: color-mix(in srgb, #c0392b 35%, var(--hair));
   background: color-mix(in srgb, #c0392b 6%, var(--bg));
 }
 
@@ -807,10 +818,22 @@ body {
 }
 
 .rate-kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 10px;
   color: var(--muted);
   letter-spacing: 0.06em;
   font-weight: 600;
+}
+
+.rate-kpi-label::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kpi, var(--hair-2));
 }
 
 .rate-kpi-value {
@@ -962,7 +985,6 @@ body {
 .rate-slider-title-sub {
   color: var(--muted);
   font-weight: 400;
-  font-style: italic;
   margin-left: 2px;
 }
 
@@ -1040,7 +1062,6 @@ body {
   font-size: 10px;
   color: var(--muted);
   line-height: 1.35;
-  font-style: italic;
 }
 
 .rate-bar-wrap {
@@ -1263,7 +1284,6 @@ body {
   font-size: 11px;
   color: var(--muted);
   font-weight: 400;
-  font-style: italic;
 }
 
 .goalseek-reset {
@@ -1310,7 +1330,6 @@ body {
 .goalseek-hint {
   font-size: 13px;
   color: var(--muted);
-  font-style: italic;
   margin: 0;
 }
 
@@ -1329,7 +1348,6 @@ body {
 .panel-sub {
   font-size: 12px;
   color: var(--muted);
-  font-style: italic;
 }
 
 .col {
@@ -1751,7 +1769,6 @@ body {
 .crisis-sub {
   font-size: 11.5px;
   color: var(--muted);
-  font-style: italic;
   margin-top: 2px;
 }
 

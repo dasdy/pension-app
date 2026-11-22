@@ -306,7 +306,7 @@ export function MobileSankey({ appState, summary }: Props) {
                 y={T2 + BH + 22}
                 textAnchor="middle"
                 className="font-hand"
-                fontSize={12}
+                fontSize={10.5}
                 fill="var(--muted)"
               >
                 {t('charts:mobileSankey.state')}

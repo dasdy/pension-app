@@ -86,7 +86,6 @@ export const IncomeWaterfall = memo(function IncomeWaterfall({
             fontSize: 11,
             color: 'var(--muted)',
             marginTop: 12,
-            fontStyle: 'italic',
             display: 'flex',
             justifyContent: 'space-between',
             gap: 12,

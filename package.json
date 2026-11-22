@@ -34,7 +34,6 @@
     "*.{js,mjs,cjs,json,css,md,html,yml,yaml}": "prettier --write"
   },
   "dependencies": {
-    "@fontsource/caveat": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "echarts": "^6.1.0",

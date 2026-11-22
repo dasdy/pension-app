@@ -152,7 +152,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           y={trackY - 12}
           textAnchor="middle"
           className="font-hand"
-          fontSize={17}
+          fontSize={12.5}
           fill="var(--ink-2)"
         >
           {t('charts:roadmap.puttingIn', { amount: investCaption })}
@@ -162,7 +162,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           y={trackY - 12}
           textAnchor="middle"
           className="font-hand"
-          fontSize={17}
+          fontSize={12.5}
           fill="var(--ink-2)"
         >
           {t('charts:roadmap.takingOut', { amount: fmt.moneyShort(annualDraw, currency) })}

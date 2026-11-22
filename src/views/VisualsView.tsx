@@ -165,14 +165,7 @@ export function VisualsView() {
             </ul>
           </div>
         </div>
-        <div
-          style={{
-            fontSize: 18,
-            fontWeight: 700,
-            fontFamily: 'Caveat, cursive',
-            color: 'var(--ink)',
-          }}
-        >
+        <div className="basis-chip">
           {appState.realMode
             ? t('charts:visuals.shownToday', { symbol })
             : t('charts:visuals.shownFuture', { symbol })}

@@ -146,7 +146,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={salaryNodeY + 48}
           textAnchor="end"
           className="font-hand"
-          fontSize={14}
+          fontSize={11.5}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.ofGross', { amount: fmt.moneyShort(state.salary, currency) })}
@@ -303,7 +303,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               y={stateNode.y + stateNode.h / 2 + 4}
               textAnchor="end"
               className="font-hand"
-              fontSize={14}
+              fontSize={11.5}
               fill="var(--muted)"
             >
               {t('charts:sankeyChart.automatic')}
@@ -316,7 +316,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={H - 12}
           textAnchor="middle"
           className="font-hand"
-          fontSize={16}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.contributing', { count: summary.yearsToRetire })}
@@ -326,7 +326,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           y={H - 12}
           textAnchor="middle"
           className="font-hand"
-          fontSize={16}
+          fontSize={12}
           fill="var(--muted)"
         >
           {t('charts:sankeyChart.growth')}
