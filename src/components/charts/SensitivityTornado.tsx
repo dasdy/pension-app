@@ -15,6 +15,7 @@ import {
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
 import { fmtTornadoDelta, fmtTornadoPp, tornadoGutterCh, tornadoSign } from './tornadoFormat'
 import { TornadoSrTable } from './TornadoSrTable'
+import { SegmentedToggle } from '../inputs/SegmentedToggle'
 
 /**
  * One side of a desktop row. The bar grows from the zero axis; its value label sits just past
@@ -152,25 +153,15 @@ export function SensitivityTornado({
         <span style={{ fontSize: 12, color: 'var(--muted)' }}>
           {t('charts:tornado.compareAgainst')}
         </span>
-        <fieldset className="real-toggle">
-          <legend className="sr-only">{t('charts:tornado.metricLegend')}</legend>
-          <button
-            type="button"
-            className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
-            aria-pressed={tornadoMode === 'portfolio'}
-            onClick={() => setTornadoMode('portfolio')}
-          >
-            {t('figures.portfolioAtRetirement')}
-          </button>
-          <button
-            type="button"
-            className={`rt-btn ${tornadoMode === 'pension' ? 'on' : ''}`}
-            aria-pressed={tornadoMode === 'pension'}
-            onClick={() => setTornadoMode('pension')}
-          >
-            {t('charts:tornado.monthlyPension')}
-          </button>
-        </fieldset>
+        <SegmentedToggle
+          legend={t('charts:tornado.metricLegend')}
+          value={tornadoMode}
+          onChange={setTornadoMode}
+          options={[
+            { value: 'portfolio', label: t('figures.portfolioAtRetirement') },
+            { value: 'pension', label: t('charts:tornado.monthlyPension') },
+          ]}
+        />
       </div>
       <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
         {t('charts:tornado.baselineColon')}{' '}

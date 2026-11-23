@@ -14,6 +14,7 @@ import {
 } from '../../lib/tornado'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
 import { basisLabel, font } from '../charts/chartOptions/_shared'
+import { SegmentedToggle } from '../inputs/SegmentedToggle'
 import { TornadoSrTable } from '../charts/TornadoSrTable'
 import {
   fmtTornadoDelta,
@@ -107,25 +108,16 @@ export function MobileTornado({
 
   return (
     <figure style={{ margin: 0 }}>
-      <fieldset className="real-toggle" style={{ margin: '0 auto 12px', display: 'inline-flex' }}>
-        <legend className="sr-only">{t('charts:tornado.metricLegend')}</legend>
-        <button
-          type="button"
-          className={`rt-btn ${tornadoMode === 'portfolio' ? 'on' : ''}`}
-          aria-pressed={tornadoMode === 'portfolio'}
-          onClick={() => setTornadoMode('portfolio')}
-        >
-          {t('charts:tornado.portfolio')}
-        </button>
-        <button
-          type="button"
-          className={`rt-btn ${tornadoMode === 'pension' ? 'on' : ''}`}
-          aria-pressed={tornadoMode === 'pension'}
-          onClick={() => setTornadoMode('pension')}
-        >
-          {t('charts:tornado.monthlyPension')}
-        </button>
-      </fieldset>
+      <SegmentedToggle
+        className="tornado-metric-toggle"
+        legend={t('charts:tornado.metricLegend')}
+        value={tornadoMode}
+        onChange={setTornadoMode}
+        options={[
+          { value: 'portfolio', label: t('charts:tornado.portfolio') },
+          { value: 'pension', label: t('charts:tornado.monthlyPension') },
+        ]}
+      />
       <div
         style={{
           fontSize: 12,

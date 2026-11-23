@@ -1,28 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import { UI_LANGUAGES } from '../../i18n'
 import { useAppStore } from '../../store/useAppStore'
+import { SegmentedToggle } from '../inputs/SegmentedToggle'
 
-/** EN / УКР toggle. Same segmented look and `aria-pressed` semantics as `RealToggle`. */
+/** EN / УКР toggle. A `SegmentedToggle`. */
 export function LanguageSwitch() {
   const { t } = useTranslation()
   const uiLanguage = useAppStore((s) => s.uiLanguage)
   const setUiLanguage = useAppStore((s) => s.setUiLanguage)
 
   return (
-    <fieldset className="real-toggle language-switch">
-      <legend className="sr-only">{t('language.label')}</legend>
-      {UI_LANGUAGES.map((lang) => (
-        <button
-          key={lang}
-          type="button"
-          lang={lang}
-          className={`rt-btn ${uiLanguage === lang ? 'on' : ''}`}
-          aria-pressed={uiLanguage === lang}
-          onClick={() => void setUiLanguage(lang)}
-        >
-          {t(`language.${lang}`)}
-        </button>
-      ))}
-    </fieldset>
+    <SegmentedToggle
+      className="language-switch"
+      legend={t('language.label')}
+      value={uiLanguage}
+      onChange={(lang) => void setUiLanguage(lang)}
+      options={UI_LANGUAGES.map((lang) => ({ value: lang, label: t(`language.${lang}`), lang }))}
+    />
   )
 }

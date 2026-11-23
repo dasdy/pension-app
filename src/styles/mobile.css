@@ -512,6 +512,10 @@
 }
 
 /* ---- mobile tornado (single centered bar per lever) ---- */
+.real-toggle.tornado-metric-toggle {
+  margin: 0 auto var(--space-3);
+}
+
 .m-tornado-row {
   padding: 9px 0;
   border-bottom: 1px dashed var(--hair);

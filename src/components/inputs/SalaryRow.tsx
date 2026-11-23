@@ -6,6 +6,7 @@ import { GlossaryHtml } from '../GlossaryHtml'
 import { INFO } from '../../lib/info'
 import { InfoBtn } from './InfoBtn'
 import { NumInput } from './NumInput'
+import { SegmentedToggle } from './SegmentedToggle'
 
 export function SalaryRow({
   salary,
@@ -36,25 +37,16 @@ export function SalaryRow({
           {t('inputs:salary.label')}
           <InfoBtn info={INFO.salary} />
         </label>
-        <fieldset className="real-toggle salary-period-toggle">
-          <legend className="sr-only">{t('inputs:salary.period')}</legend>
-          <button
-            type="button"
-            className={`rt-btn ${!isYearly ? 'on' : ''}`}
-            aria-pressed={!isYearly}
-            onClick={() => onModeChange('monthly')}
-          >
-            {t('units.perMonth')}
-          </button>
-          <button
-            type="button"
-            className={`rt-btn ${isYearly ? 'on' : ''}`}
-            aria-pressed={isYearly}
-            onClick={() => onModeChange('yearly')}
-          >
-            {t('units.perYear')}
-          </button>
-        </fieldset>
+        <SegmentedToggle
+          className="salary-period-toggle"
+          legend={t('inputs:salary.period')}
+          value={isYearly ? 'yearly' : 'monthly'}
+          onChange={onModeChange}
+          options={[
+            { value: 'monthly', label: t('units.perMonth') },
+            { value: 'yearly', label: t('units.perYear') },
+          ]}
+        />
       </div>
       <div className={isYearly ? 'salary-num-wide' : undefined}>
         <NumInput

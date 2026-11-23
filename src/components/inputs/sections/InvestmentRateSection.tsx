@@ -9,6 +9,7 @@ import { selectCountrySlice, useAppStore } from '../../../store/useAppStore'
 import { InfoBtn } from '../InfoBtn'
 import { InputSection, type InputsLayout } from '../InputSection'
 import { NetSalaryBreakdown } from './NetSalaryBreakdown'
+import { SegmentedToggle } from '../SegmentedToggle'
 
 const INVEST_SLIDER_STEP_PCT = 0.5
 
@@ -180,25 +181,15 @@ export function InvestmentRateSection({
             {t('inputs:investRate.fiTarget')}
             <InfoBtn info={INFO.fi} />
           </div>
-          <fieldset className="real-toggle">
-            <legend className="sr-only">{t('inputs:investRate.fiBaseline')}</legend>
-            <button
-              type="button"
-              className={`rt-btn ${state.fiTargetMode === 'lifestyle' ? 'on' : ''}`}
-              aria-pressed={state.fiTargetMode === 'lifestyle'}
-              onClick={() => state.setField('fiTargetMode', 'lifestyle')}
-            >
-              {t('inputs:investRate.lifestyle')}
-            </button>
-            <button
-              type="button"
-              className={`rt-btn ${state.fiTargetMode === 'lean' ? 'on' : ''}`}
-              aria-pressed={state.fiTargetMode === 'lean'}
-              onClick={() => state.setField('fiTargetMode', 'lean')}
-            >
-              {t('inputs:investRate.lean')}
-            </button>
-          </fieldset>
+          <SegmentedToggle
+            legend={t('inputs:investRate.fiBaseline')}
+            value={state.fiTargetMode}
+            onChange={(mode) => state.setField('fiTargetMode', mode)}
+            options={[
+              { value: 'lifestyle', label: t('inputs:investRate.lifestyle') },
+              { value: 'lean', label: t('inputs:investRate.lean') },
+            ]}
+          />
         </div>
       </fieldset>
     </InputSection>
