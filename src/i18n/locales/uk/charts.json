@@ -195,6 +195,8 @@
   },
   "axis": {
     "perMonth": "{{symbol}}/міс",
+    "balance": "Баланс ({{symbol}})",
+    "monthly": "Щомісяця ({{symbol}})",
     "portfolioBalance": "баланс портфеля",
     "withMoneyLeft": "% із залишком коштів",
     "paths": "сценарії",

@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { calc, defaultState } from './calc'
-import { getCountry } from './countries'
-import { computeSankeyLayout, flowPath, H, PAD, sankeyFlows, W } from './sankeyLayout'
+import { COUNTRIES, getCountry } from './countries'
+import {
+  computeSankeyLayout,
+  flowPath,
+  H,
+  LABEL_SLOT_H,
+  PAD,
+  sankeyFlows,
+  stackColumn,
+  W,
+} from './sankeyLayout'
 
 const layoutFor = (countryId: string, mutate?: (s: ReturnType<typeof defaultState>) => void) => {
   const state = defaultState(countryId)
@@ -111,6 +120,75 @@ describe('computeSankeyLayout', () => {
     const nomIncome = nom.incomeNodes.reduce((a, n) => a + n.value, 0)
     const realIncome = real.incomeNodes.reduce((a, n) => a + n.value, 0)
     expect(realIncome).toBeLessThan(nomIncome)
+  })
+})
+
+describe('label room (handoff 08 § Sankey labels)', () => {
+  // Each node's two-line label is drawn from its top edge down, so labels can't collide as long
+  // as consecutive node tops are LABEL_SLOT_H apart and the last label ends inside the plot.
+  const expectLabelRoom = (nodes: { y: number; h: number }[], where: string) => {
+    for (let i = 1; i < nodes.length; i++) {
+      expect(nodes[i].y - nodes[i - 1].y, `${where}: label ${i} too close`).toBeGreaterThanOrEqual(
+        LABEL_SLOT_H - 1e-6,
+      )
+      // …and nodes still never overlap.
+      expect(nodes[i].y, `${where}: node ${i} overlaps`).toBeGreaterThan(
+        nodes[i - 1].y + nodes[i - 1].h,
+      )
+    }
+    const last = nodes.at(-1)
+    if (last) {
+      const bottom = Math.max(last.y + last.h, last.y + LABEL_SLOT_H)
+      expect(bottom, `${where}: column overflows`).toBeLessThanOrEqual(H - PAD.bottom + 1e-6)
+    }
+  }
+
+  for (const c of COUNTRIES) {
+    it(`${c.id}: products and income labels never share a slot`, () => {
+      for (const realMode of [true, false]) {
+        const { layout } = layoutFor(c.id, (s) => {
+          s.realMode = realMode
+        })
+        expectLabelRoom(layout.products, `${c.id} products`)
+        expectLabelRoom(layout.incomeNodes, `${c.id} income`)
+      }
+    })
+  }
+
+  it('cz: the many small income nodes the critique saw overlapping get their own slots', () => {
+    const { layout } = layoutFor('cz')
+    expect(layout.incomeNodes.length).toBeGreaterThanOrEqual(6)
+    expect(layout.incomeNodes.filter((n) => n.h < LABEL_SLOT_H).length).toBeGreaterThan(2)
+    expectLabelRoom(layout.incomeNodes, 'cz income')
+  })
+})
+
+describe('stackColumn', () => {
+  const usable = H - PAD.top - PAD.bottom
+
+  it('keeps node heights proportional to value', () => {
+    const slots = stackColumn([500, 100, 40, 10], PAD.top, usable)
+    expect(slots[0].h / slots[1].h).toBeCloseTo(5, 6)
+    expect(slots[1].h / slots[2].h).toBeCloseTo(2.5, 6)
+  })
+
+  it('uses the plain 10-unit gap when every node is taller than a label', () => {
+    const slots = stackColumn([100, 100], PAD.top, usable)
+    expect(slots[1].y - (slots[0].y + slots[0].h)).toBeCloseTo(10, 6)
+    expect(slots[1].y + slots[1].h).toBeCloseTo(PAD.top + usable, 3)
+  })
+
+  it('gives a tiny node a full label slot and still fills the column', () => {
+    const slots = stackColumn([1000, 1, 1, 1], PAD.top, usable)
+    for (let i = 1; i < slots.length; i++)
+      expect(slots[i].y - slots[i - 1].y).toBeGreaterThanOrEqual(LABEL_SLOT_H - 1e-6)
+    const last = slots.at(-1)!
+    expect(last.y + Math.max(last.h, LABEL_SLOT_H)).toBeCloseTo(PAD.top + usable, 3)
+    expect(slots[1].h).toBe(8) // MIN_NODE_H floor
+  })
+
+  it('returns nothing for an empty column', () => {
+    expect(stackColumn([], PAD.top, usable)).toEqual([])
   })
 })
 

@@ -39,6 +39,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   return (
     <figure
       aria-label={t('charts:sankeyChart.aria', { symbol: currency.symbol })}
+      data-chart="money-flow-sankey"
       style={{ margin: 0 }}
     >
       <svg

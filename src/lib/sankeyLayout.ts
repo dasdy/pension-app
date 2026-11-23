@@ -8,11 +8,61 @@ import type { AppState, Summary } from './types'
 export const W = 1180
 export const H = 520
 export const PAD = { top: 50, bottom: 30 }
-const COL_SALARY_X = 80
-const COL_PRODUCTS_X = 460
-const COL_INCOME_X = 920
+// The salary column's labels are right-aligned to the left of its node and need about 180
+// units in the longest language (uk "4 080 Kč/міс інвестовано"); the income column's labels
+// sit to the right of its node and need about 150.
+const COL_SALARY_X = 210
+const COL_PRODUCTS_X = 560
+const COL_INCOME_X = 960
 const NODE_WIDTH = 18
 const MIN_NODE_H = 8
+/** Gap between two stacked nodes in the products and income columns. */
+const NODE_GAP = 10
+/**
+ * Vertical room a node label needs: a name and a value on two 14-unit lines, plus breathing
+ * space. Every node in the products and income columns reserves at least this much, so the
+ * label of a node only a few units tall can't print over its neighbour's.
+ */
+export const LABEL_SLOT_H = 36
+
+/** A stacked node's vertical position. */
+export interface NodeSlot {
+  y: number
+  h: number
+}
+
+/**
+ * Stacks one column of nodes from `top` down within `height`. Node heights stay proportional to
+ * `values` (floored at `MIN_NODE_H`); only the gaps grow, so that each node's top is at least
+ * `LABEL_SLOT_H` below the previous one. The scale is the largest that still fits, found by
+ * bisection (the used height is monotone in the scale).
+ */
+export function stackColumn(values: number[], top: number, height: number): NodeSlot[] {
+  if (values.length === 0) return []
+  const heightAt = (scale: number) => values.map((v) => Math.max(MIN_NODE_H, v * scale))
+  const used = (scale: number) =>
+    heightAt(scale).reduce(
+      (a, h, i) =>
+        a +
+        (i < values.length - 1 ? Math.max(h + NODE_GAP, LABEL_SLOT_H) : Math.max(h, LABEL_SLOT_H)),
+      0,
+    )
+  const total = values.reduce((a, v) => a + v, 0)
+  // `hi` can't fit (the nodes alone fill `height`, before any gap); `lo` = 0 is the fallback.
+  let lo = 0
+  let hi = total > 0 ? height / total : 0
+  for (let i = 0; i < 50; i++) {
+    const mid = (lo + hi) / 2
+    if (used(mid) <= height) lo = mid
+    else hi = mid
+  }
+  let y = top
+  return heightAt(lo).map((h) => {
+    const slot = { y, h }
+    y += Math.max(h + NODE_GAP, LABEL_SLOT_H)
+    return slot
+  })
+}
 
 /** Cubic-bezier ribbon between two stacked nodes (left edge `x1`, right edge `x2`). */
 export function flowPath(x1: number, y1: number, h1: number, x2: number, y2: number, h2: number) {
@@ -215,16 +265,14 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
   const salaryNodeY = PAD.top
   const stateBonusNodeY = salaryNodeY + salaryNodeH + 24
 
-  const totalMid = visibleProducts.reduce((a, p) => a + p.inflow, 0)
-  const midGap = 10
-  const midScale =
-    (usableH - Math.max(0, visibleProducts.length - 1) * midGap) / Math.max(1, totalMid)
-  let midY = PAD.top
-  const productLayout: Record<string, { y: number; h: number }> = {}
-  visibleProducts.forEach((p) => {
-    const h = Math.max(MIN_NODE_H, p.inflow * midScale)
-    productLayout[p.key] = { y: midY, h }
-    midY += h + midGap
+  const midSlots = stackColumn(
+    visibleProducts.map((p) => p.inflow),
+    PAD.top,
+    usableH,
+  )
+  const productLayout: Record<string, NodeSlot> = {}
+  visibleProducts.forEach((p, i) => {
+    productLayout[p.key] = midSlots[i]
   })
 
   const rightNodeDefs = flows.incomes.map((n) => ({
@@ -233,18 +281,13 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
     color: n.accent ?? '#1f1d1a',
     label: n.label,
   }))
-  const totalRight = rightNodeDefs.reduce((a, b) => a + b.value, 0)
-  const rightGap = 10
-  const rightScale =
-    (usableH - Math.max(0, rightNodeDefs.length - 1) * rightGap) / Math.max(1, totalRight)
-  let rightY = PAD.top
-  const incomeNodes: IncomeNode[] = rightNodeDefs.map((n) => {
-    const h = Math.max(MIN_NODE_H, n.value * rightScale)
-    const node = { ...n, y: rightY, h }
-    rightY += h + rightGap
-    return node
-  })
-  const rightLayout: Record<string, { y: number; h: number }> = {}
+  const rightSlots = stackColumn(
+    rightNodeDefs.map((n) => n.value),
+    PAD.top,
+    usableH,
+  )
+  const incomeNodes: IncomeNode[] = rightNodeDefs.map((n, i) => ({ ...n, ...rightSlots[i] }))
+  const rightLayout: Record<string, NodeSlot> = {}
   incomeNodes.forEach((n) => {
     rightLayout[n.key] = { y: n.y, h: n.h }
   })

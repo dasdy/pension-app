@@ -61,8 +61,11 @@ export function stackedPortfolioOption(
     )
   }
 
+  const axisNameStyle = { fontFamily: font, fontSize: FS_MIN, color: chartColors.muted }
+
   return {
-    grid: { left: 56, right: 52, top: 20, bottom: GRID_BOTTOM_LEGEND },
+    // Room above the plot for both axis names, and on the right for "60 k/mo" ticks.
+    grid: { left: 56, right: 64, top: 36, bottom: GRID_BOTTOM_LEGEND },
     tooltip: {
       trigger: 'axis',
       formatter: (params) => {
@@ -85,9 +88,17 @@ export function stackedPortfolioOption(
       boundaryGap: false,
       ...xAxisAge(t),
     },
+    // Two scales on one plot (handoff 08 § dual axis): the salary line used to line up with
+    // ~1.8M on the balance axis. Both axes are named, every right-hand tick says "/mo", and
+    // `alignTicks` puts the right ticks on the left axis's gridlines so no tick floats between.
     yAxis: [
       {
         type: 'value',
+        name: t('charts:axis.balance', { symbol: currency.symbol }),
+        nameLocation: 'end',
+        nameGap: 14,
+        nameTextStyle: { ...axisNameStyle, align: 'left' },
+        alignTicks: true,
         axisLabel: {
           fontFamily: font,
           fontSize: FS_MIN,
@@ -98,15 +109,18 @@ export function stackedPortfolioOption(
       {
         type: 'value',
         position: 'right',
+        name: t('charts:axis.monthly', { symbol: currency.symbol }),
+        nameLocation: 'end',
+        nameGap: 14,
+        nameTextStyle: { ...axisNameStyle, align: 'right' },
+        alignTicks: true,
         axisLabel: {
           fontFamily: font,
           fontSize: FS_MIN,
-          formatter: (v: number) => fmt.numberShort(v, currency.locale),
+          formatter: (v: number) =>
+            t('charts:shared.perMonth', { amount: fmt.numberShort(v, currency.locale) }),
         },
         splitLine: { show: false },
-        name: t('charts:axis.perMonth', { symbol: currency.symbol }),
-        nameTextStyle: { fontFamily: font, fontSize: FS_MIN },
-        nameGap: 40,
       },
     ],
     series: [
@@ -128,8 +142,10 @@ export function stackedPortfolioOption(
         type: 'line',
         yAxisIndex: 1,
         showSymbol: false,
-        lineStyle: { width: 1.8 },
-        color: chartColors.blue,
+        lineStyle: { width: 1.5 },
+        // Ink, not blue: blue is the first product's accent in most countries, so the salary
+        // line and that product's area had identical legend swatches.
+        color: chartColors.ink,
         data: salaryMo,
         z: 10,
       },

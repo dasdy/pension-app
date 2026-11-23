@@ -177,6 +177,8 @@
   },
   "axis": {
     "perMonth": "{{symbol}}/mo",
+    "balance": "Balance ({{symbol}})",
+    "monthly": "Monthly ({{symbol}})",
     "portfolioBalance": "portfolio balance",
     "withMoneyLeft": "% with money left",
     "paths": "paths",
