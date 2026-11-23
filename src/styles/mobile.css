@@ -1061,3 +1061,8 @@
   align-items: flex-start;
   line-height: var(--lh-body);
 }
+
+/* Clear the bottom sheet's peek row. */
+.m-shell .undo-toast-region {
+  bottom: calc(var(--m-peek) + env(safe-area-inset-bottom) + var(--space-3));
+}

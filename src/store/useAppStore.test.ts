@@ -335,6 +335,34 @@ describe('useAppStore — reset', () => {
     expect(get().retireAge).toBe(czDefaultRetire) // current country back to defaults
     expect(get().statesByCountry['uk']?.retireAge).toBe(71) // other country preserved
   })
+
+  it('undoReset restores the slice the reset replaced, once', async () => {
+    const ls = new MemStorage()
+    const { useAppStore } = await loadStore(ls)
+    const get = () => useAppStore.getState()
+    const edited = get().retireAge + 4
+    get().setField('retireAge', edited)
+    get().reset()
+    expect(get().retireAge).not.toBe(edited)
+    expect(get().resetUndo?.retireAge).toBe(edited)
+    expect(ls.getItem('pension-app-state-v2')).not.toContain('resetUndo') // never persisted
+
+    get().undoReset()
+    expect(get().retireAge).toBe(edited)
+    expect(get().resetUndo).toBeNull()
+  })
+
+  it('a country switch or a dismiss drops the undo', async () => {
+    const { useAppStore } = await loadStore(new MemStorage())
+    const get = () => useAppStore.getState()
+    get().reset()
+    get().dismissResetUndo()
+    expect(get().resetUndo).toBeNull()
+
+    get().reset()
+    get().setCountry('uk')
+    expect(get().resetUndo).toBeNull()
+  })
 })
 
 describe('useAppStore — UI language', () => {

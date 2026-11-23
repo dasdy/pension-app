@@ -1,12 +1,10 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ConfirmDialog } from '../ConfirmDialog'
 import { Overlay } from '../overlay/Overlay'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
 import { ThemeSwitch } from '../layout/ThemeSwitch'
-import { COUNTRIES } from '../../lib/countries'
-import { useAppStore } from '../../store/useAppStore'
-import { countryName } from '../../i18n/countryText'
+import { CountrySelect } from '../layout/CountrySelect'
+import { ResetControl } from '../layout/ResetControl'
 
 export function MobileMenuSheet({
   onClose,
@@ -17,10 +15,6 @@ export function MobileMenuSheet({
   onOpenAssumptions: () => void
   onOpenFaq: () => void
 }) {
-  const countryId = useAppStore((s) => s.countryId)
-  const setCountry = useAppStore((s) => s.setCountry)
-  const reset = useAppStore((s) => s.reset)
-  const [confirmReset, setConfirmReset] = useState(false)
   const countrySelectId = useId()
   const { t } = useTranslation()
 
@@ -35,20 +29,7 @@ export function MobileMenuSheet({
           <label className="label" htmlFor={countrySelectId}>
             {t('country.label')}
           </label>
-          <label className="country-picker">
-            <select
-              id={countrySelectId}
-              value={countryId}
-              onChange={(e) => setCountry(e.target.value)}
-            >
-              {COUNTRIES.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.flag ? `${c.flag} ` : ''}
-                  {countryName(t, c)}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CountrySelect id={countrySelectId} />
         </div>
 
         <div className="m-menu-row">
@@ -93,24 +74,9 @@ export function MobileMenuSheet({
 
         <div className="m-menu-row">
           <span className="label">{t('mobile.menu.startOver')}</span>
-          <button type="button" onClick={() => setConfirmReset(true)}>
-            {t('reset.button')}
-          </button>
+          <ResetControl onDone={onClose} />
         </div>
       </Overlay>
-      <ConfirmDialog
-        open={confirmReset}
-        destructive
-        title={t('reset.title')}
-        message={t('reset.message')}
-        confirmLabel={t('reset.button')}
-        onConfirm={() => {
-          reset()
-          setConfirmReset(false)
-          onClose()
-        }}
-        onCancel={() => setConfirmReset(false)}
-      />
     </>
   )
 }

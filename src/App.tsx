@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TopBar } from './components/layout/TopBar'
 import { GlossaryOpenProvider } from './components/GlossaryOpenProvider'
 import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
+import { UndoToast } from './components/UndoToast'
 import { DashboardView } from './views/DashboardView'
 import { MobileLiveSheetView } from './views/MobileLiveSheetView'
 import { useIsMobile } from './hooks/useIsMobile'
@@ -50,6 +51,7 @@ function AppContent() {
           {activeTab === 'faq' && <FaqView />}
         </Suspense>
       </div>
+      <UndoToast />
     </div>
   )
 }

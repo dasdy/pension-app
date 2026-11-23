@@ -7,6 +7,7 @@ import { MobileCanvas } from '../components/mobile/MobileCanvas'
 import { MobileSectionNav } from '../components/mobile/MobileSectionNav'
 import { MobileMenuSheet } from '../components/mobile/MobileMenuSheet'
 import { MobileSubView, type MobileSubViewKind } from '../components/mobile/MobileSubView'
+import { UndoToast } from '../components/UndoToast'
 
 export function MobileLiveSheetView() {
   const { t } = useTranslation()
@@ -51,6 +52,7 @@ export function MobileLiveSheetView() {
           onOpenFaq={() => setSubView('faq')}
         />
       )}
+      <UndoToast />
     </div>
   )
 }

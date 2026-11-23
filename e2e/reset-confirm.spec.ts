@@ -51,3 +51,59 @@ test('Escape cancels the reset confirmation', async ({ page }) => {
   await expect(dialog).toBeHidden()
   await expect(monthly).toHaveValue('5555')
 })
+
+// Handoff 07 § Navigation and state: after a confirmed reset, a toast offers Undo for NOTICE_MS.
+test('Undo after Reset restores the previous inputs', async ({ page }) => {
+  await page.goto('/')
+  const monthly = page.getByLabel(/monthly contribution$/i).first()
+  await monthly.fill('7777')
+  await monthly.blur()
+
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await page
+    .getByRole('dialog', { name: 'Reset all inputs?' })
+    .getByRole('button', { name: 'Reset' })
+    .click()
+  await expect(monthly).not.toHaveValue('7777')
+
+  const toast = page.locator('output.undo-toast-region')
+  await expect(toast).toContainText('Inputs reset to defaults.')
+  await toast.getByRole('button', { name: 'Undo' }).click()
+  await expect(monthly).toHaveValue('7777')
+  await expect(toast.getByRole('button', { name: 'Undo' })).toHaveCount(0)
+})
+
+test('the Undo toast goes away on its own', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await page
+    .getByRole('dialog', { name: 'Reset all inputs?' })
+    .getByRole('button', { name: 'Reset' })
+    .click()
+  const undo = page.locator('output.undo-toast-region').getByRole('button', { name: 'Undo' })
+  await expect(undo).toBeVisible()
+  await page.clock.runFor(6500)
+  await expect(undo).toHaveCount(0)
+})
+
+test('mobile: Undo after Reset from the menu, clear of the sheet', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.getByRole('button', { name: /menu/i }).first().click()
+  const menu = page.getByRole('dialog', { name: /menu/i })
+  await menu.getByRole('button', { name: 'Reset' }).click()
+  await page
+    .getByRole('dialog', { name: 'Reset all inputs?' })
+    .getByRole('button', { name: 'Reset' })
+    .click()
+
+  const undo = page.locator('output.undo-toast-region').getByRole('button', { name: 'Undo' })
+  await expect(undo).toBeVisible()
+  // The toast sits above the peeking sheet, not under it.
+  const toastBox = await page.locator('.undo-toast').boundingBox()
+  const sheetBox = await page.locator('.m-sheet').boundingBox()
+  expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(sheetBox!.y + 1)
+  await undo.click()
+  await expect(undo).toHaveCount(0)
+})

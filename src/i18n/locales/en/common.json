@@ -36,7 +36,9 @@
   "reset": {
     "button": "Reset",
     "title": "Reset all inputs?",
-    "message": "This clears your saved values for this country and can't be undone."
+    "message": "This clears your saved values for this country. You can undo it for a few seconds afterwards.",
+    "done": "Inputs reset to defaults.",
+    "undo": "Undo"
   },
   "dialog": {
     "confirm": "Confirm",

@@ -110,6 +110,14 @@ interface AppStore extends AppState {
   setMcCrisis: (patch: Partial<McCrisis>) => void
   setTornadoMode: (mode: TornadoMode) => void
   reset: () => void
+  /**
+   * The slice `reset()` replaced, while its Undo toast is up. UI state: not persisted, and
+   * cleared by `undoReset`, `dismissResetUndo` or a country switch.
+   */
+  resetUndo: AppState | null
+  /** Restores the slice from before the last reset (same country only). */
+  undoReset: () => void
+  dismissResetUndo: () => void
 }
 
 function agesOf(s: Ages): Ages {
@@ -202,6 +210,7 @@ export const useAppStore = create<AppStore>()(
       activeTab: 'dashboard',
       uiLanguage: DEFAULT_UI_LANGUAGE,
       theme: 'system',
+      resetUndo: null,
 
       setActiveTab: (tab) => set({ activeTab: tab }),
       setTheme: (theme) => set({ theme }),
@@ -233,6 +242,7 @@ export const useAppStore = create<AppStore>()(
             ...state.statesByCountry,
             [state.countryId]: snapshot,
           },
+          resetUndo: null,
         })
       },
 
@@ -292,13 +302,26 @@ export const useAppStore = create<AppStore>()(
 
       reset: () => {
         const { countryId, activeTab, statesByCountry } = get()
+        const before = pickAppState(get())
         const fresh = defaultState(countryId)
         const remaining: Record<string, AppState> = {}
         for (const [k, v] of Object.entries(statesByCountry)) {
           if (k !== countryId) remaining[k] = v
         }
-        set({ ...fresh, activeTab, statesByCountry: remaining })
+        set({ ...fresh, activeTab, statesByCountry: remaining, resetUndo: before })
       },
+
+      undoReset: () => {
+        const { resetUndo, countryId } = get()
+        if (!resetUndo) return
+        set(
+          resetUndo.countryId === countryId
+            ? { ...resetUndo, resetUndo: null }
+            : { resetUndo: null },
+        )
+      },
+
+      dismissResetUndo: () => set({ resetUndo: null }),
     }),
     {
       name: 'pension-app-state-v2',

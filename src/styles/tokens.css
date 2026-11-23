@@ -65,6 +65,7 @@
   --z-appbar: 20; /* mobile app bar: above the section nav that tucks under it */
   --z-scrim: 30; /* bottom-sheet scrim */
   --z-sheet: 40; /* mobile bottom sheet */
+  --z-toast: 50; /* the reset Undo toast, above the sheet */
   --z-skip: 100; /* skip link, above every in-page layer */
   /*
    * Radius scale (guarded by spacing.test.ts: CSS radii come from these, or 50% for circles).
