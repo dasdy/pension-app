@@ -41,7 +41,6 @@ export function PlanSuccessHeadline({
     marginBottom: 16,
     padding: '10px 12px',
     background: 'var(--bg-2)',
-    border: '1px solid var(--hair)',
     borderRadius: 6,
     opacity: stale ? 0.6 : 1,
     transition: 'opacity 0.2s ease',

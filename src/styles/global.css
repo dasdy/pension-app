@@ -27,6 +27,13 @@ body,
   height: 100%;
 }
 
+/* Running text avoids a single-word last line (handoff 12 § Stragglers). */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
 /* Native checkboxes, radios and ranges take the brand/action colour, not the OS blue. */
 :root {
   accent-color: var(--terracotta);
@@ -731,14 +738,12 @@ body {
   color: var(--muted);
 }
 
+/* An inset, not a card in a card: cream, no border (handoff 12 § Surfaces). */
 .derived-net {
   margin-top: 6px;
   padding: 10px 12px;
-  background: var(--bg);
-  border: 1px solid var(--hair);
+  background: var(--bg-2);
   border-radius: 8px;
-  border-color: color-mix(in srgb, var(--sage) 28%, var(--hair));
-  background: color-mix(in srgb, var(--sage) 5%, var(--bg));
 }
 
 .derived-arrow-row {
@@ -1474,7 +1479,6 @@ body {
   align-items: center;
   gap: 8px;
   background: var(--bg-2);
-  border: 1px solid var(--hair);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: var(--fs-sm);
@@ -1482,7 +1486,7 @@ body {
 }
 
 .note-callout.is-warn {
-  border-color: var(--warn-2);
+  border: 1px solid var(--warn-2);
   background: var(--warn-1);
 }
 
@@ -1610,16 +1614,16 @@ body {
   margin-top: 16px;
 }
 
+/* Product tiles sit inside a card, so they are insets (cream, no border); the best one gets a
+   sage ring as a selection mark. */
 .compare-card {
-  background: var(--bg);
-  border: 1px solid var(--hair);
+  background: var(--bg-2);
   border-radius: 8px;
   overflow: hidden;
 }
 
 .compare-card.best {
-  border-color: var(--sage);
-  box-shadow: 0 0 0 1px rgba(107, 142, 78, 0.2);
+  box-shadow: 0 0 0 2px var(--sage);
 }
 
 .compare-card-header {
@@ -2246,4 +2250,26 @@ body {
   color: var(--risk-ink);
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
+}
+
+/* Live-recompute feedback (TweenNumber): the figure counts to its new value and a faint amber wash
+   fades out behind it. Reduced motion: no wash (TweenNumber also skips the count). */
+.tween-number {
+  border-radius: 4px;
+}
+.tween-number.value-changed {
+  animation: value-changed 900ms ease-out;
+}
+@keyframes value-changed {
+  from {
+    background-color: color-mix(in srgb, var(--amber) 28%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tween-number.value-changed {
+    animation: none;
+  }
 }

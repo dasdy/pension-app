@@ -208,7 +208,7 @@
     "varies": {
       "monteCarloHtml": "<strong>{{gl:monteCarlo|Monte Carlo}}</strong> draws correlated equity/bonds/cash shocks each working year and grows every product by its own factor mix, so diversification shows up in the spread; after retirement the whole pot grows at your single return-during-retirement assumption. Optional crisis years use fixed shocks instead.",
       "tornadoHtml": "<strong>Tornado sensitivity</strong> moves one input per row with everything else at baseline, and can contrast your inflation-linked contribution vs salary assumptions where relevant.",
-      "otherHtml": "<strong>Other charts</strong> are deterministic: they use the assumptions you typed in unless you move a slider yourself."
+      "otherHtml": "<strong>Other charts</strong> follow one expected path: they use the assumptions you typed in unless you move a slider yourself."
     },
     "shownToday": "shown in today's {{symbol}} →",
     "shownFuture": "shown in future {{symbol}} →",
@@ -424,7 +424,7 @@
       "inflation": "Inflation ±1%",
       "holdFlat": "Hold contributions flat (vs inflation-linked)",
       "growWithInflation": "Grow contributions with inflation (vs flat nominal)",
-      "inflationSigma": "Inflation σ (off / ×2), downside p5",
+      "inflationSigma": "Inflation swings (off / ×2), 5th percentile",
       "salaryFlat": "Flat nominal salary path (vs inflation-tracked)",
       "salaryTracks": "Salary tracks inflation (vs flat nominal net)"
     },
@@ -448,13 +448,13 @@
       "minus1pct": "−1%",
       "plus25pct": "+25%",
       "minus25pct": "−25%",
-      "sigmaOff": "σ = 0",
-      "sigmaTimes2": "σ = {{value}}"
+      "sigmaOff": "no swings",
+      "sigmaTimes2": "swings {{value}}"
     },
     "worse": "← worse",
     "better": "better →",
     "footnote": "The inflation-linked contribution row compares your current setting to the opposite assumption (portfolio / monthly pension deltas). The salary-path rows below are in future money. Those change the replacement-rate benchmark, not the simulated pot.",
-    "footnoteInflationSigma": "The last row uses the Monte Carlo 5th-percentile real portfolio at retirement (everything above is deterministic): right = σ off, left = doubled σ, on the same simulated return paths.",
+    "footnoteInflationSigma": "The last row uses the Monte Carlo 5th-percentile real portfolio at retirement (every row above follows the single expected path): right = no year-to-year inflation swings, left = swings doubled, on the same simulated return paths.",
     "captionPension": "Sensitivity tornado: impact of changing one input at a time on monthly pension",
     "captionPortfolio": "Sensitivity tornado: impact of changing one input at a time on portfolio at retirement",
     "input": "Input",
@@ -560,9 +560,9 @@
     "swrNa": "SWR n/a",
     "swrPill": "SWR {{rate}}%",
     "swrNone": "No fixed withdrawal rate clears {{conf}}% confidence at these settings. The plan leans on a shrinking-but-not-zero draw.",
-    "swrFixed_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
-    "swrFixed_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
-    "swrAmortized_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee.",
-    "swrAmortized_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee."
+    "swrFixed_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A \"4% rule\" read (the rule of thumb from the Trinity study) for your plan, not a guarantee.",
+    "swrFixed_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A \"4% rule\" read (the rule of thumb from the Trinity study) for your plan, not a guarantee.",
+    "swrAmortized_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A \"4% rule\" comparison (the rule of thumb from the Trinity study) if you switched to fixed-rate, not a guarantee.",
+    "swrAmortized_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A \"4% rule\" comparison (the rule of thumb from the Trinity study) if you switched to fixed-rate, not a guarantee."
   }
 }

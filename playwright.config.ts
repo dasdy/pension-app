@@ -19,6 +19,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // Hero figures count to new values (TweenNumber). Specs read text right after an input
+    // changes, so they run with reduced motion (instant values); e2e/value-motion.spec.ts opts out.
+    reducedMotion: 'reduce',
   },
   projects: [
     {

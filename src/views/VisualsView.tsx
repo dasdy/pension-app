@@ -109,10 +109,7 @@ export function VisualsView() {
       <section
         className="card card-pad"
         aria-labelledby={introTitleId}
-        style={{
-          borderColor: 'var(--hair-2)',
-          background: 'linear-gradient(180deg, var(--bg-2), var(--paper))',
-        }}
+        style={{ borderColor: 'var(--hair-2)' }}
       >
         <header style={{ marginBottom: 12 }}>
           <h1 id={introTitleId} className="page-title">

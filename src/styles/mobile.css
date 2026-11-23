@@ -7,6 +7,8 @@
   /* Heights of the fixed top chrome; consumed by canvas padding + scroll-margin. */
   --m-appbar-h: calc(50px + env(safe-area-inset-top));
   --m-nav-h: 42px;
+  /* Visible height of the bottom sheet at peek (handle + one chip row); the canvas pads by it. */
+  --m-peek: 72px;
   /* The hero total steps down a size on the phone canvas. */
   --fs-hero: 44px;
   position: fixed;
@@ -180,7 +182,7 @@
   flex-direction: column;
   gap: 14px;
   /* leave room below for the bottom sheet's peek height */
-  padding-bottom: calc(var(--m-peek, 140px) + env(safe-area-inset-bottom) + 12px);
+  padding-bottom: calc(var(--m-peek) + env(safe-area-inset-bottom) + 12px);
 }
 
 /* dim/scrim while sheet is expanded */
@@ -699,8 +701,7 @@
   display: flex;
   flex-direction: column;
   transition: transform 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
-  --m-peek: 140px;
-  transform: translateY(calc(100% - var(--m-peek)));
+  transform: translateY(calc(100% - var(--m-peek) - env(safe-area-inset-bottom)));
 }
 .m-shell[data-detent='half'] .m-sheet {
   transform: translateY(46dvh);
@@ -765,6 +766,31 @@
   gap: 5px;
   cursor: pointer;
   padding: 6px 4px;
+}
+
+/* At peek the sheet is one row: the chip strip and "Expand ↑". The title and its hint appear once
+   the sheet opens (handoff 12 § Mobile: the old two-row peek took ~17% of a 390×844 screen). */
+.m-shell[data-detent='peek'] .m-sheet-peek {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  padding-bottom: 12px;
+}
+.m-shell[data-detent='peek'] .m-sheet-peek-row {
+  display: contents;
+}
+.m-shell[data-detent='peek'] .m-sheet-peek-title {
+  display: none;
+}
+.m-shell[data-detent='peek'] .m-sheet-adjust {
+  grid-column: 2;
+  grid-row: 1;
+}
+.m-shell[data-detent='peek'] .m-sheet-chips {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 0;
 }
 
 .m-sheet-chips {

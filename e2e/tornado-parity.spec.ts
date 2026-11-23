@@ -123,5 +123,7 @@ test('desktop and mobile tornado agree on the inflation-σ row (real mode)', asy
   const mobile = mobileTornado(page)
   await expect(mobile.locator('tr[data-tornado-row="inflationSigma"]')).toBeAttached()
   expect(await readTable(mobile)).toEqual(desktopRows)
-  await expect(mobile.locator('[data-tornado-row="inflationSigma"]').first()).toContainText('σ = 0')
+  await expect(mobile.locator('[data-tornado-row="inflationSigma"]').first()).toContainText(
+    'no swings',
+  )
 })

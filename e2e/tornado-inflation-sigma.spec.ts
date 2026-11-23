@@ -34,7 +34,7 @@ test('tornado inflation σ row shows non-zero MC p5 deltas at retirement (CZ)', 
     .locator('table caption', { hasText: 'Sensitivity tornado' })
     .locator('..')
     .locator('tr', {
-      has: page.locator('th', { hasText: /Inflation σ \(off \/ ×2\)/ }),
+      has: page.locator('th', { hasText: /Inflation swings \(off \/ ×2\)/ }),
     })
   await expect(row).toBeVisible()
 
@@ -54,7 +54,7 @@ async function expectInflationSigmaTornadoSigns(
     .locator('table caption', { hasText: 'Sensitivity tornado' })
     .locator('..')
     .locator('tr', {
-      has: page.locator('th', { hasText: /Inflation σ \(off \/ ×2\)/ }),
+      has: page.locator('th', { hasText: /Inflation swings \(off \/ ×2\)/ }),
     })
   await expect(row).toBeVisible()
 
@@ -84,7 +84,7 @@ test('tornado inflation σ row shows non-zero MC p5 deltas at retirement (UA)', 
     .locator('table caption', { hasText: 'Sensitivity tornado' })
     .locator('..')
     .locator('tr', {
-      has: page.locator('th', { hasText: /Inflation σ \(off \/ ×2\)/ }),
+      has: page.locator('th', { hasText: /Inflation swings \(off \/ ×2\)/ }),
     })
   await expect(row).toBeVisible()
 

@@ -20,6 +20,7 @@ import { benefitGauges } from '../lib/benefitGauges'
 import { modeDelta } from '../lib/modeDelta'
 import { getCountry } from '../lib/countries'
 import { accentHeader } from '../lib/contrast'
+import { TweenNumber } from '../components/TweenNumber'
 import { fmt } from '../lib/format'
 import { INFO } from '../lib/info'
 import { useShallow } from 'zustand/react/shallow'
@@ -65,13 +66,7 @@ export function DashboardView() {
 
   return (
     <CalculatorLayout inputsSubtitle={t('inputs:panel.subtitle')}>
-      <section
-        className="card card-pad-lg"
-        style={{
-          background: 'linear-gradient(180deg, var(--bg-2), var(--paper))',
-          borderColor: 'var(--hair-2)',
-        }}
-      >
+      <section className="card card-pad-lg" style={{ borderColor: 'var(--hair-2)' }}>
         <ResultsAnnouncer
           successRate={conflict ? null : (mc?.run.successRate ?? null)}
           monthlyTotal={picked.total}
@@ -109,7 +104,7 @@ export function DashboardView() {
           <div className="kpi-hero">
             <dt className="kpi-label">{t('dashboard:kpi.total')}</dt>
             <dd className="kpi-value big" style={{ margin: 0 }}>
-              {fmt.money(ttl, currency)}
+              <TweenNumber value={ttl} format={(n) => fmt.money(n, currency)} />
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {depletesAt !== null
@@ -122,7 +117,7 @@ export function DashboardView() {
           <div>
             <dt className="kpi-label">{t('dashboard:kpi.fromInvestments')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
-              {fmt.money(fromInv, currency)}
+              <TweenNumber value={fromInv} format={(n) => fmt.money(n, currency)} />
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {t('dashboard:kpi.pctOfTotal', {
@@ -133,7 +128,7 @@ export function DashboardView() {
           <div>
             <dt className="kpi-label">{t('dashboard:kpi.fromState')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
-              {fmt.money(fromState, currency)}
+              <TweenNumber value={fromState} format={(n) => fmt.money(n, currency)} />
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {t('dashboard:kpi.pctOfTotal', {
@@ -144,7 +139,7 @@ export function DashboardView() {
           <div>
             <dt className="kpi-label">{t('figures.portfolioAtRetirement')}</dt>
             <dd className="kpi-value" style={{ margin: 0 }}>
-              {fmt.moneyShort(portfolio, currency)}
+              <TweenNumber value={portfolio} format={(n) => fmt.moneyShort(n, currency)} />
             </dd>
             <dd className="kpi-sub" style={{ margin: 0 }}>
               {t('dashboard:kpi.retirementYears', { count: summary.yearsInRetirement })}

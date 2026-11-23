@@ -29,11 +29,13 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
   // Bottom sheet at peek detent.
   const shell = page.locator('.m-shell')
   await expect(shell).toHaveAttribute('data-detent', 'peek')
-  await expect(page.getByText('tap to adjust. Results update live')).toBeVisible()
+  // Peek is one row (chips + "Expand ↑"); the title and hint appear once the sheet opens.
+  await expect(page.getByText('tap to adjust. Results update live')).toBeHidden()
 
   // Cycle the sheet to half; the button says "Expand" at both peek and half.
   await page.getByRole('button', { name: 'Expand ↑' }).click()
   await expect(shell).toHaveAttribute('data-detent', 'half')
+  await expect(page.getByText('tap to adjust. Results update live')).toBeVisible()
   // Sheet body visible (an input section title from the InputsPanel)
   await expect(
     page.locator('.m-sheet-body .sec-title').filter({ hasText: '1. About you' }),

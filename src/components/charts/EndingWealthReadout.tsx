@@ -55,7 +55,6 @@ export function EndingWealthReadout({ endingBalances, realMode, lifeExp, currenc
         marginTop: 12,
         padding: '10px 12px',
         background: 'var(--bg-2)',
-        border: '1px solid var(--hair)',
         borderRadius: 6,
       }}
     >

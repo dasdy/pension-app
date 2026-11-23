@@ -15,24 +15,31 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - The compare-tile monthly inputs (mobile `MobileCanvas` and desktop `DashboardView`) carry `suffix={currency.symbol}`, like every other money `NumInput`.
   - `useScrollEdges(ref)` (`src/hooks/`) sets `data-more-start` / `data-more-end` on a horizontal scroller while content is hidden past that edge. `.scroll-fade` (`mobile.css`) fades only that side, over 36px. It is on `.m-secnav` (replacing its static 14px mask, which only covered the padding) and `.m-sheet-chips`.
   - Test: `e2e/scroll-fade.spec.ts`.
-- **Open:** jargon in primary copy, the brand name, and every section below except the chip fade.
+- **Done (later, 2026-11-23):** surfaces, stragglers, motion, jargon and the mobile peek.
+  - **Surfaces:** the Dashboard hero and the Visuals intro are plain white cards (the cream gradient is gone), so the cream Plan-success box inside reads as an inset. Every inset is `--bg-2` with no border: the eight chart readouts, `.note-callout`, `.derived-net` (the net-salary ledger) and `.compare-card` (the best tile keeps a 2px sage ring as a selection mark). `.note-callout.is-warn` keeps its amber border as a caution signal.
+  - **(done)** **Stragglers:** `p, li, dd { text-wrap: pretty }` (global.css).
+  - **Motion:** `TweenNumber` (`src/components/`) counts a figure to its new value (320ms, ease-out cubic) and fades an amber wash behind it. It writes the text straight to the DOM, so a tween costs no re-renders, and the last frame writes the exact value. With `prefers-reduced-motion` it changes instantly with no wash. Used on the desktop hero row (total, from investments, from state, portfolio) and the mobile hero total and chips. `playwright.config.ts` now runs with `reducedMotion: 'reduce'`, so specs that read a figure right after an input never see a mid-tween value; `e2e/value-motion.spec.ts` opts out to test the tween.
+  - **Jargon:** visible labels lead in plain language. The inflation checkbox reads "Let inflation vary year to year (±2% a year, persistence 0.5)" instead of "AR(1), σ, ρ"; the tornado row reads "Inflation swings (off / ×2), 5th percentile" with "no swings / swings 4%" sides; the plan-success note says "the "4% rule" (the rule of thumb from the Trinity study)"; the Visuals intro says other charts "follow one expected path". The uk strings match, and two uk strings with mangled punctuation ("…вище. Детерміноване): праворуч. Σ…") are fixed along the way. Left as they are: "Fees (TER)" already leads in plain language; Coast-FIRE has its own info button; AR(1)/σ/ρ stay in the info popovers and Assumptions prose, which are the explanation. No P05–P95 label is left in the UI.
+  - **Mobile peek:** at peek the sheet is one row, the chip strip beside "Expand ↑" (about 72px, was 140px; 8.5% of 390×844 instead of 17%). The title and its hint appear at half and full. `--m-peek` lives on `.m-shell`, so the canvas bottom padding matches. Test: `e2e/sheet-peek.spec.ts`.
+  - **Plan success on mobile cards:** intended. Mobile shows plan success in the "Bad markets" section (`PlanSuccessReadout`), and the hero leads with adequacy; making either platform lead with the other verdict is the structural question 09 § 4 leaves to the user.
+- **Open:** the brand name, and the dark theme.
 
 ## Copy and consistency (P2)
 
 - **(done)** **Toggle naming:** the money toggle says "Today's Kč / Future Kč", but help copy calls it "the Real toggle" (`info.json:8`, verified) and a field says "Return (nominal)". Use one vocabulary everywhere ("today's money / future money"). Update `en` and `uk`.
-- **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path" (**done**: the legend item is renamed; the jargon part is still open).
+- **(done)** **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path" (**done**).
 - **(done)** **FAQ sources:** link text runs into its description with no space ("…mortality tables**Annual** life tables"). Add a separator or put them on separate lines.
 - **Brand name:** "Pension" on mobile, "Pension Calculator" on desktop. Pick one. The 💰 emoji mark is a brand decision; ask first (already noted in 07).
 - **(done)** **Mobile product input cards:** amounts on the mobile dashboard have no "Kč" unit. Add the currency through `fmt` / `CurrencyDef`.
 
 ## Surfaces and layering (P3)
 
-- **Cream on cream:** cream callouts inside cream-gradient cards on a cream page weaken the edges. The Plan-success box almost disappears inside the hero. The detector's `nested-cards` reports roughly 19 instances on desktop and 17 on mobile; about half are chart and scroll wrappers, which are false positives. The real ones are `.compare-card` and `.derived-net` (bordered tiles inside `section.card`) and the cream insets.
+- **(done)** **Cream on cream:** cream callouts inside cream-gradient cards on a cream page weaken the edges. The Plan-success box almost disappears inside the hero. The detector's `nested-cards` reports roughly 19 instances on desktop and 17 on mobile; about half are chart and scroll wrappers, which are false positives. The real ones are `.compare-card` and `.derived-net` (bordered tiles inside `section.card`) and the cream insets.
   - Use one inset style: `--bg-2`, no border. Use one card style: white, hairline. Never put a bordered card inside a card.
 - **(done)** **Reset dialog:** opens offset to the left over the sidebar instead of centred (seen at 1440×900). Check how `Overlay` modal positioning interacts with the layout's containing block.
 - **Stragglers:** the detector found single-word last lines in `dd.kpi-sub` and mobile `p.m-card-sub` / `mc-meta-col li`. Add `text-wrap: pretty` on those paragraphs.
 
-## Motion (P3)
+## Motion (P3) (done)
 
 - Only about 6 transitions exist, and values change instantly. That makes the live recompute, the product's core feedback loop, easy to miss.
 - **Fix:**
@@ -54,9 +61,9 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
 
 ## Mobile (P3)
 
-- The peek sheet permanently takes about 22% of the 390×844 viewport. Consider a smaller peek detent (`sheetDetent.ts`) that shows two chips.
+- **(done)** The peek sheet permanently takes about 22% of the 390×844 viewport. Consider a smaller peek detent (`sheetDetent.ts`) that shows two chips.
 - **(done)** Chip truncation ("7 produc", "Bad ma") is already listed in 07. Add a fade-edge scroll affordance.
-- Mobile cards drop the plan-success figure entirely. Decide whether that is intended; it relates to [09](09-headline-tone.md).
+- **(done: intended)** Mobile cards drop the plan-success figure entirely. Decide whether that is intended; it relates to [09](09-headline-tone.md).
 
 ## Out of scope: structural (ask the user before doing any of these)
 
