@@ -2,11 +2,21 @@
 
 Shared rules: [README.md](README.md). Source: the design-language critique of 2026-11-23. The user asked for the full scope ("Everything"), and the **desktop layout structure stays as it is**. These items are independent, so take them individually. Items that would change structure are listed at the end as questions for the user.
 
+## Status (2026-11-23)
+
+- **Done:** in § Copy and consistency, the toggle naming, the "Deterministic" legend rename and the FAQ sources separator. Also 07's mobile sheet button label.
+  - Copy now names the money toggle by its on-screen labels: en "today's money / future money" ("today's-money view"), uk "сьогоднішні / майбутні гроші" ("режим сьогоднішніх грошей"). The return fields read "Return (before inflation)" / "Дохідність (до інфляції)". "Nominal" stays where it describes a _rate_ (glossary term, popover text). Guard: `src/i18n/moneyVocabulary.test.ts` fails on "Real toggle", "nominal mode", «Реальні» and similar.
+  - The Monte Carlo dashed line is "Expected path" / "Очікувана траєкторія" in the legend, tooltip and subtitles. Prose elsewhere still says "deterministic" for the engine.
+  - `.assumptions-source-note` is `display: block`, so each note starts on its own line below its link.
+  - The sheet button reads "Expand ↑" at peek and half, and "Collapse ↓" at full. The `mobile.sheet.adjust` key is gone.
+  - Test: `e2e/copy-consistency.spec.ts`.
+- **Open:** jargon in primary copy, the brand name, units on the mobile product cards, and every section below.
+
 ## Copy and consistency (P2)
 
-- **Toggle naming:** the money toggle says "Today's Kč / Future Kč", but help copy calls it "the Real toggle" (`info.json:8`, verified) and a field says "Return (nominal)". Use one vocabulary everywhere ("today's money / future money"). Update `en` and `uk`.
-- **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path".
-- **FAQ sources:** link text runs into its description with no space ("…mortality tables**Annual** life tables"). Add a separator or put them on separate lines.
+- **(done)** **Toggle naming:** the money toggle says "Today's Kč / Future Kč", but help copy calls it "the Real toggle" (`info.json:8`, verified) and a field says "Return (nominal)". Use one vocabulary everywhere ("today's money / future money"). Update `en` and `uk`.
+- **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path" (**done**: the legend item is renamed; the jargon part is still open).
+- **(done)** **FAQ sources:** link text runs into its description with no space ("…mortality tables**Annual** life tables"). Add a separator or put them on separate lines.
 - **Brand name:** "Pension" on mobile, "Pension Calculator" on desktop. Pick one. The 💰 emoji mark is a brand decision; ask first (already noted in 07).
 - **Mobile product input cards:** amounts on the mobile dashboard have no "Kč" unit. Add the currency through `fmt` / `CurrencyDef`.
 
