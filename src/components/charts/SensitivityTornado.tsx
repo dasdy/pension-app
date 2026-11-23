@@ -93,15 +93,11 @@ function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) 
   const locale = useCountryLocale()
   const format = (v: number) => fmtTornadoPp(t, v, locale)
   return (
-    <div style={{ marginTop: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 10 }}>
-        {t('charts:tornado.replacementTitle')}
-      </div>
-      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 10 }}>
+    <div className="tornado-replacement">
+      <div className="tornado-replacement-title">{t('charts:tornado.replacementTitle')}</div>
+      <div className="tornado-baseline">
         {t('charts:tornado.baselineReplacement')}{' '}
-        <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
-          {fmt.pct(row.baselineRatio, 0, locale)}
-        </span>
+        <span className="num">{fmt.pct(row.baselineRatio, 0, locale)}</span>
       </div>
       <TornadoBarRow
         id="salaryPath"
@@ -150,9 +146,7 @@ export function SensitivityTornado({
   return (
     <figure>
       <div className="tornado-header">
-        <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-          {t('charts:tornado.compareAgainst')}
-        </span>
+        <span className="text-caption">{t('charts:tornado.compareAgainst')}</span>
         <SegmentedToggle
           legend={t('charts:tornado.metricLegend')}
           value={tornadoMode}
@@ -163,9 +157,9 @@ export function SensitivityTornado({
           ]}
         />
       </div>
-      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
+      <div className="tornado-baseline is-lead">
         {t('charts:tornado.baselineColon')}{' '}
-        <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
+        <span className="num">
           {tornadoMode === 'pension'
             ? t('charts:shared.perMonth', { amount: fmt.money(model.baseValue, currency) })
             : fmt.moneyShort(model.baseValue, currency)}
@@ -188,7 +182,7 @@ export function SensitivityTornado({
         <span className="tornado-axis-baseline">{t('charts:tornado.side.baseline')}</span>
         <span>{t('charts:tornado.better')}</span>
       </div>
-      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
+      <p className="tornado-footnote">
         {t('charts:tornado.footnote')}
         {model.inflationSigmaApplies && <> {t('charts:tornado.footnoteInflationSigma')}</>}
       </p>

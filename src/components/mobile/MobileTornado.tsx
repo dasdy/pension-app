@@ -13,15 +13,10 @@ import {
   type ReplacementSensitivity,
 } from '../../lib/tornado'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
-import { basisLabel, font } from '../charts/chartOptions/_shared'
+import { basisLabel } from '../charts/chartOptions/_shared'
 import { SegmentedToggle } from '../inputs/SegmentedToggle'
 import { TornadoSrTable } from '../charts/TornadoSrTable'
-import {
-  fmtTornadoDelta,
-  fmtTornadoPp,
-  tornadoSign,
-  tornadoTextColor,
-} from '../charts/tornadoFormat'
+import { fmtTornadoDelta, fmtTornadoPp, tornadoSign } from '../charts/tornadoFormat'
 
 interface Props {
   appState: AppState
@@ -59,15 +54,11 @@ function ReplacementSalaryRow({ row }: { row: ReplacementSensitivity }) {
   const { t } = useTranslation(['common', 'charts'])
   const locale = useCountryLocale()
   return (
-    <div style={{ marginTop: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 8 }}>
-        {t('charts:tornado.replacementTitle')}
-      </div>
-      <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>
+    <div className="tornado-replacement">
+      <div className="tornado-replacement-title">{t('charts:tornado.replacementTitle')}</div>
+      <div className="tornado-baseline">
         {t('charts:tornado.baselineReplacement')}{' '}
-        <span className="num" style={{ fontWeight: 600, color: 'var(--ink)' }}>
-          {fmt.pct(row.baselineRatio, 0, locale)}
-        </span>
+        <span className="num">{fmt.pct(row.baselineRatio, 0, locale)}</span>
       </div>
       <div className="m-tornado-row" data-tornado-row="salaryPath">
         <div className="m-tornado-label">{tMsg(t, row.shortLabel)}</div>
@@ -107,7 +98,7 @@ export function MobileTornado({
       : fmt.moneyShort(model.baseValue, currency)
 
   return (
-    <figure style={{ margin: 0 }}>
+    <figure className="m-tornado">
       <SegmentedToggle
         className="tornado-metric-toggle"
         legend={t('charts:tornado.metricLegend')}
@@ -118,21 +109,9 @@ export function MobileTornado({
           { value: 'pension', label: t('charts:tornado.monthlyPension') },
         ]}
       />
-      <div
-        style={{
-          fontSize: 12,
-          color: 'var(--muted)',
-          marginBottom: 10,
-          display: 'flex',
-          justifyContent: 'space-between',
-          gap: 8,
-        }}
-      >
-        <span style={{ whiteSpace: 'nowrap' }}>
-          {t('charts:tornado.baseline')}{' '}
-          <span className="num" style={{ color: 'var(--ink)', fontWeight: 600 }}>
-            {baselineLabel}
-          </span>
+      <div className="tornado-baseline m-tornado-head">
+        <span className="nowrap">
+          {t('charts:tornado.baseline')} <span className="num">{baselineLabel}</span>
         </span>
         <span>{basisLabel(t, appState.realMode, currency.symbol)}</span>
       </div>
@@ -147,9 +126,9 @@ export function MobileTornado({
                 [r.hiSide, r.dHi],
               ] as const
             ).map(([side, d], i) => (
-              <span key={i} style={{ color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+              <span key={i} className="m-tornado-side">
                 {tMsg(t, side)}{' '}
-                <span className="num" style={{ color: tornadoTextColor(d), fontWeight: 600 }}>
+                <span className="num tornado-delta" data-sign={tornadoSign(d)}>
                   {fmtDelta(d)}
                 </span>
               </span>
@@ -157,20 +136,9 @@ export function MobileTornado({
           </div>
         </div>
       ))}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          fontFamily: font,
-          fontSize: 12,
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-          color: 'var(--muted)',
-          marginTop: 9,
-        }}
-      >
+      <div className="num m-tornado-scale">
         <span>{t('charts:tornado.worse')}</span>
-        <span style={{ color: 'var(--ink-2)' }}>{t('charts:tornado.side.baseline')}</span>
+        <span className="m-tornado-scale-mid">{t('charts:tornado.side.baseline')}</span>
         <span>{t('charts:tornado.better')}</span>
       </div>
       {replacement && <ReplacementSalaryRow row={replacement} />}

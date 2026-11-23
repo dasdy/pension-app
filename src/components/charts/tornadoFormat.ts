@@ -30,6 +30,3 @@ export const tornadoSign = (v: number): 'pos' | 'neg' => (v >= 0 ? 'pos' : 'neg'
 export function tornadoGutterCh(values: number[], format: (v: number) => string): number {
   return Math.max(0, ...values.map((v) => format(v).length)) + 1
 }
-
-/** Text colour for a signed delta: the AA-safe ink variants of the bar hues. */
-export const tornadoTextColor = (v: number) => (v >= 0 ? 'var(--sage-ink)' : 'var(--risk-ink)')

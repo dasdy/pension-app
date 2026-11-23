@@ -2369,6 +2369,57 @@ dd.kpi-sub + dd.kpi-sub {
  * Shared by the desktop and mobile tornado bars. Direction is never colour-only: a
  * worse-than-baseline bar is hatched as well as risk-red (the value also carries a sign).
  */
+/* Tornado text around the bars (SensitivityTornado, MobileTornado). */
+.tornado-baseline {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+}
+
+.tornado-baseline.is-lead {
+  margin-bottom: 14px;
+}
+
+.tornado-baseline .num {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
+.tornado-replacement {
+  margin-top: var(--space-4);
+}
+
+.tornado-replacement-title {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--ink-2);
+  margin-bottom: var(--space-2);
+}
+
+.tornado-footnote {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: var(--space-4);
+  line-height: 1.45;
+}
+
+/* A signed delta in words: the AA-safe ink of its bar's hue. */
+.tornado-delta {
+  font-weight: var(--fw-semibold);
+}
+
+.tornado-delta[data-sign='pos'] {
+  color: var(--sage-ink);
+}
+
+.tornado-delta[data-sign='neg'] {
+  color: var(--risk-ink);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
 .tornado-fill[data-sign='pos'] {
   background-color: var(--sage);
 }
