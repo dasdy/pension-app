@@ -108,8 +108,8 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           width={drawW}
           height={42}
           rx={21}
-          fill="rgba(200,85,61,0.09)"
-          stroke="var(--terracotta)"
+          fill="rgba(74,107,138,0.09)"
+          stroke="var(--blue)"
           strokeOpacity={0.45}
         />
 
@@ -131,7 +131,7 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           fontFamily={fontSans}
           fontWeight={500}
           fontSize={13}
-          fill="var(--terracotta-ink)"
+          fill="var(--blue-ink)"
         >
           {t('charts:roadmap.drawingDown', { count: summary.yearsInRetirement })}
         </text>

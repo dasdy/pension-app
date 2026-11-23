@@ -396,7 +396,7 @@
   --leg: color-mix(in srgb, var(--sage) 70%, transparent);
 }
 .m-roadmap-row[data-phase='draw'] {
-  --leg: color-mix(in srgb, var(--terracotta) 65%, transparent);
+  --leg: color-mix(in srgb, var(--blue) 65%, transparent);
 }
 /* rail extent variants: full segment, only below the node, only above, or a colour split */
 .m-roadmap-rail[data-rail='full']::before {
@@ -417,7 +417,7 @@
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--sage) 70%, transparent) 0% 50%,
-    color-mix(in srgb, var(--terracotta) 65%, transparent) 50% 100%
+    color-mix(in srgb, var(--blue) 65%, transparent) 50% 100%
   );
 }
 
@@ -504,8 +504,8 @@
   --leg-bd: color-mix(in srgb, var(--sage) 28%, transparent);
 }
 .m-roadmap-row[data-phase='draw'] .m-roadmap-leg {
-  --leg-bg: color-mix(in srgb, var(--terracotta) 8%, var(--paper));
-  --leg-bd: color-mix(in srgb, var(--terracotta) 26%, transparent);
+  --leg-bg: color-mix(in srgb, var(--blue) 8%, var(--paper));
+  --leg-bd: color-mix(in srgb, var(--blue) 26%, transparent);
 }
 .m-roadmap-leg-phase {
   font-size: 12.5px;
@@ -516,7 +516,7 @@
   color: var(--sage-ink);
 }
 .m-roadmap-row[data-phase='draw'] .m-roadmap-leg-phase {
-  color: var(--terracotta-ink);
+  color: var(--blue-ink);
 }
 .m-roadmap-leg-note {
   font-size: 12.5px;

@@ -45,8 +45,8 @@ export interface AdequacyMeters {
  * Single source of truth for the three "Will it be enough?" bar meters (replacement
  * rate, spending-target coverage, living-standard band). Extracted from `VisualsView`
  * so the desktop Visuals tab and the mobile canvas render identical markers, segments,
- * pills and verdicts — they can't drift. Pure / React-free; segment colours mirror the
- * old radial gauges so the bar restyle keeps the same palette.
+ * pills and verdicts — they can't drift. Pure / React-free; segment colours are CSS token
+ * references (the meter track is a DOM gradient), so the "too low" band is `--risk`.
  */
 export function adequacyMeters(
   state: AppState,
@@ -73,10 +73,10 @@ export function adequacyMeters(
     label: replLabel,
     marker: Math.min(1, ratio),
     segments: [
-      { end: 0.4, color: '#c14e26' },
-      { end: 0.65, color: '#d9a441' },
-      { end: 0.85, color: '#6b8e4e' },
-      { end: 1, color: '#4a6b8a' },
+      { end: 0.4, color: 'var(--risk)' },
+      { end: 0.65, color: 'var(--amber)' },
+      { end: 0.85, color: 'var(--sage)' },
+      { end: 1, color: 'var(--blue)' },
     ],
     pill: {
       text: msg('charts:meters.replacement.pill', { pct: replPct }),
@@ -118,9 +118,9 @@ export function adequacyMeters(
     label: msg('charts:meters.coverage.label'),
     marker: Math.min(1, needsCover.coverageRatio / 2),
     segments: [
-      { end: 0.5, color: '#c14e26' },
-      { end: 0.6, color: '#6b8e4e' },
-      { end: 1, color: '#4a6b8a' },
+      { end: 0.5, color: 'var(--risk)' },
+      { end: 0.6, color: 'var(--sage)' },
+      { end: 1, color: 'var(--blue)' },
     ],
     pill:
       needsCover.need > 0
@@ -157,10 +157,10 @@ export function adequacyMeters(
     label: msg('charts:meters.living.label'),
     marker: Math.min(1, retIncome / lsMax),
     segments: [
-      { end: lsModest / lsMax, color: '#c14e26' },
-      { end: lsMiddle / lsMax, color: '#d9a441' },
-      { end: lsComfort / lsMax, color: '#6b8e4e' },
-      { end: 1, color: '#4a6b8a' },
+      { end: lsModest / lsMax, color: 'var(--risk)' },
+      { end: lsMiddle / lsMax, color: 'var(--amber)' },
+      { end: lsComfort / lsMax, color: 'var(--sage)' },
+      { end: 1, color: 'var(--blue)' },
     ],
     pill: { text: msg(`charts:meters.living.band.${lsBand.id}`), className: lsBand.cls },
     note: msg('charts:meters.living.note', {

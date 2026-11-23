@@ -60,7 +60,7 @@ export function waterfallModel(state: AppState, summary: Summary): WaterfallMode
   return {
     rows: [
       row('gross', gross, 'var(--terracotta)'),
-      row('tax', tax, 'var(--warn)', 'subtract'),
+      row('tax', tax, 'var(--risk)', 'subtract'),
       row('net', net, 'var(--terracotta)'),
       row('statePension', statePension, 'var(--blue)', 'add'),
       row('total', total, 'var(--sage)', 'none', true),

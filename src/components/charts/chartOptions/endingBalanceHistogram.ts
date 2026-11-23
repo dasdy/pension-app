@@ -42,7 +42,7 @@ export function endingBalanceHistogramOption(
   )
   const data = counts.map((c, i) => ({
     value: c,
-    itemStyle: { color: i === 0 ? chartColors.terracotta : chartColors.sage },
+    itemStyle: { color: i === 0 ? chartColors.risk : chartColors.sage },
   }))
 
   return {

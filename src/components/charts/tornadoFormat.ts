@@ -18,7 +18,7 @@ export function fmtTornadoPp(t: ChartT, v: number, locale: string): string {
 
 /**
  * Sign of a delta, for a bar's `data-sign`. The CSS paints it: `pos` is a plain sage fill,
- * `neg` a hatched terracotta fill, so the direction doesn't rest on red/green alone.
+ * `neg` a hatched risk-red fill, so the direction doesn't rest on red/green alone.
  */
 export const tornadoSign = (v: number): 'pos' | 'neg' => (v >= 0 ? 'pos' : 'neg')
 
@@ -32,5 +32,4 @@ export function tornadoGutterCh(values: number[], format: (v: number) => string)
 }
 
 /** Text colour for a signed delta: the AA-safe ink variants of the bar hues. */
-export const tornadoTextColor = (v: number) =>
-  v >= 0 ? 'var(--sage-ink)' : 'var(--terracotta-ink)'
+export const tornadoTextColor = (v: number) => (v >= 0 ? 'var(--sage-ink)' : 'var(--risk-ink)')

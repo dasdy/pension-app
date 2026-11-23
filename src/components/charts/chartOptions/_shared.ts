@@ -20,6 +20,8 @@ export const chartColors = {
   blue: '#4a6b8a',
   terracotta: '#c8553d',
   terracottaInk: '#9e3a26',
+  /** Risk / worse (`--risk`): never the brand terracotta, which is an action and product colour. */
+  risk: '#b4344d',
   sage: '#6b8e4e',
   amber: '#d9a441',
   amberInk: '#7a5a12',

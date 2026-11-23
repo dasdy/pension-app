@@ -38,7 +38,7 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
   const full = row.fillPct >= 99.5
   // Subsidies are free money you want full; deduction headroom is neutral.
   const pillClass = row.kind === 'subsidy' ? (full ? 'pill-good' : 'pill-warn') : 'pill-info'
-  const fillColor = row.kind === 'subsidy' ? (full ? 'var(--sage)' : 'var(--warn)') : 'var(--blue)'
+  const fillColor = row.kind === 'subsidy' ? (full ? 'var(--sage)' : 'var(--risk)') : 'var(--blue)'
 
   const amounts = {
     used: fmt.money(row.used, currency),

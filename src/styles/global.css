@@ -13,6 +13,11 @@ body,
   height: 100%;
 }
 
+/* Native checkboxes, radios and ranges take the brand/action colour, not the OS blue. */
+:root {
+  accent-color: var(--terracotta);
+}
+
 body {
   font-family:
     'Inter',
@@ -552,7 +557,7 @@ body {
 }
 
 .num-wrap.is-invalid {
-  border-color: var(--warn);
+  border-color: var(--risk);
 }
 
 /* Range / correction message under a NumInput. It spans the whole row in an .in-row grid and
@@ -568,7 +573,7 @@ body {
 }
 
 .num-msg.is-invalid {
-  color: var(--warn-ink);
+  color: var(--risk-ink);
 }
 
 .product-row {
@@ -807,7 +812,7 @@ body {
 }
 
 .rate-kpi-invest {
-  --kpi: var(--terracotta);
+  --kpi: var(--sage);
 }
 
 .rate-kpi-needs {
@@ -819,17 +824,17 @@ body {
 }
 
 .rate-kpi-deficit {
-  --kpi: #c0392b;
-  border-color: color-mix(in srgb, #c0392b 35%, var(--hair));
-  background: color-mix(in srgb, #c0392b 6%, var(--bg));
+  --kpi: var(--risk);
+  border-color: color-mix(in srgb, var(--risk) 35%, var(--hair));
+  background: color-mix(in srgb, var(--risk) 6%, var(--bg));
 }
 
 .rate-kpi-deficit .rate-kpi-value {
-  color: #c0392b;
+  color: var(--risk-ink);
 }
 
 .rate-kpi-deficit .rate-kpi-pct {
-  color: #c0392b;
+  color: var(--risk-ink);
 }
 
 .rate-kpi-label {
@@ -858,7 +863,7 @@ body {
 }
 
 .rate-kpi-invest .rate-kpi-value {
-  color: var(--terracotta-link);
+  color: var(--sage-ink);
 }
 
 .rate-kpi-pct {
@@ -1192,7 +1197,7 @@ body {
 }
 
 .btn.danger {
-  background: #c0392b;
+  background: var(--risk);
   color: #fff;
 }
 
@@ -1371,7 +1376,7 @@ body {
 
 .goalseek-unreachable {
   font-size: 13px;
-  color: var(--warn-ink);
+  color: var(--risk-ink);
   line-height: 1.5;
 }
 
@@ -1427,8 +1432,8 @@ body {
 }
 
 .pill-bad {
-  background: rgba(193, 78, 38, 0.12);
-  color: var(--warn-ink);
+  background: color-mix(in srgb, var(--risk) 12%, transparent);
+  color: var(--risk-ink);
 }
 
 .pill-info {
@@ -1794,12 +1799,13 @@ body {
   line-height: 1.55;
 }
 
+/* A hypothetical, so a calm neutral frame: red is kept for actual damage (risk). */
 .crisis-panel {
   margin-top: 14px;
-  border: 1px dashed var(--terracotta);
+  border: 1px dashed var(--hair-2);
   border-radius: 8px;
   padding: 12px 14px;
-  background: rgba(200, 85, 61, 0.04);
+  background: var(--bg);
 }
 
 .crisis-head {
@@ -1822,7 +1828,7 @@ body {
 .crisis-title {
   font-weight: 600;
   font-size: 13px;
-  color: var(--terracotta-ink);
+  color: var(--ink);
 }
 
 .crisis-sub {
@@ -2023,14 +2029,14 @@ body {
 
 /*
  * Shared by the desktop and mobile tornado bars. Direction is never colour-only: a
- * worse-than-baseline bar is hatched as well as terracotta (the value also carries a sign).
+ * worse-than-baseline bar is hatched as well as risk-red (the value also carries a sign).
  */
 .tornado-fill[data-sign='pos'] {
   background-color: var(--sage);
 }
 
 .tornado-fill[data-sign='neg'] {
-  background-color: var(--terracotta);
+  background-color: var(--risk);
   background-image: repeating-linear-gradient(
     135deg,
     transparent 0 4px,
@@ -2195,10 +2201,10 @@ body {
 .plan-conflict {
   margin: 0 0 16px;
   padding: 10px 12px;
-  border: 1px solid var(--warn);
+  border: 1px solid var(--risk);
   border-radius: 6px;
   background: var(--paper);
-  color: var(--warn-ink);
+  color: var(--risk-ink);
   font-size: 13px;
   line-height: 1.5;
 }

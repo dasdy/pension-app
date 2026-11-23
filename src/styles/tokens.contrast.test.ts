@@ -18,7 +18,7 @@ describe('text-safe colour tokens', () => {
 
   it('defines the ink variants', () => {
     expect(inks).toEqual(
-      expect.arrayContaining(['sage-ink', 'terracotta-ink', 'blue-ink', 'amber-ink', 'warn-ink']),
+      expect.arrayContaining(['sage-ink', 'terracotta-ink', 'blue-ink', 'amber-ink', 'risk-ink']),
     )
   })
 

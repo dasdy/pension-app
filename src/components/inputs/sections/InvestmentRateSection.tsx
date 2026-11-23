@@ -114,7 +114,7 @@ export function InvestmentRateSection({
 
         <div className="rate-slider-wrap">
           <div className="rate-slider-title">
-            <span className="rate-slider-title-dot" style={{ background: 'var(--terracotta)' }} />
+            <span className="rate-slider-title-dot" style={{ background: 'var(--sage)' }} />
             {t('inputs:investRate.slider')}
             <InfoBtn info={INFO.investRate} />
           </div>
