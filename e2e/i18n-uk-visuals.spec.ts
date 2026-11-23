@@ -68,7 +68,9 @@ test('Visuals tab renders in Ukrainian, incl. memoized ECharts after a live swit
   await expect(main.getByText(/^SWR /)).toBeVisible()
 
   await expect(main.getByText('Порівняти за:')).toBeVisible()
-  await expect(main.getByText('ДЖЕРЕЛА')).toBeAttached()
+  // At the default 1280px viewport the Sankey card is narrower than SANKEY_MIN_W, so it shows the
+  // stacked layout (sankey-labels.spec.ts covers the wide one in uk).
+  await expect(main.getByText('ВИ ВКЛАДАЄТЕ')).toBeAttached()
 
   for (const english of [
     'Saving, then withdrawals',

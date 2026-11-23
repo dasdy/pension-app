@@ -83,8 +83,20 @@ async function expectCleanLabels(figure: Locator, minTexts = 10) {
   expect(collisions, 'overlapping Sankey labels').toEqual([])
 }
 
-for (const width of [1440, 1024]) {
-  test(`desktop Sankey: labels don't collide or clip (cz, ${width}px)`, async ({
+/** Smallest rendered label size: each <text>'s font size × the SVG's scale (CSS px per unit). */
+async function minRenderedFontPx(figure: Locator) {
+  return figure.locator('svg').evaluate((svg) => {
+    const scale = svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width
+    return Math.min(
+      ...[...svg.querySelectorAll('text')].map(
+        (el) => parseFloat(getComputedStyle(el).fontSize) * scale,
+      ),
+    )
+  })
+}
+
+for (const width of [1440, 1920]) {
+  test(`desktop Sankey: labels don't collide or clip, and render at 12px or more (cz, ${width}px)`, async ({
     page,
   }, testInfo) => {
     await openVisuals(page, { width, height: 900 })
@@ -93,17 +105,34 @@ for (const width of [1440, 1024]) {
     await expect(figure).toBeVisible()
     await figure.screenshot({ path: testInfo.outputPath(`sankey-cz-${width}.png`) })
     await expectCleanLabels(figure)
+    expect(await minRenderedFontPx(figure)).toBeGreaterThanOrEqual(12 - 0.01)
   })
 }
 
-test('desktop Sankey: Ukrainian labels fit too (cz, 1024px)', async ({ page }, testInfo) => {
-  await openVisuals(page, { width: 1024, height: 900 })
+test('desktop Sankey: Ukrainian labels fit too (cz, 1440px)', async ({ page }, testInfo) => {
+  await openVisuals(page, { width: 1440, height: 900 })
   await switchToUk(page)
   const figure = desktopSankey(page)
   await figure.scrollIntoViewIfNeeded()
-  await figure.screenshot({ path: testInfo.outputPath('sankey-cz-uk-1024.png') })
+  await figure.screenshot({ path: testInfo.outputPath('sankey-cz-uk-1440.png') })
   await expectCleanLabels(figure)
+  expect(await minRenderedFontPx(figure)).toBeGreaterThanOrEqual(12 - 0.01)
 })
+
+for (const width of [1024, 1280]) {
+  test(`desktop Sankey: a narrow card gets the stacked layout (cz, ${width}px)`, async ({
+    page,
+  }, testInfo) => {
+    await openVisuals(page, { width, height: 900 })
+    await expect(desktopSankey(page)).toHaveCount(0)
+    const narrow = page.locator('[data-chart="money-flow-sankey-narrow"]')
+    await narrow.scrollIntoViewIfNeeded()
+    await narrow.screenshot({ path: testInfo.outputPath(`sankey-narrow-${width}.png`) })
+    const figure = narrow.locator('figure')
+    await expectCleanLabels(figure, 4)
+    expect(await minRenderedFontPx(figure)).toBeGreaterThanOrEqual(12 - 0.01)
+  })
+}
 
 test('desktop Sankey: the busiest product list fits (uk, 1440px)', async ({ page }, testInfo) => {
   await openVisuals(page, { width: 1440, height: 900 })

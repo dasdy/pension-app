@@ -179,8 +179,8 @@ export function MobileSankey({ appState, summary }: Props) {
           }
         />
       </div>
-      <figure aria-label={ariaLabel} style={{ margin: 0 }}>
-        <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" style={{ display: 'block' }}>
+      <figure aria-label={ariaLabel} className="sankey-figure">
+        <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true">
           <text
             x={L}
             y={T1 - 10}

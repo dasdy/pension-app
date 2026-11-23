@@ -7,6 +7,8 @@ import {
   H,
   LABEL_SLOT_H,
   PAD,
+  SANKEY_MIN_W,
+  sankeyColumns,
   sankeyFlows,
   stackColumn,
   W,
@@ -161,6 +163,44 @@ describe('label room (handoff 08 § Sankey labels)', () => {
     expect(layout.incomeNodes.filter((n) => n.h < LABEL_SLOT_H).length).toBeGreaterThan(2)
     expectLabelRoom(layout.incomeNodes, 'cz income')
   })
+})
+
+describe('viewBox width (handoff 08 follow-up: text stays at 12px)', () => {
+  it('keeps the original geometry at the full width', () => {
+    expect(sankeyColumns(W)).toEqual({ width: W, salaryX: 210, productsX: 560, incomeX: 960 })
+  })
+
+  it('clamps the width to [SANKEY_MIN_W, W]', () => {
+    expect(sankeyColumns(4000).width).toBe(W)
+    expect(sankeyColumns(300).width).toBe(SANKEY_MIN_W)
+  })
+
+  for (const width of [SANKEY_MIN_W, 963, W]) {
+    it(`leaves label room between the columns at ${width} units`, () => {
+      const c = sankeyColumns(width)
+      // salary labels are right-aligned left of the salary node (~180 units in uk)
+      expect(c.salaryX).toBeGreaterThanOrEqual(200)
+      // salary → product ribbons
+      expect(c.productsX - (c.salaryX + 18)).toBeGreaterThanOrEqual(120 - 1e-6)
+      // product labels and the "automatic →" caption
+      expect(c.incomeX - c.productsX).toBeGreaterThanOrEqual(330 - 1e-6)
+      // income labels right of the income node
+      expect(c.width - c.incomeX).toBeGreaterThanOrEqual(220)
+    })
+
+    it(`every country stacks its nodes and ribbons inside ${width} units`, () => {
+      for (const country of COUNTRIES) {
+        const state = defaultState(country.id)
+        const layout = computeSankeyLayout(state, calc.summary(state), width)
+        expect(layout.width).toBe(Math.min(W, Math.max(SANKEY_MIN_W, width)))
+        for (const f of [...layout.leftMidFlows, ...layout.midRightFlows]) {
+          expect(f.x1).toBeGreaterThanOrEqual(0)
+          expect(f.x2).toBeLessThanOrEqual(layout.width)
+          expect(f.x2).toBeGreaterThan(f.x1)
+        }
+      }
+    })
+  }
 })
 
 describe('stackColumn', () => {

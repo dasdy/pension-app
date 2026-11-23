@@ -5,17 +5,47 @@ import { msg, type MsgDescriptor } from './msg'
 import type { AppState, Summary } from './types'
 
 // SVG canvas geometry. Shared with the rendering component via the layout it returns.
+/** The widest viewBox; a wider card centres the SVG at this width (`.sankey-figure svg`). */
 export const W = 1180
 export const H = 520
 export const PAD = { top: 50, bottom: 30 }
 // The salary column's labels are right-aligned to the left of its node and need about 180
 // units in the longest language (uk "4 080 Kč/міс інвестовано"); the income column's labels
-// sit to the right of its node and need about 150.
+// sit to the right of its node and need about 150 (220 with the margin to the card edge).
 const COL_SALARY_X = 210
-const COL_PRODUCTS_X = 560
-const COL_INCOME_X = 960
 const NODE_WIDTH = 18
+const INCOME_LABEL_ROOM = 220
+/**
+ * The products column's labels sit to the right of its node, over the product → income
+ * ribbons, and the "automatic →" caption sits left of the income column: together they need
+ * about 330 units between the products node and the income column. The salary → product
+ * ribbons need at least 120.
+ */
+const PRODUCTS_RIGHT_MIN = 330
+const PRODUCTS_LEFT_MIN = 120
+/** Share of the room between the salary and income columns that goes right of the products column. */
+const PRODUCTS_RIGHT_SHARE = 400 / 732
+/**
+ * The narrowest viewBox the three-column layout fits at 1 unit = 1px. The component renders the
+ * SVG 1:1 at its measured width (so text is never drawn below 12px), and below this width it
+ * switches to the stacked mobile layout instead.
+ */
+export const SANKEY_MIN_W =
+  COL_SALARY_X + NODE_WIDTH + PRODUCTS_LEFT_MIN + PRODUCTS_RIGHT_MIN + INCOME_LABEL_ROOM
 const MIN_NODE_H = 8
+
+/** The x of each column's node for a viewBox `width` units wide (clamped to [SANKEY_MIN_W, W]). */
+export function sankeyColumns(width: number = W) {
+  const w = Math.min(W, Math.max(SANKEY_MIN_W, width))
+  const incomeX = w - INCOME_LABEL_ROOM
+  const room = incomeX - (COL_SALARY_X + NODE_WIDTH)
+  const right = Math.min(
+    room - PRODUCTS_LEFT_MIN,
+    Math.max(PRODUCTS_RIGHT_MIN, room * PRODUCTS_RIGHT_SHARE),
+  )
+  return { width: w, salaryX: COL_SALARY_X, productsX: incomeX - right, incomeX }
+}
+
 /** Gap between two stacked nodes in the products and income columns. */
 const NODE_GAP = 10
 /**
@@ -123,6 +153,8 @@ export interface MidRightFlow {
 
 export interface SankeyLayout {
   currency: CurrencyDef
+  /** viewBox width: the measured width clamped to [SANKEY_MIN_W, W]. */
+  width: number
   colSalaryX: number
   colProductsX: number
   colIncomeX: number
@@ -248,10 +280,16 @@ export function sankeyFlows(state: AppState, summary: Summary): SankeyFlows {
 
 /**
  * Desktop geometry for the money-flow Sankey: positions the `sankeyFlows` nodes in three
- * columns and builds the ribbons. React-free so the node-height scaling and the
+ * columns of a viewBox `width` units wide (see `sankeyColumns`) and builds the ribbons. React-free so the node-height scaling and the
  * salary-vs-bonus portion split are unit-testable.
  */
-export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLayout {
+export function computeSankeyLayout(
+  state: AppState,
+  summary: Summary,
+  width: number = W,
+): SankeyLayout {
+  const cols = sankeyColumns(width)
+  const { productsX, incomeX } = cols
   const flows = sankeyFlows(state, summary)
   const { currency, totalOwnContrib, totalBonus } = flows
   const visibleProducts = flows.products
@@ -311,7 +349,7 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
         x1: COL_SALARY_X + NODE_WIDTH,
         y1: salaryCursor,
         h1: fromH,
-        x2: COL_PRODUCTS_X,
+        x2: productsX,
         y2: mid.y,
         h2: salPortion,
       })
@@ -326,7 +364,7 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
         x1: COL_SALARY_X + NODE_WIDTH,
         y1: bonusCursor,
         h1: fromH,
-        x2: COL_PRODUCTS_X,
+        x2: productsX,
         y2: mid.y + salPortion,
         h2: bonusPortion,
       })
@@ -352,10 +390,10 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
       return {
         key: p.key,
         accent: p.accent,
-        x1: COL_PRODUCTS_X + NODE_WIDTH,
+        x1: productsX + NODE_WIDTH,
         y1: mid.y,
         h1: mid.h,
-        x2: COL_INCOME_X,
+        x2: incomeX,
         y2: right.y,
         h2: right.h,
       }
@@ -363,9 +401,10 @@ export function computeSankeyLayout(state: AppState, summary: Summary): SankeyLa
 
   return {
     currency,
+    width: cols.width,
     colSalaryX: COL_SALARY_X,
-    colProductsX: COL_PRODUCTS_X,
-    colIncomeX: COL_INCOME_X,
+    colProductsX: productsX,
+    colIncomeX: incomeX,
     nodeWidth: NODE_WIDTH,
     totalOwnContrib,
     totalBonus,
