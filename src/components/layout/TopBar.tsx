@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { RealToggle } from '../inputs/RealToggle'
 import { LanguageSwitch } from './LanguageSwitch'
 import { ThemeSwitch } from './ThemeSwitch'
+import { BrandMark } from './BrandMark'
 import { CountrySelect } from './CountrySelect'
 import { ResetControl } from './ResetControl'
 import { useAppStore } from '../../store/useAppStore'
@@ -18,7 +19,7 @@ export function TopBar() {
       <div className="topbar-row">
         <div className="brand">
           <div className="brand-mark" aria-hidden>
-            💰
+            <BrandMark />
           </div>
           <div>
             <p className="brand-title">{t('app.title')}</p>

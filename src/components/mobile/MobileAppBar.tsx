@@ -1,4 +1,5 @@
 import { RealToggle } from '../inputs/RealToggle'
+import { BrandMark } from '../layout/BrandMark'
 import { useTranslation } from 'react-i18next'
 
 export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
@@ -9,7 +10,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
       <div className="m-appbar-inner">
         <div className="m-brand">
           <div className="m-brand-mark" aria-hidden>
-            💰
+            <BrandMark />
           </div>
           {/* The full name on two lines; the country moved next to the hero figure. */}
           <div className="m-brand-title">{t('app.title')}</div>

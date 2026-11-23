@@ -62,7 +62,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--fs-lg);
+  color: var(--terracotta);
   flex-shrink: 0;
 }
 .m-brand-title {

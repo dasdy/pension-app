@@ -57,3 +57,24 @@ test('desktop uses the same name', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.brand-title')).toHaveText('Pension Calculator')
 })
+
+// Brand mark (user's decision, 2026-11-23): an SVG lifetime curve replaces the 💰 emoji.
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the brand mark is an SVG in terracotta, not an emoji (${viewport.width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    const mark = page.locator(viewport.width > 900 ? '.brand-mark' : '.m-brand-mark')
+    await expect(mark.locator('svg')).toBeVisible()
+    await expect(mark).not.toContainText('💰')
+    const color = await mark.evaluate((el) => getComputedStyle(el).color)
+    expect(color).toBe('rgb(200, 85, 61)') // --terracotta
+    await page.locator(viewport.width > 900 ? '.brand' : '.m-brand').screenshot({
+      path: test.info().outputPath(`brand-${viewport.width}.png`),
+    })
+  })
+}
