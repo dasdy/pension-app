@@ -45,7 +45,9 @@
   "money": {
     "legend": "Режим відображення грошей",
     "today": "Сьогоднішні {{symbol}}",
-    "future": "Майбутні {{symbol}}"
+    "future": "Майбутні {{symbol}}",
+    "todayShort": "Сьогоднішні",
+    "futureShort": "Майбутні"
   },
   "units": {
     "perMonth": "/міс",
@@ -67,7 +69,6 @@
     "drawdown": "виплати"
   },
   "mobile": {
-    "brand": "Пенсія",
     "openMenu": "Відкрити меню",
     "menu": {
       "aria": "Меню застосунку",

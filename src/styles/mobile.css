@@ -44,13 +44,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 .m-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-width: 0;
 }
 .m-brand-mark {
@@ -66,21 +66,16 @@
   flex-shrink: 0;
 }
 .m-brand-title {
+  min-width: 0;
   font-weight: var(--fw-semibold);
   font-size: var(--fs-md);
   letter-spacing: -0.01em;
   line-height: var(--lh-tight);
+  /* "Pension / Calculator" wraps onto the two lines the title and country line used to share. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.m-brand-sub {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  margin-top: 1px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .m-appbar-actions {
   display: flex;
@@ -227,6 +222,9 @@
   line-height: var(--lh-tight);
   white-space: nowrap;
   margin: 4px 0 2px;
+}
+.m-hero-country {
+  white-space: nowrap;
 }
 .m-hero-sub {
   font-size: var(--fs-sm);

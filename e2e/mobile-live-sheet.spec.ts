@@ -10,7 +10,7 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
   await expect(page.getByRole('navigation', { name: 'Main views' })).toHaveCount(0)
 
   // App bar: brand, real toggle, menu button.
-  await expect(page.getByText('Pension', { exact: true })).toBeVisible()
+  await expect(page.locator('.m-brand-title')).toHaveText('Pension Calculator')
   await expect(page.getByRole('group', { name: 'Money display mode' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible()
 

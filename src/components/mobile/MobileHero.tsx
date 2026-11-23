@@ -3,6 +3,9 @@ import type { CurrencyDef } from '../../lib/countries/types'
 import type { PickedSummary } from '../../lib/types'
 import { fmt } from '../../lib/format'
 import { TweenNumber } from '../TweenNumber'
+import { getCountry } from '../../lib/countries'
+import { useAppStore } from '../../store/useAppStore'
+import { countryName } from '../../i18n/countryText'
 
 export function MobileHero({
   picked,
@@ -15,6 +18,7 @@ export function MobileHero({
 }) {
   const { t } = useTranslation(['common', 'dashboard'])
   const symbol = currency.symbol
+  const country = getCountry(useAppStore((s) => s.countryId))
   return (
     <section className="m-hero" aria-label={t('dashboard:mobile.hero.label')}>
       <div className="m-hero-label">{t('dashboard:mobile.hero.label')}</div>
@@ -25,6 +29,11 @@ export function MobileHero({
         {realMode
           ? t('dashboard:mobile.hero.subReal', { symbol })
           : t('dashboard:mobile.hero.subNominal', { symbol })}
+        {' · '}
+        <span className="m-hero-country">
+          {country.flag ? `${country.flag} ` : ''}
+          {countryName(t, country)}
+        </span>
       </div>
       <div className="m-hero-chips">
         <div className="m-hero-chip">

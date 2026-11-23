@@ -45,7 +45,9 @@
   "money": {
     "legend": "Money display mode",
     "today": "Today's {{symbol}}",
-    "future": "Future {{symbol}}"
+    "future": "Future {{symbol}}",
+    "todayShort": "Today's",
+    "futureShort": "Future"
   },
   "units": {
     "perMonth": "/mo",
@@ -67,7 +69,6 @@
     "drawdown": "drawdown"
   },
   "mobile": {
-    "brand": "Pension",
     "openMenu": "Open menu",
     "menu": {
       "aria": "App menu",
