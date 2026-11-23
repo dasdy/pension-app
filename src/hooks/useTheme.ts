@@ -25,9 +25,26 @@ export function applyTheme(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme)
 }
 
-/** The resolved colour theme; re-renders when the preference or the OS setting changes. */
+const PRINT = 'print'
+
+function printing(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia(PRINT).matches
+}
+
+function subscribePrint(onChange: () => void) {
+  const mq = window.matchMedia(PRINT)
+  mq.addEventListener('change', onChange)
+  return () => mq.removeEventListener('change', onChange)
+}
+
+/**
+ * The resolved colour theme; re-renders when the preference or the OS setting changes. Printing
+ * always resolves to light, so a dark-theme user prints dark ink (and light charts) on paper.
+ */
 export function useResolvedTheme(): Theme {
   const pref = useAppStore((s) => s.theme)
   const system = useSyncExternalStore(subscribeSystem, systemTheme, () => 'light' as const)
+  const isPrinting = useSyncExternalStore(subscribePrint, printing, () => false)
+  if (isPrinting) return 'light'
   return pref === 'system' ? system : pref
 }

@@ -2385,3 +2385,62 @@ dd.kpi-sub + dd.kpi-sub {
     animation: none;
   }
 }
+
+/*
+ * Print (handoff 07 § Desktop layout): the desktop frame pins itself to the viewport and scrolls
+ * inside its columns, which printed blank below the fold. On paper the page flows instead: no
+ * controls or inputs column, the results column at full height, cards kept whole. The theme
+ * resolves to light while printing (useResolvedTheme), so charts print in light colours too.
+ */
+@media print {
+  html,
+  body,
+  #root,
+  .app-frame,
+  .app-main {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  body {
+    background: none;
+  }
+
+  .topbar {
+    position: static;
+    border: 0;
+    padding: 0 0 var(--space-3);
+  }
+
+  .topbar-actions,
+  .tab-bar,
+  .skip-link,
+  .undo-toast-region,
+  .view-grid > aside.view-col-scroll {
+    display: none;
+  }
+
+  .view-wrap,
+  .view-wrap.view-grid {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  .view-col-scroll {
+    overflow: visible;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .card,
+  .readout-box,
+  figure {
+    break-inside: avoid;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+}

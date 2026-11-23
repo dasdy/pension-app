@@ -6,5 +6,9 @@
  */
 export const MOBILE_MAX_PX = 900
 
-/** The media query `useIsMobile` matches. */
-export const MOBILE_QUERY = `(max-width: ${MOBILE_MAX_PX}px)`
+/**
+ * The media query `useIsMobile` matches. `screen` only: a printed page is about 794px wide, and
+ * without it printing would swap in the mobile shell (a fixed sheet over a scrolling canvas),
+ * which prints one page. Paper always gets the desktop layout and its `@media print` rules.
+ */
+export const MOBILE_QUERY = `screen and (max-width: ${MOBILE_MAX_PX}px)`

@@ -22,6 +22,6 @@ describe('layout breakpoint', () => {
   })
 
   it('useIsMobile matches the same width', () => {
-    expect(MOBILE_QUERY).toBe(`(max-width: ${MOBILE_MAX_PX}px)`)
+    expect(MOBILE_QUERY).toBe(`screen and (max-width: ${MOBILE_MAX_PX}px)`)
   })
 })
