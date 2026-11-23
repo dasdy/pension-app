@@ -28,6 +28,7 @@ import { selectCountrySlice, useAppStore } from '../store/useAppStore'
 import { useMonteCarlo } from '../hooks/useMonteCarlo'
 import { useTranslation } from 'react-i18next'
 import { countryName, productShortName } from '../i18n/countryText'
+import { KpiTile } from '../components/dashboard/KpiTile'
 
 export function DashboardView() {
   const { t } = useTranslation(['common', 'dashboard', 'inputs'])
@@ -101,60 +102,47 @@ export function DashboardView() {
           </p>
         </header>
         <dl className="kpi-grid">
-          <div className="kpi-hero">
-            <dt className="kpi-label">{t('dashboard:kpi.total')}</dt>
-            <dd className="kpi-value big" style={{ margin: 0 }}>
-              <TweenNumber value={ttl} format={(n) => fmt.money(n, currency)} />
-            </dd>
-            <dd className="kpi-sub" style={{ margin: 0 }}>
-              {depletesAt !== null
+          <KpiTile
+            hero
+            label={t('dashboard:kpi.total')}
+            value={<TweenNumber value={ttl} format={(n) => fmt.money(n, currency)} />}
+            sub={
+              depletesAt !== null
                 ? t('dashboard:kpi.totalSubDepletes', { age: depletesAt })
                 : appState.realMode
                   ? t('dashboard:kpi.totalSubReal')
-                  : t('dashboard:kpi.totalSubNominal')}
-            </dd>
-          </div>
-          <div>
-            <dt className="kpi-label">{t('dashboard:kpi.fromInvestments')}</dt>
-            <dd className="kpi-value" style={{ margin: 0 }}>
-              <TweenNumber value={fromInv} format={(n) => fmt.money(n, currency)} />
-            </dd>
-            <dd className="kpi-sub" style={{ margin: 0 }}>
-              {t('dashboard:kpi.pctOfTotal', {
-                pct: fmt.decimal((fromInv / ttl) * 100 || 0, 0, currency.locale),
-              })}
-            </dd>
-          </div>
-          <div>
-            <dt className="kpi-label">{t('dashboard:kpi.fromState')}</dt>
-            <dd className="kpi-value" style={{ margin: 0 }}>
-              <TweenNumber value={fromState} format={(n) => fmt.money(n, currency)} />
-            </dd>
-            <dd className="kpi-sub" style={{ margin: 0 }}>
-              {t('dashboard:kpi.pctOfTotal', {
-                pct: fmt.decimal((fromState / ttl) * 100 || 0, 0, currency.locale),
-              })}
-            </dd>
-          </div>
-          <div>
-            <dt className="kpi-label">{t('figures.portfolioAtRetirement')}</dt>
-            <dd className="kpi-value" style={{ margin: 0 }}>
-              <TweenNumber value={portfolio} format={(n) => fmt.moneyShort(n, currency)} />
-            </dd>
-            <dd className="kpi-sub" style={{ margin: 0 }}>
-              {t('dashboard:kpi.retirementYears', { count: summary.yearsInRetirement })}
-            </dd>
-          </div>
-          <div>
-            <dt className="kpi-label">
-              {t('dashboard:kpi.fiYears')}
-              <InfoBtn info={INFO.fi} />
-            </dt>
-            <dd className="kpi-value" style={{ margin: 0 }}>
-              {fi.years === null ? '—' : t('dashboard:kpi.years', { count: fi.years })}
-            </dd>
-            <dd className="kpi-sub" style={{ margin: 0 }}>
-              {fi.target <= 0
+                  : t('dashboard:kpi.totalSubNominal')
+            }
+          />
+          <KpiTile
+            label={t('dashboard:kpi.fromInvestments')}
+            value={<TweenNumber value={fromInv} format={(n) => fmt.money(n, currency)} />}
+            sub={t('dashboard:kpi.pctOfTotal', {
+              pct: fmt.decimal((fromInv / ttl) * 100 || 0, 0, currency.locale),
+            })}
+          />
+          <KpiTile
+            label={t('dashboard:kpi.fromState')}
+            value={<TweenNumber value={fromState} format={(n) => fmt.money(n, currency)} />}
+            sub={t('dashboard:kpi.pctOfTotal', {
+              pct: fmt.decimal((fromState / ttl) * 100 || 0, 0, currency.locale),
+            })}
+          />
+          <KpiTile
+            label={t('figures.portfolioAtRetirement')}
+            value={<TweenNumber value={portfolio} format={(n) => fmt.moneyShort(n, currency)} />}
+            sub={t('dashboard:kpi.retirementYears', { count: summary.yearsInRetirement })}
+          />
+          <KpiTile
+            label={
+              <>
+                {t('dashboard:kpi.fiYears')}
+                <InfoBtn info={INFO.fi} />
+              </>
+            }
+            value={fi.years === null ? '—' : t('dashboard:kpi.years', { count: fi.years })}
+            sub={
+              fi.target <= 0
                 ? t(
                     appState.fiTargetMode === 'lean'
                       ? 'dashboard:kpi.fiSetNecessary'
@@ -167,18 +155,19 @@ export function DashboardView() {
                         ? 'dashboard:kpi.fiTargetLean'
                         : 'dashboard:kpi.fiTargetLifestyle',
                     { target: fmt.moneyShort(fi.target, currency) },
-                  )}
-            </dd>
+                  )
+            }
+          >
             {fi.target > 0 && (
-              <dd className="kpi-sub" style={{ margin: '2px 0 0' }}>
-                <span style={{ fontWeight: 600 }}>{t('dashboard:kpi.coast')}</span>{' '}
+              <dd className="kpi-sub">
+                <span className="kpi-sub-em">{t('dashboard:kpi.coast')}</span>{' '}
                 {coast.reached
                   ? t('dashboard:kpi.coastReached', { age: coast.age })
                   : t('dashboard:kpi.coastNotYet')}
                 <InfoBtn info={INFO.coastFi} />
               </dd>
             )}
-          </div>
+          </KpiTile>
         </dl>
       </section>
 

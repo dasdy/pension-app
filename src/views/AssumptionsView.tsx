@@ -9,6 +9,7 @@ import {
   productName,
   statePensionText,
 } from '../i18n/countryText'
+import { ProseCard } from '../components/layout/ChartCard'
 
 /** Static sections: title + ordered `*Html` body keys (ns-prefixed). */
 const HOUSEHOLD_ITEMS = ['assumptions:household.livingCostsHtml'] as const
@@ -69,11 +70,8 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
         </p>
       </header>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">
-          {t('assumptions:country.title')}
-        </h2>
-        <p className="chart-card-sub" style={{ marginBottom: 14 }}>
+      <ProseCard title={t('assumptions:country.title')}>
+        <p className="chart-card-sub prose-card-lead">
           <GlossaryHtml html={t('assumptions:country.activeHtml', params)} />
         </p>
         <ul className="assumptions-list">
@@ -123,12 +121,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             <GlossaryHtml html={t('assumptions:country.benefitsHtml')} />
           </li>
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">
-          {t('assumptions:household.title')}
-        </h2>
+      <ProseCard title={t('assumptions:household.title')}>
         <ul className="assumptions-list">
           {HOUSEHOLD_ITEMS.map((key) => (
             <li key={key}>
@@ -136,12 +131,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             </li>
           ))}
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">
-          {t('assumptions:returns.title')}
-        </h2>
+      <ProseCard title={t('assumptions:returns.title')}>
         <ul className="assumptions-list">
           {RETURNS_ITEMS.map((key) => (
             <li key={key}>
@@ -149,10 +141,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             </li>
           ))}
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">{t('assumptions:tax.title')}</h2>
+      <ProseCard title={t('assumptions:tax.title')}>
         <ul className="assumptions-list">
           <li>
             <GlossaryHtml html={t('assumptions:tax.withdrawalHtml')} />
@@ -188,12 +179,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             <GlossaryHtml html={t('assumptions:tax.constantHtml')} />
           </li>
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">
-          {t('assumptions:contributions.title')}
-        </h2>
+      <ProseCard title={t('assumptions:contributions.title')}>
         <ul className="assumptions-list">
           {CONTRIBUTIONS_ITEMS.map((key) => (
             <li key={key}>
@@ -201,12 +189,9 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             </li>
           ))}
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">
-          {t('assumptions:limitations.title')}
-        </h2>
+      <ProseCard title={t('assumptions:limitations.title')}>
         <ul className="assumptions-list">
           {LIMITATIONS_ITEMS.map((key) => (
             <li key={key}>
@@ -214,7 +199,7 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
             </li>
           ))}
         </ul>
-      </section>
+      </ProseCard>
 
       <div className="note-callout">{t('assumptions:disclaimer')}</div>
     </div>

@@ -1,4 +1,4 @@
-import { useMemo, useId, type ReactNode, type RefObject } from 'react'
+import { useMemo, useId, type RefObject } from 'react'
 import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
@@ -50,6 +50,7 @@ import { sectionDomId, type MobileSectionId } from './mobileSections'
 import { useTranslation } from 'react-i18next'
 import { countryName, productShortName } from '../../i18n/countryText'
 import { GlossaryHtml } from '../GlossaryHtml'
+import { ChartCard } from '../layout/ChartCard'
 
 /**
  * Section divider. `sectionId` is the key into MOBILE_SECTIONS and doubles as
@@ -63,29 +64,6 @@ function MobileSection({ sectionId }: { sectionId: MobileSectionId }) {
       <h2 id={headingId} className="m-section-label">
         {t(`mobile.sections.${sectionId}.full`)}
       </h2>
-    </section>
-  )
-}
-
-function MobileCard({
-  title,
-  subtitle,
-  children,
-}: {
-  title: string
-  subtitle?: string
-  children: ReactNode
-}) {
-  const id = useId()
-  return (
-    <section className="m-card" aria-labelledby={id}>
-      <header className="m-card-head">
-        <h2 id={id} className="m-card-title">
-          {title}
-        </h2>
-        {subtitle ? <p className="m-card-sub">{subtitle}</p> : null}
-      </header>
-      <div>{children}</div>
     </section>
   )
 }
@@ -179,15 +157,17 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
 
         <MobileSection sectionId="enough" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.replacement.title')}
           subtitle={t('charts:mobile.replacement.subtitle')}
         >
           <ThermometerMeter {...meters.replacement} />
           <ThermometerMeter {...meters.coverage} />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.living.title', { country: countryName(t, country) })}
           subtitle={t('charts:mobile.living.subtitle')}
         >
@@ -227,9 +207,13 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               })}
             </span>
           </div>
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard title={t('charts:mobile.fi.title')} subtitle={t('charts:mobile.fi.subtitle')}>
+        <ChartCard
+          variant="mobile"
+          title={t('charts:mobile.fi.title')}
+          subtitle={t('charts:mobile.fi.subtitle')}
+        >
           <div className="m-fi-grid">
             <div className="m-fi-stat">
               <div className="m-fi-value">
@@ -260,32 +244,36 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                 : t('dashboard:kpi.coastNotYet')}
             </p>
           )}
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.cheque.title')}
           subtitle={t('charts:mobile.cheque.subtitle')}
         >
           <MobileWaterfall appState={appState} summary={summary} />
-        </MobileCard>
+        </ChartCard>
 
         <MobileSection sectionId="where" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.contrib.title')}
           subtitle={t('charts:mobile.contrib.subtitle')}
         >
           <MobileContribDonut appState={appState} picked={picked} mode="contributions" />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('dashboard:byProduct.title')}
           subtitle={t('charts:mobile.byProductSubtitle')}
         >
           <MobileContribDonut appState={appState} picked={picked} mode="retirementFv" />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('dashboard:compare.title')}
           subtitle={t('charts:mobile.compareSubtitle')}
         >
@@ -342,32 +330,36 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               )
             })}
           </div>
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.sankey.title')}
           subtitle={t('charts:mobile.sankeySubtitle')}
         >
           <MobileSankey appState={appState} summary={summary} />
-        </MobileCard>
+        </ChartCard>
 
         <MobileSection sectionId="grows" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.roadmap.title')}
           subtitle={t('charts:mobile.roadmapSubtitle')}
         >
           <MobileRoadmap appState={appState} summary={summary} picked={picked} />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.stacked.title')}
           subtitle={t('charts:mobile.stackedSubtitle')}
         >
           <EChart option={portfolioOpt} height={260} ariaLabel={t('charts:visuals.stacked.aria')} />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.wedge.title')}
           subtitle={t('charts:mobile.wedge.subtitle')}
         >
@@ -378,11 +370,12 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             retireAge={appState.retireAge}
             currency={currency}
           />
-        </MobileCard>
+        </ChartCard>
 
         <MobileSection sectionId="markets" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.mc.title')}
           subtitle={t('charts:mobile.mcSubtitle', { count: MC_PATH_COUNT })}
         >
@@ -419,10 +412,11 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               )}
             </div>
           )}
-        </MobileCard>
+        </ChartCard>
 
         {mc !== null && retireBand && (
-          <MobileCard
+          <ChartCard
+            variant="mobile"
             title={t('charts:visuals.retireWealth.title', { age: appState.retireAge })}
             subtitle={t('charts:mobile.retireWealthSubtitle', { count: mc.run.N })}
           >
@@ -434,11 +428,12 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               realMode={appState.realMode}
               currency={currency}
             />
-          </MobileCard>
+          </ChartCard>
         )}
 
         {mc !== null && mcIncome && (
-          <MobileCard
+          <ChartCard
+            variant="mobile"
             title={t('charts:visuals.mcIncome.title')}
             subtitle={t('charts:mobile.mcIncomeSubtitle', { count: mc.run.N })}
           >
@@ -450,11 +445,12 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                 currency={currency}
               />
             </div>
-          </MobileCard>
+          </ChartCard>
         )}
 
         {mc !== null && survivalOpt && (
-          <MobileCard
+          <ChartCard
+            variant="mobile"
             title={t('charts:mobile.survival.title')}
             subtitle={t('charts:mobile.survival.subtitle')}
           >
@@ -463,11 +459,12 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               height={220}
               ariaLabel={t('charts:visuals.survival.aria')}
             />
-          </MobileCard>
+          </ChartCard>
         )}
 
         {mc !== null && endingOpt && (
-          <MobileCard
+          <ChartCard
+            variant="mobile"
             title={t('charts:visuals.ending.title', { age: appState.lifeExp })}
             subtitle={t('charts:mobile.endingSubtitle')}
           >
@@ -478,12 +475,13 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               lifeExp={appState.lifeExp}
               currency={currency}
             />
-          </MobileCard>
+          </ChartCard>
         )}
 
         <MobileSection sectionId="income" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.drawSource.title')}
           subtitle={t('charts:mobile.drawSourceSubtitle')}
         >
@@ -492,9 +490,10 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             height={240}
             ariaLabel={t('charts:visuals.drawSource.aria')}
           />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:visuals.tornado.title')}
           subtitle={t('charts:mobile.tornadoSubtitle')}
         >
@@ -505,14 +504,15 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
             setTornadoMode={setTornadoMode}
             inflationVol={mc?.inflationVol ?? null}
           />
-        </MobileCard>
+        </ChartCard>
 
         <MobileSection sectionId="benefits" />
 
         <GoalSeekCard />
 
         {capGauges.length > 0 && (
-          <MobileCard
+          <ChartCard
+            variant="mobile"
             title={t('dashboard:benefitCaps.title')}
             subtitle={t('charts:mobile.benefitCapsSubtitle', { country: countryName(t, country) })}
           >
@@ -521,10 +521,11 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               countryName={countryName(t, country)}
               currency={currency}
             />
-          </MobileCard>
+          </ChartCard>
         )}
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('dashboard:modeDelta.title')}
           subtitle={t('charts:mobile.modeDeltaSubtitle')}
         >
@@ -535,41 +536,45 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
               currency={currency}
             />
           </div>
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.lifetime.title')}
           subtitle={t('charts:mobile.lifetime.subtitle')}
         >
           <LifetimeTotals appState={appState} summary={summary} />
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('dashboard:strategy.title')}
           subtitle={t('charts:mobile.strategySubtitle')}
         >
           <div className="m-scroll-x">
             <StrategyComparison appState={appState} />
           </div>
-        </MobileCard>
+        </ChartCard>
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('charts:mobile.sizing.title')}
           subtitle={t('charts:mobile.sizing.subtitle')}
         >
           <div className="m-scroll-x">
             <WithdrawalModeComparison appState={appState} />
           </div>
-        </MobileCard>
+        </ChartCard>
 
         <MobileSection sectionId="years" />
 
-        <MobileCard
+        <ChartCard
+          variant="mobile"
           title={t('mobile.sections.years.full')}
           subtitle={t('charts:mobile.yearsSubtitle')}
         >
           <MobileYearList appState={appState} summary={summary} picked={picked} />
-        </MobileCard>
+        </ChartCard>
 
         <div
           style={{

@@ -9,6 +9,7 @@ import { useAppStore } from '../store/useAppStore'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../i18n/msg'
 import { countryName } from '../i18n/countryText'
+import { ProseCard } from '../components/layout/ChartCard'
 
 const PRIVACY_ITEMS = [
   'faq:privacy.localHtml',
@@ -29,8 +30,7 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
         <p className="assumptions-intro">{t('faq:intro')}</p>
       </header>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">{t('faq:privacy.title')}</h2>
+      <ProseCard title={t('faq:privacy.title')}>
         <ul className="assumptions-list">
           {PRIVACY_ITEMS.map((key) => (
             <li key={key}>
@@ -38,11 +38,10 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
             </li>
           ))}
         </ul>
-      </section>
+      </ProseCard>
 
-      <section className="card card-pad-lg assumptions-section">
-        <h2 className="chart-card-title assumptions-section-title">{t('faq:dataSources.title')}</h2>
-        <p className="chart-card-sub" style={{ marginBottom: 14 }}>
+      <ProseCard title={t('faq:dataSources.title')}>
+        <p className="chart-card-sub prose-card-lead">
           <GlossaryHtml
             html={t('faq:dataSources.introHtml', { country: countryName(t, country) })}
           />
@@ -51,19 +50,15 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
         {countrySources.length > 0 ? (
           <DataSourceGroups categories={countrySources} />
         ) : (
-          <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-            {t('faq:dataSources.empty')}
-          </p>
+          <p className="chart-card-sub prose-card-lead">{t('faq:dataSources.empty')}</p>
         )}
 
         <h3 className="assumptions-sources-cross-title">
           {t('faq:dataSources.crossCountryTitle')}
         </h3>
-        <p className="chart-card-sub" style={{ marginBottom: 14 }}>
-          {t('faq:dataSources.crossCountryIntro')}
-        </p>
+        <p className="chart-card-sub prose-card-lead">{t('faq:dataSources.crossCountryIntro')}</p>
         <DataSourceGroups categories={GENERAL_DATA_SOURCES} />
-      </section>
+      </ProseCard>
     </div>
   )
 

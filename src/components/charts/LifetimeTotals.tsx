@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
 import type { AppState, Summary } from '../../lib/types'
+import { KpiTile } from '../dashboard/KpiTile'
 
 /**
  * Surfaces three lifetime aggregates the engine already computes but the UI
@@ -48,24 +49,14 @@ export function LifetimeTotals({ appState, summary }: { appState: AppState; summ
   ]
 
   return (
-    <dl
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-        gap: 16,
-        margin: 0,
-      }}
-    >
+    <dl className="kpi-tiles">
       {tiles.map((tile) => (
-        <div key={tile.id}>
-          <dt className="kpi-label">{tile.label}</dt>
-          <dd className="kpi-value" style={{ margin: 0 }}>
-            {fmt.moneyShort(tile.value, currency)}
-          </dd>
-          <dd className="kpi-sub" style={{ margin: 0 }}>
-            {tile.sub}
-          </dd>
-        </div>
+        <KpiTile
+          key={tile.id}
+          label={tile.label}
+          value={fmt.moneyShort(tile.value, currency)}
+          sub={tile.sub}
+        />
       ))}
     </dl>
   )
