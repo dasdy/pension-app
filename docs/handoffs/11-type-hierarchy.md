@@ -9,6 +9,16 @@ This package **supersedes** two items elsewhere:
 
 It is the type half of [05 § Tokens](05-styling-system-primitives.md). Do the type scale here; 05 keeps primitives, spacing, radius, z-index and breakpoints. Desktop layout structure stays as it is (user, 2026-11-23).
 
+## Status (2026-11-23)
+
+- **Done:** problem 1 (fonts) and problem 2's hero wrap, that is fix steps 1 and 3, plus step 4 for the hero figures.
+  - `main.tsx` imports the per-weight fontsource files (`@fontsource/inter/400.css`, …) instead of `latin-*.css`. The per-weight files declare every subset with a `unicode-range`; the `latin-*`/`cyrillic-*` files have no range, so importing several of them would make the faces shadow each other. The browser fetches only the subsets a page uses: УКР pulls Inter Cyrillic (~8K a weight), and CZ/PL/HR text and ₴ (U+20B4) pull latin-ext (~36K a weight). The build emits 40 woff2 files (560K) to `dist/`, but none is fetched unless its glyphs appear.
+  - `.kpi-value` (the hero row, `LifetimeTotals`, `GoalSeekCard`), `.m-hero-total` and `.m-hero-chip .v` are now Inter with `tabular-nums` and `white-space: nowrap`, so "5 k Kč" loses the mono gaps. The desktop total is 52px; the mobile total is 44px.
+  - The hero `<dl>` is a flex row (`.kpi-grid`): the total (`.kpi-hero`) sizes to its content, and the other four share what's left.
+  - `.pill` and the sampling error beside it (`.sampling-se`, "±2 в.п.") don't wrap.
+  - Test: `e2e/hero-type.spec.ts` (the total is one line of Inter in EN and УКР at 1440×900 and 390×844; Inter's Cyrillic and latin-ext faces load; pills stay on one line).
+- **Open:** step 2 (type scale tokens, `.font-hand`), step 4 for the remaining mono money (the net-salary ledger, the mobile sheet chips, table cells), and step 5 (headings, including the h1 styled as a 12px label).
+
 ## Problems
 
 ### 1. No Cyrillic or latin-ext font (P1, verified)
