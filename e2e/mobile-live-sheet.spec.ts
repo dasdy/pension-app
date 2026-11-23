@@ -31,8 +31,8 @@ test('mobile live-sheet replaces the tab bar and exposes hero + sheet + menu', a
   await expect(shell).toHaveAttribute('data-detent', 'peek')
   await expect(page.getByText('tap to adjust. Results update live')).toBeVisible()
 
-  // Cycle the sheet to half via the Adjust button.
-  await page.getByRole('button', { name: 'Adjust ↑' }).click()
+  // Cycle the sheet to half; the button says "Expand" at both peek and half.
+  await page.getByRole('button', { name: 'Expand ↑' }).click()
   await expect(shell).toHaveAttribute('data-detent', 'half')
   // Sheet body visible (an input section title from the InputsPanel)
   await expect(
@@ -73,7 +73,7 @@ test('mobile hero updates live when an input changes inside the sheet', async ({
   await page.goto('/')
 
   // Open the sheet.
-  await page.getByRole('button', { name: 'Adjust ↑' }).click()
+  await page.getByRole('button', { name: 'Expand ↑' }).click()
   await expect(page.locator('.m-shell')).toHaveAttribute('data-detent', 'half')
 
   // Capture initial total.

@@ -1,11 +1,11 @@
 {
   "simulations": {
     "title": "How simulations work here",
-    "body": "<p><strong>Deterministic charts</strong> use your slider inputs only: during working life each product compounds <strong>once a year</strong>, with that year's contributions added at year-end; drawdown then runs month-by-month.</p><p><strong>{{gl:monteCarlo}}</strong> runs {{paths}} futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix, so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In Real mode bands are discounted by inflation.</p><p><strong>Sensitivity tornado.</strong> Each row tweaks <strong>one</strong> thing while holding everything else at your baseline (\"{{gl:ceterisParibus}}\").</p>"
+    "body": "<p><strong>Deterministic charts</strong> use your slider inputs only: during working life each product compounds <strong>once a year</strong>, with that year's contributions added at year-end; drawdown then runs month-by-month.</p><p><strong>{{gl:monteCarlo}}</strong> runs {{paths}} futures on <strong>per-product balances</strong> driven by a 3-factor model (equity / bonds / cash): each <em>working</em> year draws correlated shocks for the three factors and grows every product by its own factor mix, so diversification shows up in the spread (see chart footnote when crisis is off). After retirement the whole pot instead grows at your single <em>return during retirement</em> assumption (with proportionally de-risked volatility), matching the deterministic projection. Contributions follow your <strong>inflation-linked contribution</strong> setting when enabled (rising annual total); otherwise they stay at a fixed yearly amount. In today's-money view the bands are discounted by inflation.</p><p><strong>Sensitivity tornado.</strong> Each row tweaks <strong>one</strong> thing while holding everything else at your baseline (\"{{gl:ceterisParibus}}\").</p>"
   },
   "currentAge": {
     "title": "Current age",
-    "body": "Your age today, the starting point of the projection. Contributions run from here until your retirement age, and every figure is expressed in today's money while the Real toggle is on."
+    "body": "Your age today, the starting point of the projection. Contributions run from here until your retirement age, and every figure is expressed in today's money while the toggle at the top shows today's money."
   },
   "lifeExp": {
     "title": "Life expectancy",
@@ -26,7 +26,7 @@
   },
   "fi": {
     "title": "Years until FI",
-    "body": "{{gl:fi|Financial Independence}}: portfolio large enough that a {{gl:swr|4% withdrawal rate}} covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money, invariant under the real/nominal toggle. Counts only the years up to your retirement age. If the private pot doesn't reach the target by then, it shows &ldquo;&mdash;&rdquo;. Does not include government pension - assumes you won't get/need one."
+    "body": "{{gl:fi|Financial Independence}}: portfolio large enough that a {{gl:swr|4% withdrawal rate}} covers your monthly spending. Target = monthly spending × 12 × 25. <strong>Lifestyle</strong> uses today's net salary minus contributions (everything you currently spend). <strong>Lean</strong> uses only your necessary expenses (the floor). Computed in today's money, so the today's / future money toggle doesn't change it. Counts only the years up to your retirement age. If the private pot doesn't reach the target by then, it shows &ldquo;&mdash;&rdquo;. Does not include government pension - assumes you won't get/need one."
   },
   "coastFi": {
     "title": "Coast-FIRE",
@@ -34,11 +34,11 @@
   },
   "goalSeek": {
     "title": "Reach your target",
-    "body": "Reverse-solver: given a target monthly retirement income (private after-tax + state pension, in today's money), we bisect the total monthly contribution across your products needed to hit it. The default target is your current spending from the FI baseline: <strong>Lifestyle</strong> (net minus contributions) or <strong>Lean</strong> (necessary expenses only). Type your own to override; reset returns to the default. Always computed in today's money, so it doesn't move with the real/nominal toggle."
+    "body": "Reverse-solver: given a target monthly retirement income (private after-tax + state pension, in today's money), we bisect the total monthly contribution across your products needed to hit it. The default target is your current spending from the FI baseline: <strong>Lifestyle</strong> (net minus contributions) or <strong>Lean</strong> (necessary expenses only). Type your own to override; reset returns to the default. Always computed in today's money, so it doesn't move with the today's / future money toggle."
   },
   "returnRate": {
     "title": "Expected annual nominal return (gross)",
-    "body": "Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong>. The engine subtracts the {{gl:ter}} on the next row and treats this number as a {{gl:nominal}} rate throughout. Inflation is applied separately (real-mode deflation, contribution scaling, state-pension escalation). It applies <strong>until retirement</strong>; after that every product grows at the single <em>return during retirement</em> rate.<p>Rough long-run {{gl:nominal}} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p><p>Markets don't grow in a straight line, and the bumps quietly cost you: a year of +20% then −20% leaves you <em>down 4%</em>, not flat. So the dashboard grows your savings a little slower than the figure you type, about <strong>5.6% for a 7% stock fund</strong>. That haircut is called {{gl:volatilityDrag}}. It keeps the headline projection from looking rosier than a typical {{gl:monteCarlo|Monte Carlo}} run.</p>"
+    "body": "Long-run annualised return you expect from this product, <strong>before fees</strong> and <strong>before inflation</strong>. The engine subtracts the {{gl:ter}} on the next row and treats this number as a {{gl:nominal}} rate throughout. Inflation is applied separately (deflation for the today's-money view, contribution scaling, state-pension escalation). It applies <strong>until retirement</strong>; after that every product grows at the single <em>return during retirement</em> rate.<p>Rough long-run {{gl:nominal}} guideposts (≈2% inflation): <strong>global stocks 6–9%</strong>, <strong>balanced funds 4–6%</strong>, <strong>bonds 2–4%</strong>, <strong>deposits 1–3%</strong>. If you only have a real-return figure, gross it up: <em>nominal ≈ (1 + real) × (1 + inflation) − 1</em>.</p><p>Markets don't grow in a straight line, and the bumps quietly cost you: a year of +20% then −20% leaves you <em>down 4%</em>, not flat. So the dashboard grows your savings a little slower than the figure you type, about <strong>5.6% for a 7% stock fund</strong>. That haircut is called {{gl:volatilityDrag}}. It keeps the headline projection from looking rosier than a typical {{gl:monteCarlo|Monte Carlo}} run.</p>"
   },
   "fees": {
     "title": "Fees / Total Expense Ratio (TER)",
@@ -51,15 +51,15 @@
   },
   "statePension": {
     "title": "State pension",
-    "body": "Estimated monthly state pension in <strong>today's money</strong> (real purchasing power). In <strong>Real</strong> mode totals use this figure as-is. It stays constant in real terms, like a {{gl:cpi}}-indexed pension. In <strong>Nominal</strong> mode the same input is escalated to the start of retirement using your inflation assumption. Provider: {{provider}}."
+    "body": "Estimated monthly state pension in <strong>today's money</strong> (real purchasing power). In the <strong>today's money</strong> view totals use this figure as-is. It stays constant in real terms, like a {{gl:cpi}}-indexed pension. In the <strong>future money</strong> view the same input is escalated to the start of retirement using your inflation assumption. Provider: {{provider}}."
   },
   "inflation": {
     "title": "Long-run inflation",
-    "body": "Annual consumer-price inflation you assume over your investment horizon (the {{gl:ar1}} mean when volatility is on). Used to (a) discount future amounts into today's money in \"real\" mode, and (b) escalate the state pension to retirement."
+    "body": "Annual consumer-price inflation you assume over your investment horizon (the {{gl:ar1}} mean when volatility is on). Used to (a) convert future amounts into today's money for the today's-money view, and (b) escalate the state pension to retirement."
   },
   "modelInflationVolatility": {
     "title": "Inflation volatility (AR(1))",
-    "body": "<p><strong>On.</strong> {{gl:monteCarlo|Monte Carlo}} draws yearly inflation around your slider mean with country-specific {{gl:sigma}} and persistence {{gl:rho}}. Deterministic charts and Dashboard KPIs use a <strong>conservative</strong> fixed rate of mean + 0.5σ (same horizon compounding as before).</p><p><strong>Off.</strong> Inflation stays at your slider rate everywhere, {{gl:monteCarlo|Monte Carlo}} included ({{gl:sigma}} = 0).</p><p>{{gl:sigma}} and {{gl:rho}} are set per country in the model; they are not editable here. Use the Visuals tornado \"Inflation σ\" row (real mode) to see how band width changes when σ is zero vs doubled.</p>",
+    "body": "<p><strong>On.</strong> {{gl:monteCarlo|Monte Carlo}} draws yearly inflation around your slider mean with country-specific {{gl:sigma}} and persistence {{gl:rho}}. Deterministic charts and Dashboard KPIs use a <strong>conservative</strong> fixed rate of mean + 0.5σ (same horizon compounding as before).</p><p><strong>Off.</strong> Inflation stays at your slider rate everywhere, {{gl:monteCarlo|Monte Carlo}} included ({{gl:sigma}} = 0).</p><p>{{gl:sigma}} and {{gl:rho}} are set per country in the model; they are not editable here. Use the Visuals tornado \"Inflation σ\" row (today's-money view) to see how band width changes when σ is zero vs doubled.</p>",
     "linkText": "AR(1) process (Wikipedia)"
   },
   "scaleContributions": {
@@ -76,7 +76,7 @@
   },
   "scaleSalary": {
     "title": "Inflation-linked salary path (display)",
-    "body": "When checked, and only in effect in <strong>nominal mode</strong> for the {{gl:replacementRate|replacement}} gauge, your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly."
+    "body": "When checked, and only in effect in the <strong>future-money view</strong> for the {{gl:replacementRate|replacement}} gauge, your gross salary is assumed to grow with inflation for comparing retirement income to a future wage track. Contributions are not automatically changed by this checkbox. Charts can show gross salary rising by age accordingly."
   },
   "retirementReturn": {
     "title": "Return during retirement (nominal)",
@@ -97,11 +97,11 @@
   },
   "eli5InflationOn": {
     "title": "How inflation is simulated, ELI5",
-    "body": "<p>Prices don't go up by the same amount every year. We let inflation <strong>wobble</strong> around your guess.</p><p>It also has a <strong>memory</strong>: if last year was high, this year is more likely to be high too. That's what <strong>persistence (ρ)</strong> means. ρ near 1 = shocks linger, ρ near 0 = every year is fresh.</p><p>So every simulated future lives in its own tiny economy with its own price story. When you flip to <strong>Real</strong> mode, each path is shrunk by the prices <em>that path</em> actually saw, not by one shared curve.</p>"
+    "body": "<p>Prices don't go up by the same amount every year. We let inflation <strong>wobble</strong> around your guess.</p><p>It also has a <strong>memory</strong>: if last year was high, this year is more likely to be high too. That's what <strong>persistence (ρ)</strong> means. ρ near 1 = shocks linger, ρ near 0 = every year is fresh.</p><p>So every simulated future lives in its own tiny economy with its own price story. When you switch to <strong>today's money</strong>, each path is shrunk by the prices <em>that path</em> actually saw, not by one shared curve.</p>"
   },
   "eli5InflationOff": {
     "title": "How inflation is simulated, ELI5",
-    "body": "<p>You've switched the inflation wobble off in Assumptions, so we use the same inflation number every year on every path.</p><p>In <strong>Real</strong> mode every path is shrunk by the same fixed amount per year to show what the money will actually buy.</p>"
+    "body": "<p>You've switched the inflation wobble off in Assumptions, so we use the same inflation number every year on every path.</p><p>In the <strong>today's money</strong> view every path is shrunk by the same fixed amount per year to show what the money will actually buy.</p>"
   },
   "eli5Drawdown": {
     "title": "How drawdown works, ELI5",

@@ -109,7 +109,7 @@ test('mobile chrome renders in Ukrainian', async ({ page }) => {
   await expect(page.locator('.m-section-label', { hasText: 'Рік за роком' })).toBeAttached()
 
   const shell = page.locator('.m-shell')
-  await page.getByRole('button', { name: 'Змінити ↑' }).click()
+  await page.getByRole('button', { name: 'Розгорнути ↑' }).click()
   await expect(shell).toHaveAttribute('data-detent', 'half')
   await expect(page.getByRole('complementary', { name: 'Вхідні дані вашого плану' })).toContainText(
     'Ваш план',

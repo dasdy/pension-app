@@ -1547,6 +1547,8 @@ body {
 }
 
 .assumptions-source-note {
+  /* GlossaryHtml renders a <span>; without block display the note runs into the link text. */
+  display: block;
   font-size: 12.5px;
   color: var(--muted);
   margin-top: 2px;

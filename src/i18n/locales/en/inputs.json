@@ -69,8 +69,8 @@
   },
   "returns": {
     "fees": "Fees (TER)",
-    "nominal": "Return (nominal)",
-    "foreignNominal": "Return ({{currency}}, nominal)",
+    "nominal": "Return (before inflation)",
+    "foreignNominal": "Return ({{currency}}, before inflation)",
     "modeLegend": "Return modelling mode",
     "simple": "Simple return",
     "fxAdjusted": "FX-adjusted",

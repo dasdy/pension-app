@@ -33,7 +33,7 @@ async function visitMobileSurfaces(page: Page) {
   await expect(page.getByRole('region', { name: 'Projected retirement income' })).toBeVisible()
 
   const shell = page.locator('.m-shell')
-  await page.getByRole('button', { name: 'Adjust ↑' }).click()
+  await page.getByRole('button', { name: 'Expand ↑' }).click()
   await expect(shell).toHaveAttribute('data-detent', 'half')
 
   await page.getByRole('button', { name: 'Expand ↑' }).click()

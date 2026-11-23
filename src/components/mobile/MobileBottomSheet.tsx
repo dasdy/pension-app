@@ -15,13 +15,8 @@ export function MobileBottomSheet({ detent, onCycle }: { detent: Detent; onCycle
   const investPct = net > 0 ? Math.round((total / net) * 100) : 0
   const productCount = country.products.length
 
-  const adjustLabel = t(
-    detent === 'peek'
-      ? 'mobile.sheet.adjust'
-      : detent === 'half'
-        ? 'mobile.sheet.expand'
-        : 'mobile.sheet.collapse',
-  )
+  // One verb for growing the sheet (peek → half → full); "Collapse" only at the top.
+  const adjustLabel = t(detent === 'full' ? 'mobile.sheet.collapse' : 'mobile.sheet.expand')
 
   return (
     <aside className="m-sheet" aria-label={t('mobile.sheet.aria')}>

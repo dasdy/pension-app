@@ -77,7 +77,7 @@ test.describe('desktop', () => {
     expect(await legendIcon(mc, 'P05–P95')).toEqual({ fill: 'rgb(74,107,138)', opacity: '0.55' })
     expect(await legendIcon(mc, 'P25–P75')).toEqual({ fill: 'rgb(74,107,138)', opacity: '0.85' })
     expect((await legendIcon(mc, 'Median')).fill).toBe('#4a6b8a')
-    expect((await legendIcon(mc, 'Deterministic')).fill).toBe('#1f1d1a')
+    expect((await legendIcon(mc, 'Expected path')).fill).toBe('#1f1d1a')
 
     const wedge = page.locator('[aria-label="Compound wedge"]')
     await wedge.scrollIntoViewIfNeeded()
