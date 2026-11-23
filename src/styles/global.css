@@ -1869,12 +1869,103 @@ dd.kpi-sub + dd.kpi-sub {
   border-bottom: 1px solid var(--hair);
 }
 
+.snapshot-table th.num-col,
 .snapshot-table td.num-col {
   text-align: right;
 }
 
 .breakdown-row {
   margin-bottom: 10px;
+}
+
+/* Shared small pieces (handoff 05 § Inline styles). */
+.text-caption {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* A 9px colour dot before a product name; the colour is set inline (it's data). */
+.swatch-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: var(--space-1-5);
+  vertical-align: middle;
+}
+
+/* The lead card of a tab (Dashboard hero, Visuals intro): a slightly stronger edge. */
+.card.card-lead {
+  border-color: var(--hair-2);
+}
+
+/* Monte Carlo: a placeholder while the worker runs, then the chart dimmed while it re-runs. */
+.mc-loading {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.mc-loading.is-tall {
+  height: 340px;
+  background: var(--bg-2);
+  border: 1px dashed var(--hair);
+  border-radius: var(--r-md);
+}
+
+.mc-wrap {
+  position: relative;
+}
+
+.mc-stale-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: var(--z-raised);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  background: var(--paper);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-sm);
+  padding: var(--space-0-5) var(--space-1-5);
+}
+
+.mc-body {
+  transition: opacity 0.2s ease;
+}
+
+.mc-body.is-stale {
+  opacity: 0.55;
+}
+
+/* The living-standards band labels under a thermometer: spread out, wrapping when tight. */
+.gauge-footer.gauge-bands {
+  margin-top: 14px;
+  color: var(--muted);
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2-5);
+}
+
+.hero-head {
+  margin-bottom: var(--space-4);
+}
+
+.hero-basis {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.breakdown-name {
+  color: var(--ink-2);
+}
+
+.compare-fv {
+  font-weight: var(--fw-semibold);
 }
 
 .breakdown-row-head {

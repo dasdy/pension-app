@@ -1,5 +1,4 @@
 import { useMemo, useId, type RefObject } from 'react'
-import { prefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
@@ -71,17 +70,7 @@ function MobileSection({ sectionId }: { sectionId: MobileSectionId }) {
 function McLoading() {
   const { t } = useTranslation(['common', 'charts'])
   return (
-    <div
-      aria-busy="true"
-      style={{
-        height: 240,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        color: 'var(--muted)',
-        fontSize: 13,
-      }}
-    >
+    <div aria-busy="true" className="mc-loading">
       {t('charts:shared.simulating', { count: MC_PATH_COUNT })}
     </div>
   )
@@ -172,18 +161,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           subtitle={t('charts:mobile.living.subtitle')}
         >
           <ThermometerMeter {...meters.living} />
-          <div
-            className="gauge-footer"
-            style={{
-              marginTop: 14,
-              fontSize: 12,
-              color: 'var(--muted)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '4px 10px',
-            }}
-          >
+          <div className="gauge-footer gauge-bands">
             <span>
               {t('charts:visuals.livingBands.tight', {
                 amount: fmt.moneyShort(bands.modest, currency),
@@ -294,10 +272,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         {t('dashboard:compare.best')}
                       </div>
                     )}
-                    <label
-                      htmlFor={`compare-${p.key}-monthly`}
-                      style={{ fontSize: 12, color: 'var(--muted)' }}
-                    >
+                    <label htmlFor={`compare-${p.key}-monthly`} className="text-caption">
                       {t('figures.monthly')}
                     </label>
                     <div className="compare-num">
@@ -314,13 +289,9 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         })}
                       />
                     </div>
-                    <div style={{ color: 'var(--muted)', fontSize: 12 }}>
-                      {t('dashboard:compare.atRetirement')}
-                    </div>
-                    <div className="num" style={{ fontWeight: 600 }}>
-                      {fmt.moneyShort(fv, currency)}
-                    </div>
-                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    <div className="text-caption">{t('dashboard:compare.atRetirement')}</div>
+                    <div className="num compare-fv">{fmt.moneyShort(fv, currency)}</div>
+                    <div className="text-caption">
                       {t('dashboard:compare.shareOfPortfolio', {
                         pct: fmt.decimal(share, 0, currency.locale),
                       })}
@@ -382,13 +353,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           {mc === null || mcOpt === null ? (
             <McLoading />
           ) : (
-            <div
-              aria-busy={mcStale}
-              style={{
-                opacity: mcStale ? 0.55 : 1,
-                transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
-              }}
-            >
+            <div aria-busy={mcStale} className={mcStale ? 'mc-body is-stale' : 'mc-body'}>
               <EChart option={mcOpt} height={260} ariaLabel={t('charts:visuals.mc.aria')} />
               {mc.swr && (
                 <PlanSuccessReadout
@@ -576,16 +541,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
           <MobileYearList appState={appState} summary={summary} picked={picked} />
         </ChartCard>
 
-        <div
-          style={{
-            fontSize: 12,
-            color: 'var(--muted)',
-            padding: '8px 4px',
-            lineHeight: 1.5,
-          }}
-        >
-          {t('dashboard:disclaimer')}
-        </div>
+        <div className="m-disclaimer">{t('dashboard:disclaimer')}</div>
       </div>
     </div>
   )

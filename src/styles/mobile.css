@@ -1058,3 +1058,10 @@
 .m-shell .undo-toast-region {
   bottom: calc(var(--m-peek) + env(safe-area-inset-bottom) + var(--space-3));
 }
+
+.m-disclaimer {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  padding: var(--space-2) var(--space-1);
+  line-height: var(--lh-body);
+}

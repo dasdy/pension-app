@@ -67,7 +67,7 @@ export function DashboardView() {
 
   return (
     <CalculatorLayout inputsSubtitle={t('inputs:panel.subtitle')}>
-      <section className="card card-pad-lg" style={{ borderColor: 'var(--hair-2)' }}>
+      <section className="card card-pad-lg card-lead">
         <ResultsAnnouncer
           successRate={conflict ? null : (mc?.run.successRate ?? null)}
           monthlyTotal={picked.total}
@@ -89,9 +89,9 @@ export function DashboardView() {
             statePension={fromState > 0 ? fmt.money(fromState, currency) : null}
           />
         )}
-        <header style={{ marginBottom: 16 }}>
+        <header className="hero-head">
           <h1 className="page-title">{t('dashboard:hero.title')}</h1>
-          <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
+          <p className="hero-basis">
             {depletesAt !== null
               ? appState.realMode
                 ? t('dashboard:hero.basisRealDepletes', { symbol, age: depletesAt })
@@ -207,18 +207,8 @@ export function DashboardView() {
           return (
             <div key={p.key} className="breakdown-row">
               <div className="breakdown-row-head">
-                <span style={{ color: 'var(--ink-2)' }}>
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      width: 9,
-                      height: 9,
-                      borderRadius: '50%',
-                      background: p.accent,
-                      marginRight: 6,
-                      verticalAlign: 'middle',
-                    }}
-                  />
+                <span className="breakdown-name">
+                  <span className="swatch-dot" style={{ background: p.accent }} />
                   {productShortName(t, p)}
                 </span>
                 <span className="num">
@@ -254,10 +244,7 @@ export function DashboardView() {
                       {t('dashboard:compare.best')}
                     </div>
                   )}
-                  <label
-                    htmlFor={`dash-compare-${p.key}-monthly`}
-                    style={{ fontSize: 12, color: 'var(--muted)' }}
-                  >
+                  <label htmlFor={`dash-compare-${p.key}-monthly`} className="text-caption">
                     {t('figures.monthly')}
                   </label>
                   <div className="compare-num">
@@ -273,13 +260,9 @@ export function DashboardView() {
                       })}
                     />
                   </div>
-                  <div style={{ color: 'var(--muted)', fontSize: 12 }}>
-                    {t('dashboard:compare.atRetirement')}
-                  </div>
-                  <div className="num" style={{ fontWeight: 600 }}>
-                    {fmt.moneyShort(fv, currency)}
-                  </div>
-                  <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  <div className="text-caption">{t('dashboard:compare.atRetirement')}</div>
+                  <div className="num compare-fv">{fmt.moneyShort(fv, currency)}</div>
+                  <div className="text-caption">
                     {t('dashboard:compare.shareOfPortfolio', {
                       pct: fmt.decimal(share, 0, currency.locale),
                     })}
@@ -310,19 +293,19 @@ export function DashboardView() {
             <tr>
               <th scope="col">{t('dashboard:snapshot.age')}</th>
               <th scope="col">{t('dashboard:snapshot.phase')}</th>
-              <th scope="col" style={{ textAlign: 'right' }}>
+              <th scope="col" className="num-col">
                 {t('dashboard:snapshot.annualInvest')}
               </th>
-              <th scope="col" style={{ textAlign: 'right' }}>
+              <th scope="col" className="num-col">
                 {t('dashboard:snapshot.avgMonthlyInvest')}
               </th>
-              <th scope="col" style={{ textAlign: 'right' }}>
+              <th scope="col" className="num-col">
                 {t('dashboard:snapshot.grossSalary')}
               </th>
-              <th scope="col" style={{ textAlign: 'right' }}>
+              <th scope="col" className="num-col">
                 {t('dashboard:snapshot.portfolio')}
               </th>
-              <th scope="col" style={{ textAlign: 'right' }}>
+              <th scope="col" className="num-col">
                 {t('dashboard:snapshot.annualDraw')}
               </th>
             </tr>

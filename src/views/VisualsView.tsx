@@ -1,5 +1,4 @@
 import { useId, useMemo } from 'react'
-import { prefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { CrisisCostReadout } from '../components/charts/CrisisCostReadout'
 import { CrisisPanel } from '../components/charts/CrisisPanel'
 import { EChart } from '../components/charts/EChart'
@@ -106,11 +105,7 @@ export function VisualsView() {
 
   return (
     <CalculatorLayout inputsSubtitle={t('charts:visuals.inputsSubtitle')}>
-      <section
-        className="card card-pad"
-        aria-labelledby={introTitleId}
-        style={{ borderColor: 'var(--hair-2)' }}
-      >
+      <section className="card card-pad card-lead" aria-labelledby={introTitleId}>
         <header className="visuals-intro-head">
           <h1 id={introTitleId} className="page-title">
             {t('charts:visuals.title')}
@@ -224,49 +219,13 @@ export function VisualsView() {
         }
       >
         {mc === null ? (
-          <div
-            aria-busy="true"
-            style={{
-              height: 340,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--muted)',
-              fontSize: 13,
-              background: 'var(--bg-2)',
-              border: '1px dashed var(--hair)',
-              borderRadius: 6,
-            }}
-          >
+          <div aria-busy="true" className="mc-loading is-tall">
             {t('charts:shared.simulating', { count: MC_PATH_COUNT })}
           </div>
         ) : (
-          <div style={{ position: 'relative' }}>
-            {mcStale && (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: 4,
-                  right: 4,
-                  zIndex: 'var(--z-raised)',
-                  fontSize: 12,
-                  color: 'var(--muted)',
-                  background: 'var(--paper)',
-                  border: '1px solid var(--hair)',
-                  borderRadius: 4,
-                  padding: '2px 6px',
-                }}
-              >
-                {t('charts:shared.recalculating')}
-              </span>
-            )}
-            <div
-              aria-busy={mcStale}
-              style={{
-                opacity: mcStale ? 0.55 : 1,
-                transition: prefersReducedMotion() ? undefined : 'opacity 0.2s ease',
-              }}
-            >
+          <div className="mc-wrap">
+            {mcStale && <span className="mc-stale-badge">{t('charts:shared.recalculating')}</span>}
+            <div aria-busy={mcStale} className={mcStale ? 'mc-body is-stale' : 'mc-body'}>
               {monteCarloChartOption && (
                 <EChart
                   option={monteCarloChartOption}
@@ -389,17 +348,7 @@ export function VisualsView() {
           }
         >
           <ThermometerMeter {...meters.living} />
-          <div
-            className="gauge-footer"
-            style={{
-              marginTop: 14,
-              fontSize: 12,
-              color: 'var(--muted)',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '4px 10px',
-            }}
-          >
+          <div className="gauge-footer gauge-bands">
             <span>
               {t('charts:visuals.living.tight', { amount: fmt.moneyShort(lsModest, currency) })}
             </span>
