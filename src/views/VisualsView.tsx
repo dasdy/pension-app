@@ -111,24 +111,15 @@ export function VisualsView() {
         aria-labelledby={introTitleId}
         style={{ borderColor: 'var(--hair-2)' }}
       >
-        <header style={{ marginBottom: 12 }}>
+        <header className="visuals-intro-head">
           <h1 id={introTitleId} className="page-title">
             {t('charts:visuals.title')}
           </h1>
         </header>
-        <div
-          className="visuals-intro"
-          style={{
-            fontSize: 12,
-            color: 'var(--muted)',
-            lineHeight: 1.5,
-            borderTop: '1px dashed var(--hair)',
-            paddingTop: 12,
-            marginBottom: 10,
-          }}
-        >
-          <strong style={{ color: 'var(--ink-2)' }}>{t('charts:visuals.findBelow')}</strong>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+        <details className="visuals-intro">
+          <summary>{t('charts:visuals.introSummary')}</summary>
+          <strong>{t('charts:visuals.findBelow')}</strong>
+          <ul>
             <li>
               <GlossaryHtml html={t('charts:visuals.find.roadmapHtml')} />
             </li>
@@ -147,9 +138,9 @@ export function VisualsView() {
               <GlossaryHtml html={t('charts:visuals.find.riskHtml', { count: MC_PATH_COUNT })} />
             </li>
           </ul>
-          <div style={{ marginTop: 10 }}>
-            <strong style={{ color: 'var(--ink-2)' }}>{t('charts:visuals.variesTitle')}</strong>
-            <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+          <div className="visuals-intro-group">
+            <strong>{t('charts:visuals.variesTitle')}</strong>
+            <ul>
               <li>
                 <GlossaryHtml html={t('charts:visuals.varies.monteCarloHtml')} />
               </li>
@@ -161,7 +152,7 @@ export function VisualsView() {
               </li>
             </ul>
           </div>
-        </div>
+        </details>
         <div className="basis-chip">
           {appState.realMode
             ? t('charts:visuals.shownToday', { symbol })

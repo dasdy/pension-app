@@ -36,7 +36,7 @@ export function InputSection({
     <details className="sec" open={defaultOpen}>
       <summary>
         <span className="sec-title">{title}</span>
-        <span className="sec-caret">›</span>
+        <span className="sec-caret" aria-hidden />
       </summary>
       <div className="sec-body">{children}</div>
     </details>

@@ -889,14 +889,6 @@
 .m-sheet-body .sec > summary::-webkit-details-marker {
   display: none;
 }
-.m-sheet-body .sec .sec-caret {
-  color: var(--muted);
-  transition: transform 0.2s;
-  display: inline-block;
-}
-.m-sheet-body .sec[open] .sec-caret {
-  transform: rotate(90deg);
-}
 .m-sheet-body .sec-body {
   padding: var(--space-1) var(--space-0-5) var(--space-4);
 }

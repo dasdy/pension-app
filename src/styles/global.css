@@ -513,14 +513,21 @@ body {
   background: var(--bg-2);
 }
 
-.inputs-panel .sec-caret {
+/* InputSection caret: a CSS chevron, pointing right when closed and down when open. */
+.sec-caret {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-right: var(--space-1);
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
   transition: transform 0.15s;
-  color: var(--muted);
-  font-size: var(--fs-lg);
 }
 
-.inputs-panel details[open] .sec-caret {
-  transform: rotate(90deg);
+details[open] > summary .sec-caret {
+  transform: rotate(45deg);
 }
 
 .inputs-panel .sec-body {
@@ -1629,6 +1636,45 @@ dd.kpi-sub + dd.kpi-sub {
 }
 
 /* Visuals intro bullets: lead-in phrases come from catalog HTML (`<strong>`) */
+.visuals-intro-head {
+  margin-bottom: var(--space-3);
+}
+
+/* The Visuals methods list: collapsed behind a summary so the first chart comes sooner. */
+.visuals-intro {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  line-height: var(--lh-body);
+  border-top: 1px dashed var(--hair);
+  padding-top: var(--space-3);
+  margin-bottom: var(--space-2-5);
+}
+
+.visuals-intro > summary {
+  cursor: pointer;
+  width: fit-content;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.visuals-intro[open] > summary {
+  margin-bottom: var(--space-2-5);
+}
+
+.visuals-intro strong {
+  color: var(--ink-2);
+}
+
+.visuals-intro ul {
+  margin: var(--space-2) 0 0;
+  padding-left: 18px;
+}
+
+.visuals-intro-group {
+  margin-top: var(--space-2-5);
+}
+
 .visuals-intro li strong {
   color: var(--ink);
 }
