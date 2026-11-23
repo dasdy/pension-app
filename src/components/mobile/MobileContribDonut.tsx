@@ -65,7 +65,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
       : t('charts:donut.ariaRetirement', { total: fmt.money(total, currency) })
 
   return (
-    <figure aria-label={ariaLabel} className="m-figure">
+    <figure aria-label={ariaLabel} className="figure-flush">
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true">
         {total <= 0 ? (
           <circle

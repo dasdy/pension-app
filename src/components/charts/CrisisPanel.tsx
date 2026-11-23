@@ -99,7 +99,7 @@ export function CrisisPanel({ mc }: { mc: ReturnType<typeof runMonteCarlo> }) {
           />
         </div>
       )}
-      <div className="mc-meta" style={{ marginTop: 12 }}>
+      <div className="mc-meta is-tight">
         <div className="mc-meta-col">
           <h3>{t('charts:crisisPanel.variedTitle')}</h3>
           <ul>

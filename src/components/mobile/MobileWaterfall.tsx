@@ -17,7 +17,7 @@ export function MobileWaterfall({ appState, summary }: Props) {
   const { rows, lifetimeFees, stateShare } = waterfallModel(appState, summary)
 
   return (
-    <figure className="m-figure">
+    <figure className="figure-flush">
       {rows.map((r) => {
         return (
           <div key={r.id} className="m-waterfall-row" data-emphasis={r.emphasis || undefined}>

@@ -120,7 +120,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
         {moved && (
           <output className="num-msg">
             {moved.map((note) => (
-              <span key={note} style={{ display: 'block' }}>
+              <span key={note} className="block">
                 {note}
               </span>
             ))}
@@ -185,9 +185,7 @@ export function AboutYouSection({ layout }: { layout: InputsLayout }) {
             </div>
             <div className="num derived-value">
               {fmt.money(net, currency)}
-              <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 400 }}>
-                {t('units.perMonth')}
-              </span>
+              <span className="derived-unit">{t('units.perMonth')}</span>
             </div>
           </div>
           <div className="derived-breakdown">

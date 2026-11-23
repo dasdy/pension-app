@@ -1088,14 +1088,6 @@
 }
 
 /* Mobile chart legends (MobileSankey, MobileContribDonut): two columns of swatch · name · value. */
-.m-figure {
-  margin: 0;
-}
-
-.m-figure svg {
-  display: block;
-}
-
 .m-legend {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1150,4 +1142,16 @@
   color: var(--ink-2);
   line-height: var(--lh-body);
   margin-bottom: var(--space-3);
+}
+
+.m-year-head {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-bottom: var(--space-2);
+  display: flex;
+  justify-content: space-between;
+}
+
+.m-subview-loading {
+  padding: var(--space-6);
 }

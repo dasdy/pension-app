@@ -25,15 +25,7 @@ export function MobileYearList({ appState, summary, picked }: Props) {
 
   return (
     <div>
-      <div
-        style={{
-          fontSize: 12,
-          color: 'var(--muted)',
-          marginBottom: 8,
-          display: 'flex',
-          justifyContent: 'space-between',
-        }}
-      >
+      <div className="m-year-head">
         <span>{t('dashboard:mobile.years.barNote')}</span>
         <span>
           {realMode

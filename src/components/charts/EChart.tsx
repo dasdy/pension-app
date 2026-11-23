@@ -36,7 +36,7 @@ function EChartInner({ option, height = 340, ariaLabel }: EChartProps) {
   if (!ariaLabel) return chart
 
   return (
-    <figure aria-label={ariaLabel} style={{ margin: 0 }}>
+    <figure aria-label={ariaLabel} className="figure-flush">
       {chart}
     </figure>
   )

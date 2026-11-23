@@ -115,7 +115,7 @@ export function InvestmentRateSection({
 
         <div className="rate-slider-wrap">
           <div className="rate-slider-title">
-            <span className="rate-slider-title-dot" style={{ background: 'var(--sage)' }} />
+            <span className="rate-slider-title-dot is-invest" />
             {t('inputs:investRate.slider')}
             <InfoBtn info={INFO.investRate} />
           </div>
@@ -142,7 +142,7 @@ export function InvestmentRateSection({
 
         <div className="rate-slider-wrap">
           <div className="rate-slider-title">
-            <span className="rate-slider-title-dot" style={{ background: 'var(--gray)' }} />
+            <span className="rate-slider-title-dot is-necessary" />
             {t('inputs:investRate.necessary')}
             <span className="rate-slider-title-sub">{t('inputs:investRate.necessarySub')}</span>
             <InfoBtn info={INFO.necessary} />

@@ -25,17 +25,7 @@ export function AssumptionsSection({ layout }: { layout: InputsLayout }) {
     >
       <fieldset>
         <legend className="sr-only">{t('inputs:assumptions.title')}</legend>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            flexWrap: 'wrap',
-            marginBottom: 12,
-            fontSize: 12,
-            color: 'var(--muted)',
-          }}
-        >
+        <div className="assumptions-varies">
           <span>{t('inputs:assumptions.variesFixed')}</span>
           <InfoBtn info={INFO.simulations} />
         </div>

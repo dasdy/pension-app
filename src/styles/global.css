@@ -1954,6 +1954,71 @@ dd.kpi-sub + dd.kpi-sub {
   gap: var(--space-1) var(--space-2-5);
 }
 
+.block {
+  display: block;
+}
+
+/* A <figure> with no UA margin; an SVG inside is a block (no inline baseline gap). */
+.figure-flush {
+  margin: 0;
+}
+
+.figure-flush svg {
+  display: block;
+}
+
+/* PlanSuccessHeadline: a readout row above the fan chart, dimmed while the worker re-runs. */
+.plan-headline {
+  margin-top: 0;
+  margin-bottom: var(--space-4);
+  transition: opacity 0.2s ease;
+}
+
+.plan-headline.is-stale {
+  opacity: 0.6;
+}
+
+.readout-text.is-muted {
+  color: var(--muted);
+}
+
+.roadmap-figure {
+  margin: 0;
+}
+
+.roadmap-figure svg {
+  display: block;
+  min-height: 180px;
+}
+
+.mc-meta.is-tight {
+  margin-top: var(--space-3);
+}
+
+.derived-unit {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  font-weight: var(--fw-regular);
+}
+
+.assumptions-varies {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.rate-slider-title-dot.is-invest {
+  background: var(--sage);
+}
+
+.rate-slider-title-dot.is-necessary {
+  background: var(--gray);
+}
+
 .card-head {
   margin-bottom: 14px;
 }

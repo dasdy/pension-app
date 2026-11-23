@@ -77,14 +77,9 @@ export const LifeRoadmap = memo(function LifeRoadmap({
         retire: state.retireAge,
         portfolio: portfolioStr,
       })}
-      style={{ margin: 0 }}
+      className="roadmap-figure"
     >
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        width="100%"
-        aria-hidden="true"
-        style={{ display: 'block', minHeight: 180 }}
-      >
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true">
         <title>
           {t('charts:roadmap.svgTitle', {
             current: state.currentAge,

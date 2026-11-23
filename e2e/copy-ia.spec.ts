@@ -39,7 +39,7 @@ test('input sections use a drawn caret, not a text character, and it turns when 
   const before = await angle()
   await section.locator('summary').click()
   await expect(section).toHaveJSProperty('open', !wasOpen)
-  const after = await angle()
-  expect(Math.abs(after - before)).toBe(90)
-  expect([before, after].sort((a, b) => a - b)).toEqual([-45, 45])
+  // The turn is a (reduced-motion: near-instant) transition, so poll for its end state.
+  await expect.poll(angle).toBe(before === 45 ? -45 : 45)
+  expect([-45, 45]).toContain(before)
 })

@@ -43,7 +43,9 @@ export function MobileSubView({ kind, onClose }: { kind: MobileSubViewKind; onCl
         </h1>
       </div>
       <div className="m-subview-body">
-        <Suspense fallback={<div aria-busy="true" style={{ padding: 24 }} />}>{body}</Suspense>
+        <Suspense fallback={<div aria-busy="true" className="m-subview-loading" />}>
+          {body}
+        </Suspense>
       </div>
     </Overlay>
   )

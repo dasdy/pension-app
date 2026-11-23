@@ -34,22 +34,14 @@ export function PlanSuccessHeadline({
   statePension,
 }: Props) {
   const { t } = useTranslation(['common', 'charts'])
-  const containerStyle = {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    marginBottom: 16,
-    padding: '10px 12px',
-    background: 'var(--bg-2)',
-    borderRadius: 6,
-    opacity: stale ? 0.6 : 1,
-    transition: 'opacity 0.2s ease',
-  } as const
+  const boxClass = stale
+    ? 'readout-box is-row plan-headline is-stale'
+    : 'readout-box is-row plan-headline'
 
   if (successRate === null) {
     return (
-      <div style={containerStyle}>
-        <span style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+      <div className={boxClass}>
+        <span className="readout-text is-muted">
           {t('charts:planSuccess.simulating', { count: MC_PATH_COUNT })}
         </span>
       </div>
@@ -68,7 +60,7 @@ export function PlanSuccessHeadline({
   )
 
   return (
-    <div style={containerStyle}>
+    <div className={boxClass}>
       <span className={`pill ${pillClass}`}>{t('charts:planSuccess.pill', { pct })}</span>
       {sePp > 0 && (
         <span
@@ -78,7 +70,7 @@ export function PlanSuccessHeadline({
           {t('charts:planSuccess.samplingValue', { se: sePp })}
         </span>
       )}
-      <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
+      <span className="readout-text">{verdict}</span>
       <InfoBtn info={INFO.simulations} />
     </div>
   )
