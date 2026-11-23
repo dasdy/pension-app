@@ -23,6 +23,8 @@ test('Monte Carlo fan renders from the worker and recomputes on input change', a
   await expect(page.getByText(/±\d+pp/)).toBeVisible()
   // T1.12 path-count split: the displayed fan uses the full MC_PATH_COUNT, while the SWR
   // line is framed at the cheaper search count. Assert both numbers surface where expected.
+  // The fan count is in the Visuals methods list, which is collapsed by default (handoff 07).
+  await page.locator('details.visuals-intro > summary').click()
   await expect(page.getByText(new RegExp(`fan of ${MC_PATH_COUNT}\\b`))).toBeVisible()
   await expect(
     page.getByText(new RegExp(`separate sample of ${MC_SWR_PATH_COUNT} paths`)),
