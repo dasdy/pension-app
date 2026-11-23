@@ -9,7 +9,13 @@ Shared rules: [README.md](README.md). **The type scale (font sizes, heading step
 - **Done (later, 2026-11-23):** spacing and radius scales and the breakpoint constant.
   - `tokens.css` has `--r-sm` 4 / `--r-md` 8 / `--r-lg` 12 / `--r-pill` and `--space-0-5` … `--space-8` (a 4px grid with 2, 6 and 10 half steps). Every CSS radius maps to them (2–5 → sm, 6–9 → md, 10–16 → lg, so desktop and mobile cards are both 12; 100px → pill). Every `gap` uses the scale; the odd gaps snapped (5 → 4, 7 → 6, 13/14 → 12, 18 → 16, 1 → 2). Padding uses the scale wherever its value is on it (73 declarations); off-grid paddings are left. Guard: `src/styles/spacing.test.ts`.
   - `src/lib/breakpoints.ts` exports `MOBILE_MAX_PX` (900) and `MOBILE_QUERY`, which `useIsMobile` uses. The dead 840px block and the desktop-only rules in the `max-width: 900px` block are gone (only `.mc-meta` was left there). Guard: `src/styles/breakpoints.test.ts` fails on any media width other than 900 / 901.
-- **Open:** primitives, inline styles.
+- **Done (later, 2026-11-23):** primitives and inline styles, so **05 is complete**.
+  - `inputs/SegmentedToggle` (fieldset, sr-only legend, `aria-pressed` buttons) replaces the seven `.real-toggle` copies.
+  - `charts/ReadoutBox` (`ReadoutBox`, `ReadoutPillRow`, `ReadoutText`, `PercentileStrip`) for the seven readouts and `PlanSuccessHeadline`.
+  - `dashboard/KpiTile` for the hero row and `LifetimeTotals`. `ChartCard variant="mobile"` replaces `MobileCard`; `ProseCard` replaces the eight hand-rolled Assumptions/FAQ cards (now labelled by their headings).
+  - `layout/CountrySelect` and `layout/ResetControl` replace the TopBar and mobile-menu copies (ResetControl also triggers the Undo toast, 07).
+  - Inline styles: 211 → 21. What's left is data: bar widths, accent and segment colours, marker positions, popover coordinates, the tornado gutter. Static styles became named classes on the token scales; emphasis and sign states use `data-*` attributes (`data-emphasis`, `data-op`, `data-sign`). Guard: `src/styles/inlineStyle.test.ts` (a ratchet at 21, and no inline font size, margin, padding or line height).
+  - Found on the way: both income waterfalls drew their fee divider with `var(--rule)`, which was never defined; it is `--hair` now.
 
 ## Problem
 
