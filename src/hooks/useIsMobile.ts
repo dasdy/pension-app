@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-
-const QUERY = '(max-width: 900px)'
+import { MOBILE_QUERY as QUERY } from '../lib/breakpoints'
 
 export function useIsMobile(): boolean {
   const [isMobile, setIsMobile] = useState(() =>

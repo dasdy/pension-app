@@ -6,7 +6,10 @@ Shared rules: [README.md](README.md). **The type scale (font sizes, heading step
 
 - **Done:** the z-index scale. `tokens.css` has `--z-raised` (1), `--z-sticky` (10, the desktop top bar and the mobile section nav), `--z-appbar` (20), `--z-scrim` (30), `--z-sheet` (40) and `--z-skip` (100). The dead 61 and 70 on `.m-menu-sheet` and `.m-subview` are gone: both are modal dialogs in the top layer, where z-index does nothing. Test: `src/styles/zIndex.test.ts` (no raw z-index in CSS or components, every `--z-*` defined, scale in order).
 - **Checked, not a live bug:** the 840px vs 900px breakpoints. At ≤900px `App.tsx` renders only `MobileLiveSheetView`, so `.chart-split-two` (840px) and the desktop selectors in the `max-width: 900px` block (`.view-grid`, `.inputs-grid`, `.app-frame`) never match a rendered element. Only `.mc-meta` in that block reaches mobile. The single shared constant is still worth doing, as tidiness; the dead rules can go with it.
-- **Open:** primitives, spacing and radius scales, the breakpoint constant, inline styles.
+- **Done (later, 2026-11-23):** spacing and radius scales and the breakpoint constant.
+  - `tokens.css` has `--r-sm` 4 / `--r-md` 8 / `--r-lg` 12 / `--r-pill` and `--space-0-5` … `--space-8` (a 4px grid with 2, 6 and 10 half steps). Every CSS radius maps to them (2–5 → sm, 6–9 → md, 10–16 → lg, so desktop and mobile cards are both 12; 100px → pill). Every `gap` uses the scale; the odd gaps snapped (5 → 4, 7 → 6, 13/14 → 12, 18 → 16, 1 → 2). Padding uses the scale wherever its value is on it (73 declarations); off-grid paddings are left. Guard: `src/styles/spacing.test.ts`.
+  - `src/lib/breakpoints.ts` exports `MOBILE_MAX_PX` (900) and `MOBILE_QUERY`, which `useIsMobile` uses. The dead 840px block and the desktop-only rules in the `max-width: 900px` block are gone (only `.mc-meta` was left there). Guard: `src/styles/breakpoints.test.ts` fails on any media width other than 900 / 901.
+- **Open:** primitives, inline styles.
 
 ## Problem
 

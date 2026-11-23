@@ -37,26 +37,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2-5);
 }
 .m-appbar-inner {
-  padding-top: 8px;
+  padding-top: var(--space-2);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
 }
 .m-brand {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-1-5);
   min-width: 0;
 }
 .m-brand-mark {
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--r-md);
   background: var(--bg-2);
   border: 1px solid var(--hair);
   display: flex;
@@ -80,14 +80,14 @@
 .m-appbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-shrink: 0;
 }
 .m-menu-btn {
   appearance: none;
   border: 1px solid var(--hair);
   background: var(--paper);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   width: 36px;
   height: 32px;
   display: flex;
@@ -106,7 +106,7 @@
 /* The mobile app bar uses the smaller RealToggle layout from global.css.
    Compact override: tighten the segmented control so it fits beside the menu. */
 .m-appbar .real-toggle {
-  padding: 2px;
+  padding: var(--space-0-5);
 }
 .m-appbar .rt-btn {
   padding: 6px 9px;
@@ -123,7 +123,7 @@
   height: var(--m-nav-h);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   padding: 0 14px;
   background: var(--bg);
   border-bottom: 1px solid var(--hair);
@@ -147,7 +147,7 @@
     sans-serif;
   letter-spacing: -0.01em;
   padding: 7px 13px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -175,7 +175,7 @@
 .m-canvas-inner {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-3);
   /* leave room below for the bottom sheet's peek height */
   padding-bottom: calc(var(--m-peek) + env(safe-area-inset-bottom) + 12px);
 }
@@ -205,7 +205,7 @@
 
 /* ---- hero scoreboard ---- */
 .m-hero {
-  padding: 4px 2px 2px;
+  padding: var(--space-1) var(--space-0-5) var(--space-0-5);
 }
 .m-hero-label {
   font-size: var(--fs-xs);
@@ -232,7 +232,7 @@
 }
 .m-hero-chips {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: 12px;
   flex-wrap: wrap;
 }
@@ -241,7 +241,7 @@
   min-width: 0;
   background: var(--paper);
   border: 1px solid var(--hair);
-  border-radius: 11px;
+  border-radius: var(--r-lg);
   padding: 9px 11px;
 }
 .m-hero-chip .v {
@@ -264,7 +264,7 @@
 .m-card {
   background: var(--paper);
   border: 1px solid var(--hair);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 14px;
   box-shadow: var(--shadow, 0 1px 2px rgba(30, 25, 15, 0.04), 0 4px 14px rgba(30, 25, 15, 0.05));
 }
@@ -288,7 +288,7 @@
 .m-section {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   margin: 8px 2px 0;
   /* land below the fixed app bar + scrollspy strip when jumped to */
   scroll-margin-top: calc(var(--m-appbar-h) + var(--m-nav-h) + 10px);
@@ -319,7 +319,7 @@
 .m-fi-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .m-fi-stat {
   min-width: 0;
@@ -340,7 +340,7 @@
   color: var(--ink-2);
   line-height: var(--lh-snug);
   margin: 12px 0 0;
-  padding-top: 10px;
+  padding-top: var(--space-2-5);
   border-top: 1px dashed var(--hair);
 }
 
@@ -355,12 +355,12 @@
   --gutter: 38px;
   display: flex;
   flex-direction: column;
-  padding: 2px 0;
+  padding: var(--space-0-5) 0;
 }
 .m-roadmap-row {
   display: grid;
   grid-template-columns: var(--gutter) 1fr;
-  column-gap: 12px;
+  column-gap: var(--space-3);
   align-items: stretch;
 }
 /* the left gutter: a vertical rail with an optional node dot centered on it */
@@ -446,8 +446,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 4px 0;
-  gap: 1px;
+  padding: var(--space-1) 0;
+  gap: var(--space-0-5);
 }
 .m-roadmap-stop-label {
   font-weight: var(--fw-semibold);
@@ -479,10 +479,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-0-5);
   margin: 6px 0;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--r-lg);
   background: var(--leg-bg, transparent);
   border: 1px solid var(--leg-bd, var(--hair));
 }
@@ -529,7 +529,7 @@
   position: relative;
   height: 20px;
   background: var(--bg);
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 .m-tornado-axis {
   position: absolute;
@@ -547,18 +547,18 @@
 }
 .m-tornado-bar-lo {
   right: 50%;
-  border-radius: 4px 0 0 4px;
+  border-radius: var(--r-sm) 0 0 var(--r-sm);
 }
 .m-tornado-bar-hi {
   left: 50%;
-  border-radius: 0 4px 4px 0;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
 }
 .m-tornado-deltas {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
   font-size: var(--fs-xs);
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* ---- mobile income waterfall (label above full-width bar) ---- */
@@ -573,7 +573,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-3);
   margin-bottom: 6px;
   font-size: var(--fs-sm);
 }
@@ -590,7 +590,7 @@
   position: relative;
   height: 14px;
   background: var(--bg);
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 .m-waterfall-bar-fill {
@@ -598,7 +598,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
 }
 .m-waterfall-foot {
   font-size: var(--fs-xs);
@@ -606,9 +606,9 @@
   margin-top: 12px;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
-  padding-top: 8px;
+  padding-top: var(--space-2);
   border-top: 1px dashed var(--rule);
 }
 .m-waterfall-foot-italic {
@@ -617,7 +617,7 @@
   margin-top: 12px;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
@@ -625,7 +625,7 @@
 .m-year-row {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: var(--space-3);
   padding: 11px 0;
   border-bottom: 1px dashed var(--hair);
 }
@@ -656,7 +656,7 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .m-year-port {
   font-weight: var(--fw-semibold);
@@ -667,7 +667,7 @@
 .m-year-bar {
   height: 5px;
   background: var(--bg);
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   margin-top: 6px;
   overflow: hidden;
 }
@@ -713,7 +713,7 @@
   justify-content: center;
   width: 100%;
   margin: 0;
-  padding: 10px 0 4px;
+  padding: var(--space-2-5) 0 var(--space-1);
   border: none;
   background: none;
   font: inherit;
@@ -726,19 +726,19 @@
 .m-sheet-handle .grip {
   width: 40px;
   height: 5px;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   background: var(--hair-2);
 }
 
 .m-sheet-peek {
-  padding: 0 16px 16px;
+  padding: 0 var(--space-4) var(--space-4);
   flex-shrink: 0;
 }
 .m-sheet-peek-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 .m-sheet-peek-title {
   font-weight: var(--fw-semibold);
@@ -761,9 +761,9 @@
   font-weight: var(--fw-semibold);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
   cursor: pointer;
-  padding: 6px 4px;
+  padding: var(--space-1-5) var(--space-1);
 }
 
 /* At peek the sheet is one row: the chip strip and "Expand ↑". The title and its hint appear once
@@ -772,8 +772,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 8px;
-  padding-bottom: 12px;
+  column-gap: var(--space-2);
+  padding-bottom: var(--space-3);
 }
 .m-shell[data-detent='peek'] .m-sheet-peek-row {
   display: contents;
@@ -793,7 +793,7 @@
 
 .m-sheet-chips {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: 12px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -832,12 +832,12 @@
   flex-shrink: 0;
   background: var(--bg);
   border: 1px solid var(--hair);
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   padding: 6px 11px;
   font-size: var(--fs-xs);
   color: var(--ink-2);
   display: inline-flex;
-  gap: 5px;
+  gap: var(--space-1);
   align-items: center;
   white-space: nowrap;
 }
@@ -867,7 +867,7 @@
 /* Mobile-tuned styling for the reused <details>-based input sections */
 .m-sheet-body .sec {
   border-top: 1px solid var(--hair);
-  padding: 4px 0;
+  padding: var(--space-1) 0;
 }
 .m-sheet-body .sec:last-of-type {
   border-bottom: 1px solid var(--hair);
@@ -894,7 +894,7 @@
   transform: rotate(90deg);
 }
 .m-sheet-body .sec-body {
-  padding: 4px 2px 16px;
+  padding: var(--space-1) var(--space-0-5) var(--space-4);
 }
 
 /* ---- menu sheet (secondary nav) ---- */
@@ -931,7 +931,7 @@
 .m-menu-grip {
   width: 40px;
   height: 5px;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   background: var(--hair-2);
   margin: 0 auto 8px;
 }
@@ -939,8 +939,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 4px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-1);
   border-top: 1px solid var(--hair);
 }
 .m-menu-row:first-of-type {
@@ -954,7 +954,7 @@
   appearance: none;
   border: 1px solid var(--hair);
   background: var(--paper);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   padding: 8px 14px;
   font: inherit;
   font-size: var(--fs-sm);
@@ -969,7 +969,7 @@
   font-size: var(--fs-sm);
   padding: 7px 8px;
   border: 1px solid var(--hair-2);
-  border-radius: 8px;
+  border-radius: var(--r-md);
   background: var(--paper);
   color: var(--ink);
 }
@@ -1002,13 +1002,13 @@
   padding: env(safe-area-inset-top) 14px 10px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
 }
 .m-subview-bar button {
   appearance: none;
   border: 1px solid var(--hair);
   background: var(--paper);
-  border-radius: 9px;
+  border-radius: var(--r-md);
   padding: 7px 12px;
   font: inherit;
   font-size: var(--fs-sm);
@@ -1020,7 +1020,7 @@
   margin: 0;
 }
 .m-subview-body {
-  padding: 16px;
+  padding: var(--space-4);
 }
 
 .m-main {
@@ -1043,7 +1043,7 @@
 .m-menu-row .theme-switch .rt-btn,
 .m-menu-row .language-switch .rt-btn {
   border: none;
-  border-radius: 100px;
+  border-radius: var(--r-pill);
   background: transparent;
   padding: 6px 14px;
 }
