@@ -2,11 +2,20 @@
 
 Shared rules: [README.md](README.md). Source: the design-language critique of 2026-11-23 (`.impeccable/critique/2026-11-23T06-33-45Z__src.md`).
 
+## Status (2026-11-23)
+
+- **Done:** fix steps 1 (chart theme and legend colours), 2 (distinct product accents), the drawdown half of 5, and 6 (path-count copy).
+  - `chartTheme` in `chartOptions/_shared.ts` is passed to every chart by `EChart.tsx`: brand palette, `roundRect` legend icons, sans legend text at `FS_MIN`. The Monte Carlo and compound-wedge series set `itemStyle.color` explicitly.
+  - The accent audit found 7 collisions in 5 countries, not just CZ: cz insurance/bonds, uk isa/gia and savings/gilts, de ruerup/brokerage, pt fundopensao/brokerage, es planempleo/segurovida. Two new fills fix them: `--teal` `#36a2b4` and `--umber` `#665430`. Both were picked with the `dataviz` palette validator for the largest CVD and normal-vision separation from the existing six hues (ΔE 8.2 and 7.5). The validator still fails the palette as a whole because of older pairs (`--gray`/`--blue` ΔE 5.4, `--sage`/`--terracotta` deutan 2.6). That's a palette decision for [10](10-colour-roles.md).
+  - The drawdown fix is in the compound wedge (the chart with a "Contributions" area), not "Portfolio over your lifetime": contributions are clipped to `min(contributions, total)` after retirement.
+  - Tests: `src/lib/countries/accents.test.ts`, `compoundWedge.test.ts` (stack never exceeds total; legend series carry colours), `e2e/chart-legend-colours.spec.ts` (legend icon fills; no ECharts default-palette colour in any chart at 1440×900 or 390×844). `e2e/monte-carlo-legend.spec.ts` now counts only visible, plot-wide band paths.
+- **Open:** 3 (Sankey labels), 4 (tornado labels), and the dual-axis half of 5.
+
 ## Problem
 
 In an Operate-mode money tool, a legend that disagrees with its marks undermines every figure near it. Desktop shows these problems at 1440×900 on the Visuals tab (CZ defaults).
 
-### Legend swatches use ECharts' default palette (verified in a screenshot)
+### Legend swatches use ECharts' default palette (verified in a screenshot) — done
 
 - **Monte Carlo fan chart** (`chartOptions/monteCarlo.ts` around 106-160):
   - The P05–P95 legend dot is bright blue and P25–P75 is lime green, but both bands are drawn slate grey.
@@ -26,7 +35,7 @@ In an Operate-mode money tool, a legend that disagrees with its marks undermines
 - Value labels such as "-136 k Kč" extend past the bar ends and across the zero axis.
 - The long row label "Hold contributions flat (vs inflation-linked)" wraps into the bar area. This is also listed in [07 § Desktop layout](07-ux-perf-misc.md).
 
-### Two products share an accent (verified)
+### Two products share an accent (verified) — done
 
 - `src/lib/countries/cz.ts:222` and `:239` both use `accent: '#8a6a9c'` (Život. poj and Dluhopisy).
 - The donut, legends, Sankey nodes and product headers therefore can't tell them apart.
@@ -42,14 +51,14 @@ In an Operate-mode money tool, a legend that disagrees with its marks undermines
 
 ## Fix
 
-1. **Chart theme.** Register one ECharts theme in `chartOptions/_shared.ts`:
+1. **Chart theme (done 2026-11-23).** Register one ECharts theme in `chartOptions/_shared.ts`:
    - `color` palette from `chartColors`
    - `legend.icon: 'roundRect'`
    - sans font, and `FS_MIN` for labels
 
    Pass it through `components/charts/EChart.tsx`. Then set `itemStyle.color` explicitly on every band, line and area series so the legend matches the marks. Mirror any new colours in `tokens.css` (the CLAUDE.md rule).
 
-2. **Distinct product hues.** Give Dluhopisy (or Život. poj) its own accent, for example a muted teal.
+2. **Distinct product hues (done 2026-11-23).** Give Dluhopisy (or Život. poj) its own accent, for example a muted teal.
    - Product accents are fills. Text uses `accentInk()` / `accentHeader()` (`src/lib/contrast.ts`).
    - `tokens.contrast.test.ts` and the contrast helpers must still pass.
    - Add a unit test that no country repeats an accent.
@@ -61,7 +70,7 @@ In an Operate-mode money tool, a legend that disagrees with its marks undermines
    - Place value labels just outside the bar ends, on the side away from zero, and reserve gutter width for them.
    - Truncate or wrap long row labels inside a fixed label column.
    - Do the same in `MobileTornado` (shared helper from package 01).
-5. **Drawdown-area and dual-axis fixes**, as described above.
+5. **Drawdown-area and dual-axis fixes**, as described above. The drawdown clip is done (2026-11-23). The dual axis is open.
 6. **Path-count copy (done 2026-11-23).** The SWR line now says "estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp". Change the SWR copy in both `en` and `uk` catalogs. `parity.test.ts` must pass, and uk needs the `_one/_few/_many/_other` plural forms.
 
 ## Verify
