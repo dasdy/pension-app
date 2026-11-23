@@ -3,9 +3,10 @@ import { expect, test } from './coverage-fixture'
 // Regression: toggling "P05–P95" in the Monte Carlo legend used to hide only
 // the stack base. The delta series stayed visible and re-stacked from 0, so the
 // outer band's filled area was still drawn (just anchored at the x-axis instead
-// of at p05). Both band areas use fill="rgb(74,107,138)" in the SVG output, so
-// counting matching paths gives a reliable visibility check.
-const bandPathRegex = /<path[^>]*fill="rgb\(74,107,138\)"[^>]*?>/g
+// of at p05). Both band areas use fill="rgb(74,107,138)" in the SVG output. The
+// legend swatches share that rgb and the stack bases draw it at opacity 0, so
+// count only visible, plot-wide paths.
+const BAND_FILL = 'rgb(74,107,138)'
 
 test('Monte Carlo P05–P95 legend toggle hides the whole outer band', async ({ page }) => {
   await page.goto('/')
@@ -18,10 +19,17 @@ test('Monte Carlo P05–P95 legend toggle hides the whole outer band', async ({ 
   await mcChart.scrollIntoViewIfNeeded()
   await expect(mcChart.locator('svg')).toBeVisible()
 
-  const bandCount = async () => {
-    const html = await mcChart.innerHTML()
-    return (html.match(bandPathRegex) ?? []).length
-  }
+  const bandCount = () =>
+    mcChart.evaluate(
+      (root, fill) =>
+        [...root.querySelectorAll('svg path')].filter(
+          (el) =>
+            el.getAttribute('fill') === fill &&
+            Number(el.getAttribute('fill-opacity') ?? 1) > 0 &&
+            el.getBoundingClientRect().width > 100,
+        ).length,
+      BAND_FILL,
+    )
 
   // Two band areas by default (outer P05–P95, inner P25–P75).
   await expect.poll(bandCount).toBe(2)

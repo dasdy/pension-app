@@ -2,6 +2,7 @@ import { memo } from 'react'
 import ReactEChartsCore from 'echarts-for-react/esm/core'
 import type { EChartsOption } from 'echarts'
 import echarts from '../../lib/echartsCore'
+import { chartTheme } from './chartOptions/_shared'
 
 interface EChartProps {
   option: EChartsOption
@@ -16,6 +17,7 @@ function EChartInner({ option, height = 340, ariaLabel }: EChartProps) {
     <ReactEChartsCore
       echarts={echarts}
       option={option}
+      theme={chartTheme}
       style={{ height, width: '100%' }}
       opts={{ renderer: 'svg' }}
       notMerge={false}

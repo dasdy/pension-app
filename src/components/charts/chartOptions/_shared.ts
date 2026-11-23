@@ -21,7 +21,12 @@ export const chartColors = {
   terracotta: '#c8553d',
   terracottaInk: '#9e3a26',
   sage: '#6b8e4e',
+  amber: '#d9a441',
   amberInk: '#7a5a12',
+  plum: '#8a6a9c',
+  teal: '#36a2b4',
+  umber: '#665430',
+  gray: '#6b7280',
   /** Monte Carlo p5–p95 / p25–p75 band fills and their tooltip swatches (blue at alpha). */
   bandOuter: 'rgba(74,107,138,0.13)',
   bandInner: 'rgba(74,107,138,0.32)',
@@ -32,6 +37,33 @@ export const chartColors = {
 
 /** Minimum chart text size (px). The 12px floor applies to chart annotations too (typeFloor.test.ts). */
 export const FS_MIN = 12
+
+/**
+ * ECharts theme passed to every chart by `EChart.tsx`. Without it, any series that sets only
+ * `areaStyle`/`lineStyle` colours gets its legend icon (and tooltip marker) from ECharts' own
+ * default palette, so the legend disagrees with the marks. Builders still set `itemStyle.color`
+ * explicitly; the palette here is the on-brand fallback. A module constant, so the chart never
+ * re-inits on render.
+ */
+export const chartTheme = {
+  color: [
+    chartColors.blue,
+    chartColors.terracotta,
+    chartColors.sage,
+    chartColors.amber,
+    chartColors.plum,
+    chartColors.teal,
+    chartColors.umber,
+    chartColors.gray,
+  ],
+  textStyle: { fontFamily: fontSans },
+  legend: {
+    icon: 'roundRect',
+    itemWidth: 14,
+    itemHeight: 10,
+    textStyle: { fontFamily: fontSans, fontSize: FS_MIN, color: chartColors.ink },
+  },
+} as const
 
 /** X ticks + centered axis name + bottom legend need more than default grid padding */
 export const GRID_BOTTOM_LEGEND = 92

@@ -88,6 +88,8 @@ export function monteCarloOption(
         id: 'outer',
         name: OUTER,
         type: 'line',
+        // Legend icon + tooltip marker; the band itself is the areaStyle fill.
+        itemStyle: { color: chartColors.bandOuterSwatch },
         // Stack base = p05 so top of band is p95 (prototype polygon between p05 and p95).
         data: bands.map((b) => b.p05),
         lineStyle: { opacity: 0 },
@@ -99,6 +101,7 @@ export function monteCarloOption(
         id: 'outerSpan',
         name: OUTER,
         type: 'line',
+        itemStyle: { color: chartColors.bandOuterSwatch },
         data: bands.map((b) => b.p95 - b.p05),
         lineStyle: { opacity: 0 },
         stack: 'band-outer',
@@ -110,6 +113,8 @@ export function monteCarloOption(
         id: 'inner',
         name: INNER,
         type: 'line',
+        // Legend icon + tooltip marker; the band itself is the areaStyle fill.
+        itemStyle: { color: chartColors.bandInnerSwatch },
         data: bands.map((b) => b.p25),
         lineStyle: { opacity: 0 },
         stack: 'band-inner',
@@ -120,6 +125,7 @@ export function monteCarloOption(
         id: 'innerSpan',
         name: INNER,
         type: 'line',
+        itemStyle: { color: chartColors.bandInnerSwatch },
         data: bands.map((b) => b.p75 - b.p25),
         lineStyle: { opacity: 0 },
         stack: 'band-inner',
@@ -133,6 +139,7 @@ export function monteCarloOption(
         type: 'line',
         data: bands.map((b) => b.p50),
         lineStyle: { color: chartColors.blue, width: 2 },
+        itemStyle: { color: chartColors.blue },
         showSymbol: false,
         ...(retireAgeIdx >= 0
           ? {
@@ -158,6 +165,7 @@ export function monteCarloOption(
         type: 'line',
         data: determ.map((d) => d[1]),
         lineStyle: { color: chartColors.ink, type: 'dashed', width: 1 },
+        itemStyle: { color: chartColors.ink },
         showSymbol: false,
       },
     ],

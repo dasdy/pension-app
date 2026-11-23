@@ -68,7 +68,13 @@ export function compoundWedgeOption(
   const retireIdx = agesAxis.indexOf(state.retireAge)
   // Same as stackedPortfolioOption: `stack` on a `value` x-axis does not accumulate layers —
   // series overlap, so the wedge looks wrong while tooltips still show correct y-values.
-  const contribY = series.map((s) => contribByAge.get(s.age) ?? 0)
+  // After retirement the cumulative-contributions track stays flat while drawdown shrinks the pot,
+  // so clip it to the total: the stack top must never run past the Total line (a depleted pot
+  // has no contributions left in it either).
+  const contribY = series.map((s) => {
+    const c = contribByAge.get(s.age) ?? 0
+    return s.age > state.retireAge ? Math.min(c, Math.max(0, s.total)) : c
+  })
   const totalY = series.map((s) => s.total)
   const names = {
     contributions: t('charts:series.contributions'),
@@ -104,6 +110,7 @@ export function compoundWedgeOption(
         type: 'line',
         stack: 'wedge',
         areaStyle: { color: chartColors.terracotta, opacity: 0.7 },
+        itemStyle: { color: chartColors.terracotta },
         showSymbol: false,
         data: contribY,
       },
@@ -112,6 +119,7 @@ export function compoundWedgeOption(
         type: 'line',
         stack: 'wedge',
         areaStyle: { color: chartColors.sage, opacity: 0.6 },
+        itemStyle: { color: chartColors.sage },
         showSymbol: false,
         data: growthY,
       },
@@ -120,6 +128,7 @@ export function compoundWedgeOption(
         type: 'line',
         showSymbol: false,
         lineStyle: { color: chartColors.ink, width: 1.2 },
+        itemStyle: { color: chartColors.ink },
         data: totalY,
       },
       ...(retireIdx >= 0
