@@ -110,15 +110,8 @@ export function DashboardView() {
                 : t('dashboard:hero.basisNominal', { symbol })}
           </p>
         </header>
-        <dl
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-            gap: 16,
-            margin: 0,
-          }}
-        >
-          <div>
+        <dl className="kpi-grid">
+          <div className="kpi-hero">
             <dt className="kpi-label">{t('dashboard:kpi.total')}</dt>
             <dd className="kpi-value big" style={{ margin: 0 }}>
               {fmt.money(ttl, currency)}

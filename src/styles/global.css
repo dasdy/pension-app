@@ -1261,15 +1261,48 @@ body {
   margin-bottom: 6px;
 }
 
+/* Headline figures are Inter with tabular digits, not mono: JetBrains Mono gives the narrow
+   no-break group and unit spaces a full cell ("26 236 Kč" reads gappy). Mono stays for tables,
+   inputs and ledger rows. A value never breaks from its unit. */
 .kpi-value {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 28px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
   color: var(--ink);
 }
 
 .kpi-value.big {
-  font-size: 36px;
+  font-size: 52px;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+/* Monte Carlo sampling error beside the plan-success pill ("±2 в.п." must not split). */
+.sampling-se {
+  font-size: var(--fs-min);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* Hero KPI row: the total sizes to its content so it can't wrap; the rest share what's left. */
+.kpi-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 28px;
+  margin: 0;
+}
+
+.kpi-grid > div {
+  flex: 1 1 140px;
+}
+
+.kpi-grid > .kpi-hero {
+  flex: 0 0 auto;
 }
 
 .kpi-sub {
@@ -1380,6 +1413,7 @@ body {
   border-radius: 100px;
   font-size: var(--fs-min);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .pill-good {

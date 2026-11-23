@@ -1,12 +1,15 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/inter/latin-400.css'
-import '@fontsource/inter/latin-500.css'
-import '@fontsource/inter/latin-600.css'
-import '@fontsource/inter/latin-700.css'
-import '@fontsource/jetbrains-mono/latin-400.css'
-import '@fontsource/jetbrains-mono/latin-500.css'
-import '@fontsource/jetbrains-mono/latin-600.css'
+// Per-weight files declare every subset (latin, latin-ext, cyrillic, …) with a `unicode-range`,
+// so the browser downloads only the subsets a page uses: Cyrillic for УКР, latin-ext for
+// Czech/Polish/Croatian diacritics and ₴. The `latin-*` files have no range and can't be combined.
+import '@fontsource/inter/400.css'
+import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
+import '@fontsource/jetbrains-mono/400.css'
+import '@fontsource/jetbrains-mono/500.css'
+import '@fontsource/jetbrains-mono/600.css'
 import './styles/global.css'
 import './styles/mobile.css'
 import { useAppStore } from './store/useAppStore'

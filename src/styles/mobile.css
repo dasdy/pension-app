@@ -230,12 +230,13 @@
   letter-spacing: 0.07em;
 }
 .m-hero-total {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Inter', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  font-size: 42px;
+  font-size: 44px;
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  white-space: nowrap;
   margin: 4px 0 2px;
 }
 .m-hero-sub {
@@ -257,10 +258,10 @@
   padding: 9px 11px;
 }
 .m-hero-chip .v {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Inter', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -87,8 +87,7 @@ export function PlanSuccessReadout({
         <span className={`pill ${pillClass}`}>{t('charts:planSuccess.pill', { pct })}</span>
         {sePp > 0 && (
           <span
-            className="num"
-            style={{ fontSize: 12, color: 'var(--muted)' }}
+            className="num sampling-se"
             title={t('charts:planSuccess.sampling', { count: paths })}
           >
             {t('charts:planSuccess.samplingValue', { se: sePp })}
