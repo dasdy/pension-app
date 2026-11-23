@@ -27,7 +27,7 @@ On 2026-11-23, `/impeccable critique` reviewed the whole app (`src`) for its des
   - **Desktop layout structure stays as it is.** No narrative rework and no new navigation. Each structural proposal sits in 12 under "Out of scope", awaiting the user's decision.
   - Colour: **split the roles**. Terracotta stays the brand and action colour, and "worse/risk" gets its own token.
   - The user did not choose an order. The suggested order is 08 → 11 → 09 → 10 → 12, with dark theme last.
-- **Status:** 09 was done on 2026-11-23, together with the 07 "on track" wording and 08's SWR path-count copy (§ Path-count copy, fix step 6). Later on 2026-11-23, 08's chart theme, legend colours, distinct product accents and wedge drawdown clip were done (see 08 § Status). 08's Sankey and tornado labels and the dual axis are open, as are 10, 11 and 12.
+- **Status:** 09 was done on 2026-11-23, together with the 07 "on track" wording and 08's SWR path-count copy (§ Path-count copy, fix step 6). Later on 2026-11-23, 08's chart theme, legend colours, distinct product accents and wedge drawdown clip were done (see 08 § Status). Still later on 2026-11-23, 08's tornado labels and 10's tornado cue that doesn't rely on colour were done. 08's Sankey labels and dual axis are open, as are the rest of 10, and 11 and 12.
 
 | File                                                 | Category                                                                                           | Top severity |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------ |

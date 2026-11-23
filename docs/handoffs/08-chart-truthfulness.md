@@ -9,7 +9,11 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - The accent audit found 7 collisions in 5 countries, not just CZ: cz insurance/bonds, uk isa/gia and savings/gilts, de ruerup/brokerage, pt fundopensao/brokerage, es planempleo/segurovida. Two new fills fix them: `--teal` `#36a2b4` and `--umber` `#665430`. Both were picked with the `dataviz` palette validator for the largest CVD and normal-vision separation from the existing six hues (ΔE 8.2 and 7.5). The validator still fails the palette as a whole because of older pairs (`--gray`/`--blue` ΔE 5.4, `--sage`/`--terracotta` deutan 2.6). That's a palette decision for [10](10-colour-roles.md).
   - The drawdown fix is in the compound wedge (the chart with a "Contributions" area), not "Portfolio over your lifetime": contributions are clipped to `min(contributions, total)` after retirement.
   - Tests: `src/lib/countries/accents.test.ts`, `compoundWedge.test.ts` (stack never exceeds total; legend series carry colours), `e2e/chart-legend-colours.spec.ts` (legend icon fills; no ECharts default-palette colour in any chart at 1440×900 or 390×844). `e2e/monte-carlo-legend.spec.ts` now counts only visible, plot-wide band paths.
-- **Open:** 3 (Sankey labels), 4 (tornado labels), and the dual-axis half of 5.
+- **Done (later on 2026-11-23):** 4 (tornado labels), together with the tornado half of [10](10-colour-roles.md) step 5 (a cue that doesn't rely on colour).
+  - Desktop (`SensitivityTornado.tsx`): each half has a `.tornado-track` that leaves a gutter on its outer edge. The gutter width is `--tornado-gutter`, set per row from `tornadoGutterCh()` (`tornadoFormat.ts`): the longest formatted value in `ch` of the mono value font, plus 1. A value label sits 6px past its bar end, away from zero, and so never overlaps its bar or crosses the axis. Row labels live in `.tornado-label`, which has 14px right padding and wraps inside the 200px column.
+  - `MobileTornado` needed no label change. Its labels already sit above the track and its values below it.
+  - Tests: `e2e/tornado-labels.spec.ts` checks the geometry at 1440 and 1024 for both metrics and for uk at 1024, and saves screenshots. `e2e/tornado-parity.spec.ts` now measures the full bar scale against `.tornado-track` instead of the whole half.
+- **Open:** 3 (Sankey labels) and the dual-axis half of 5.
 
 ## Problem
 

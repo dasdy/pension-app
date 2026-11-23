@@ -2,6 +2,14 @@
 
 Shared rules: [README.md](README.md). Source: the design-language critique of 2026-11-23.
 
+## Status (2026-11-23)
+
+- **Done:** the tornado half of step 5 (a cue that doesn't rely on colour), done together with [08](08-chart-truthfulness.md) step 4.
+  - Bars on both layouts carry `data-sign="pos|neg"` (from `tornadoSign()` in `tornadoFormat.ts`) and the shared `.tornado-fill` class. Their colour now lives only in `global.css`. A `neg` bar is terracotta with a diagonal hatch in `--paper`.
+  - Every value already had a `+`/`−` sign. The desktop now has the same "← worse · baseline · better →" axis caption as mobile.
+  - `tornadoBarColor()` is gone. For step 2's "Tornado worse → `--risk`", change `background-color` in the `.tornado-fill[data-sign='neg']` rule in `global.css`. `tornadoTextColor()` (the mobile delta text) still uses `--terracotta-ink` and moves to `--risk-ink`.
+- **Open:** everything else: steps 1–4, and step 2's re-mapping of the tornado colour.
+
 ## Decision (user, 2026-11-23): split the roles
 
 - **Keep terracotta as the brand and action colour.**
