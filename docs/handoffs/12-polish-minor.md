@@ -22,14 +22,19 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - **Jargon:** visible labels lead in plain language. The inflation checkbox reads "Let inflation vary year to year (±2% a year, persistence 0.5)" instead of "AR(1), σ, ρ"; the tornado row reads "Inflation swings (off / ×2), 5th percentile" with "no swings / swings 4%" sides; the plan-success note says "the "4% rule" (the rule of thumb from the Trinity study)"; the Visuals intro says other charts "follow one expected path". The uk strings match, and two uk strings with mangled punctuation ("…вище. Детерміноване): праворуч. Σ…") are fixed along the way. Left as they are: "Fees (TER)" already leads in plain language; Coast-FIRE has its own info button; AR(1)/σ/ρ stay in the info popovers and Assumptions prose, which are the explanation. No P05–P95 label is left in the UI.
   - **Mobile peek:** at peek the sheet is one row, the chip strip beside "Expand ↑" (about 72px, was 140px; 8.5% of 390×844 instead of 17%). The title and its hint appear at half and full. `--m-peek` lives on `.m-shell`, so the canvas bottom padding matches. Test: `e2e/sheet-peek.spec.ts`.
   - **Plan success on mobile cards:** intended. Mobile shows plan success in the "Bad markets" section (`PlanSuccessReadout`), and the hero leads with adequacy; making either platform lead with the other verdict is the structural question 09 § 4 leaves to the user.
-- **Open:** the brand name, and the dark theme.
+- **Done (later, 2026-11-23):** the dark theme.
+  - `tokens.css` has a `:root[data-theme='dark']` block: warm charcoal surfaces (`--bg` #1a1815, `--paper` #221f1b, `--bg-2` #2a2621 for insets), light ink, dim rules and lighter text-safe inks. Accent fills are shared with light. `tokens.contrast.test.ts` checks every ink on every surface in both themes.
+  - The store has a persisted global `theme` (`'system' | 'light' | 'dark'`, default system). `hooks/useTheme.ts` resolves it (system follows `prefers-color-scheme` live) and writes `<html data-theme>`; `main.tsx` does it before the first render, so a reload doesn't flash. `ThemeSwitch` (Auto / Light / Dark, icons on desktop next to EN/УКР, labelled in the mobile menu).
+  - Charts: `chartOptions/darkTheme.ts` has `chartThemeDark` (axes, legend, tooltip) and `recolorForDark(option)`, which swaps the light ink/muted/hair/terracotta-ink/amber-ink values for dark ones throughout an option, including formatter output. `EChart.tsx` applies both in dark mode, so builders stay theme-unaware; `darkTheme.test.ts` keeps the dark chart colours in sync with tokens.css. The hand-drawn SVG charts already use CSS vars. `accentInk()` lightens on a dark background (the Sankey's product labels).
+  - Test: `e2e/dark-theme.spec.ts`.
+- **Open:** the brand name (needs the user's call; see the item).
 
 ## Copy and consistency (P2)
 
 - **(done)** **Toggle naming:** the money toggle says "Today's Kč / Future Kč", but help copy calls it "the Real toggle" (`info.json:8`, verified) and a field says "Return (nominal)". Use one vocabulary everywhere ("today's money / future money"). Update `en` and `uk`.
 - **(done)** **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path" (**done**).
 - **(done)** **FAQ sources:** link text runs into its description with no space ("…mortality tables**Annual** life tables"). Add a separator or put them on separate lines.
-- **Brand name:** "Pension" on mobile, "Pension Calculator" on desktop. Pick one. The 💰 emoji mark is a brand decision; ask first (already noted in 07).
+- **Brand name (open, needs a decision):** "Pension Calculator" does not fit the 390px app bar beside the money toggle and menu button (about 100px is free; the full name needs about 145px, and «Пенсійний калькулятор» more), so unifying means a shorter shared name, dropping the country line under the title, or a smaller title. "Pension" on mobile, "Pension Calculator" on desktop. Pick one. The 💰 emoji mark is a brand decision; ask first (already noted in 07).
 - **(done)** **Mobile product input cards:** amounts on the mobile dashboard have no "Kč" unit. Add the currency through `fmt` / `CurrencyDef`.
 
 ## Surfaces and layering (P3)
@@ -49,7 +54,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - Don't animate chart re-renders beyond ECharts' defaults.
 - Suggested skill: `impeccable` with `animate`.
 
-## Dark theme (P3)
+## Dark theme (P3) (done)
 
 - There is no `prefers-color-scheme` or `data-theme` anywhere; the dark-mode screenshots look the same as light.
 - Prerequisites:

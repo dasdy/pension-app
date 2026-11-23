@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { Overlay } from '../overlay/Overlay'
 import { LanguageSwitch } from '../layout/LanguageSwitch'
+import { ThemeSwitch } from '../layout/ThemeSwitch'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
 import { countryName } from '../../i18n/countryText'
@@ -55,6 +56,13 @@ export function MobileMenuSheet({
             {t('language.label')}
           </span>
           <LanguageSwitch />
+        </div>
+
+        <div className="m-menu-row">
+          <span className="label" aria-hidden>
+            {t('theme.label')}
+          </span>
+          <ThemeSwitch labels />
         </div>
 
         <div className="m-menu-row">

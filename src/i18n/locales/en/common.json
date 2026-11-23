@@ -18,6 +18,12 @@
     "en": "EN",
     "uk": "УКР"
   },
+  "theme": {
+    "label": "Colour theme",
+    "system": "Auto",
+    "light": "Light",
+    "dark": "Dark"
+  },
   "popover": {
     "learnMore": "Learn more"
   },

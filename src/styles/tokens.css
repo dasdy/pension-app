@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #faf8f3;
   --bg-2: #f4ede0;
   --paper: #ffffff;
@@ -66,4 +67,31 @@
   --z-sheet: 40; /* mobile bottom sheet */
   --z-skip: 100; /* skip link, above every in-page layer */
   --shadow: 0 1px 2px rgba(30, 25, 15, 0.04), 0 4px 14px rgba(30, 25, 15, 0.04);
+}
+
+/*
+ * Dark theme: warm charcoal, not black, to keep the paper character. `<html data-theme>` is set
+ * from the store (Auto follows the OS; see hooks/useTheme.ts). Accent fills are shared with the
+ * light theme; surfaces, ink, rules and the text-safe inks change (tokens.contrast.test.ts checks
+ * both sets). chartOptions/darkTheme.ts mirrors these for ECharts.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1a1815;
+  --bg-2: #2a2621;
+  --paper: #221f1b;
+  --ink: #ede8df;
+  --ink-2: #cdc6ba;
+  --muted: #a49d92;
+  --hair: #38332d;
+  --hair-2: #4b453d;
+  --terracotta-link: #ee9a84;
+  --warn-1: rgba(226, 189, 106, 0.1);
+  --warn-2: #c99a55;
+  --sage-ink: #9cc27c;
+  --terracotta-ink: #ee9a84;
+  --blue-ink: #9ab8d6;
+  --amber-ink: #e2bd6a;
+  --risk-ink: #f08ea2;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 14px rgba(0, 0, 0, 0.25);
 }

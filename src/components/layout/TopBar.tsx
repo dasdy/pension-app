@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RealToggle } from '../inputs/RealToggle'
 import { LanguageSwitch } from './LanguageSwitch'
+import { ThemeSwitch } from './ThemeSwitch'
 import { ConfirmDialog } from '../ConfirmDialog'
 import { COUNTRIES } from '../../lib/countries'
 import { useAppStore } from '../../store/useAppStore'
@@ -41,6 +42,7 @@ export function TopBar() {
             </select>
           </label>
           <LanguageSwitch />
+          <ThemeSwitch />
           <RealToggle />
           <button type="button" className="btn ghost" onClick={() => setConfirmReset(true)}>
             {t('reset.button')}

@@ -3,16 +3,29 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { AA_TEXT, contrastRatio } from '../lib/contrast'
 
-/** Plain `--name: #rrggbb;` declarations from tokens.css (aliases and rgba values are skipped). */
-function tokens(): Record<string, string> {
-  const css = readFileSync(join(__dirname, 'tokens.css'), 'utf8')
+const CSS = readFileSync(join(__dirname, 'tokens.css'), 'utf8')
+const DARK_AT = CSS.indexOf("[data-theme='dark']")
+
+/** Plain `--name: #rrggbb;` declarations (aliases and rgba values are skipped). */
+function hexTokens(css: string): Record<string, string> {
   return Object.fromEntries(
     [...css.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map((m) => [m[1], m[2]]),
   )
 }
 
-describe('text-safe colour tokens', () => {
-  const t = tokens()
+/** Light tokens, and the dark set (light values overridden by the `[data-theme='dark']` block). */
+const THEMES = {
+  light: hexTokens(CSS.slice(0, DARK_AT)),
+  dark: { ...hexTokens(CSS.slice(0, DARK_AT)), ...hexTokens(CSS.slice(DARK_AT)) },
+}
+
+it('tokens.css defines a dark theme that overrides the surfaces and inks', () => {
+  expect(DARK_AT).toBeGreaterThan(0)
+  for (const k of ['bg', 'bg-2', 'paper', 'ink', 'ink-2', 'muted', 'hair'])
+    expect(THEMES.dark[k], k).not.toBe(THEMES.light[k])
+})
+
+describe.each(Object.entries(THEMES))('text-safe colour tokens (%s)', (_theme, t) => {
   const surfaces = ['bg', 'bg-2', 'paper'] as const
   const inks = Object.keys(t).filter((k) => k.endsWith('-ink'))
 

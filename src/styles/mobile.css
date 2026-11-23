@@ -1042,12 +1042,14 @@
     animation: none !important;
   }
 }
+.m-menu-row .theme-switch .rt-btn,
 .m-menu-row .language-switch .rt-btn {
   border: none;
   border-radius: 100px;
   background: transparent;
   padding: 6px 14px;
 }
+.m-menu-row .theme-switch .rt-btn.on,
 .m-menu-row .language-switch .rt-btn.on {
   background: var(--paper);
 }

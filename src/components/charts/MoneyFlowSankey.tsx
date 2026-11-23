@@ -7,6 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { productShortName } from '../../i18n/countryText'
 import { font, fontSans } from './chartOptions/_shared'
+import { chartColorsDark } from './chartOptions/darkTheme'
+import { useResolvedTheme } from '../../hooks/useTheme'
 
 export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   state,
@@ -16,6 +18,8 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
   summary: Summary
 }) {
   const { t } = useTranslation(['common', 'charts'])
+  // Product-coloured labels: darkened on white, lightened on the dark theme's paper.
+  const inkBg = useResolvedTheme() === 'dark' ? chartColorsDark.paper : undefined
   const layout = computeSankeyLayout(state, summary)
   const {
     currency,
@@ -207,7 +211,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
-                fill={accentInk(p.accent)}
+                fill={accentInk(p.accent, inkBg)}
               >
                 {productShortName(t, p)}
               </text>
@@ -240,7 +244,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
                 fontFamily={fontSans}
                 fontWeight={600}
                 fontSize={12}
-                fill={accentInk(n.color)}
+                fill={accentInk(n.color, inkBg)}
               >
                 {tMsg(t, n.label)}
               </text>

@@ -21,6 +21,11 @@ import type {
   TornadoMode,
 } from '../lib/types'
 
+/** Colour theme preference; "system" follows the OS (`prefers-color-scheme`). */
+export type ThemePref = 'system' | 'light' | 'dark'
+export const THEME_PREFS: readonly ThemePref[] = ['system', 'light', 'dark']
+const isThemePref = (v: unknown): v is ThemePref => THEME_PREFS.includes(v as ThemePref)
+
 /** Top-level keys that make up the per-country slice (everything the user can edit per country). */
 const COUNTRY_SLICE_KEYS = [
   'countryId',
@@ -85,6 +90,9 @@ interface AppStore extends AppState {
   uiLanguage: UiLanguage
   /** Loads the language's catalogs (lazy for uk), switches i18next, then commits. */
   setUiLanguage: (lang: UiLanguage) => Promise<void>
+  /** Colour theme. Global and persisted, like `uiLanguage`; `<html data-theme>` follows it. */
+  theme: ThemePref
+  setTheme: (theme: ThemePref) => void
   /** Per-country saved slices so switching country restores prior edits. */
   statesByCountry: Record<string, AppState>
   setActiveTab: (tab: 'dashboard' | 'inputs' | 'visuals' | 'assumptions' | 'faq') => void
@@ -193,8 +201,10 @@ export const useAppStore = create<AppStore>()(
       statesByCountry: {},
       activeTab: 'dashboard',
       uiLanguage: DEFAULT_UI_LANGUAGE,
+      theme: 'system',
 
       setActiveTab: (tab) => set({ activeTab: tab }),
+      setTheme: (theme) => set({ theme }),
 
       setUiLanguage: async (lang) => {
         const request = ++languageRequest
@@ -295,12 +305,14 @@ export const useAppStore = create<AppStore>()(
       partialize: (s) => ({
         activeCountry: s.countryId,
         uiLanguage: s.uiLanguage,
+        theme: s.theme,
         statesByCountry: { ...s.statesByCountry, [s.countryId]: pickAppState(s) },
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as {
           activeCountry?: string
           uiLanguage?: unknown
+          theme?: unknown
           statesByCountry?: Record<string, Partial<AppState>>
         }
         const activeId =
@@ -320,6 +332,7 @@ export const useAppStore = create<AppStore>()(
           ...current,
           ...activeSlice,
           uiLanguage: isUiLanguage(p.uiLanguage) ? p.uiLanguage : DEFAULT_UI_LANGUAGE,
+          theme: isThemePref(p.theme) ? p.theme : 'system',
           statesByCountry: rebuilt,
         }
       },

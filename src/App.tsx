@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TopBar } from './components/layout/TopBar'
 import { GlossaryOpenProvider } from './components/GlossaryOpenProvider'
@@ -6,6 +6,7 @@ import { GlossaryPopoverHost } from './components/GlossaryPopoverHost'
 import { DashboardView } from './views/DashboardView'
 import { MobileLiveSheetView } from './views/MobileLiveSheetView'
 import { useIsMobile } from './hooks/useIsMobile'
+import { applyTheme, useResolvedTheme } from './hooks/useTheme'
 import { useAppStore } from './store/useAppStore'
 
 const VisualsView = lazy(() =>
@@ -21,6 +22,9 @@ function AppContent() {
   const activeTab = useAppStore((s) => s.activeTab)
   const isMobile = useIsMobile()
   const { t } = useTranslation()
+  const theme = useResolvedTheme()
+
+  useLayoutEffect(() => applyTheme(theme), [theme])
 
   useEffect(() => {
     const appTitle = t('app.title')

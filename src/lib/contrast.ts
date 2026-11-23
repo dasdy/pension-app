@@ -68,7 +68,22 @@ export function accentHeader(accent: string): { background: string; color: strin
   }
 }
 
-/** The accent, darkened if needed, so it reads as text on `bg` (default white) at AA. */
+/** Mix `hex` toward white by `amount` (0–1). */
+export function lighten(hex: string, amount: number): string {
+  const [r, g, b] = rgb(hex)
+  return toHex([r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount])
+}
+
+/**
+ * The accent as text on `bg` (default white) at AA: darkened on a light surface, lightened on a
+ * dark one (the dark theme's paper).
+ */
 export function accentInk(accent: string, bg: string = PAPER): string {
-  return darkenUntil(accent, (c) => contrastRatio(c, bg) >= AA_TEXT)
+  const passes = (c: string) => contrastRatio(c, bg) >= AA_TEXT
+  if (luminance(bg) >= 0.18) return darkenUntil(accent, passes)
+  for (let step = 0; step <= 20; step++) {
+    const c = lighten(accent, step * 0.05)
+    if (passes(c)) return c
+  }
+  return PAPER
 }
