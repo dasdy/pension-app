@@ -63,6 +63,35 @@ test.describe('desktop', () => {
   })
 })
 
+test('glossary terms in the mono payroll ledger are sans ink with a terracotta hairline', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+
+  const ledger = page.locator('.derived-breakdown').first()
+  await expect(ledger).toBeVisible()
+  const term = ledger.locator('.glossary-link').first()
+  await expect(term).toBeVisible()
+
+  const style = await term.evaluate((el) => {
+    const s = getComputedStyle(el)
+    return {
+      font: s.fontFamily.toLowerCase(),
+      color: s.color,
+      line: s.textDecorationLine,
+      lineStyle: s.textDecorationStyle,
+      lineColor: s.textDecorationColor,
+    }
+  })
+  expect(style.font).toMatch(/^"?inter/)
+  expect(style.color).toBe(INK)
+  expect(style).toMatchObject({ line: 'underline', lineStyle: 'solid', lineColor: TERRACOTTA })
+
+  // The ledger itself (the figures) stays mono.
+  expect(await ledger.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/JetBrains/)
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 

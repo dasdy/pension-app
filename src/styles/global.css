@@ -1769,6 +1769,22 @@ body {
   text-decoration-color: var(--terracotta-link);
 }
 
+/*
+ * Inside the mono payroll ledger, red terms with a faint underline read like spell-check
+ * errors ("sociální pojištění"). There the term is sans, in ink, with a solid hairline
+ * terracotta underline: still a link, no longer an error mark. Figures stay mono.
+ */
+.derived-breakdown .glossary-link {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+  text-decoration-color: var(--terracotta);
+  text-decoration-thickness: 1px;
+}
+
+.derived-breakdown .glossary-link:hover {
+  text-decoration-thickness: 2px;
+}
+
 /* Crisis panel */
 .mc-meta {
   display: grid;
