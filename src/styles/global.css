@@ -1206,7 +1206,9 @@ body {
   padding: 16px;
   margin: auto;
   max-width: none;
-  width: auto;
+  /* A definite width, so `margin: auto` centres it. With `width: auto` the fixed, inset-0 modal
+     stretched across the viewport and the card hugged its left edge. 392 = card + padding. */
+  width: min(100%, 392px);
   background: transparent;
   overflow: visible;
 }
