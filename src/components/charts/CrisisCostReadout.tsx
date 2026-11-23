@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
 import { fmt } from '../../lib/format'
 import { useCountryLocale } from '../../hooks/useCountryLocale'
+import { ReadoutBox, ReadoutPillRow } from './ReadoutBox'
 
 interface Props {
   /** Crisis-on Monte Carlo run (`mc.run`). */
@@ -66,40 +67,20 @@ export function CrisisCostReadout({ crisis, baseline, lifeExp }: Props) {
   }
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <ReadoutBox>
+      <ReadoutPillRow>
         <span className={`pill ${pillClass}`}>
           {negligible
             ? t('charts:crisisCost.pillNegligible')
             : t('charts:crisisCost.pill', { drop: dropLabel })}
         </span>
-        <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
-      </div>
+        <span className="readout-text">{verdict}</span>
+      </ReadoutPillRow>
       {depletionNote && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            borderTop: '1px dashed var(--hair)',
-            paddingTop: 8,
-          }}
-        >
-          <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>
-            {depletionNote}
-          </span>
-        </div>
+        <ReadoutPillRow foot>
+          <span className="readout-text">{depletionNote}</span>
+        </ReadoutPillRow>
       )}
-    </div>
+    </ReadoutBox>
   )
 }

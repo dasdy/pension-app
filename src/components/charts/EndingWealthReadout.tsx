@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { CurrencyDef } from '../../lib/countries/types'
 import { fmt } from '../../lib/format'
 import { moneyLabel } from './chartOptions/_shared'
+import { PercentileStrip, ReadoutBox, ReadoutText } from './ReadoutBox'
 
 interface Props {
   /** Per-path ending balance at lifeExp (`MonteCarloResult.endingBalances`). */
@@ -47,47 +48,15 @@ export function EndingWealthReadout({ endingBalances, realMode, lifeExp, currenc
         })
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${PERCENTILES.length}, 1fr)`,
-          gap: 8,
-        }}
-      >
-        {PERCENTILES.map(({ label, p }) => (
-          <div key={label} style={{ textAlign: 'center' }}>
-            <div style={{ color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase' }}>
-              {t(`charts:shared.percentile.${label}`)}
-            </div>
-            <div className="num" style={{ fontWeight: 600, fontSize: 13 }}>
-              {fmt.moneyShort(q(p), currency)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p
-        style={{
-          fontSize: 12,
-          color: 'var(--ink-2)',
-          lineHeight: 1.5,
-          margin: 0,
-          borderTop: '1px dashed var(--hair)',
-          paddingTop: 8,
-        }}
-      >
-        {verdict}
-      </p>
-    </div>
+    <ReadoutBox>
+      <PercentileStrip
+        currency={currency}
+        cells={PERCENTILES.map((c) => ({
+          label: t(`charts:shared.percentile.${c.label}`),
+          value: q(c.p),
+        }))}
+      />
+      <ReadoutText foot>{verdict}</ReadoutText>
+    </ReadoutBox>
   )
 }

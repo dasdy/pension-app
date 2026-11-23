@@ -3,6 +3,7 @@ import type { ModeDelta } from '../../lib/modeDelta'
 import { fmt } from '../../lib/format'
 import { useTranslation } from 'react-i18next'
 import { tMsg } from '../../i18n/msg'
+import { ReadoutBox, ReadoutText } from './ReadoutBox'
 
 interface Props extends ModeDelta {
   /** Which money basis the rest of the page is currently showing. */
@@ -36,39 +37,13 @@ export function ModeDeltaReadout({
       : t('charts:modeDelta.verdictNominal', verdictParams)
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
-      <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr', gap: '4px 12px' }}>
-        <div style={{ color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase' }} />
-        <div
-          style={{
-            color: realMode ? 'var(--ink)' : 'var(--muted)',
-            fontSize: 12,
-            textTransform: 'uppercase',
-            textAlign: 'right',
-            fontWeight: realMode ? 700 : 400,
-          }}
-        >
+    <ReadoutBox>
+      <div className="mode-delta-grid">
+        <div />
+        <div className={realMode ? 'md-head is-active' : 'md-head'}>
           {t('money.today', { symbol })}
         </div>
-        <div
-          style={{
-            color: realMode ? 'var(--muted)' : 'var(--ink)',
-            fontSize: 12,
-            textTransform: 'uppercase',
-            textAlign: 'right',
-            fontWeight: realMode ? 400 : 700,
-          }}
-        >
+        <div className={realMode ? 'md-head' : 'md-head is-active'}>
           {t('money.future', { symbol })}
         </div>
         {rows.map((r) => (
@@ -82,19 +57,8 @@ export function ModeDeltaReadout({
           />
         ))}
       </div>
-      <p
-        style={{
-          fontSize: 12,
-          color: 'var(--ink-2)',
-          lineHeight: 1.5,
-          margin: 0,
-          borderTop: '1px dashed var(--hair)',
-          paddingTop: 8,
-        }}
-      >
-        {verdict}
-      </p>
-    </div>
+      <ReadoutText foot>{verdict}</ReadoutText>
+    </ReadoutBox>
   )
 }
 
@@ -111,21 +75,13 @@ function FragmentRow({
   realMode: boolean
   currency: CurrencyDef
 }) {
-  const active = { fontWeight: 600, color: 'var(--ink)' as const }
-  const dim = { fontWeight: 400, color: 'var(--muted)' as const }
   return (
     <>
-      <div style={{ fontSize: 12, color: 'var(--ink-2)' }}>{label}</div>
-      <div
-        className="num"
-        style={{ fontSize: 13, textAlign: 'right', ...(realMode ? active : dim) }}
-      >
+      <div className="md-label">{label}</div>
+      <div className={realMode ? 'num md-value is-active' : 'num md-value'}>
         {fmt.moneyShort(real, currency)}
       </div>
-      <div
-        className="num"
-        style={{ fontSize: 13, textAlign: 'right', ...(realMode ? dim : active) }}
-      >
+      <div className={realMode ? 'num md-value' : 'num md-value is-active'}>
         {fmt.moneyShort(nominal, currency)}
       </div>
     </>

@@ -4,6 +4,7 @@ import type { McIncomePercentiles } from '../../lib/mcIncome'
 import { fmt } from '../../lib/format'
 import { GlossaryHtml } from '../GlossaryHtml'
 import { moneyLabel, quartilePosition } from './chartOptions/_shared'
+import { PercentileStrip, ReadoutBox, ReadoutText } from './ReadoutBox'
 
 interface Props {
   income: McIncomePercentiles
@@ -33,45 +34,15 @@ export function McIncomeReadout({ income, paths, realMode, currency }: Props) {
   const m = (v: number) => fmt.moneyShort(v, currency)
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${COLUMNS.length}, 1fr)`,
-          gap: 8,
-        }}
-      >
-        {COLUMNS.map(({ label, key }) => (
-          <div key={label} style={{ textAlign: 'center' }}>
-            <div style={{ color: 'var(--muted)', fontSize: 12, textTransform: 'uppercase' }}>
-              {t(`charts:shared.percentile.${label}`)}
-            </div>
-            <div className="num" style={{ fontWeight: 600, fontSize: 13 }}>
-              {fmt.moneyShort(income[key], currency)}
-            </div>
-          </div>
-        ))}
-      </div>
-      <p
-        style={{
-          fontSize: 12,
-          color: 'var(--ink-2)',
-          lineHeight: 1.5,
-          margin: 0,
-          borderTop: '1px dashed var(--hair)',
-          paddingTop: 8,
-        }}
-      >
+    <ReadoutBox>
+      <PercentileStrip
+        currency={currency}
+        cells={COLUMNS.map((c) => ({
+          label: t(`charts:shared.percentile.${c.label}`),
+          value: income[c.key],
+        }))}
+      />
+      <ReadoutText foot>
         <GlossaryHtml
           html={t('charts:mcIncomeReadout.textHtml', {
             count: paths,
@@ -84,7 +55,7 @@ export function McIncomeReadout({ income, paths, realMode, currency }: Props) {
             position: quartilePosition(t, income.deterministicTotal, income),
           })}
         />
-      </p>
-    </div>
+      </ReadoutText>
+    </ReadoutBox>
   )
 }

@@ -4,6 +4,7 @@ import type { CompoundGrowthSplit } from './chartOptions/compoundWedge'
 import { fmt } from '../../lib/format'
 import { growthPillClass } from '../../lib/chartVerdicts'
 import { moneyLabel } from './chartOptions/_shared'
+import { ReadoutBox } from './ReadoutBox'
 
 interface Props extends CompoundGrowthSplit {
   /** Real vs nominal framing — the split is already deflated when true. */
@@ -42,19 +43,9 @@ export function CompoundGrowthReadout({
         })
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
+    <ReadoutBox row>
       <span className={`pill ${pillClass}`}>{t('charts:compoundGrowth.pill', { pct })}</span>
-      <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
-    </div>
+      <span className="readout-text">{verdict}</span>
+    </ReadoutBox>
   )
 }

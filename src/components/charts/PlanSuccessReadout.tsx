@@ -5,6 +5,7 @@ import { planSuccessReadoutMsg, successPillClass } from '../../lib/chartVerdicts
 import { tMsg } from '../../i18n/msg'
 import { fmt } from '../../lib/format'
 import { useCountryLocale } from '../../hooks/useCountryLocale'
+import { ReadoutBox, ReadoutPillRow } from './ReadoutBox'
 
 interface Props {
   successRate: number
@@ -71,18 +72,8 @@ export function PlanSuccessReadout({
         : t('charts:planSuccessReadout.swrAmortized', swrParams)
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        marginTop: 12,
-        padding: '10px 12px',
-        background: 'var(--bg-2)',
-        borderRadius: 6,
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <ReadoutBox>
+      <ReadoutPillRow>
         <span className={`pill ${pillClass}`}>{t('charts:planSuccess.pill', { pct })}</span>
         {sePp > 0 && (
           <span
@@ -92,24 +83,16 @@ export function PlanSuccessReadout({
             {t('charts:planSuccess.samplingValue', { se: sePp })}
           </span>
         )}
-        <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{verdict}</span>
-      </div>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 12,
-          borderTop: '1px dashed var(--hair)',
-          paddingTop: 8,
-        }}
-      >
+        <span className="readout-text">{verdict}</span>
+      </ReadoutPillRow>
+      <ReadoutPillRow foot>
         <span className={`pill ${swrRate === null ? 'pill-warn' : 'pill-info'}`}>
           {swrRate === null
             ? t('charts:planSuccessReadout.swrNa')
             : t('charts:planSuccessReadout.swrPill', { rate: swrRate })}
         </span>
-        <span style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5 }}>{swrText}</span>
-      </div>
-    </div>
+        <span className="readout-text">{swrText}</span>
+      </ReadoutPillRow>
+    </ReadoutBox>
   )
 }

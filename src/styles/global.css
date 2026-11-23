@@ -133,6 +133,94 @@ body {
   margin-inline: auto;
 }
 
+/* Chart readouts (charts/ReadoutBox.tsx): the inset that states a chart's result in words. */
+.readout-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  background: var(--bg-2);
+  border-radius: var(--r-md);
+}
+
+.readout-box.is-row {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.readout-pill-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.readout-text {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  line-height: var(--lh-body);
+}
+
+.readout-foot {
+  border-top: 1px dashed var(--hair);
+  padding-top: var(--space-2);
+}
+
+.pct-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.pct-strip-label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+}
+
+.pct-strip-value {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-sm);
+}
+
+/* ModeDeltaReadout: today's vs future money, the active basis in ink. */
+.mode-delta-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--fs-xs);
+}
+
+.mode-delta-grid .md-head {
+  text-transform: uppercase;
+  text-align: right;
+  color: var(--muted);
+}
+
+.mode-delta-grid .md-label {
+  color: var(--ink-2);
+}
+
+.mode-delta-grid .md-value {
+  font-size: var(--fs-sm);
+  text-align: right;
+  color: var(--muted);
+}
+
+.mode-delta-grid .md-head.is-active {
+  color: var(--ink);
+  font-weight: var(--fw-bold);
+}
+
+.mode-delta-grid .md-value.is-active {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
 .basis-chip {
   margin-top: 4px;
   padding-top: var(--space-3);
