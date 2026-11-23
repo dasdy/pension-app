@@ -14,7 +14,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - Kept terracotta (brand/action or product identity): focus rings, tabs, buttons, the crisis on/off switch, the retirement milestone and markLine, the compound-wedge contributions area, the income-waterfall gross/net bars, and product accents.
   - `:root { accent-color: var(--terracotta) }` for native checkboxes, radios and ranges.
   - Test: `e2e/colour-roles.spec.ts`.
-- **Open:** step 3 (glossary links in mono breakdown blocks). The crisis panel shows no loss figures of its own, so "`--risk-ink` only for the loss figures" had nothing to apply to.
+- **Done (2026-11-23, last):** step 3. In the mono payroll ledger (`.derived-breakdown`), glossary terms are Inter, in `--ink`, with a solid 1px `--terracotta` underline (2px on hover). The figures stay mono. Glossary links elsewhere are unchanged. The crisis panel shows no loss figures of its own, so step 2's "`--risk-ink` only for the loss figures" had nothing to apply to. **10 is complete.**
 
 ## Decision (user, 2026-11-23): split the roles
 
