@@ -65,8 +65,8 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
       : t('charts:donut.ariaRetirement', { total: fmt.money(total, currency) })
 
   return (
-    <figure aria-label={ariaLabel} style={{ margin: 0 }}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true" style={{ display: 'block' }}>
+    <figure aria-label={ariaLabel} className="m-figure">
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" aria-hidden="true">
         {total <= 0 ? (
           <circle
             cx={CX}
@@ -101,34 +101,12 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
           {centerSub}
         </text>
       </svg>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '6px 14px',
-          marginTop: 6,
-        }}
-      >
+      <div className="m-legend">
         {segs.map((s) => (
-          <div
-            key={s.p.key}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13 }}
-          >
-            <span
-              style={{
-                width: 9,
-                height: 9,
-                borderRadius: 2,
-                background: s.p.accent,
-                flexShrink: 0,
-              }}
-            />
-            <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>
-              {productShortName(t, s.p)}
-            </span>
-            <span className="num" style={{ color: 'var(--muted)', fontSize: 12 }}>
-              {fmt.pct(s.v / total, 0, currency.locale)}
-            </span>
+          <div key={s.p.key} className="m-legend-item">
+            <span className="m-legend-swatch" style={{ background: s.p.accent }} />
+            <span className="m-legend-name">{productShortName(t, s.p)}</span>
+            <span className="num m-legend-value">{fmt.pct(s.v / total, 0, currency.locale)}</span>
           </div>
         ))}
       </div>

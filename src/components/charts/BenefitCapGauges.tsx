@@ -20,10 +20,8 @@ interface Props {
 export function BenefitCapGauges({ rows, countryName, currency }: Props) {
   const { t } = useTranslation(['common', 'charts'])
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <p style={{ fontSize: 12, color: 'var(--ink-2)', lineHeight: 1.5, margin: 0 }}>
-        {t('charts:benefitGauges.intro', { country: countryName })}
-      </p>
+    <div className="benefit-gauges">
+      <p className="readout-text">{t('charts:benefitGauges.intro', { country: countryName })}</p>
       {rows.map((r) => (
         <GaugeRow key={r.id} row={r} currency={currency} />
       ))}
@@ -51,11 +49,9 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
       : t('charts:benefitGauges.captionSubsidy', amounts)
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <div
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
-      >
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{label}</span>
+    <div className="benefit-gauge">
+      <div className="benefit-gauge-head">
+        <span className="benefit-gauge-label">{label}</span>
         <span className={`pill ${pillClass}`}>{pct}%</span>
       </div>
       <figure
@@ -67,9 +63,7 @@ function GaugeRow({ row, currency }: { row: BenefitGaugeRow; currency: CurrencyD
           style={{ width: `${Math.max(0, Math.min(100, row.fillPct))}%`, background: fillColor }}
         />
       </figure>
-      <span className="num" style={{ fontSize: 12, color: 'var(--muted)' }}>
-        {caption}
-      </span>
+      <span className="num text-caption">{caption}</span>
     </div>
   )
 }

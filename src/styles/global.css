@@ -2370,6 +2370,32 @@ dd.kpi-sub + dd.kpi-sub {
  * worse-than-baseline bar is hatched as well as risk-red (the value also carries a sign).
  */
 /* Tornado text around the bars (SensitivityTornado, MobileTornado). */
+/* BenefitCapGauges: an intro line, then one labelled bar per benefit pool. */
+.benefit-gauges {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.benefit-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.benefit-gauge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.benefit-gauge-label {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
+}
+
 .tornado-baseline {
   font-size: var(--fs-xs);
   color: var(--muted);

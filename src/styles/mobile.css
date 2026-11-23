@@ -1096,3 +1096,68 @@
   padding: var(--space-2) var(--space-1);
   line-height: var(--lh-body);
 }
+
+/* Mobile chart legends (MobileSankey, MobileContribDonut): two columns of swatch · name · value. */
+.m-figure {
+  margin: 0;
+}
+
+.m-figure svg {
+  display: block;
+}
+
+.m-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1-5) var(--space-3);
+  margin-top: var(--space-1-5);
+}
+
+.m-legend.is-split {
+  margin-top: 13px;
+  border-top: 1px dashed var(--hair);
+  padding-top: var(--space-3);
+}
+
+.m-legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--fs-sm);
+}
+
+.m-legend.is-compact .m-legend-item {
+  font-size: var(--fs-xs);
+}
+
+.m-legend-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-sm);
+  flex-shrink: 0;
+}
+
+.m-legend-name {
+  color: var(--ink-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.m-legend-value {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.m-chart-empty {
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  padding: 30px 0;
+}
+
+.m-chart-lead {
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  line-height: var(--lh-body);
+  margin-bottom: var(--space-3);
+}

@@ -57,18 +57,7 @@ export function MobileSankey({ appState, summary }: Props) {
   } = sankeyFlows(appState, summary)
 
   if (visible.length === 0) {
-    return (
-      <div
-        style={{
-          textAlign: 'center',
-          color: 'var(--muted)',
-          fontSize: 13,
-          padding: '30px 0',
-        }}
-      >
-        {t('charts:mobileSankey.empty')}
-      </div>
-    )
+    return <div className="m-chart-empty">{t('charts:mobileSankey.empty')}</div>
   }
 
   const sources = layout(
@@ -163,14 +152,7 @@ export function MobileSankey({ appState, summary }: Props) {
 
   return (
     <div>
-      <div
-        style={{
-          fontSize: 13,
-          color: 'var(--ink-2)',
-          lineHeight: 1.5,
-          marginBottom: 12,
-        }}
-      >
+      <div className="m-chart-lead">
         <GlossaryHtml
           html={
             totalBonus > 0
@@ -274,37 +256,17 @@ export function MobileSankey({ appState, summary }: Props) {
           ) : null}
         </svg>
       </figure>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr',
-          gap: '6px 14px',
-          marginTop: 13,
-          borderTop: '1px dashed var(--hair)',
-          paddingTop: 12,
-        }}
-      >
+      <div className="m-legend is-compact is-split">
         {incomes.map((n) => {
           const label = tMsg(t, incomeLabel[n.key])
           return (
-            <div
-              key={`leg-${n.key}`}
-              style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12 }}
-            >
+            <div key={`leg-${n.key}`} className="m-legend-item">
               <span
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: 2,
-                  background: n.color,
-                  opacity: n.key === 'state' ? 0.85 : 1,
-                  flexShrink: 0,
-                }}
+                className="m-legend-swatch"
+                style={{ background: n.color, opacity: n.key === 'state' ? 0.85 : 1 }}
               />
-              <span style={{ color: 'var(--ink-2)', flex: 1, minWidth: 0 }}>{label}</span>
-              <span className="num" style={{ color: 'var(--muted)', fontSize: 12 }}>
-                {fmt.moneyShort(n.value, currency)}
-              </span>
+              <span className="m-legend-name">{label}</span>
+              <span className="num m-legend-value">{fmt.moneyShort(n.value, currency)}</span>
             </div>
           )
         })}
