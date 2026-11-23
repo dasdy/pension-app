@@ -1916,32 +1916,119 @@ body {
   flex-wrap: wrap;
 }
 
-.tornado-row {
+.tornado-row,
+.tornado-axis-caption {
   display: grid;
   grid-template-columns: 200px 1fr 1fr;
   align-items: center;
+}
+
+.tornado-row {
   padding: 6px 0;
   border-bottom: 1px dashed var(--hair);
   font-size: 12px;
 }
 
+/* Wraps inside its column, clear of the bars. */
+.tornado-label {
+  min-width: 0;
+  padding-right: 14px;
+  text-align: right;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+/* Mono at 12px so the `ch`-based value gutter (--tornado-gutter) matches the value labels. */
 .tornado-half {
   position: relative;
   height: 30px;
-  display: flex;
-  align-items: center;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
 }
 
-.tornado-half.left {
-  justify-content: flex-end;
+.tornado-half.lo {
   border-right: 1px solid var(--hair-2);
+}
+
+/* The bars' full-scale run: the half minus a gutter on its outer edge for the value label. */
+.tornado-track {
+  position: absolute;
+  inset: 0;
+}
+
+.tornado-half.lo .tornado-track {
+  left: calc(var(--tornado-gutter, 10ch) + 6px);
+}
+
+.tornado-half.hi .tornado-track {
+  right: calc(var(--tornado-gutter, 10ch) + 6px);
 }
 
 .tornado-bar {
   position: absolute;
+  top: 6px;
   height: 18px;
   opacity: 0.78;
   border-radius: 3px;
+}
+
+.tornado-half.lo .tornado-bar {
+  right: 0;
+}
+
+.tornado-half.hi .tornado-bar {
+  left: 0;
+}
+
+.tornado-value {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+/*
+ * Shared by the desktop and mobile tornado bars. Direction is never colour-only: a
+ * worse-than-baseline bar is hatched as well as terracotta (the value also carries a sign).
+ */
+.tornado-fill[data-sign='pos'] {
+  background-color: var(--sage);
+}
+
+.tornado-fill[data-sign='neg'] {
+  background-color: var(--terracotta);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--paper) 45%, transparent) 4px 6px
+  );
+}
+
+.tornado-axis-caption {
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: var(--fs-min);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tornado-axis-caption > span:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.tornado-axis-caption > .tornado-axis-baseline {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  justify-self: center;
+  color: var(--ink-2);
+}
+
+.tornado-axis-caption > span:last-child {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
 }
 
 .gauge-verdict {

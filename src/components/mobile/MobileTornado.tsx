@@ -18,7 +18,7 @@ import { TornadoSrTable } from '../charts/TornadoSrTable'
 import {
   fmtTornadoDelta,
   fmtTornadoPp,
-  tornadoBarColor,
+  tornadoSign,
   tornadoTextColor,
 } from '../charts/tornadoFormat'
 
@@ -39,14 +39,16 @@ function TrackBars({ dLo, dHi, scale }: { dLo: number; dHi: number; scale: numbe
     <div className="m-tornado-bar-track">
       <div className="m-tornado-axis" />
       <div
-        className="m-tornado-bar m-tornado-bar-lo"
+        className="m-tornado-bar m-tornado-bar-lo tornado-fill"
         data-side="lo"
-        style={{ width: `${barFraction(dLo, scale) * 50}%`, background: tornadoBarColor(dLo) }}
+        data-sign={tornadoSign(dLo)}
+        style={{ width: `${barFraction(dLo, scale) * 50}%` }}
       />
       <div
-        className="m-tornado-bar m-tornado-bar-hi"
+        className="m-tornado-bar m-tornado-bar-hi tornado-fill"
         data-side="hi"
-        style={{ width: `${barFraction(dHi, scale) * 50}%`, background: tornadoBarColor(dHi) }}
+        data-sign={tornadoSign(dHi)}
+        style={{ width: `${barFraction(dHi, scale) * 50}%` }}
       />
     </div>
   )

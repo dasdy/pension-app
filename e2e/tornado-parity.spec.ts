@@ -78,9 +78,10 @@ test('desktop and mobile tornado show the same rows, order and deltas (nominal)'
 
   const desktopRepl = desktop.locator('[data-tornado-row="salaryPath"]')
   await expect(desktopRepl).toBeVisible()
+  // Desktop full scale is the track: the half minus the value-label gutter on its outer edge.
   const desktopShare = await replacementBarShare(desktopRepl, (row) =>
     row
-      .locator('.tornado-half')
+      .locator('.tornado-track')
       .first()
       .evaluate((el) => el.getBoundingClientRect().width),
   )

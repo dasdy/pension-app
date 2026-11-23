@@ -13,8 +13,47 @@ import {
   type ReplacementSensitivity,
 } from '../../lib/tornado'
 import type { AppState, Summary, TornadoMode } from '../../lib/types'
-import { fmtTornadoDelta, fmtTornadoPp, tornadoBarColor } from './tornadoFormat'
+import { fmtTornadoDelta, fmtTornadoPp, tornadoGutterCh, tornadoSign } from './tornadoFormat'
 import { TornadoSrTable } from './TornadoSrTable'
+
+/**
+ * One side of a desktop row. The bar grows from the zero axis; its value label sits just past
+ * the bar end, away from zero, in a gutter the track leaves free on the half's outer edge.
+ */
+function TornadoHalf({
+  side,
+  delta,
+  scale,
+  format,
+}: {
+  side: 'lo' | 'hi'
+  delta: number
+  scale: number
+  format: (v: number) => string
+}) {
+  const reach = `${barFraction(delta, scale) * 100}%`
+  return (
+    <div className={`tornado-half ${side}`}>
+      <div className="tornado-track">
+        <div
+          className="tornado-bar tornado-fill"
+          data-side={side}
+          data-sign={tornadoSign(delta)}
+          style={{ width: reach }}
+        />
+        <span
+          className="num tornado-value"
+          data-tornado-value={side}
+          style={
+            side === 'lo' ? { right: `calc(${reach} + 6px)` } : { left: `calc(${reach} + 6px)` }
+          }
+        >
+          {format(delta)}
+        </span>
+      </div>
+    </div>
+  )
+}
 
 /** One desktop row: label column, then a left (downside) and right (upside) half-width box. */
 function TornadoBarRow({
@@ -24,6 +63,7 @@ function TornadoBarRow({
   dHi,
   scale,
   format,
+  gutterCh,
 }: {
   id: string
   label: string
@@ -31,38 +71,18 @@ function TornadoBarRow({
   dHi: number
   scale: number
   format: (v: number) => string
+  /** Value-label gutter, from `tornadoGutterCh` over every value the chart shows. */
+  gutterCh: number
 }) {
   return (
-    <div className="tornado-row" data-tornado-row={id}>
-      <div style={{ textAlign: 'right', fontWeight: 500 }}>{label}</div>
-      <div className="tornado-half left">
-        <div
-          className="tornado-bar"
-          data-side="lo"
-          style={{
-            right: 0,
-            width: `${barFraction(dLo, scale) * 100}%`,
-            background: tornadoBarColor(dLo),
-          }}
-        />
-        <span className="num" style={{ position: 'absolute', right: 6, fontSize: 12 }}>
-          {format(dLo)}
-        </span>
-      </div>
-      <div className="tornado-half">
-        <div
-          className="tornado-bar"
-          data-side="hi"
-          style={{
-            left: 0,
-            width: `${barFraction(dHi, scale) * 100}%`,
-            background: tornadoBarColor(dHi),
-          }}
-        />
-        <span className="num" style={{ position: 'absolute', left: 6, fontSize: 12 }}>
-          {format(dHi)}
-        </span>
-      </div>
+    <div
+      className="tornado-row"
+      data-tornado-row={id}
+      style={{ ['--tornado-gutter' as string]: `${gutterCh}ch` }}
+    >
+      <div className="tornado-label">{label}</div>
+      <TornadoHalf side="lo" delta={dLo} scale={scale} format={format} />
+      <TornadoHalf side="hi" delta={dHi} scale={scale} format={format} />
     </div>
   )
 }
@@ -70,6 +90,7 @@ function TornadoBarRow({
 function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) {
   const { t } = useTranslation(['common', 'charts'])
   const locale = useCountryLocale()
+  const format = (v: number) => fmtTornadoPp(t, v, locale)
   return (
     <div style={{ marginTop: 14 }}>
       <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-2)', marginBottom: 10 }}>
@@ -87,7 +108,8 @@ function ReplacementSalarySensitivity({ row }: { row: ReplacementSensitivity }) 
         dLo={row.dLo}
         dHi={row.dHi}
         scale={row.scale}
-        format={(v) => fmtTornadoPp(t, v, locale)}
+        format={format}
+        gutterCh={tornadoGutterCh([row.dLo, row.dHi], format)}
       />
     </div>
   )
@@ -119,6 +141,10 @@ export function SensitivityTornado({
     [appState, baseSum, scenarios],
   )
   const fmtDelta = (v: number) => fmtTornadoDelta(v, tornadoMode, currency)
+  const gutterCh = tornadoGutterCh(
+    model.rows.flatMap((r) => [r.dLo, r.dHi]),
+    fmtDelta,
+  )
 
   return (
     <figure>
@@ -163,8 +189,14 @@ export function SensitivityTornado({
           dHi={r.dHi}
           scale={model.scale}
           format={fmtDelta}
+          gutterCh={gutterCh}
         />
       ))}
+      <div className="tornado-axis-caption" aria-hidden="true">
+        <span>{t('charts:tornado.worse')}</span>
+        <span className="tornado-axis-baseline">{t('charts:tornado.side.baseline')}</span>
+        <span>{t('charts:tornado.better')}</span>
+      </div>
       <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 16, lineHeight: 1.45 }}>
         {t('charts:tornado.footnote')}
         {model.inflationSigmaApplies && <> {t('charts:tornado.footnoteInflationSigma')}</>}
