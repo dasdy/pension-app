@@ -235,6 +235,7 @@ export const de: CountryProfile = {
     },
     brokerageProduct({
       key: 'brokerage',
+      accent: '#36a2b4', // --teal
       defaultMonthly: 250,
       defaultReturnRate: 0.07,
       defaultTaxRate: 0.18,

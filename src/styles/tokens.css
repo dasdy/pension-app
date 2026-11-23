@@ -14,6 +14,9 @@
   --sage-strong: #4a6b35;
   --amber: #d9a441;
   --plum: #8a6a9c;
+  /* Extra product-accent fills, so no country repeats an accent (accents.test.ts). */
+  --teal: #36a2b4;
+  --umber: #665430;
   --gray: #6b7280;
   --warn: #c14e26;
   /* Depletion / caution callout: amber-brown hairline on a faint amber wash. */

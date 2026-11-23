@@ -191,7 +191,7 @@ export const es: CountryProfile = {
       key: 'segurovida',
       nameKey: 'countries:es.products.segurovida.name',
       shortNameKey: 'countries:es.products.segurovida.shortName',
-      accent: '#d9a441',
+      accent: '#36a2b4', // --teal
       taxCategory: 'taxable',
       defaultMonthly: 60,
       defaultReturnRate: 0.03,

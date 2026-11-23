@@ -202,6 +202,7 @@ export const pt: CountryProfile = {
     },
     brokerageProduct({
       key: 'brokerage',
+      accent: '#36a2b4', // --teal
       nameKey: 'countries:pt.products.brokerage.name',
       defaultMonthly: 200,
       defaultReturnRate: 0.07,

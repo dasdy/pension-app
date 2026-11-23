@@ -163,6 +163,7 @@ export const uk: CountryProfile = {
     },
     brokerageProduct({
       key: 'gia',
+      accent: '#36a2b4', // --teal
       nameKey: 'countries:uk.products.gia.name',
       nameGloss: 'gia',
       shortNameKey: 'countries:uk.products.gia.shortName',
@@ -269,7 +270,7 @@ export const uk: CountryProfile = {
       key: 'gilts',
       nameKey: 'countries:uk.products.gilts.name',
       shortNameKey: 'countries:uk.products.gilts.shortName',
-      accent: '#8a6a9c',
+      accent: '#665430', // --umber
       taxCategory: 'taxable',
       defaultMonthly: 80,
       defaultReturnRate: 0.035,

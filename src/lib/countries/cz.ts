@@ -236,7 +236,7 @@ export const cz: CountryProfile = {
       key: 'bonds',
       nameKey: 'countries:cz.products.bonds.name',
       shortNameKey: 'countries:cz.products.bonds.shortName',
-      accent: '#8a6a9c',
+      accent: '#36a2b4', // --teal
       taxCategory: 'taxable',
       defaultMonthly: 300,
       defaultReturnRate: 0.045,
