@@ -288,7 +288,7 @@ export function DashboardView() {
                       onChange={(v) => setProduct(p.key, 'monthly', v)}
                       step={100}
                       min={0}
-
+                      suffix={symbol}
                       ariaLabel={t('dashboard:compare.monthlyAria', {
                         product: productShortName(t, p),
                       })}

@@ -320,6 +320,7 @@ export function MobileCanvas({ scrollRef }: { scrollRef?: RefObject<HTMLDivEleme
                         step={100}
                         min={0}
                         inputMode="numeric"
+                        suffix={currency.symbol}
                         ariaLabel={t('dashboard:compare.monthlyAria', {
                           product: productShortName(t, p),
                         })}

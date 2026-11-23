@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useScrollEdges } from '../../hooks/useScrollEdges'
 import { calc } from '../../lib/calc'
 import { getCountry } from '../../lib/countries'
 import { fmt } from '../../lib/format'
@@ -14,6 +16,8 @@ export function MobileBottomSheet({ detent, onCycle }: { detent: Detent; onCycle
   const total = calc.totalMonthlyContrib(state)
   const investPct = net > 0 ? Math.round((total / net) * 100) : 0
   const productCount = country.products.length
+  const chipsRef = useRef<HTMLDivElement>(null)
+  useScrollEdges(chipsRef)
 
   // One verb for growing the sheet (peek → half → full); "Collapse" only at the top.
   const adjustLabel = t(detent === 'full' ? 'mobile.sheet.collapse' : 'mobile.sheet.expand')
@@ -38,7 +42,7 @@ export function MobileBottomSheet({ detent, onCycle }: { detent: Detent; onCycle
             {adjustLabel}
           </button>
         </div>
-        <div className="m-sheet-chips" aria-hidden>
+        <div className="m-sheet-chips scroll-fade" aria-hidden ref={chipsRef}>
           <div className="m-sheet-chip">
             {t('mobile.sheet.invest')} <span className="num">{investPct}%</span>
           </div>

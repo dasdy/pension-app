@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useScrollEdges } from '../../hooks/useScrollEdges'
 import { MOBILE_SECTIONS, sectionDomId, type MobileSectionId } from './mobileSections'
 
 /**
@@ -17,6 +18,7 @@ export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivEl
   const [active, setActive] = useState<MobileSectionId>(MOBILE_SECTIONS[0])
   const stripRef = useRef<HTMLDivElement>(null)
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  useScrollEdges(stripRef)
 
   // Track which section is current as the canvas scrolls.
   useEffect(() => {
@@ -66,7 +68,7 @@ export function MobileSectionNav({ scrollRef }: { scrollRef: RefObject<HTMLDivEl
   }
 
   return (
-    <nav className="m-secnav" aria-label={t('mobile.sections.nav')} ref={stripRef}>
+    <nav className="m-secnav scroll-fade" aria-label={t('mobile.sections.nav')} ref={stripRef}>
       {MOBILE_SECTIONS.map((id) => {
         const isActive = id === active
         return (

@@ -132,21 +132,6 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  /* fade the leading/trailing edges so chips dissolve rather than clip */
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    90deg,
-    transparent 0,
-    #000 14px,
-    #000 calc(100% - 14px),
-    transparent 100%
-  );
 }
 .m-secnav::-webkit-scrollbar {
   display: none;
@@ -789,6 +774,33 @@
 }
 .m-sheet-chips::-webkit-scrollbar {
   display: none;
+}
+
+/* Horizontal chip strips: fade only the edge that has more chips past it, so a clipped chip reads
+   as "scroll for more" rather than a cut-off label. `useScrollEdges` sets the data attributes. */
+.scroll-fade {
+  --fade-start: 0px;
+  --fade-end: 0px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 var(--fade-start),
+    #000 calc(100% - var(--fade-end)),
+    transparent 100%
+  );
+}
+.scroll-fade[data-more-start] {
+  --fade-start: 36px;
+}
+.scroll-fade[data-more-end] {
+  --fade-end: 36px;
 }
 .m-sheet-chip {
   flex-shrink: 0;
