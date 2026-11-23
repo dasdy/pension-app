@@ -44,7 +44,7 @@ Shared rules: [README.md](README.md). These are independent items, so take them 
 - **Visuals intro:** the card is a 9-bullet methods list before the first chart. Collapse it behind `<details>`.
 - **Jargon:** σ, AR(1), ρ, p5/p95, SWR, Coast-FIRE, TER, "±2pp" and Trinity appear in Visuals and CrisisPanel. Make sure each has a `{{gl:term}}` glossary entry, or add a plain-language lead line.
 - **Mobile sheet button:** the label changes between "Adjust ↑" and "Expand ↑". Pick one. **Done (2026-11-23) with [12](12-polish-minor.md):** "Expand ↑" at peek and half, "Collapse ↓" at full.
-- **Mobile plan-chip row:** it overflows ("7 produc…").
+- **Mobile plan-chip row:** it overflows ("7 produc…"). **Done (2026-11-23) with [12](12-polish-minor.md):** the row still scrolls, but a fade now marks the clipped edge (`.scroll-fade`), so the cut-off chip reads as "more this way".
 - **Mobile section nav:** it has 7 chips. Consider whether that is too many.
 - **InputSection caret:** a literal `›` character. Use an SVG or CSS caret.
 - **Brand mark:** a 💰 emoji. This is a brand decision; ask before changing it.

@@ -11,7 +11,11 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - The sheet button reads "Expand ↑" at peek and half, and "Collapse ↓" at full. The `mobile.sheet.adjust` key is gone.
   - Test: `e2e/copy-consistency.spec.ts`.
 - **Done (later, 2026-11-23):** the reset dialog is centred. `.confirm-dialog` had `width: auto` with the UA's `inset: 0`, so the dialog stretched across the viewport and the card sat at its left edge; it now has `width: min(100%, 392px)`. Test: `e2e/dialog-layering.spec.ts` (centred at 1440×900 and 390×844).
-- **Open:** jargon in primary copy, the brand name, units on the mobile product cards, and every section below.
+- **Done (later, 2026-11-23):** the mobile product-card unit and the chip fade-edge.
+  - The compare-tile monthly inputs (mobile `MobileCanvas` and desktop `DashboardView`) carry `suffix={currency.symbol}`, like every other money `NumInput`.
+  - `useScrollEdges(ref)` (`src/hooks/`) sets `data-more-start` / `data-more-end` on a horizontal scroller while content is hidden past that edge. `.scroll-fade` (`mobile.css`) fades only that side, over 36px. It is on `.m-secnav` (replacing its static 14px mask, which only covered the padding) and `.m-sheet-chips`.
+  - Test: `e2e/scroll-fade.spec.ts`.
+- **Open:** jargon in primary copy, the brand name, and every section below except the chip fade.
 
 ## Copy and consistency (P2)
 
@@ -19,7 +23,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
 - **Jargon in primary copy:** AR(1), σ, ρ, P05–P95, Coast-FIRE, "Trinity-style", "Deterministic", TER. Overlaps with [07 § Copy and IA](07-ux-perf-misc.md). Each term needs a `{{gl:term}}` entry, or a plain-language lead with the technical term in parentheses. Rename the "Deterministic" legend item to something like "Expected path" (**done**: the legend item is renamed; the jargon part is still open).
 - **(done)** **FAQ sources:** link text runs into its description with no space ("…mortality tables**Annual** life tables"). Add a separator or put them on separate lines.
 - **Brand name:** "Pension" on mobile, "Pension Calculator" on desktop. Pick one. The 💰 emoji mark is a brand decision; ask first (already noted in 07).
-- **Mobile product input cards:** amounts on the mobile dashboard have no "Kč" unit. Add the currency through `fmt` / `CurrencyDef`.
+- **(done)** **Mobile product input cards:** amounts on the mobile dashboard have no "Kč" unit. Add the currency through `fmt` / `CurrencyDef`.
 
 ## Surfaces and layering (P3)
 
@@ -51,7 +55,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
 ## Mobile (P3)
 
 - The peek sheet permanently takes about 22% of the 390×844 viewport. Consider a smaller peek detent (`sheetDetent.ts`) that shows two chips.
-- Chip truncation ("7 produc", "Bad ma") is already listed in 07. Add a fade-edge scroll affordance.
+- **(done)** Chip truncation ("7 produc", "Bad ma") is already listed in 07. Add a fade-edge scroll affordance.
 - Mobile cards drop the plan-success figure entirely. Decide whether that is intended; it relates to [09](09-headline-tone.md).
 
 ## Out of scope: structural (ask the user before doing any of these)
