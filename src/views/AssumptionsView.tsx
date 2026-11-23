@@ -63,7 +63,7 @@ export function AssumptionsView({ embed = false }: { embed?: boolean }) {
   const inner = (
     <div className="assumptions-inner">
       <header className="assumptions-lead">
-        <h1 className="assumptions-title">{t('assumptions:title')}</h1>
+        <h1 className="page-title assumptions-title">{t('assumptions:title')}</h1>
         <p className="assumptions-intro">
           <GlossaryHtml html={t('assumptions:introHtml', params)} />
         </p>

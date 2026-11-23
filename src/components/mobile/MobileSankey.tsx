@@ -165,7 +165,7 @@ export function MobileSankey({ appState, summary }: Props) {
     <div>
       <div
         style={{
-          fontSize: 12.5,
+          fontSize: 13,
           color: 'var(--ink-2)',
           lineHeight: 1.5,
           marginBottom: 12,
@@ -264,7 +264,7 @@ export function MobileSankey({ appState, summary }: Props) {
                 x={stateNode.x + stateNode.w / 2 - 6}
                 y={T2 + BH + 22}
                 textAnchor="end"
-                className="font-hand"
+                className="chart-annotation"
                 fontSize={12}
                 fill="var(--muted)"
               >

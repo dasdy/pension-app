@@ -34,14 +34,21 @@ function compact(n: number, locale: string): string {
   if (abs >= 1e6) {
     return nf(locale, { maximumFractionDigits: abs >= 1e7 ? 1 : 2 }).format(n / 1e6) + 'M'
   }
-  if (abs >= 1e3) return nf(locale, { maximumFractionDigits: 0 }).format(n / 1000) + ' k'
+  if (abs >= 1e3) return nf(locale, { maximumFractionDigits: 0 }).format(n / 1000) + NBSP + 'k'
   return formatGrouped(n, locale)
 }
+
+/**
+ * The gap before `k` and a suffix symbol is a no-break space, like Intl's own group separator, so a
+ * figure never wraps away from its unit ("26 236 / Kč"). In mono text these gaps render at Inter's
+ * width (the `Mono Gap` face in global.css), not a full mono cell.
+ */
+const NBSP = '\u00a0'
 
 function withCurrency(amount: string, currency: CurrencyDef): string {
   return currency.symbolPosition === 'prefix'
     ? `${currency.symbol}${amount}`
-    : `${amount} ${currency.symbol}`
+    : `${amount}${NBSP}${currency.symbol}`
 }
 
 export const fmt = {

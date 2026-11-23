@@ -17,7 +17,12 @@ It is the type half of [05 § Tokens](05-styling-system-primitives.md). Do the t
   - The hero `<dl>` is a flex row (`.kpi-grid`): the total (`.kpi-hero`) sizes to its content, and the other four share what's left.
   - `.pill` and the sampling error beside it (`.sampling-se`, "±2 в.п.") don't wrap.
   - Test: `e2e/hero-type.spec.ts` (the total is one line of Inter in EN and УКР at 1440×900 and 390×844; Inter's Cyrillic and latin-ext faces load; pills stay on one line).
-- **Open:** step 2 (type scale tokens, `.font-hand`), step 4 for the remaining mono money (the net-salary ledger, the mobile sheet chips, table cells), and step 5 (headings, including the h1 styled as a 12px label).
+- **Done (later, 2026-11-23):** steps 2, 4 and 5, so **11 is complete**.
+  - **Scale** (`tokens.css`): `--fs-xs` 12 (= `--fs-min`), `--fs-sm` 13, `--fs-base` 14, `--fs-md` 16, `--fs-lg` 18, `--fs-xl` 22, `--fs-2xl` 28, `--fs-hero` 52 (the mobile shell redefines it to 44). Line heights `--lh-tight` 1.1 / `--lh-snug` 1.35 / `--lh-body` 1.5, weights `--fw-regular` … `--fw-bold`. global.css and mobile.css use only these; the half-pixel sizes are gone (12.5 → 13, 14.5 → 14, 15/15.5 → 16, 17 → 18), in the SVG charts too. `typeFloor.test.ts` now also fails on a raw `font-size` or `font-weight` outside `tokens.css`.
+  - `.font-hand` is renamed `.chart-annotation` (it styles SVG captions).
+  - **Mono spacing:** `fmt` puts a no-break space (U+00A0) before `k` and a suffix symbol, like Intl's group separator, so a figure can't wrap away from its unit. A `Mono Gap` `@font-face` (global.css) maps only U+00A0/U+2009/U+202F to Inter's latin file (the one Inter 400 already loads), and every mono stack, including the chart `font` constant, lists it first. "40 738 Kč" in the ledger, table cells and sheet chips lose the full-cell gaps without any call-site change.
+  - **Headings:** `.page-title` (22px semibold) is the h1 on every tab; the Dashboard h1 is no longer a 12px uppercase label, and the Visuals h1 is no longer an inline 18px. Card headings (`.chart-card-title`, `.panel-title`, the "Reach your target" h2) are 16px. Body 14 → h2 16 → h1 22.
+  - Test: `e2e/type-scale.spec.ts`. DESIGN.md was not written (optional `impeccable document`).
 
 ## Problems
 

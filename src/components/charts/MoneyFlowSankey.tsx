@@ -148,7 +148,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={colSalaryX - 10}
           y={salaryNodeY + 48}
           textAnchor="end"
-          className="font-hand"
+          className="chart-annotation"
           fontSize={12}
           fill="var(--muted)"
         >
@@ -293,7 +293,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
               x={colIncomeX - 64}
               y={stateNode.y + stateNode.h / 2 + 4}
               textAnchor="end"
-              className="font-hand"
+              className="chart-annotation"
               fontSize={12}
               fill="var(--muted)"
             >
@@ -306,7 +306,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={(colSalaryX + colProductsX) / 2 + 30}
           y={H - 12}
           textAnchor="middle"
-          className="font-hand"
+          className="chart-annotation"
           fontSize={12}
           fill="var(--muted)"
         >
@@ -316,7 +316,7 @@ export const MoneyFlowSankey = memo(function MoneyFlowSankey({
           x={(colProductsX + colIncomeX) / 2}
           y={H - 12}
           textAnchor="middle"
-          className="font-hand"
+          className="chart-annotation"
           fontSize={12}
           fill="var(--muted)"
         >

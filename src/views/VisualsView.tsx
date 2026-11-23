@@ -115,7 +115,7 @@ export function VisualsView() {
         }}
       >
         <header style={{ marginBottom: 12 }}>
-          <h1 id={introTitleId} style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
+          <h1 id={introTitleId} className="page-title">
             {t('charts:visuals.title')}
           </h1>
         </header>

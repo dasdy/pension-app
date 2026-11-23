@@ -49,7 +49,7 @@ describe('stackedPortfolioOption dual axis (handoff 08)', () => {
   })
 
   it('marks every right-hand tick as a monthly amount', () => {
-    expect(right.axisLabel?.formatter?.(60000)).toBe('60 k/mo') // cs-CZ number format
+    expect(right.axisLabel?.formatter?.(60000)).toBe('60\u00a0k/mo') // cs-CZ number format
     expect(left.axisLabel?.formatter?.(2_000_000)).not.toContain('/mo')
   })
 

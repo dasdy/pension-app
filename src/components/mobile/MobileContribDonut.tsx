@@ -112,7 +112,7 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
         {segs.map((s) => (
           <div
             key={s.p.key}
-            style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5 }}
+            style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13 }}
           >
             <span
               style={{

@@ -37,6 +37,26 @@ describe('12px text floor', () => {
     expect(offenders(css, /font(?:-size)?:[^;]*?(\d+(?:\.\d+)?)px/g)).toEqual([])
   })
 
+  it('CSS font sizes and weights come from the type scale (tokens.css)', () => {
+    // Handoff 11 step 2: one scale instead of 15 ad-hoc sizes. Only tokens.css holds raw values.
+    const css = files('styles', /\.css$/).filter((f) => !f.endsWith('tokens.css'))
+    const stray: string[] = []
+    for (const rel of css) {
+      readFileSync(join(SRC, rel), 'utf8')
+        .split('\n')
+        .forEach((line, i) => {
+          const size = /font-size:\s*([^;]+);/.exec(line)
+          if (size && !/^(var\(--fs-[a-z0-9-]+\)|inherit|[\d.]+em)$/.test(size[1].trim()))
+            stray.push(`${rel}:${i + 1}  ${line.trim()}`)
+          // `100 900` is the weight range of an @font-face, not a text weight.
+          const weight = /font-weight:\s*([^;]+);/.exec(line)
+          if (weight && !/^(var\(--fw-[a-z]+\)|inherit|100 900)$/.test(weight[1].trim()))
+            stray.push(`${rel}:${i + 1}  ${line.trim()}`)
+        })
+    }
+    expect(stray).toEqual([])
+  })
+
   it('components and views set no fontSize below 12', () => {
     const code = [...files('components', /\.tsx?$/), ...files('views', /\.tsx?$/)]
     expect(offenders(code, /fontSize[=:]\s*\{?\s*(\d+(?:\.\d+)?)/g)).toEqual([])

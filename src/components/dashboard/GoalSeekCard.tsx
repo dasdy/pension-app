@@ -42,7 +42,7 @@ export function GoalSeekCard() {
   return (
     <section className="card card-pad-lg goalseek-card">
       <header style={{ marginBottom: 14 }}>
-        <h2 className="kpi-label" style={{ margin: 0 }}>
+        <h2 className="chart-card-title">
           {t('dashboard:goalSeek.title')}
           <InfoBtn info={INFO.goalSeek} />
         </h2>

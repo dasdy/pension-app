@@ -35,6 +35,26 @@
   /* Minimum UI text size (WCAG-driven floor; guarded by typeFloor.test.ts). */
   --fs-min: 12px;
   /*
+   * Type scale (guarded by typeFloor.test.ts: CSS font sizes come from these tokens only).
+   * Body text is --fs-base; card headings (h2) --fs-md; page titles (h1) --fs-xl.
+   * --fs-hero is the one dominant figure (the hero total); the mobile shell redefines it.
+   */
+  --fs-xs: var(--fs-min); /* labels, captions, chips */
+  --fs-sm: 13px; /* secondary text, controls */
+  --fs-base: 14px; /* body */
+  --fs-md: 16px; /* card and section headings */
+  --fs-lg: 18px; /* inline figures, brand mark */
+  --fs-xl: 22px; /* page titles */
+  --fs-2xl: 28px; /* KPI figures */
+  --fs-hero: 52px; /* the hero total */
+  --lh-tight: 1.1; /* figures and display text */
+  --lh-snug: 1.35; /* headings, compact rows */
+  --lh-body: 1.5; /* running text */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  /*
    * Stacking scale for in-page layers (guarded by zIndex.test.ts: no raw z-index numbers).
    * Dialogs and popovers (Overlay.tsx) live in the browser's top layer, above all of these,
    * so they take no z-index.

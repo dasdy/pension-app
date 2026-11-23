@@ -4,7 +4,7 @@ import type { TFunction } from 'i18next'
 export type ChartT = TFunction<['common', 'charts']>
 
 /** Monospace face for figures and axis ticks (matches the `.num` class). */
-export const font = 'JetBrains Mono, monospace'
+export const font = "'Mono Gap', 'JetBrains Mono', monospace"
 /** UI face for SVG chart labels (matches `body` in global.css). */
 export const fontSans = 'Inter, system-ui, sans-serif'
 

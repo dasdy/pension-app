@@ -49,7 +49,7 @@ describe('compact money', () => {
   it('numberShort takes an optional locale', () => {
     expect(fmt.numberShort(1.5e6)).toBe('1.5M')
     expect(fmt.numberShort(1.5e6, 'cs-CZ')).toBe('1,5M')
-    expect(fmt.numberShort(2400, 'cs-CZ')).toBe('2 k')
+    expect(plain(fmt.numberShort(2400, 'cs-CZ'))).toBe('2 k')
     expect(fmt.numberShort(-3.2e6, 'en-US')).toBe('-3.2M')
   })
 })

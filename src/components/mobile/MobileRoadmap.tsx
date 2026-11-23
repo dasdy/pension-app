@@ -80,7 +80,7 @@ export function MobileRoadmap({
           <span className="m-roadmap-leg-phase">
             {t('charts:roadmap.mobile.accumulating', { count: accumYears })}
           </span>
-          <span className="m-roadmap-leg-note font-hand">
+          <span className="m-roadmap-leg-note chart-annotation">
             {t('charts:roadmap.puttingIn', { amount: investCaption })}
           </span>
         </div>
@@ -108,7 +108,7 @@ export function MobileRoadmap({
           <span className="m-roadmap-leg-phase">
             {t('charts:roadmap.mobile.drawingDown', { count: drawYears })}
           </span>
-          <span className="m-roadmap-leg-note font-hand">
+          <span className="m-roadmap-leg-note chart-annotation">
             {t('charts:roadmap.takingOut', { amount: fmt.moneyShort(annualDraw, currency) })}
           </span>
         </div>

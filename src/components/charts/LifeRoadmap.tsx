@@ -140,8 +140,8 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           x={xScale(xMin) + accumW / 2}
           y={trackY - 12}
           textAnchor="middle"
-          className="font-hand"
-          fontSize={12.5}
+          className="chart-annotation"
+          fontSize={13}
           fill="var(--ink-2)"
         >
           {t('charts:roadmap.puttingIn', { amount: investCaption })}
@@ -150,8 +150,8 @@ export const LifeRoadmap = memo(function LifeRoadmap({
           x={xScale(state.retireAge) + drawW / 2}
           y={trackY - 12}
           textAnchor="middle"
-          className="font-hand"
-          fontSize={12.5}
+          className="chart-annotation"
+          fontSize={13}
           fill="var(--ink-2)"
         >
           {t('charts:roadmap.takingOut', { amount: fmt.moneyShort(annualDraw, currency) })}

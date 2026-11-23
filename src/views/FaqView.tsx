@@ -25,7 +25,7 @@ export function FaqView({ embed = false }: { embed?: boolean }) {
   const inner = (
     <div className="assumptions-inner">
       <header className="assumptions-lead">
-        <h1 className="assumptions-title">{t('faq:title')}</h1>
+        <h1 className="page-title assumptions-title">{t('faq:title')}</h1>
         <p className="assumptions-intro">{t('faq:intro')}</p>
       </header>
 

@@ -94,12 +94,7 @@ export function DashboardView() {
           />
         )}
         <header style={{ marginBottom: 16 }}>
-          <h1
-            className="kpi-label"
-            style={{ fontSize: 'inherit', fontWeight: 'inherit', margin: 0 }}
-          >
-            {t('dashboard:hero.title')}
-          </h1>
+          <h1 className="page-title">{t('dashboard:hero.title')}</h1>
           <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
             {depletesAt !== null
               ? appState.realMode

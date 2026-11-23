@@ -7,6 +7,8 @@
   /* Heights of the fixed top chrome; consumed by canvas padding + scroll-margin. */
   --m-appbar-h: calc(50px + env(safe-area-inset-top));
   --m-nav-h: 42px;
+  /* The hero total steps down a size on the phone canvas. */
+  --fs-hero: 44px;
   position: fixed;
   inset: 0;
   background: var(--bg);
@@ -58,20 +60,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: var(--fs-lg);
   flex-shrink: 0;
 }
 .m-brand-title {
-  font-weight: 600;
-  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
   letter-spacing: -0.01em;
-  line-height: 1.1;
+  line-height: var(--lh-tight);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .m-brand-sub {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-top: 1px;
   overflow: hidden;
@@ -94,7 +96,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1;
   color: var(--ink-2);
   cursor: pointer;
@@ -111,7 +113,7 @@
 }
 .m-appbar .rt-btn {
   padding: 6px 9px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
 }
 
 /* ---- section scrollspy strip (sticky, below the app bar) ---- */
@@ -209,7 +211,7 @@
   padding: 4px 2px 2px;
 }
 .m-hero-label {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -217,15 +219,15 @@
 .m-hero-total {
   font-family: 'Inter', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  font-size: 44px;
-  font-weight: 600;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.025em;
-  line-height: 1.05;
+  line-height: var(--lh-tight);
   white-space: nowrap;
   margin: 4px 0 2px;
 }
 .m-hero-sub {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--muted);
 }
 .m-hero-chips {
@@ -245,15 +247,15 @@
 .m-hero-chip .v {
   font-family: 'Inter', system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
   letter-spacing: -0.01em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .m-hero-chip .l {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-top: 2px;
 }
@@ -270,16 +272,16 @@
   margin-bottom: 10px;
 }
 .m-card-title {
-  font-weight: 600;
-  font-size: 15.5px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
   letter-spacing: -0.01em;
   margin: 0;
 }
 .m-card-sub {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin: 3px 0 0;
-  line-height: 1.4;
+  line-height: var(--lh-snug);
 }
 
 /* ---- section heading between groups of cards ---- */
@@ -292,8 +294,8 @@
   scroll-margin-top: calc(var(--m-appbar-h) + var(--m-nav-h) + 10px);
 }
 .m-section-label {
-  font-size: var(--fs-min);
-  font-weight: 600;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -323,20 +325,20 @@
   min-width: 0;
 }
 .m-fi-value {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;
 }
 .m-fi-label {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
-  line-height: 1.35;
+  line-height: var(--lh-snug);
   margin-top: 2px;
 }
 .m-fi-coast {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
-  line-height: 1.4;
+  line-height: var(--lh-snug);
   margin: 12px 0 0;
   padding-top: 10px;
   border-top: 1px dashed var(--hair);
@@ -448,26 +450,26 @@
   gap: 1px;
 }
 .m-roadmap-stop-label {
-  font-weight: 600;
-  font-size: 14.5px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
   letter-spacing: -0.01em;
   color: var(--ink);
 }
 .m-roadmap-stop-label[data-kind='retire'] {
   color: var(--terracotta-ink);
-  font-size: 15.5px;
+  font-size: var(--fs-md);
 }
 .m-roadmap-stop-sub {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Mono Gap', 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
 }
 .m-roadmap-stop-saved {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Mono Gap', 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
   color: var(--ink-2);
   margin-top: 1px;
 }
@@ -493,8 +495,8 @@
   --leg-bd: color-mix(in srgb, var(--blue) 26%, transparent);
 }
 .m-roadmap-leg-phase {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
   letter-spacing: -0.01em;
 }
 .m-roadmap-row[data-phase='accum'] .m-roadmap-leg-phase {
@@ -504,8 +506,8 @@
   color: var(--blue-ink);
 }
 .m-roadmap-leg-note {
-  font-size: 12.5px;
-  line-height: 1.35;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
   color: var(--ink-2);
 }
 
@@ -518,9 +520,9 @@
   border-bottom: none;
 }
 .m-tornado-label {
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   color: var(--ink);
-  font-weight: 500;
+  font-weight: var(--fw-medium);
   margin-bottom: 6px;
 }
 .m-tornado-bar-track {
@@ -555,7 +557,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   gap: 8px;
 }
 
@@ -573,7 +575,7 @@
   align-items: baseline;
   gap: 12px;
   margin-bottom: 6px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
 }
 .m-waterfall-label {
   flex: 1;
@@ -599,7 +601,7 @@
   border-radius: 4px;
 }
 .m-waterfall-foot {
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--ink-2);
   margin-top: 12px;
   display: flex;
@@ -610,7 +612,7 @@
   border-top: 1px dashed var(--rule);
 }
 .m-waterfall-foot-italic {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-top: 12px;
   display: flex;
@@ -636,12 +638,12 @@
   text-align: center;
 }
 .m-year-age-num {
-  font-size: 17px;
-  font-weight: 600;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
   color: var(--ink);
 }
 .m-year-age-label {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -657,8 +659,8 @@
   gap: 8px;
 }
 .m-year-port {
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
   color: var(--ink);
   white-space: nowrap;
 }
@@ -674,7 +676,7 @@
   opacity: 0.72;
 }
 .m-year-sub {
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
   margin-top: 4px;
 }
@@ -740,14 +742,14 @@
   gap: 12px;
 }
 .m-sheet-peek-title {
-  font-weight: 600;
-  font-size: 15.5px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
 }
 .m-sheet-peek-title .sub {
   display: block;
-  font-size: var(--fs-min);
+  font-size: var(--fs-xs);
   color: var(--muted);
-  font-weight: 400;
+  font-weight: var(--fw-regular);
   margin-top: 1px;
 }
 .m-sheet-adjust {
@@ -755,9 +757,9 @@
   border: none;
   background: transparent;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--terracotta-link);
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -808,7 +810,7 @@
   border: 1px solid var(--hair);
   border-radius: 100px;
   padding: 6px 11px;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--ink-2);
   display: inline-flex;
   gap: 5px;
@@ -816,9 +818,9 @@
   white-space: nowrap;
 }
 .m-sheet-chip .num {
-  font-weight: 600;
+  font-weight: var(--fw-semibold);
   color: var(--ink);
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: 'Mono Gap', 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -853,8 +855,8 @@
   justify-content: space-between;
   padding: 13px 2px;
   cursor: pointer;
-  font-weight: 600;
-  font-size: 14.5px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-base);
 }
 .m-sheet-body .sec > summary::-webkit-details-marker {
   display: none;
@@ -921,7 +923,7 @@
   border-top: none;
 }
 .m-menu-row .label {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--ink-2);
 }
 .m-menu-row button {
@@ -931,7 +933,7 @@
   border-radius: 9px;
   padding: 8px 14px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   color: var(--ink-2);
   cursor: pointer;
 }
@@ -940,7 +942,7 @@
 }
 .m-menu-row .country-picker select {
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   padding: 7px 8px;
   border: 1px solid var(--hair-2);
   border-radius: 8px;
@@ -985,12 +987,12 @@
   border-radius: 9px;
   padding: 7px 12px;
   font: inherit;
-  font-size: 13px;
+  font-size: var(--fs-sm);
   cursor: pointer;
 }
 .m-subview-title {
-  font-weight: 600;
-  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-md);
   margin: 0;
 }
 .m-subview-body {
@@ -1027,5 +1029,5 @@
 .note-callout.m-depletion-callout {
   display: flex;
   align-items: flex-start;
-  line-height: 1.45;
+  line-height: var(--lh-body);
 }
