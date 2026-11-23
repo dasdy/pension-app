@@ -34,5 +34,16 @@
   --risk-ink: #962a40;
   /* Minimum UI text size (WCAG-driven floor; guarded by typeFloor.test.ts). */
   --fs-min: 12px;
+  /*
+   * Stacking scale for in-page layers (guarded by zIndex.test.ts: no raw z-index numbers).
+   * Dialogs and popovers (Overlay.tsx) live in the browser's top layer, above all of these,
+   * so they take no z-index.
+   */
+  --z-raised: 1; /* lift inside a component (badge, sticky sub-header) */
+  --z-sticky: 10; /* desktop top bar, mobile section nav */
+  --z-appbar: 20; /* mobile app bar: above the section nav that tucks under it */
+  --z-scrim: 30; /* bottom-sheet scrim */
+  --z-sheet: 40; /* mobile bottom sheet */
+  --z-skip: 100; /* skip link, above every in-page layer */
   --shadow: 0 1px 2px rgba(30, 25, 15, 0.04), 0 4px 14px rgba(30, 25, 15, 0.04);
 }

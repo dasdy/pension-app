@@ -38,7 +38,7 @@ body {
   width: 1px;
   height: 1px;
   overflow: hidden;
-  z-index: 1000;
+  z-index: var(--z-skip);
   padding: 10px 16px;
   background: var(--paper);
   color: var(--ink);
@@ -172,7 +172,7 @@ body {
 /* Top bar */
 .topbar {
   flex-shrink: 0;
-  z-index: 50;
+  z-index: var(--z-sticky);
   background: var(--bg);
   border-bottom: 1px solid var(--hair);
   padding: 14px 28px 0;

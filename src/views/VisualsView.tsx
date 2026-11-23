@@ -260,7 +260,7 @@ export function VisualsView() {
                   position: 'absolute',
                   top: 4,
                   right: 4,
-                  zIndex: 1,
+                  zIndex: 'var(--z-raised)',
                   fontSize: 12,
                   color: 'var(--muted)',
                   background: 'var(--paper)',
