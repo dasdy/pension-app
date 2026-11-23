@@ -1,6 +1,6 @@
 # 05: Missing UI primitives, inline styles and thin tokens (P2)
 
-Shared rules: [README.md](README.md). Rule-level breaches (`--warn-*`, chart hex colours, font literals) are in [06-convention-violations.md](06-convention-violations.md).
+Shared rules: [README.md](README.md). **The type scale (font sizes, heading steps, `.font-hand`) is now in [11-type-hierarchy.md](11-type-hierarchy.md).** This package keeps primitives, spacing, radius, z-index and breakpoints. Rule-level breaches (`--warn-*`, chart hex colours, font literals) are in [06-convention-violations.md](06-convention-violations.md).
 
 ## Problem
 
