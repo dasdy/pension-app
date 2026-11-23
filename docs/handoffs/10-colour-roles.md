@@ -8,7 +8,13 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - Bars on both layouts carry `data-sign="pos|neg"` (from `tornadoSign()` in `tornadoFormat.ts`) and the shared `.tornado-fill` class. Their colour now lives only in `global.css`. A `neg` bar is terracotta with a diagonal hatch in `--paper`.
   - Every value already had a `+`/`−` sign. The desktop now has the same "← worse · baseline · better →" axis caption as mobile.
   - `tornadoBarColor()` is gone. For step 2's "Tornado worse → `--risk`", change `background-color` in the `.tornado-fill[data-sign='neg']` rule in `global.css`. `tornadoTextColor()` (the mobile delta text) still uses `--terracotta-ink` and moves to `--risk-ink`.
-- **Open:** everything else: steps 1–4, and step 2's re-mapping of the tornado colour.
+- **Done (2026-11-23, later):** steps 1, 2 and 4.
+  - `--warn` / `--warn-ink` are renamed to **`--risk: #b4344d` / `--risk-ink: #962a40`**: a crimson kept clear of the terracotta brand and product accent (`#c8553d`). `chartColors.risk` mirrors it. `--warn-1` / `--warn-2` (the amber caution callout) are unchanged. Every former `--warn` use (invalid input, `.pill-bad`, plan conflict, goal-seek unreachable, the unmet-subsidy gauge, the waterfall tax bar) now reads `--risk`. The hard-coded `#c0392b` (deficit KPI, `.btn.danger`) and `#c14e26` (adequacy meters, now `var(--…)` token refs) are gone.
+  - Re-mapped: the invest KPI dot and amount and the rate-slider dot → sage; the drawdown phase (desktop LifeRoadmap band and label, mobile roadmap leg and rail, mobile year-list bars) → slate `--blue` / `--blue-ink`; the crisis box → `--hair-2` dashed border on `--bg`, ink title; tornado worse bars and mobile delta text → `--risk` / `--risk-ink`; the ending-balance histogram's first bin → `chartColors.risk`.
+  - Kept terracotta (brand/action or product identity): focus rings, tabs, buttons, the crisis on/off switch, the retirement milestone and markLine, the compound-wedge contributions area, the income-waterfall gross/net bars, and product accents.
+  - `:root { accent-color: var(--terracotta) }` for native checkboxes, radios and ranges.
+  - Test: `e2e/colour-roles.spec.ts`.
+- **Open:** step 3 (glossary links in mono breakdown blocks). The crisis panel shows no loss figures of its own, so "`--risk-ink` only for the loss figures" had nothing to apply to.
 
 ## Decision (user, 2026-11-23): split the roles
 
