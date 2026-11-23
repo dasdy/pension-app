@@ -39,7 +39,7 @@
     "required": "Required contribution",
     "reachable": "✓ reachable",
     "gapHtml": "now {{current}}/mo · gap <strong>{{gap}}/mo</strong>",
-    "onTrack": "now {{current}}/mo · you're already on track",
+    "onTrack": "now {{current}}/mo · on track if returns match your assumptions",
     "unreachableHtml": "Out of reach on contributions alone. Even <strong class=\"num\">{{amount}}/mo</strong> falls short. Try a later retirement age or higher returns."
   },
   "modeDelta": {

@@ -90,6 +90,7 @@ export function DashboardView() {
             lifeExp={appState.lifeExp}
             paths={mc?.run.N ?? 0}
             stale={mcStale}
+            statePension={fromState > 0 ? fmt.money(fromState, currency) : null}
           />
         )}
         <header style={{ marginBottom: 16 }}>

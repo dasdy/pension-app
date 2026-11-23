@@ -99,12 +99,14 @@
     "sampling_one": "Binomial sampling error from {{count}} simulated path",
     "sampling_other": "Binomial sampling error from {{count}} simulated paths",
     "samplingValue": "±{{se}}pp",
-    "verdictGood_one": "Across {{count}} simulated future your pot lasts to age {{age}} in {{pct}}% of them. The numbers below are just one central scenario.",
-    "verdictGood_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in {{pct}}% of them. The numbers below are just one central scenario.",
-    "verdictPoor_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
-    "verdictPoor_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them. The numbers below are one optimistic scenario.",
-    "verdictPoorDepletion_one": "Across {{count}} simulated future your pot lasts to age {{age}} in only {{pct}}% of them. Median depletion is at age {{depletion}}. The numbers below are one optimistic scenario.",
-    "verdictPoorDepletion_other": "Across {{count}} simulated futures your pot lasts to age {{age}} in only {{pct}}% of them. Median depletion is at age {{depletion}}. The numbers below are one optimistic scenario."
+    "verdict_one": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated market. The figures below assume returns match your assumptions every year.",
+    "verdict_other": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated markets. The figures below assume returns match your assumptions every year.",
+    "verdictDepletion_one": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated market. Among the paths that run out, the median age is {{depletion}}. The figures below assume returns match your assumptions every year.",
+    "verdictDepletion_other": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated markets. Among the paths that run out, the median age is {{depletion}}. The figures below assume returns match your assumptions every year.",
+    "verdictFloor_one": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated market. Your {{amount}}/mo state pension is paid for life either way. The figures below assume returns match your assumptions every year.",
+    "verdictFloor_other": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated markets. Your {{amount}}/mo state pension is paid for life either way. The figures below assume returns match your assumptions every year.",
+    "verdictDepletionFloor_one": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated market. Among the paths that run out, the median age is {{depletion}}. Your {{amount}}/mo state pension is paid for life either way. The figures below assume returns match your assumptions every year.",
+    "verdictDepletionFloor_other": "Your investment pot lasts to age {{age}} in {{pct}}% of {{count}} simulated markets. Among the paths that run out, the median age is {{depletion}}. Your {{amount}}/mo state pension is paid for life either way. The figures below assume returns match your assumptions every year."
   },
   "lifetimeTotals": {
     "tax": "Lifetime withdrawal tax",
@@ -549,18 +551,16 @@
     "text_other": "Across the {{count}} simulated paths the portfolio at age {{age}} spans {{p5}} to {{p95}} ({{money}}), with a median of {{median}}. The dashboard's single figure of {{deterministic}} sits {{position}} of that spread."
   },
   "planSuccessReadout": {
-    "verdictGood_one": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated path.",
-    "verdictGood_other": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated paths.",
-    "verdictPoor_one": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated path.",
-    "verdictPoor_other": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated paths.",
-    "verdictPoorDepletion_one": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated path. Median depletion is at age {{depletion}}.",
-    "verdictPoorDepletion_other": "Portfolio lasts to age {{age}} in only {{pct}}% of {{count}} simulated paths. Median depletion is at age {{depletion}}.",
+    "verdict_one": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated path.",
+    "verdict_other": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated paths.",
+    "verdictDepletion_one": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated path. Among the paths that run out, the median age is {{depletion}}.",
+    "verdictDepletion_other": "Portfolio lasts to age {{age}} in {{pct}}% of {{count}} simulated paths. Among the paths that run out, the median age is {{depletion}}.",
     "swrNa": "SWR n/a",
     "swrPill": "SWR {{rate}}%",
     "swrNone": "No fixed withdrawal rate clears {{conf}}% confidence at these settings. The plan leans on a shrinking-but-not-zero draw.",
-    "swrFixed_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} path). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
-    "swrFixed_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} paths). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
-    "swrAmortized_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} path). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee.",
-    "swrAmortized_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (rounded to the ±0.5pp Monte-Carlo noise at {{count}} paths). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee."
+    "swrFixed_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
+    "swrFixed_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A Trinity-style \"4% rule\" read for your plan, not a guarantee.",
+    "swrAmortized_one": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} path, so rounded to ±0.5pp). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee.",
+    "swrAmortized_other": "Highest fixed rate that survived {{conf}}% of simulated paths: {{rate}}% of the pot per year (estimated on a separate sample of {{count}} paths, so rounded to ±0.5pp). A Trinity-style \"4% rule\" comparison if you switched to fixed-rate, not a guarantee."
   }
 }

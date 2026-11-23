@@ -4,6 +4,8 @@ import {
   crisisNegligible,
   crisisPillClass,
   growthPillClass,
+  planSuccessHeadlineMsg,
+  planSuccessReadoutMsg,
   replacementPillClass,
   replacementVerdictLabel,
   successPillClass,
@@ -98,5 +100,60 @@ describe('coveragePillClass', () => {
     [2, 'pill-info'],
   ])('coverage %p → %s', (ratio, expected) => {
     expect(coveragePillClass(ratio)).toBe(expected)
+  })
+})
+
+describe('planSuccessHeadlineMsg', () => {
+  type Args = Parameters<typeof planSuccessHeadlineMsg>[0]
+  const base: Args = {
+    pct: 63,
+    paths: 1000,
+    lifeExp: 80,
+    medianDepletionAge: null,
+    statePension: null,
+  }
+  const text = (p: Partial<Args>) => tMsg(i18n.t, planSuccessHeadlineMsg({ ...base, ...p }))
+
+  it('states the survival share and frames the figures below as the assumed-returns path', () => {
+    expect(text({})).toBe(
+      'Your investment pot lasts to age 80 in 63% of 1000 simulated markets. The figures below assume returns match your assumptions every year.',
+    )
+  })
+
+  it('adds the state-pension floor only when there is one', () => {
+    expect(text({ statePension: '21 000 Kč' })).toMatch(
+      /Your 21 000 Kč\/mo state pension is paid for life either way\./,
+    )
+    expect(text({ statePension: null })).not.toMatch(/state pension/)
+  })
+
+  it('adds the median depletion age when most paths run out', () => {
+    expect(text({ pct: 30, medianDepletionAge: 74 })).toMatch(
+      /Among the paths that run out, the median age is 74\./,
+    )
+    expect(text({ pct: 30, medianDepletionAge: 74, statePension: '21 000 Kč' })).toMatch(
+      /median age is 74\. Your 21 000 Kč\/mo state pension/,
+    )
+  })
+
+  it.each([0.1, 0.4, 0.63, 0.9])('copy at %p carries no band tone (the pill does)', (rate) => {
+    const pct = Math.round(rate * 100)
+    for (const medianDepletionAge of [null, 70]) {
+      for (const statePension of [null, '1 000 €']) {
+        expect(text({ pct, medianDepletionAge, statePension })).not.toMatch(/\bonly\b|optimistic/i)
+      }
+    }
+  })
+})
+
+describe('planSuccessReadoutMsg', () => {
+  it('picks the depletion variant from data', () => {
+    const p = { pct: 63, paths: 1000, lifeExp: 80 }
+    expect(tMsg(i18n.t, planSuccessReadoutMsg({ ...p, medianDepletionAge: null }))).toBe(
+      'Portfolio lasts to age 80 in 63% of 1000 simulated paths.',
+    )
+    expect(tMsg(i18n.t, planSuccessReadoutMsg({ ...p, pct: 30, medianDepletionAge: 72 }))).toBe(
+      'Portfolio lasts to age 80 in 30% of 1000 simulated paths. Among the paths that run out, the median age is 72.',
+    )
   })
 })

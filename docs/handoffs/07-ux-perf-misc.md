@@ -4,6 +4,8 @@ Shared rules: [README.md](README.md). These are independent items, so take them 
 
 ## Fonts (P2, verified)
 
+> **Moved to [11-type-hierarchy.md](11-type-hierarchy.md)** (2026-11-23, now P1). Do it there. This section is kept for history only. The Hero KPI wrap item below moved too.
+
 - `src/main.tsx:3-9` imports only the `@fontsource/{inter,jetbrains-mono}/latin-*.css` subsets.
 - As a result, Czech ř/ů, Polish and Croatian diacritics, and the whole Ukrainian UI fall back to system-ui glyphs, letter by letter.
 - The `latin-ext` and `cyrillic` subset files are already in `node_modules`. Import them, and check the bundle size.
@@ -23,7 +25,7 @@ Shared rules: [README.md](README.md). These are independent items, so take them 
   - Lead with the Monte Carlo median.
   - Word the deterministic line conditionally.
   - Visually connect the two.
-- **Decision (user, 2026-11-23): word the deterministic line conditionally.** Keep both figures, and phrase the deterministic line as holding only if returns match the assumptions (for example "on track if returns match your assumptions"), so it doesn't contradict the Monte Carlo odds. Not implemented yet.
+- **Decision (user, 2026-11-23): word the deterministic line conditionally.** Keep both figures, and phrase the deterministic line as holding only if returns match the assumptions (for example "on track if returns match your assumptions"), so it doesn't contradict the Monte Carlo odds. **Done (2026-11-23) with [09](09-headline-tone.md):** `goalSeek.onTrack` now reads "now … /mo · on track if returns match your assumptions".
 
 ## Navigation and state (P2/P3)
 

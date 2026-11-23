@@ -17,6 +17,28 @@ Each file is a self-contained work package. Pick one per session.
 | [06-convention-violations.md](06-convention-violations.md)             | Breaches of the `pension-app/CLAUDE.md` rules (number formatting, tokens, memos, strings) (**done**) | P2           |
 | [07-ux-perf-misc.md](07-ux-perf-misc.md)                               | Smaller UX, performance, font and IA items                                                           | P2/P3        |
 
+## Second round: the 2026-11-23 design-language critique
+
+On 2026-11-23, `/impeccable critique` reviewed the whole app (`src`) for its design language and how it feels to use. The method was the same: two isolated sub-agents, and detector scans at 1440×900 and 390×844. The score was 25/40 (Acceptable), with 0 P0 and 3 P1 issues.
+
+- Full snapshot: `pension-app/.impeccable/critique/2026-11-23T06-33-45Z__src.md`.
+- **The user's decisions (2026-11-23):**
+  - Scope: **everything**.
+  - **Desktop layout structure stays as it is.** No narrative rework and no new navigation. Each structural proposal sits in 12 under "Out of scope", awaiting the user's decision.
+  - Colour: **split the roles**. Terracotta stays the brand and action colour, and "worse/risk" gets its own token.
+  - The user did not choose an order. The suggested order is 08 → 11 → 09 → 10 → 12, with dark theme last.
+- **Status:** 09 was done on 2026-11-23, together with the 07 "on track" wording and 08's SWR path-count copy (§ Path-count copy, fix step 6). The rest of 08, and 10, 11 and 12, are open.
+
+| File                                                 | Category                                                                                           | Top severity |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------ |
+| [08-chart-truthfulness.md](08-chart-truthfulness.md) | Legends in default ECharts colours, Sankey and tornado label collisions, duplicate product hue     | P1           |
+| [09-headline-tone.md](09-headline-tone.md)           | "only 63%… optimistic" headline omits the state pension (copy and colour only) (**done**)          | P1           |
+| [10-colour-roles.md](10-colour-roles.md)             | Red carries five meanings. Split into brand / risk, `accent-color`, tornado non-colour cue         | P2           |
+| [11-type-hierarchy.md](11-type-hierarchy.md)         | Cyrillic/latin-ext fonts (P1), type scale, hero number wraps, mono spacing                         | P1           |
+| [12-polish-minor.md](12-polish-minor.md)             | Copy consistency, layering, motion, dark theme, mobile items, and the out-of-scope structural list | P2/P3        |
+
+Overlaps with round one: 11 supersedes [07 § Fonts](07-ux-perf-misc.md) and the hero-wrap item, and takes over the type half of [05 § Tokens](05-styling-system-primitives.md). 09 builds on the user's headline decision recorded in 07. Check package status before you start one.
+
 ## Rules for every package
 
 - Read `pension-app/CLAUDE.md` first. It is authoritative. Run all `npm` commands from `pension-app/`.

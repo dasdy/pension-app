@@ -1,4 +1,4 @@
-import { msg, type MsgDescriptor } from './msg'
+import { msg, type MsgDescriptor, type MsgParams } from './msg'
 
 /**
  * Threshold logic for chart "verdict" pills and labels, extracted from the readout
@@ -19,6 +19,52 @@ export function successPillClass(rate: number): string {
       : rate >= 0.35
         ? 'pill-warn'
         : 'pill-bad'
+}
+
+interface PlanSuccessFacts {
+  /** Success share as a whole percent (already rounded for display). */
+  pct: number
+  /** Monte Carlo paths behind the share (drives the plural form). */
+  paths: number
+  lifeExp: number
+  /** Median depletion age of the paths that run out, or null if at least half survive. */
+  medianDepletionAge: number | null
+}
+
+/**
+ * Dashboard plan-success sentence. The copy is deliberately tone-neutral: it states what is
+ * measured (portfolio survival) and never says "only" or "optimistic". The judgement lives
+ * in the pill colour from {@link successPillClass} alone, so wording and colour can't drift
+ * apart. `statePension` is the pre-formatted monthly state pension, or null when it is zero;
+ * the "paid for life either way" clause is chosen from that data, not from translated text.
+ */
+export function planSuccessHeadlineMsg(
+  p: PlanSuccessFacts & { statePension: string | null },
+): MsgDescriptor {
+  const { medianDepletionAge: depletion, statePension: amount } = p
+  const params: MsgParams = { count: p.paths, age: p.lifeExp, pct: p.pct }
+  if (depletion !== null) params['depletion'] = depletion
+  if (amount !== null) params['amount'] = amount
+  const key =
+    depletion !== null
+      ? amount !== null
+        ? 'charts:planSuccess.verdictDepletionFloor'
+        : 'charts:planSuccess.verdictDepletion'
+      : amount !== null
+        ? 'charts:planSuccess.verdictFloor'
+        : 'charts:planSuccess.verdict'
+  return msg(key, params)
+}
+
+/** Visuals / mobile Monte Carlo readout sentence. Tone-neutral, like {@link planSuccessHeadlineMsg}. */
+export function planSuccessReadoutMsg(p: PlanSuccessFacts): MsgDescriptor {
+  const params = { count: p.paths, age: p.lifeExp, pct: p.pct }
+  return p.medianDepletionAge === null
+    ? msg('charts:planSuccessReadout.verdict', params)
+    : msg('charts:planSuccessReadout.verdictDepletion', {
+        ...params,
+        depletion: p.medianDepletionAge,
+      })
 }
 
 /** Compound-growth share of the pot (percent, 0–100) → pill colour. */

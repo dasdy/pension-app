@@ -25,7 +25,7 @@ test('Monte Carlo fan renders from the worker and recomputes on input change', a
   // line is framed at the cheaper search count. Assert both numbers surface where expected.
   await expect(page.getByText(new RegExp(`fan of ${MC_PATH_COUNT}\\b`))).toBeVisible()
   await expect(
-    page.getByText(new RegExp(`Monte-Carlo noise at ${MC_SWR_PATH_COUNT} paths`)),
+    page.getByText(new RegExp(`separate sample of ${MC_SWR_PATH_COUNT} paths`)),
   ).toBeVisible()
 
   // A state change re-dispatches to the worker. Toggling the crisis switch is

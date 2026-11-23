@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { WithdrawalMode } from '../../lib/types'
 import { binomialSePp } from '../../lib/stats'
-import { successPillClass } from '../../lib/chartVerdicts'
+import { planSuccessReadoutMsg, successPillClass } from '../../lib/chartVerdicts'
+import { tMsg } from '../../i18n/msg'
 import { fmt } from '../../lib/format'
 import { useCountryLocale } from '../../hooks/useCountryLocale'
 
@@ -56,17 +57,9 @@ export function PlanSuccessReadout({
   const pillClass = successPillClass(successRate)
 
   // This measures portfolio survival only — not whether the income is adequate,
-  // taxes are right, or the state pension fills the gap. Keep the language factual.
-  const verdictParams = { age: lifeExp, pct, count: paths }
-  const verdict =
-    successRate >= 0.7
-      ? t('charts:planSuccessReadout.verdictGood', verdictParams)
-      : medianDepletionAge !== null
-        ? t('charts:planSuccessReadout.verdictPoorDepletion', {
-            ...verdictParams,
-            depletion: medianDepletionAge,
-          })
-        : t('charts:planSuccessReadout.verdictPoor', verdictParams)
+  // taxes are right, or the state pension fills the gap. Keep the language factual;
+  // the pill colour carries the verdict.
+  const verdict = tMsg(t, planSuccessReadoutMsg({ pct, paths, lifeExp, medianDepletionAge }))
 
   const swrRate = maxSafeRate === null ? null : fmt.decimal(roundSwrPct(maxSafeRate), 1, locale)
   const swrParams = { conf: confPct, rate: swrRate, count: swrPaths }

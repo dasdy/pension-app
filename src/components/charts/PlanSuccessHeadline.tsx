@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { binomialSePp } from '../../lib/stats'
-import { successPillClass } from '../../lib/chartVerdicts'
+import { planSuccessHeadlineMsg, successPillClass } from '../../lib/chartVerdicts'
+import { tMsg } from '../../i18n/msg'
 import { MC_PATH_COUNT } from '../../lib/mcConfig'
 import { INFO } from '../../lib/info'
 import { InfoBtn } from '../inputs/InfoBtn'
@@ -14,12 +15,15 @@ interface Props {
   paths: number
   /** A newer input is being recomputed and the shown figure is from a prior input — dim it. */
   stale?: boolean
+  /** Monthly state pension, pre-formatted with `fmt.money`; null when it is zero (no floor clause). */
+  statePension: string | null
 }
 
 /**
  * The Dashboard hero's lead: reframes the deterministic KPIs below it as one scenario by putting the
- * Monte Carlo plan-success probability first. Portfolio-survival only (not income adequacy or tax) —
- * language kept factual, matching `PlanSuccessReadout`.
+ * Monte Carlo plan-success probability first. Portfolio-survival only (not income adequacy or tax), so
+ * the sentence names what is measured and adds the state-pension floor; the pill colour carries the
+ * verdict (see `planSuccessHeadlineMsg`).
  */
 export function PlanSuccessHeadline({
   successRate,
@@ -27,6 +31,7 @@ export function PlanSuccessHeadline({
   lifeExp,
   paths,
   stale,
+  statePension,
 }: Props) {
   const { t } = useTranslation(['common', 'charts'])
   const containerStyle = {
@@ -58,14 +63,9 @@ export function PlanSuccessHeadline({
   const sePp = Math.round(binomialSePp(successRate, paths))
   const pillClass = successPillClass(successRate)
 
-  const verdictParams = { count: paths, age: lifeExp, pct, depletion: medianDepletionAge ?? '' }
-  const verdict = t(
-    successRate >= 0.7
-      ? 'charts:planSuccess.verdictGood'
-      : medianDepletionAge !== null
-        ? 'charts:planSuccess.verdictPoorDepletion'
-        : 'charts:planSuccess.verdictPoor',
-    verdictParams,
+  const verdict = tMsg(
+    t,
+    planSuccessHeadlineMsg({ pct, paths, lifeExp, medianDepletionAge, statePension }),
   )
 
   return (
