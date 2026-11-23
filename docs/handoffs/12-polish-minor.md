@@ -10,6 +10,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
   - `.assumptions-source-note` is `display: block`, so each note starts on its own line below its link.
   - The sheet button reads "Expand ↑" at peek and half, and "Collapse ↓" at full. The `mobile.sheet.adjust` key is gone.
   - Test: `e2e/copy-consistency.spec.ts`.
+- **Done (later, 2026-11-23):** the reset dialog is centred. `.confirm-dialog` had `width: auto` with the UA's `inset: 0`, so the dialog stretched across the viewport and the card sat at its left edge; it now has `width: min(100%, 392px)`. Test: `e2e/dialog-layering.spec.ts` (centred at 1440×900 and 390×844).
 - **Open:** jargon in primary copy, the brand name, units on the mobile product cards, and every section below.
 
 ## Copy and consistency (P2)
@@ -24,7 +25,7 @@ Shared rules: [README.md](README.md). Source: the design-language critique of 20
 
 - **Cream on cream:** cream callouts inside cream-gradient cards on a cream page weaken the edges. The Plan-success box almost disappears inside the hero. The detector's `nested-cards` reports roughly 19 instances on desktop and 17 on mobile; about half are chart and scroll wrappers, which are false positives. The real ones are `.compare-card` and `.derived-net` (bordered tiles inside `section.card`) and the cream insets.
   - Use one inset style: `--bg-2`, no border. Use one card style: white, hairline. Never put a bordered card inside a card.
-- **Reset dialog:** opens offset to the left over the sidebar instead of centred (seen at 1440×900). Check how `Overlay` modal positioning interacts with the layout's containing block.
+- **(done)** **Reset dialog:** opens offset to the left over the sidebar instead of centred (seen at 1440×900). Check how `Overlay` modal positioning interacts with the layout's containing block.
 - **Stragglers:** the detector found single-word last lines in `dd.kpi-sub` and mobile `p.m-card-sub` / `mc-meta-col li`. Add `text-wrap: pretty` on those paragraphs.
 
 ## Motion (P3)

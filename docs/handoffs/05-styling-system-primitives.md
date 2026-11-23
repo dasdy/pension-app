@@ -2,6 +2,12 @@
 
 Shared rules: [README.md](README.md). **The type scale (font sizes, heading steps, `.font-hand`) is now in [11-type-hierarchy.md](11-type-hierarchy.md).** This package keeps primitives, spacing, radius, z-index and breakpoints. Rule-level breaches (`--warn-*`, chart hex colours, font literals) are in [06-convention-violations.md](06-convention-violations.md).
 
+## Status (2026-11-23)
+
+- **Done:** the z-index scale. `tokens.css` has `--z-raised` (1), `--z-sticky` (10, the desktop top bar and the mobile section nav), `--z-appbar` (20), `--z-scrim` (30), `--z-sheet` (40) and `--z-skip` (100). The dead 61 and 70 on `.m-menu-sheet` and `.m-subview` are gone: both are modal dialogs in the top layer, where z-index does nothing. Test: `src/styles/zIndex.test.ts` (no raw z-index in CSS or components, every `--z-*` defined, scale in order).
+- **Checked, not a live bug:** the 840px vs 900px breakpoints. At ≤900px `App.tsx` renders only `MobileLiveSheetView`, so `.chart-split-two` (840px) and the desktop selectors in the `max-width: 900px` block (`.view-grid`, `.inputs-grid`, `.app-frame`) never match a rendered element. Only `.mc-meta` in that block reaches mobile. The single shared constant is still worth doing, as tidiness; the dead rules can go with it.
+- **Open:** primitives, spacing and radius scales, the breakpoint constant, inline styles.
+
 ## Problem
 
 The look is consistent, but nothing in the code enforces it. Each screen hand-builds the same pieces.
@@ -32,8 +38,8 @@ The look is consistent, but nothing in the code enforces it. Each screen hand-bu
 
   Across both files there are 55 distinct padding values, 12 distinct gap values, and 13 raw `box-shadow`s that don't use `--shadow`.
 
-- **z-index has no scale:** `global.css` uses 50/300/1000, and `mobile.css` uses 1/28/30/35/40/60/61/70.
-- **Breakpoints disagree:** CSS uses 840px (`global.css:106`) and 900/901px (`:1948`, `:1968`), while the JS `useIsMobile` uses 900px. **Between 841 and 900px the CSS and JS choose different layouts.** Check this one first. It is a real bug, not just tidiness.
+- **(done)** **z-index has no scale:** `global.css` uses 50/300/1000, and `mobile.css` uses 1/28/30/35/40/60/61/70.
+- **Breakpoints disagree:** CSS uses 840px (`global.css:106`) and 900/901px (`:1948`, `:1968`), while the JS `useIsMobile` uses 900px. ~~Between 841 and 900px the CSS and JS choose different layouts.~~ Checked 2026-11-23: not a live bug; see § Status.
 - **No dark mode:** there is no `prefers-color-scheme` or `data-theme`. Out of scope unless the user asks, but tokenising the chart colours (package 06) is a prerequisite.
 
 ## Already in place (from 03/06, 2026-11-23)
