@@ -16,13 +16,13 @@ export function StrategyComparison({ appState }: { appState: AppState }) {
       <thead>
         <tr>
           <th scope="col">{t('charts:strategyCompare.column')}</th>
-          <th scope="col" style={{ textAlign: 'right' }}>
+          <th scope="col" className="num-col">
             {t('charts:compareTable.afterTax')}
           </th>
-          <th scope="col" style={{ textAlign: 'right' }}>
+          <th scope="col" className="num-col">
             {t('charts:compareTable.lifetimeTax')}
           </th>
-          <th scope="col" style={{ textAlign: 'right' }}>
+          <th scope="col" className="num-col">
             {t('charts:compareTable.depletesAt')}
           </th>
         </tr>

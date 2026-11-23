@@ -1437,6 +1437,10 @@ details[open] > summary .sec-caret {
   margin-bottom: 6px;
 }
 
+.kpi-label.is-flush {
+  margin: 0;
+}
+
 /* Headline figures are Inter with tabular digits, not mono: JetBrains Mono gives the narrow
    no-break group and unit spaces a full cell ("26 236 Kč" reads gappy). Mono stays for tables,
    inputs and ledger rows. A value never breaks from its unit. */
@@ -1950,6 +1954,10 @@ dd.kpi-sub + dd.kpi-sub {
   gap: var(--space-1) var(--space-2-5);
 }
 
+.card-head {
+  margin-bottom: 14px;
+}
+
 .hero-head {
   margin-bottom: var(--space-4);
 }
@@ -2259,6 +2267,60 @@ dd.kpi-sub + dd.kpi-sub {
   display: flex;
   flex-direction: column;
   gap: var(--space-2-5);
+}
+
+/* Income waterfall rows (IncomeWaterfall, MobileWaterfall share the fill, foot and basis line). */
+.waterfall-label {
+  color: var(--ink-2);
+}
+
+.waterfall-value {
+  text-align: right;
+  font-weight: var(--fw-medium);
+}
+
+.waterfall-row[data-emphasis] .waterfall-label {
+  color: var(--ink);
+  font-weight: var(--fw-semibold);
+}
+
+.waterfall-row[data-emphasis] .waterfall-value {
+  font-weight: var(--fw-semibold);
+}
+
+.waterfall-bar-fill[data-op],
+.m-waterfall-bar-fill[data-op] {
+  opacity: 0.85;
+}
+
+.waterfall-bar-fill[data-op='subtract'],
+.m-waterfall-bar-fill[data-op='subtract'] {
+  opacity: 0.4;
+}
+
+/* Lifetime fees, under a dashed divider. */
+.waterfall-foot,
+.waterfall-basis {
+  font-size: var(--fs-xs);
+  margin-top: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.waterfall-foot {
+  color: var(--ink-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--hair);
+}
+
+.waterfall-basis {
+  color: var(--muted);
+}
+
+.waterfall-fee {
+  font-weight: var(--fw-medium);
 }
 
 .waterfall-row {

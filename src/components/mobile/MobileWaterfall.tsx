@@ -17,27 +17,13 @@ export function MobileWaterfall({ appState, summary }: Props) {
   const { rows, lifetimeFees, stateShare } = waterfallModel(appState, summary)
 
   return (
-    <figure style={{ margin: 0 }}>
+    <figure className="m-figure">
       {rows.map((r) => {
         return (
-          <div key={r.id} className="m-waterfall-row">
+          <div key={r.id} className="m-waterfall-row" data-emphasis={r.emphasis || undefined}>
             <div className="m-waterfall-head">
-              <span
-                className="m-waterfall-label"
-                style={{
-                  fontWeight: r.emphasis ? 600 : 500,
-                  color: r.emphasis ? 'var(--ink)' : 'var(--ink-2)',
-                }}
-              >
-                {tMsg(t, r.label)}
-              </span>
-              <span
-                className="m-waterfall-amount num"
-                style={{
-                  fontWeight: r.emphasis ? 600 : 500,
-                  color: r.emphasis ? 'var(--ink)' : 'var(--ink-2)',
-                }}
-              >
+              <span className="m-waterfall-label">{tMsg(t, r.label)}</span>
+              <span className="m-waterfall-amount num">
                 {waterfallSign(r.op)}
                 {fmt.moneyShort(r.value, currency)}
               </span>
@@ -45,25 +31,20 @@ export function MobileWaterfall({ appState, summary }: Props) {
             <div className="m-waterfall-bar-track">
               <div
                 className="m-waterfall-bar-fill"
-                style={{
-                  width: `${r.barFraction * 100}%`,
-                  background: r.color,
-                  opacity: r.op === 'subtract' ? 0.4 : 0.85,
-                }}
+                data-op={r.op}
+                style={{ width: `${r.barFraction * 100}%`, background: r.color }}
               />
             </div>
           </div>
         )
       })}
       {lifetimeFees > 0 && (
-        <div className="m-waterfall-foot">
+        <div className="waterfall-foot">
           <span>{real ? t('charts:waterfall.feesReal') : t('charts:waterfall.feesNominal')}</span>
-          <span className="num" style={{ fontWeight: 500 }}>
-            −{fmt.moneyShort(lifetimeFees, currency)}
-          </span>
+          <span className="num waterfall-fee">−{fmt.moneyShort(lifetimeFees, currency)}</span>
         </div>
       )}
-      <div className="m-waterfall-foot-italic">
+      <div className="waterfall-basis">
         <span>
           {real
             ? t('charts:waterfall.basisReal', { symbol: currency.symbol })

@@ -635,25 +635,15 @@
   bottom: 0;
   border-radius: var(--r-sm);
 }
-.m-waterfall-foot {
-  font-size: var(--fs-xs);
+.m-waterfall-label,
+.m-waterfall-amount {
+  font-weight: var(--fw-medium);
   color: var(--ink-2);
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-  padding-top: var(--space-2);
-  border-top: 1px dashed var(--rule);
 }
-.m-waterfall-foot-italic {
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  margin-top: 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
+.m-waterfall-row[data-emphasis] .m-waterfall-label,
+.m-waterfall-row[data-emphasis] .m-waterfall-amount {
+  font-weight: var(--fw-semibold);
+  color: var(--ink);
 }
 
 /* ---- mobile year-by-year milestone list ---- */

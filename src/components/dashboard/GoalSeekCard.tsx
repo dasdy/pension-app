@@ -41,14 +41,12 @@ export function GoalSeekCard() {
 
   return (
     <section className="card card-pad-lg goalseek-card">
-      <header style={{ marginBottom: 14 }}>
+      <header className="card-head">
         <h2 className="chart-card-title">
           {t('dashboard:goalSeek.title')}
           <InfoBtn info={INFO.goalSeek} />
         </h2>
-        <p style={{ fontSize: 13, color: 'var(--muted)', margin: '4px 0 0' }}>
-          {t('dashboard:goalSeek.subtitle')}
-        </p>
+        <p className="hero-basis">{t('dashboard:goalSeek.subtitle')}</p>
       </header>
 
       <div className="goalseek-target-row">
@@ -86,9 +84,7 @@ export function GoalSeekCard() {
         <p className="goalseek-hint">{t('dashboard:goalSeek.needInputs')}</p>
       ) : result.reachable ? (
         <div className="goalseek-result">
-          <div className="kpi-label" style={{ margin: 0 }}>
-            {t('dashboard:goalSeek.required')}
-          </div>
+          <div className="kpi-label is-flush">{t('dashboard:goalSeek.required')}</div>
           <div className="kpi-value num">
             {fmt.money(result.totalMonthly, currency)}
             <span className="kpi-value-unit">{t('units.perMonth')}</span>
