@@ -19,7 +19,13 @@ import type { AppState, Summary, TornadoMode } from './types'
 
 /** Row ids in render order. Fixed: sorting by impact would reshuffle rows on a metric toggle. */
 export type TornadoRowId =
-  'retire' | 'return' | 'contrib' | 'start' | 'inflation' | 'contribIndexation' | 'inflationSigma'
+  | 'retire'
+  | 'return'
+  | 'contrib'
+  | 'start'
+  | 'inflation'
+  | 'contribIndexation'
+  | 'inflationSigma'
 
 type DeterministicRowId = Exclude<TornadoRowId, 'inflationSigma'>
 

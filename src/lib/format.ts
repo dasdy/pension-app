@@ -3,7 +3,7 @@ import type { CurrencyDef } from './countries/types'
 /**
  * Number formatting. Digits follow the **country** locale (`country.currency.locale`), never the UI
  * language — callers pass the locale (or the `CurrencyDef`) in; this module never looks up the active
- * country itself. Components must not call `.toFixed()` on visible numbers (ESLint-enforced): use
+ * country itself. Components must not call `.toFixed()` on visible numbers (Oxlint-enforced): use
  * `decimal` for a `{{value}}` param whose catalog string carries its own unit, `pct` for a
  * self-contained percentage.
  */

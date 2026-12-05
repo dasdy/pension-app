@@ -8,7 +8,7 @@ import { en } from './locales/en'
  * activated. The active language lives in the app store (`uiLanguage`); the
  * store's `setUiLanguage` calls `activateLanguage` here.
  *
- * `src/lib` must never import this module (ESLint-enforced): lib code returns
+ * `src/lib` must never import this module (Oxlint-enforced): lib code returns
  * keys / `MsgDescriptor`s and components resolve them with `t()`.
  */
 

@@ -41,8 +41,9 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
 
   const total = segs.reduce((a, s) => a + s.v, 0)
 
-  let a0 = -90
-  const paths = segs.map((s) => {
+  const paths = segs.reduce<{ d: string; color: string; key: string; end: number }[]>((acc, s) => {
+    const prev = acc.at(-1)
+    const a0 = prev === undefined ? -90 : prev.end
     const sweep = (s.v / total) * 360
     const a1 = a0 + sweep
     const large = sweep > 180 ? 1 : 0
@@ -51,9 +52,8 @@ export function MobileContribDonut({ appState, picked, mode }: Props) {
     const pi1 = polar(CX, CY, R_IN, a1)
     const pi0 = polar(CX, CY, R_IN, a0)
     const d = `M${p0.x} ${p0.y} A${R_OUT} ${R_OUT} 0 ${large} 1 ${p1.x} ${p1.y} L${pi1.x} ${pi1.y} A${R_IN} ${R_IN} 0 ${large} 0 ${pi0.x} ${pi0.y} Z`
-    a0 = a1
-    return { d, color: s.p.accent, key: s.p.key }
-  })
+    return [...acc, { d, color: s.p.accent, key: s.p.key, end: a1 }]
+  }, [])
 
   const centerSub =
     mode === 'contributions' ? t('charts:donut.perMonth') : t('charts:donut.atRetirement')

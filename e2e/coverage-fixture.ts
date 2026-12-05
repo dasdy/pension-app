@@ -12,7 +12,7 @@ if (collectCoverage) {
 
 export const test = base.extend({
   page: async ({ page }, use) => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
+    // oxlint-disable-next-line react/rules-of-hooks
     await use(page)
     if (!collectCoverage) return
     try {

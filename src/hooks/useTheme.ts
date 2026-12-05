@@ -6,7 +6,7 @@ export type Theme = 'light' | 'dark'
 const QUERY = '(prefers-color-scheme: dark)'
 
 function systemTheme(): Theme {
-  return typeof window !== 'undefined' && window.matchMedia(QUERY).matches ? 'dark' : 'light'
+  return globalThis.window?.matchMedia(QUERY).matches === true ? 'dark' : 'light'
 }
 
 function subscribeSystem(onChange: () => void) {
@@ -28,7 +28,7 @@ export function applyTheme(theme: Theme) {
 const PRINT = 'print'
 
 function printing(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia(PRINT).matches
+  return globalThis.window?.matchMedia(PRINT).matches === true
 }
 
 function subscribePrint(onChange: () => void) {
